@@ -441,6 +441,10 @@ def _sanitize_story(story: Dict[str, Any]) -> None:
     slug = _PROVIDER_SLUG_ALIASES.get(slug, slug)
     if slug:
         story["provider_slug"] = slug
+    if slug in PROVIDER_NAMES:
+        story["provider_name"] = PROVIDER_NAMES[slug]
+    elif str(story.get("provider_name") or "").startswith("~"):
+        story["provider_name"] = str(story["provider_name"]).lstrip("~")
     if slug == "thinkingmachines":
         story["provider_name"] = "Thinking Machines"
     if str(story.get("stage_word") or "") == "EARLY SIGNAL":
@@ -508,6 +512,13 @@ def _sanitize_story(story: Dict[str, Any]) -> None:
         story[field] = out
     bullets = [str(m.get("id") or m.get("name") or "") for m in displayed_models(story)]
     story["codenames"] = _clean_codenames(list(story.get("codenames") or []), bullets, story)
+    # Maker (creator lab inferred from the model id) vs provider/host — the
+    # dossier shows both when they differ (gateway listings of another lab's model).
+    if bullets:
+        mk = infer_provider(bullets[0])
+        mk_slug = str(mk.get("slug") or "").lower()
+        if mk_slug and mk_slug not in GENERIC_PROVIDERS and mk_slug != slug:
+            story["maker_name"] = PROVIDER_NAMES.get(mk_slug) or str(mk.get("name") or "").title()
     if is_vllm_reg and re.fullmatch(r"[A-Z][A-Za-z0-9]*", str(story.get("title") or "").strip()):
         story["title"] = readable_arch_id(str(story["title"]).strip())
     elif bullets and _title_needs_recompute(str(story.get("title") or ""), bullets, is_docker):

@@ -29,6 +29,7 @@ import zlib
 
 from tracker.extractor import (
     CACHE_DIR,
+    _is_glued_model_id,
     DOCKER_INFRA_TOKEN_RE,
     EXCLUDED_EXACT,
     clean_go_model_id,
@@ -3499,6 +3500,86 @@ def _document_model_ids(text: str) -> Set[str]:
     text = re.sub(r"""(?:\{%\s*id\s*=\s*["'][^"']*["']\s*%\}|<(?:h[1-6]|a)\b[^>]*>)""",
                   lambda m: re.sub(r"""\b(?:id|name)\s*=\s*(["']).*?\1""", "", m[0], flags=re.I), text, flags=re.I)
     return extract_models_from_text(text)
+
+
+class CodeReferenceScanner:
+    """Watch curated code files that enumerate model IDs (AI Tracker-style
+    code-reference leads: tinker-cookbook model_info.py, OpenClaw provider
+    docs). A token alerts only after appearing in 2 consecutive polls
+    (pending -> alerted) — the same persistence discipline as the CLI RPC
+    multi-build lookback, so one-off mentions and test fixtures stay silent.
+    Extraction reuses the masked extractor (Rust test contexts, glued IDs).
+    """
+
+    WATCHED_SOURCES = [
+        ("Tinker model_info.py", "https://raw.githubusercontent.com/thinking-machines-lab/tinker-cookbook/main/tinker_cookbook/model_info.py"),
+    ]
+    POLL_SECONDS = 900
+
+    def scan(self) -> List[Dict[str, Any]]:
+        baselines = _load_baselines()
+        now = datetime.now(timezone.utc)
+        last = str(baselines.get("code_ref_last_checked") or "")
+        if last:
+            try:
+                last_dt = datetime.fromisoformat(last.replace("Z", "+00:00"))
+                if last_dt.tzinfo is None:
+                    last_dt = last_dt.replace(tzinfo=timezone.utc)
+                if (now - last_dt).total_seconds() < self.POLL_SECONDS:
+                    return []
+            except Exception:
+                pass
+        baselines["code_ref_last_checked"] = now.isoformat()
+        pending: Dict[str, int] = {str(k): int(v) for k, v in (baselines.get("code_ref_pending") or {}).items()}
+        alerted: Set[str] = {str(x) for x in (baselines.get("code_ref_alerted") or [])}
+        now_iso = now.isoformat()
+        cards: List[Dict[str, Any]] = []
+        seen_now: Set[str] = set()
+        for label, url in self.WATCHED_SOURCES:
+            try:
+                text = _http_get_text(url, timeout=20)
+            except Exception:
+                continue
+            if not text:
+                continue
+            ids = extract_models_from_text(text) | extract_models_from_text(text.lower())
+            for mid in sorted(ids):
+                if _is_glued_model_id(mid):
+                    continue
+                key = f"{label}|{mid}"
+                seen_now.add(key)
+                if key in alerted:
+                    continue
+                pending[key] = pending.get(key, 0) + 1
+                if pending[key] < 2:
+                    continue
+                alerted.add(key)
+                provider = infer_provider(mid)
+                sig = hashlib.sha256(key.encode("utf-8")).hexdigest()[:8]
+                cards.append({
+                    "id": re.sub(r"[^a-zA-Z0-9._-]", "_", f"code-ref-{sig}"),
+                    "category": "code-reference",
+                    "scanner": "code-references",
+                    "header": f"CODE REFERENCE · {provider['name']}",
+                    "title": infer_family_title([mid]),
+                    "subtitle": f"Model ID referenced in {label} on 2 consecutive polls",
+                    "build_label": "Code Reference",
+                    "build_transition": url,
+                    "models": [{"id": mid, "name": humanize_model_id(mid)}],
+                    "evidence": url,
+                    "source_text": f"official {label} source file.",
+                    "disclaimer_1": "Verified model ID reference in watched source code across 2 consecutive polls.",
+                    "disclaimer_2": "Code reference only; does not confirm public rollout.",
+                    "provider_name": provider["name"],
+                    "provider_slug": provider["slug"],
+                    "accent_color": provider["color"],
+                    "links": [{"label": label, "url": url}],
+                    "detected_at": now_iso,
+                })
+        baselines["code_ref_pending"] = {k: v for k, v in pending.items() if k in seen_now or k in alerted}
+        baselines["code_ref_alerted"] = sorted(alerted)
+        _save_baselines(baselines)
+        return cards
 
 
 class DocsAndGlobalRegistryScanner:

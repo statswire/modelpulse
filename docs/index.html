@@ -655,7 +655,7 @@
 
   <footer class="site-foot">
     <span>Developed by <a href="https://x.com/StatsWire" target="_blank" rel="noopener">@StatsWire</a> on X · Join Discord: <a href="https://discord.gg/UAxbnVZBTV" target="_blank" rel="noopener">discord.gg/UAxbnVZBTV</a> · <a href="feed.xml" target="_blank" rel="noopener">Atom XML</a> · <a href="feed.json" target="_blank" rel="noopener">JSON Feed</a></span>
-    <span><a href="corrections.html">Correction history</a> · Credit <a href="https://x.com/StatsWire" target="_blank" rel="noopener">@StatsWire</a> when sharing cards</span>
+    <span><a href="outcomes.html">Leak outcomes</a> · <a href="corrections.html">Correction history</a> · Credit <a href="https://x.com/StatsWire" target="_blank" rel="noopener">@StatsWire</a> when sharing cards</span>
   </footer>
 
   <div class="modal" id="modal" onclick="if (event.target === this) closeShare()">
@@ -715,6 +715,7 @@
     let GRID_MODE = false;
     let KBD_INDEX = -1;
     let LAST_LOADED_SCAN_TS = 0;
+    let LAST_FEED_HASH = "";
     let KNOWN_STORY_IDS = null;
     let HASH_HANDLED = false;
     let HEALTH_FILTER = "all";
@@ -756,6 +757,9 @@
     function canonSlug(slug) {
       const s = String(slug || "").toLowerCase().trim().replace(/^~/, "");
       return PROVIDER_SLUG_ALIASES[s] || s;
+    }
+    function slugifyModelGroup(group) {
+      return String(group || "").toLowerCase().replace(/[^a-z0-9-]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 80);
     }
     function providerBucket(s) {
       const slug = canonSlug(s && s.provider_slug);
@@ -1570,16 +1574,42 @@
         `https://raw.githubusercontent.com/${GH_REPO}/main/docs/data/feed.json?t=` + bust,
         "./data/feed.json?t=" + bust,
       ];
+      // Manifest gate (models.dev-style): poll the tiny hash manifest first and
+      // skip the full feed download when nothing changed since last load.
+      let manifestHash = "";
+      if (liveUpdate && LAST_FEED_HASH && FEED && (FEED.stories || []).length) {
+        for (const u of urls) {
+          try {
+            const mr = await fetch(u.replace(/feed\.json(\?|$)/, "feed-manifest.json$1"), { cache: "no-store" });
+            if (mr.ok) {
+              const man = await mr.json();
+              if (man && man.hash) {
+                manifestHash = man.hash;
+                if (man.hash === LAST_FEED_HASH) return true;
+              }
+              break;
+            }
+          } catch { /* fall through to full fetch */ }
+        }
+      }
       // Sequential first-success: one feed download instead of all mirrors in parallel.
       let fetched = null;
+      let fetchedFrom = "";
       for (const u of urls) {
         try {
           const r = await fetch(u, { cache: "no-store" });
-          if (r.ok) { fetched = await r.json(); if (fetched) break; }
+          if (r.ok) { fetched = await r.json(); if (fetched) { fetchedFrom = u; break; } }
         } catch { /* try next mirror */ }
       }
       const feed = selectLatestFeed(fetched ? [fetched] : [], LAST_LOADED_SCAN_TS);
       if (!feed) return false;
+      if (!manifestHash && fetchedFrom) {
+        try {
+          const mr = await fetch(fetchedFrom.replace(/feed\.json(\?|$)/, "feed-manifest.json$1"), { cache: "no-store" });
+          if (mr.ok) { const man = await mr.json(); if (man && man.hash) manifestHash = man.hash; }
+        } catch { /* manifest optional */ }
+      }
+      if (manifestHash) LAST_FEED_HASH = manifestHash;
       const prevIds = KNOWN_STORY_IDS;
       FEED = feed;
       CARDS_BY_ID = new Map((FEED.cards || []).map(c => [c.id, c]));
@@ -2693,6 +2723,7 @@
       }).join("");
 
       const specs = [];
+      if (s.maker_name) specs.push(["Maker", s.maker_name]);
       if (s.provider_name) specs.push(["Lab / Provider", s.provider_name]);
       if (s.context_length) specs.push(["Context Window", Number(s.context_length).toLocaleString("en-US") + " tokens"]);
       if (s.pricing) specs.push(["Pricing", s.pricing]);
@@ -2762,7 +2793,7 @@
             <div class="modal-logo">${logo}</div>
             <div>
               <div class="modal-title">${escapeHtml(headline)} <span class="kind-tag ${stage}" style="vertical-align:middle;margin-left:6px;">${STAGE_LABEL[stage] || "NEW"}</span></div>
-              <div class="modal-sub">${escapeHtml(s.title || "")} · ${sortedSrcs.length} source sighting${sortedSrcs.length === 1 ? "" : "s"}</div>
+              <div class="modal-sub">${escapeHtml(s.title || "")} · ${sortedSrcs.length} source sighting${sortedSrcs.length === 1 ? "" : "s"}${s.group ? ` · <a href="./models/${slugifyModelGroup(s.group)}.html" target="_blank" rel="noopener">Model page ↗</a>` : ""}</div>
             </div>
           </div>
           <div class="modal-btns">

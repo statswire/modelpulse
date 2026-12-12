@@ -19,6 +19,7 @@ from tracker.intelligence import DevinCliScanner, DevinDesktopScanner, LiteLlmRe
 from tracker.extractor import is_legacy_model_id
 from tracker.notifiers import build_intelligence_embed, build_story_embed, build_x_post_text, send_discord_webhook
 from tracker.feeds import write_syndication_feeds
+from tracker.model_pages import write_feed_manifest, write_model_pages, write_outcomes_page
 from tracker.discord_receipts import read_json as read_receipts, record_delivery
 from tracker.scanners import (
     BASELINES_FILE,
@@ -27,6 +28,7 @@ from tracker.scanners import (
     AntigravityDesktopScanner,
     AntigravityIdeScanner,
     CliInsightsScanner,
+    CodeReferenceScanner,
     DocsAndGlobalRegistryScanner,
     HighAlphaLeakChannelsScanner,
     HuggingFaceOpenSourceScanner,
@@ -308,6 +310,7 @@ class TrackerEngine:
         self.cli_insights_scanner = CliInsightsScanner()
         self.npm_scanner = NpmCliAndSdkScanner()
         self.kimi_router_scanner = KimiCodeAndRouterScanner()
+        self.code_ref_scanner = CodeReferenceScanner()
         self.docs_scanner = DocsAndGlobalRegistryScanner()
         self.arena_scanner = LmArenaScanner()
         self.hf_scanner = HuggingFaceOpenSourceScanner()
@@ -476,6 +479,7 @@ class TrackerEngine:
                 ("antigravity-cli", lambda: self.ag_cli_scanner.scan(max_builds=3), 300, {"antigravity-cli", "antigravity-cli-insights"}),
                 ("cli-insights", self.cli_insights_scanner.scan, 600, {"claude-code-insights", "codex-insights", "codex-alpha-insights", "gemini-cli-insights"}),
                 ("kimi-vllm-openrouter", self.kimi_router_scanner.scan, 0, {"kimi-code", "vllm-registry", "openrouter"}),
+                ("code-references", self.code_ref_scanner.scan, 900, {"code-references"}),
                 ("arena", self.arena_scanner.scan, 180, {"lmarena"}),
                 ("huggingface", self.hf_scanner.scan, 0, {"huggingface"}),
                 ("openai-spec", self.openai_spec_scanner.scan, 0, {"openai-spec"}),
@@ -641,6 +645,10 @@ class TrackerEngine:
                     raw_fast = json.dumps(existing, indent=2, ensure_ascii=False)
                     FEED_FILE.write_text(raw_fast, encoding="utf-8", newline="\n")
                     DOCS_FEED_FILE.write_text(raw_fast, encoding="utf-8", newline="\n")
+                    try:
+                        write_feed_manifest(raw_fast.encode("utf-8"), existing, [DOCS_DATA_DIR / "feed-manifest.json", DATA_DIR / "feed-manifest.json"])
+                    except Exception as exc:
+                        print(f"[ModelPulse] Feed manifest warning: {exc}")
                     try:
                         st = FEED_FILE.stat()
                         self._feed_cache_meta = (FEED_FILE, st.st_mtime_ns, st.st_size)
@@ -895,6 +903,12 @@ class TrackerEngine:
                 write_syndication_feeds(feed_payload, DOCS_DATA_DIR.parent)
             except Exception as exc:
                 print(f"[ModelPulse] Syndication feed generation warning: {exc}")
+            try:
+                write_feed_manifest(feed_json.encode("utf-8"), feed_payload, [DOCS_DATA_DIR / "feed-manifest.json", DATA_DIR / "feed-manifest.json"])
+                write_model_pages(stories, DOCS_DATA_DIR.parent)
+                write_outcomes_page(stories, DOCS_DATA_DIR.parent)
+            except Exception as exc:
+                print(f"[ModelPulse] Model pages generation warning: {exc}")
 
             return feed_payload
 

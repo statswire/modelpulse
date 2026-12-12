@@ -14,6 +14,7 @@ from tracker.card_renderer import _display_model_id, render_alert_card_png, reso
 from tracker.engine import _is_duplicate_insights_story
 from tracker.extractor import docker_tag_core, extract_models_from_text, humanize_model_id, infer_family_title, readable_arch_id
 from tracker.intelligence import dedupe_intelligence_cards, registry_model_meta_fields
+from tracker.model_pages import write_feed_manifest, write_model_pages, write_outcomes_page
 from tracker.pricing import PricingCatalog
 from tracker.stories import build_stories
 import server as server_module
@@ -790,6 +791,77 @@ class TestSiteAuditFixes(unittest.TestCase):
         self.assertEqual(m0.get("knowledge"), "2024-01")
         self.assertEqual(m0.get("context_limit"), 8191)
         self.assertEqual(m0.get("cost_cache_read"), 0.065)
+
+    def test_model_pages_outcomes_and_manifest(self) -> None:
+        import hashlib
+
+        prev = {
+            "id": "story-gpt-8-test", "group": "gpt-8-test", "kind": "release",
+            "provider_slug": "openai", "provider_name": "OpenAI", "pricing": "$5.00 in / $20.00 out per 1M",
+            "context_length": 100000, "detected_at": "2026-11-01T00:00:00Z", "updated_at": "2026-11-01T00:00:00Z",
+            "models": [{"id": "gpt-8-test", "name": "gpt-8-test"}], "sources": [],
+        }
+        cur = {
+            "id": "story-gpt-9-test", "group": "gpt-9-test", "kind": "leak",
+            "provider_slug": "openai", "provider_name": "OpenAI", "pricing": "$8.00 in / $40.00 out per 1M",
+            "context_length": 120000, "detected_at": "2026-12-01T00:00:00Z", "updated_at": "2026-12-01T00:00:00Z",
+            "released_on": "2026-12-10", "lead": "9 days before public release",
+            "models": [{"id": "gpt-9-test", "name": "gpt-9-test", "model_type": "chat"}],
+            "sources": [
+                {"label": "npm SDK release", "scanner": "npm", "url": "https://example.org/npm", "detected_at": "2026-12-01T00:00:00Z"},
+                {"label": "Official pricing page", "scanner": "pricing-radar", "url": "https://example.org/api", "detected_at": "2026-12-10T00:00:00Z"},
+            ],
+        }
+        with tempfile.TemporaryDirectory() as tmp:
+            docs = pathlib.Path(tmp)
+            n = write_model_pages([prev, cur], docs, site_url="https://example.org/tracker")
+            page = (docs / "models" / "gpt-9-test.html").read_text(encoding="utf-8")
+            self.assertIn("gpt-9-test", page)
+            self.assertIn("Compared with earlier version", page)
+            self.assertIn("$8.00 in / $40.00 out per 1M", page)
+            self.assertTrue((docs / "models" / "index.html").is_file())
+            self.assertIn("/models/gpt-9-test.html", (docs / "sitemap.xml").read_text(encoding="utf-8"))
+            self.assertGreaterEqual(n, 1)
+            outcomes = write_outcomes_page([prev, cur], docs, site_url="https://example.org/tracker")
+            self.assertEqual(outcomes, 1)
+            self.assertIn("9d", (docs / "outcomes.html").read_text(encoding="utf-8"))
+            payload_bytes = b'{"stories": []}'
+            man = write_feed_manifest(payload_bytes, {"stats": {"stories": 2, "total_cards": 5}, "generated_at": "2026-12-12T00:00:00Z"}, [docs / "feed-manifest.json"])
+            self.assertEqual(man["hash"], hashlib.sha256(payload_bytes).hexdigest())
+            self.assertEqual(man["stories"], 2)
+
+    def test_maker_name_for_gateway_story(self) -> None:
+        # Multi-lab story: provider collapses to the generic bucket, so the
+        # dossier Maker field carries the first model's creator lab.
+        card = self._card(
+            "or-mk", "openrouter", ["openai/gpt-9-test", "anthropic/claude-9-test"],
+            provider_slug="openrouter", provider_name="OpenRouter",
+        )
+        stories = self._stories([card])
+        self.assertEqual(len(stories), 1)
+        self.assertEqual(stories[0].get("maker_name"), "OpenAI")
+
+    def test_code_reference_scanner_requires_two_polls(self) -> None:
+        import json as _json
+
+        text = 'MODELS = ["Kimi-K3.1-Pro", "gpt-9-test", "claude-sonnet-4-5"]\n'
+        scanner = scanners_module.CodeReferenceScanner()
+        with tempfile.TemporaryDirectory() as tmp:
+            bl = pathlib.Path(tmp) / "baselines.json"
+            with patch.object(scanners_module, "BASELINES_FILE", bl), \
+                 patch.object(scanners_module, "_http_get_text", return_value=text):
+                self.assertEqual(scanner.scan(), [])  # first sighting: pending only
+                data = _json.loads(bl.read_text(encoding="utf-8"))
+                data["code_ref_last_checked"] = "2026-01-01T00:00:00+00:00"
+                bl.write_text(_json.dumps(data), encoding="utf-8")
+                cards2 = scanner.scan()
+                mids = {m["id"] for c in cards2 for m in c.get("models", [])}
+                self.assertIn("kimi-k3.1-pro", mids)
+                self.assertIn("gpt-9-test", mids)
+                data = _json.loads(bl.read_text(encoding="utf-8"))
+                data["code_ref_last_checked"] = "2026-01-01T00:00:00+00:00"
+                bl.write_text(_json.dumps(data), encoding="utf-8")
+                self.assertEqual(scanner.scan(), [])  # already alerted: silent
 
     def test_correction_workflow_and_cache_version(self) -> None:
         root = pathlib.Path(__file__).resolve().parent.parent
