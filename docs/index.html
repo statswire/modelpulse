@@ -874,7 +874,7 @@
       return best;
     }
     function displaySource(s) {
-      if (s.active_source) return s.active_source;
+      if (s.active_source && !REGISTRY_SCANNERS.has(String(s.active_source.scanner || "").toLowerCase())) return s.active_source;
       const srcs = s.sources || [];
       const latest = latestNonRegSource(s);
       if (latest) {
@@ -1191,7 +1191,7 @@
         const rawId = String(m.id || "");
         const displayId = (rawId.startsWith("org:") || rawId.includes(" · "))
           ? String(m.name || rawId)
-          : rawId.replace(/^(?:chatgpt|openai|anthropic|google|vertex_ai|bedrock|azure|dashscope)\//i, "");
+          : rawId.replace(/^~/, "").replace(/^(?:chatgpt|openai|anthropic|google|vertex_ai|bedrock|azure|dashscope)\//i, "");
         if (!displayId.trim()) return "";
         const lowTail = displayId.toLowerCase().split("/").pop();
         if ((lowTail.match(/(?:claude|gpt|gemini|grok|llama|qwen|mistral|deepseek|glm|kimi)-/g) || []).length >= 2) return "";
@@ -1306,8 +1306,8 @@
         noteParts.push(s.title);
       }
       if (isLb) noteParts.push(`Data: ${s.leaderboard_source || "artificialanalysis.ai"}`);
-      const relDates = [...new Set(models.map(m => m && m.released_on).filter(Boolean))];
-      if (relDates.length && !isCkpt) noteParts.push(relDates.length === 1 ? `Released ${relDates[0]}` : `Released ${relDates[0]} – ${relDates[relDates.length - 1]}`);
+      const relDates = (isLb || isInsights || isBilling || isCkpt) ? [] : [...new Set(models.map(m => m && m.released_on).filter(d => d && d !== "1970-01-01" && !/-01-01$/.test(d)))];
+      if (relDates.length) noteParts.push(relDates.length === 1 ? `Released ${relDates[0]}` : `Released ${relDates[0]} – ${relDates[relDates.length - 1]}`);
       if (s.pricing) noteParts.push(`Pricing: ${s.pricing}`);
       if (minted && !isCkpt) noteParts.push(`DB minted ${minted}`);
       const bulletText = models.map(m => String((m && m.id) || "").toLowerCase()).join(" ");

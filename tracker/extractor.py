@@ -578,7 +578,15 @@ def readable_arch_id(mid: str) -> str:
     toks = re.sub(r"(?<=[a-z0-9])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])", " ", s).split()
     drop = {"for", "conditional", "generation", "causal", "lm", "backbone", "model", "architecture", "arch", "network", "module"}
     caps = {"asr": "ASR", "tts": "TTS", "mlp": "MLP", "cnn": "CNN", "rnn": "RNN", "vl": "VL", "llm": "LLM"}
-    kept = [caps.get(t.lower(), t) for t in toks if t.lower() not in drop]
+    kept_raw = [t for t in toks if t.lower() not in drop]
+    # Re-join split acronyms: CPM5 + Mo + E -> CPM5 MoE (not "Mo E").
+    merged: List[str] = []
+    for t in kept_raw:
+        if len(t) == 1 and t.isalpha() and merged:
+            merged[-1] += t
+        else:
+            merged.append(t)
+    kept = [caps.get(t.lower(), t) for t in merged]
     return " ".join(kept) if kept else s
 
 
@@ -685,6 +693,7 @@ def humanize_model_id(model_id: str) -> str:
         "swe": "SWE",
         "magi": "MAGI",
         "sft": "SFT",
+        "mlx": "MLX",
         "seedance": "Seedance",
         "seedream": "Seedream",
         "pixverse": "PixVerse",

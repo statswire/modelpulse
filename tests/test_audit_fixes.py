@@ -625,6 +625,8 @@ class TestSiteAuditFixes(unittest.TestCase):
         self.assertEqual(len(stories[0]["models"]), 1)
         scanners = {s["scanner"] for s in stories[0]["sources"]}
         self.assertEqual(scanners, {"huggingface", "openrouter"})
+        self.assertEqual(resolve_card_headline(stories[0]), "Listed on OpenRouter")
+        self.assertEqual(stories[0]["active_source"]["scanner"], "openrouter")
 
     def test_same_minute_family_batch_merges(self) -> None:
         a = self._card("hf-a", "huggingface", ["specter3-base"], detected="2026-12-08T19:37:00Z")
@@ -682,6 +684,8 @@ class TestSiteAuditFixes(unittest.TestCase):
         self.assertIn('<span class="mention-pill"', html)
         self.assertNotIn('<button class="mention-pill"', html)
         self.assertIn("s.correction", html)
+        self.assertIn('d !== "1970-01-01"', html)
+        self.assertIn('rawId.replace(/^~/, "")', html)
 
     def test_battlemode_story_carries_correction(self) -> None:
         card = self._card(
@@ -693,6 +697,67 @@ class TestSiteAuditFixes(unittest.TestCase):
         self.assertEqual(len(stories), 1)
         self.assertEqual(stories[0]["id"], "story-battlemode")
         self.assertIn("not new", stories[0].get("correction", ""))
+
+    def test_spec_diff_gate_thresholds(self) -> None:
+        cls = scanners_module.KimiCodeAndRouterScanner
+        self.assertFalse(cls._context_changed_substantive(65536, 65537))
+        self.assertTrue(cls._context_changed_substantive(100000, 120000))
+        self.assertFalse(cls._pricing_changed_substantive("$0.15 / $0.47 per 1M", "$0.1501 / $0.47 per 1M"))
+        self.assertTrue(cls._pricing_changed_substantive("$0.15 / $0.47 per 1M", "$0.20 / $0.47 per 1M"))
+        self.assertEqual(readable_arch_id("MiniCPM5MoEForCausalLM"), "Mini CPM5 MoE")
+
+    def test_spec_diff_not_merged_with_listing(self) -> None:
+        listing = self._card("or-1", "openrouter", ["cloudflare/clef-2"], detected="2026-12-10T20:00:00Z")
+        specdiff = self._card(
+            "or-diff-1", "openrouter-diff", [{"id": "cloudflare/clef-2", "name": "Clef 2"}],
+            detected="2026-12-10T21:00:00Z", is_metadata_diff=True, title="Clef 2 Spec Diff",
+            metadata_changes=[{"field": "context_length", "before": "65,536", "after": "65,537"}],
+        )
+        stories = self._stories([listing, specdiff])
+        self.assertEqual(len(stories), 2)
+        heads = {resolve_card_headline(s) for s in stories}
+        self.assertTrue(any("Spec Diff" in h for h in heads), heads)
+        self.assertTrue(any(h.startswith("Listed on OpenRouter") for h in heads), heads)
+
+    def test_merged_gateway_headline_matches_active_source(self) -> None:
+        orc = self._card("or-9", "openrouter", ["amazon/ergo-1.0"], detected="2026-12-07T10:00:00Z")
+        zen = self._card(
+            "zen-9", "gateway-radar", ["amazon/ergo-1.0"], detected="2026-12-07T11:00:00Z",
+            gateway_name="OpenCode Zen",
+        )
+        stories = self._stories([orc, zen])
+        self.assertEqual(len(stories), 1)
+        self.assertEqual(resolve_card_headline(stories[0]), "Listed on OpenCode Zen")
+        self.assertEqual(stories[0]["active_source"]["scanner"], "gateway-radar")
+
+    def test_trailing_dot_and_pr_class_bullets_removed(self) -> None:
+        npm = self._card("npm-9", "npm", ["gpt-9-test."])
+        pr = self._card(
+            "pr-9", "engine-pr-leak", ["Qwen4ExpQSABackend.", "gpt-9-test-card"],
+            header="VLLM PR · X",
+        )
+        stories = self._stories([npm, pr])
+        all_ids = [m["id"] for s in stories for m in s["models"]]
+        self.assertIn("gpt-9-test", all_ids)
+        self.assertNotIn("Qwen4ExpQSABackend.", all_ids)
+        self.assertNotIn("Qwen4ExpQSABackend", all_ids)
+
+    def test_vllm_title_readable_and_arch_codename_dropped(self) -> None:
+        card = self._card(
+            "vllm-9", "vllm-registry", ["OmniEVIEBackbone"],
+            title="OmniEVIEBackbone", codenames=["omnieviebackbone"],
+        )
+        stories = self._stories([card])
+        self.assertEqual(len(stories), 1)
+        self.assertEqual(stories[0]["title"], "Omni EVIE")
+        self.assertEqual(stories[0].get("codenames"), [])
+
+    def test_quant_variants_same_minute_merge(self) -> None:
+        a = self._card("hf-q1", "huggingface", ["MiniCPM5-15B-A2.5B-Q3_gud-LCO-GGUF"], detected="2026-12-03T12:52:00Z")
+        b = self._card("hf-q2", "huggingface", ["MiniCPM5-15B-A2.5B-Q4_K_M-LCO-GGUF"], detected="2026-12-03T12:52:00Z")
+        stories = self._stories([a, b])
+        self.assertEqual(len(stories), 1)
+        self.assertEqual(len(stories[0]["models"]), 2)
 
     def test_correction_workflow_and_cache_version(self) -> None:
         root = pathlib.Path(__file__).resolve().parent.parent

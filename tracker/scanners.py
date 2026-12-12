@@ -2954,6 +2954,25 @@ class KimiCodeAndRouterScanner:
                 out_mods = [p.strip().lower() for p in rhs.split("+") if p.strip()]
         return in_mods, out_mods
 
+    @staticmethod
+    def _context_changed_substantive(old_ctx: int, new_ctx: int) -> bool:
+        # Trivial ±few-token wobble (e.g. 65,536 -> 65,537) is registry noise, not news.
+        return old_ctx > 0 and new_ctx > 0 and abs(new_ctx - old_ctx) / old_ctx >= 0.10
+
+    @staticmethod
+    def _pricing_changed_substantive(old_price: str, new_price: str) -> bool:
+        if not old_price or old_price == new_price:
+            return False
+        def _nums(s: str) -> List[float]:
+            return [float(x) for x in re.findall(r"\d+(?:\.\d+)?", s or "")]
+        old_nums, new_nums = _nums(old_price), _nums(new_price)
+        if not old_nums or len(old_nums) != len(new_nums):
+            return True
+        return any(
+            (o > 0 and abs(n - o) / o >= 0.05) or (o == 0 and n > 0)
+            for o, n in zip(old_nums, new_nums)
+        )
+
     def _scan_openrouter(self, baselines: Dict[str, Any], now_iso: str) -> List[Dict[str, Any]]:
         """Poll OpenRouter /api/v1/models?output_modalities=all (+ /api/frontend/models for early slugs, metadata diffs, and confirmed removals)."""
         cards: List[Dict[str, Any]] = []
@@ -3089,12 +3108,12 @@ class KimiCodeAndRouterScanner:
                     rem_lines: List[str] = []
                     add_lines: List[str] = []
                     old_ctx = int(pm.get("context_length") or 0)
-                    if old_ctx > 0 and ctx_len > 0 and ctx_len != old_ctx:
+                    if self._context_changed_substantive(old_ctx, ctx_len):
                         changes.append({"field": "context_length", "before": f"{old_ctx:,}", "after": f"{ctx_len:,}"})
                         rem_lines.append(f"context_length: {old_ctx:,}")
                         add_lines.append(f"context_length: {ctx_len:,}")
                     old_price = str(pm.get("pricing") or "")
-                    if old_price and price_str and price_str != old_price:
+                    if self._pricing_changed_substantive(old_price, price_str):
                         changes.append({"field": "pricing", "before": old_price, "after": price_str})
                         rem_lines.append(f"pricing: {old_price}")
                         add_lines.append(f"pricing: {price_str}")
