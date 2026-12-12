@@ -204,7 +204,26 @@ def _model_page_html(story: Dict[str, Any], prev: Optional[Dict[str, Any]], make
     evidence = story.get("evidence_diffs") or []
     evidence_html = ""
     if evidence:
-        joined = "\n".join(str(e) for e in evidence if e)[:4000]
+        lines: List[str] = []
+        for entry in evidence:
+            text = str(entry or "").strip()
+            if not text:
+                continue
+            parsed: Any = None
+            if text.startswith("{"):
+                try:
+                    import ast as _ast
+
+                    parsed = _ast.literal_eval(text)
+                except Exception:
+                    parsed = None
+            if isinstance(parsed, dict):
+                label = str(parsed.get("source") or parsed.get("label") or parsed.get("scanner") or "source")
+                when = _fmt_date(str(parsed.get("detected_at") or ""))
+                lines.append(f"{label} · {when}" if when else label)
+            else:
+                lines.append(text)
+        joined = "\n".join(lines)[:4000]
         if joined:
             evidence_html = f"<h2>Evidence</h2><pre>{_esc(joined)}</pre>"
     correction_html = ""
