@@ -26587,8 +26587,6 @@
       73915
     ],
     "sgl-project/sglang": [
-      57342,
-      57343,
       57344,
       57345,
       57346,
@@ -26786,7 +26784,9 @@
       57554,
       57555,
       57556,
-      57557
+      57557,
+      57558,
+      57559
     ],
     "NVIDIA/TensorRT-LLM": [
       23637,
@@ -27685,7 +27685,8 @@
       16879,
       16880,
       16881,
-      16882
+      16882,
+      16883
     ],
     "mistralai/mistral-vibe": [
       1217,
@@ -44084,7 +44085,7 @@
     },
     "qwen/qwen3.6-35b-a3b": {
       "context_length": 262144,
-      "pricing": "$0.12 / $0.88 per 1M ($0.10 cached)",
+      "pricing": "$0.12 / $0.90 per 1M ($0.11 cached)",
       "in": [
         "text",
         "image",
@@ -47400,7 +47401,7 @@
     "~z-ai/glm-flash-latest:tee",
     "~z-ai/glm-latest"
   ],
-  "openrouter_last_checked_at": "2026-12-12T20:52:10.048120+00:00",
+  "openrouter_last_checked_at": "2026-12-12T20:58:27.758866+00:00",
   "hf_last_checked_at": "2026-12-12T20:52:22.042405+00:00",
   "cloud_catalog_azure_foundry": [
     "32b",
@@ -48188,7 +48189,7 @@
       "MiniMax-M4"
     ]
   },
-  "mdev_provider_discoveries_last_checked": "2026-12-12T20:52:15.122545+00:00",
+  "mdev_provider_discoveries_last_checked": "2026-12-12T21:06:42.447383+00:00",
   "chutes_models": [
     "Amazon-FMR/Ergo-TEE",
     "Qwen/Qwen3.5-27B-TEE",
@@ -48589,10 +48590,10 @@
       ]
     },
     "codex-alpha": {
-      "version": "0.178.0-alpha.3",
-      "detected_at": "2026-12-11T03:19:47Z",
+      "version": "0.178.0-alpha.5",
+      "detected_at": "2026-12-12T20:04:12Z",
       "card": {
-        "id": "cli-insights-codex-alpha-0.178.0-alpha.2-0.178.0-alpha.3",
+        "id": "cli-insights-codex-alpha-0.178.0-alpha.3-0.178.0-alpha.5",
         "category": "cli-insights",
         "scanner": "codex-alpha-insights",
         "header": "CLI INSIGHTS \u00b7 OPENAI CODEX ALPHA",
@@ -48601,27 +48602,35 @@
         "insights_tool": "OpenAI Codex Alpha",
         "insights_tool_slug": "codex-alpha",
         "insights_icon_slug": "openai",
-        "subtitle": "Version 0.178.0-alpha.2 -> 0.178.0-alpha.3",
+        "subtitle": "Version 0.178.0-alpha.3 -> 0.178.0-alpha.5",
         "build_label": "Version",
-        "build_transition": "0.178.0-alpha.2 -> 0.178.0-alpha.3",
-        "old_version": "0.178.0-alpha.2",
-        "new_version": "0.178.0-alpha.3",
+        "build_transition": "0.178.0-alpha.3 -> 0.178.0-alpha.5",
+        "old_version": "0.178.0-alpha.3",
+        "new_version": "0.178.0-alpha.5",
         "cli_insights": [
           {
-            "topic": "Hooks, Plugins & Skills",
-            "text": "Add plugin filtering to `skills.list`."
+            "topic": "MCP Hook Metadata",
+            "text": "Upgrade `rmcp` to 3.12.1 and preserve MCP client compatibility."
+          },
+          {
+            "topic": "Remote Plugin Auth & Sessions",
+            "text": "Install and remove remote plugin bundles with their receipts."
+          },
+          {
+            "topic": "Remote & Voice Control",
+            "text": "Retry macOS voice release builds on transient GitHub download failures."
           }
         ],
         "is_cli_insights": true,
         "models": [
           {
-            "id": "codex-alpha@0.178.0-alpha.3",
-            "name": "OpenAI Codex Alpha 0.178.0-alpha.2 -> 0.178.0-alpha.3"
+            "id": "codex-alpha@0.178.0-alpha.5",
+            "name": "OpenAI Codex Alpha 0.178.0-alpha.3 -> 0.178.0-alpha.5"
           }
         ],
         "evidence": "openai/codex alpha compare (unreleased main commits)",
         "source_text": "official OpenAI Codex alpha commit diff.",
-        "disclaimer_1": "Verified feature diff between official OpenAI Codex Alpha releases (0.178.0-alpha.2 -> 0.178.0-alpha.3).",
+        "disclaimer_1": "Verified feature diff between official OpenAI Codex Alpha releases (0.178.0-alpha.3 -> 0.178.0-alpha.5).",
         "disclaimer_2": "Summarized directly from official release notes and compiled CLI artifacts.",
         "provider_name": "OpenAI",
         "provider_slug": "openai",
@@ -48629,10 +48638,10 @@
         "links": [
           {
             "label": "OpenAI Codex Alpha release notes",
-            "url": "https://github.com/openai/codex/releases/tag/rust-v0.178.0-alpha.3"
+            "url": "https://github.com/openai/codex/releases/tag/rust-v0.178.0-alpha.5"
           }
         ],
-        "detected_at": "2026-12-11T03:19:47Z"
+        "detected_at": "2026-12-12T20:04:12Z"
       },
       "seen_bullets": [
         "add an account plugin catalog for the cloud picker",
@@ -48653,11 +48662,13 @@
         "expose local and cloud tasks in the tui experimental menu",
         "expose localized voice previews in account voice settings",
         "expose mcp tool calls in app-server turn metadata",
+        "extract plugin materialization into a dedicated crate",
         "fall back to native web search when a thread cannot use search mcp",
         "flag stale subagent model listings after catalog changes",
         "hand off realtime voice between codex terminals",
         "honor disabled app defaults for apps configured only by plugins",
         "include a local environment in mcp interaction tests",
+        "install and remove remote plugin bundles with their receipts",
         "make typescript sdk declarations independent of the mcp sdk",
         "move permission requests into the `permissions` tool namespace",
         "paste multiple copied image files into the tui at once",
@@ -48670,6 +48681,8 @@
         "remember mcp tool approvals when auto review falls back to the user",
         "remove json size telemetry from mcp binding capture",
         "remove the concurrency cap on plugin loading",
+        "resolve plugin metrics against canonical executor paths",
+        "retry macos voice release builds on transient github download failures",
         "reuse discovered skill roots when loading plugins",
         "reuse executor config reads for http mcp discovery",
         "revalidate plugin recommendations after initial inventory sync",
@@ -48686,6 +48699,7 @@
         "support launcher-provided mcp named pipes on windows",
         "support launcher-provided mcp named pipes on windows.",
         "tag plugin archive verification telemetry with catalog scope",
+        "upgrade `rmcp` to 3.12.1 and preserve mcp client compatibility",
         "upgrade the voice host to webrtc 0.21.2"
       ]
     }
@@ -49455,7 +49469,7 @@
     "seedream-5-0-pro",
     "seedream-5-5"
   ],
-  "zai_gateway_last_checked_at": "2026-12-12T20:52:10.048120+00:00",
+  "zai_gateway_last_checked_at": "2026-12-12T20:57:56.236351+00:00",
   "google_aistudio_model_routes": [
     "antigravity-preview-05-2026",
     "antigravity-preview-09-2026",
@@ -49518,7 +49532,7 @@
     "models": 2277,
     "rsc_ckpts": 54,
     "empty_samples": [
-      "https://arena.ai/ len=139060 rsc=48278 title='Arena AI: The Official AI Ranking &amp; LLM Leaderboard' flags=next_f,initialModels",
+      "https://arena.ai/ len=140557 rsc=48282 title='Arena AI: The Official AI Ranking &amp; LLM Leaderboard' flags=next_f,initialModels",
       "https://arena.ai/leaderboard/code len=68738 rsc=25215 title='AI Coding Leaderboard: Best AI Models for Coding' flags=next_f"
     ]
   },
@@ -49737,7 +49751,7 @@
       "speed.ultrafast.access"
     ],
     "recent_additions": {},
-    "last_checked": "2026-12-12T20:54:47.367278+00:00"
+    "last_checked": "2026-12-12T21:06:42.447873+00:00"
   },
   "design_arena_private_slots": {
     "prism": {
