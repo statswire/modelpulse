@@ -952,6 +952,12 @@ def _make_story(
             for extra_k in ("host_slot", "uuid", "minted_at", "prev_uuid", "prev_minted_at", "org", "arena_provider"):
                 if m.get(extra_k):
                     entry[extra_k] = str(m[extra_k])
+            for extra_k in ("model_type", "knowledge", "context_limit", "output_limit", "cost_input", "cost_output", "cost_cache_read", "cost_cache_write"):
+                if m.get(extra_k) not in (None, ""):
+                    entry[extra_k] = m[extra_k]  # type: ignore[assignment]
+            for bool_k in ("reasoning", "tool_call", "attachment", "open_weights"):
+                if m.get(bool_k) is True:
+                    entry[bool_k] = True  # type: ignore[assignment]
             by_norm[vk] = entry
             variants.append(by_norm[vk])
         else:
@@ -961,6 +967,9 @@ def _make_story(
                 by_norm[vk]["pricing"] = price
             if m_rel and not by_norm[vk].get("released_on"):
                 by_norm[vk]["released_on"] = m_rel
+            for extra_k in ("model_type", "knowledge", "context_limit", "output_limit", "cost_input", "cost_output", "cost_cache_read", "cost_cache_write", "reasoning", "tool_call", "attachment", "open_weights"):
+                if extra_k not in by_norm[vk] and m.get(extra_k) not in (None, "", False):
+                    by_norm[vk][extra_k] = m[extra_k]
     if not is_litellm_registry_group:
         variants.sort(key=lambda v: (len(v["id"]), v["id"]))
     if is_litellm_registry_group:

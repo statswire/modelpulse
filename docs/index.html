@@ -852,8 +852,11 @@
       return `${d.getUTCDate()} ${MONTHS_LONG[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
     }
     function ago(iso) {
-      const m = Math.max(0, Math.round((Date.now() - new Date(iso)) / 60000));
-      if (m < 60) return m <= 1 ? "just now" : `${m}m ago`;
+      const diffMs = Math.max(0, Date.now() - new Date(iso));
+      const sec = Math.round(diffMs / 1000);
+      if (sec < 90) return sec <= 1 ? "just now" : `${sec}s ago`;
+      const m = Math.round(diffMs / 60000);
+      if (m < 60) return `${m}m ago`;
       if (m < 48 * 60) return `${Math.round(m / 60)}h ago`;
       return `${Math.round(m / 1440)}d ago`;
     }
@@ -1311,6 +1314,8 @@
       if (s.pricing) noteParts.push(`Pricing: ${s.pricing}`);
       if (minted && !isCkpt) noteParts.push(`DB minted ${minted}`);
       const bulletText = models.map(m => String((m && m.id) || "").toLowerCase()).join(" ");
+      const typeSet = new Set(models.map(m => m && m.model_type).filter(Boolean));
+      if (typeSet.size === 1) { const mt = [...typeSet][0]; if (mt !== "chat") noteParts.push(`Type: ${mt}`); }
       const cleanCodenames = (s.codenames || []).filter(c => {
         const t = String(c).toLowerCase();
         if (["unlabelled", "unlabeled", "vllm", "cloud", "internal", "service", "nonprod", "google", "anthropic", "openai", "promptopus", "bundle", "filetrans", "docling", "jetskiservice", "predictionservice"].includes(t)) return false;
@@ -1478,9 +1483,13 @@
     function renderChrome() {
       const leaks = STORIES.filter(s => s.kind === "leak").length;
       const releases = STORIES.filter(s => s.kind === "release").length;
-      const day = STORIES.filter(s => isRecent(s, 24)).length;
+      const dayStories = STORIES.filter(s => isRecent(s, 24));
+      const day = dayStories.length;
+      const dayLeaks = dayStories.filter(s => s.kind === "leak").length;
+      const dayReleases = dayStories.filter(s => s.kind === "release").length;
+      const dayBench = dayStories.filter(s => s.is_benchmark || (Array.isArray(s.leaderboard_top20) && s.leaderboard_top20.length)).length;
       document.getElementById("summary").innerHTML =
-        `<b>${STORIES.length}</b> drops tracked · <b>${day}</b> in last 24h · <b>${leaks}</b> leaks · <b>${releases}</b> new models`;
+        `<b>${STORIES.length}</b> drops tracked · <b>${day}</b> in last 24h (${dayLeaks} leaks · ${dayReleases} releases · ${dayBench} benchmarks) · <b>${leaks}</b> leaks · <b>${releases}</b> new models`;
 
       const counts = {};
       STORIES.forEach(s => { const p = providerBucket(s).label; counts[p] = (counts[p] || 0) + 1; });
@@ -1543,7 +1552,8 @@
     }
     function renderStatus() {
       const feedScan = FEED.scan_completed_at || FEED.generated_at;
-      const last = feedScan;
+      const lastMs = typeof latestScanTime === "function" ? latestScanTime() : 0;
+      const last = lastMs ? new Date(lastMs).toISOString() : feedScan;
       if (!last) return;
       const mins = (Date.now() - new Date(last)) / 60000;
       document.getElementById("status-dot").className = "live-dot" + (mins > 15 ? " stale" : "");
@@ -2689,6 +2699,20 @@
       if ((s.input_modalities || []).length) specs.push(["Input Modalities", s.input_modalities.join(", ")]);
       if ((s.output_modalities || []).length) specs.push(["Output Modalities", s.output_modalities.join(", ")]);
       if (s.released_on) specs.push(["Catalog / identifier date", s.released_on]);
+      const m0 = models.find(m => m && (m.model_type || m.knowledge || m.context_limit || m.cost_input !== undefined)) || {};
+      if (m0.model_type) specs.push(["Model Type", m0.model_type]);
+      if (m0.knowledge) specs.push(["Knowledge Cutoff", m0.knowledge]);
+      const capBits = [];
+      if (m0.reasoning === true) capBits.push("reasoning");
+      if (m0.tool_call === true) capBits.push("tool calling");
+      if (m0.attachment === true) capBits.push("file attachment");
+      if (m0.open_weights === true) capBits.push("open weights");
+      if (capBits.length) specs.push(["Capabilities", capBits.join(" · ")]);
+      if (m0.output_limit) specs.push(["Max Output", Number(m0.output_limit).toLocaleString("en-US") + " tokens"]);
+      const cacheBits = [];
+      if (m0.cost_cache_read !== undefined) cacheBits.push(`cache read $${m0.cost_cache_read}`);
+      if (m0.cost_cache_write !== undefined) cacheBits.push(`cache write $${m0.cost_cache_write}`);
+      if (cacheBits.length) specs.push(["Cache Pricing (/1M)", cacheBits.join(" · ")]);
       if (s.lead) specs.push(["Detection Lead", s.lead]);
       if ((s.codenames || []).length) specs.push(["Codenames", s.codenames.join(", ")]);
       const specHtml = specs.length

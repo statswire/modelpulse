@@ -13,7 +13,7 @@ from tracker import novelty, scanners as scanners_module
 from tracker.card_renderer import _display_model_id, render_alert_card_png, resolve_card_headline
 from tracker.engine import _is_duplicate_insights_story
 from tracker.extractor import docker_tag_core, extract_models_from_text, humanize_model_id, infer_family_title, readable_arch_id
-from tracker.intelligence import dedupe_intelligence_cards
+from tracker.intelligence import dedupe_intelligence_cards, registry_model_meta_fields
 from tracker.pricing import PricingCatalog
 from tracker.stories import build_stories
 import server as server_module
@@ -686,6 +686,10 @@ class TestSiteAuditFixes(unittest.TestCase):
         self.assertIn("s.correction", html)
         self.assertIn('d !== "1970-01-01"', html)
         self.assertIn('rawId.replace(/^~/, "")', html)
+        self.assertIn("Knowledge Cutoff", html)
+        self.assertIn("Cache Pricing (/1M)", html)
+        self.assertIn("in last 24h (${dayLeaks} leaks", html)
+        self.assertIn("`${sec}s ago`", html)
 
     def test_battlemode_story_carries_correction(self) -> None:
         card = self._card(
@@ -758,6 +762,34 @@ class TestSiteAuditFixes(unittest.TestCase):
         stories = self._stories([a, b])
         self.assertEqual(len(stories), 1)
         self.assertEqual(len(stories[0]["models"]), 2)
+
+    def test_models_dev_meta_fields_propagate(self) -> None:
+        fields = registry_model_meta_fields({
+            "type": "embedding", "knowledge": "2024-01", "reasoning": True,
+            "tool_call": False, "attachment": True, "open_weights": False,
+            "limit": {"context": 8191, "output": 3072},
+            "cost": {"input": 0.13, "output": 0, "cache_read": 0.065},
+        })
+        self.assertEqual(fields["model_type"], "embedding")
+        self.assertEqual(fields["knowledge"], "2024-01")
+        self.assertTrue(fields["reasoning"])
+        self.assertNotIn("tool_call", fields)
+        self.assertNotIn("open_weights", fields)
+        self.assertEqual(fields["context_limit"], 8191)
+        self.assertEqual(fields["cost_cache_read"], 0.065)
+
+        card = self._card("mdev-1", "models-dev-api", [{
+            "id": "openai/text-embedding-3-large", "name": "openai/text-embedding-3-large",
+            "model_type": "embedding", "knowledge": "2024-01", "reasoning": True,
+            "context_limit": 8191, "cost_cache_read": 0.065, "released_on": "2024-01-25",
+        }])
+        stories = self._stories([card])
+        self.assertEqual(len(stories), 1)
+        m0 = stories[0]["models"][0]
+        self.assertEqual(m0.get("model_type"), "embedding")
+        self.assertEqual(m0.get("knowledge"), "2024-01")
+        self.assertEqual(m0.get("context_limit"), 8191)
+        self.assertEqual(m0.get("cost_cache_read"), 0.065)
 
     def test_correction_workflow_and_cache_version(self) -> None:
         root = pathlib.Path(__file__).resolve().parent.parent

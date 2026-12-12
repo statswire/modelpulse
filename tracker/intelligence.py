@@ -757,6 +757,7 @@ class ModelRegistryScanner:
                             if re.match(r"^\d{4}-\d{2}-\d{2}$", str(registry[mid].get("metadata", {}).get("release_date") or "")[:10])
                             else {}
                         ),
+                        **registry_model_meta_fields(registry[mid].get("metadata") or {}),
                     }
                     for mid in identifiers
                 ],
@@ -1065,6 +1066,35 @@ class LiteLlmRegistryScanner(ModelRegistryScanner):
         if not records:
             raise ValueError("No LiteLLM identifiers extracted")
         return records, hashlib.sha256(payload).hexdigest(), "Commit-pinned upstream registry; local SHA-256 retained"
+
+
+def registry_model_meta_fields(metadata: Dict[str, Any]) -> Dict[str, Any]:
+    """Propagate the rich models.dev/LiteLLM spec fields worth displaying.
+
+    Records already carry full metadata; card models historically kept only
+    id/name/released_on. Carry type/knowledge/capability/limit/cache-cost
+    fields through so cards and dossiers can show them (booleans only when
+    true, to keep feed payloads lean).
+    """
+    md = metadata if isinstance(metadata, dict) else {}
+    out: Dict[str, Any] = {}
+    if md.get("type"):
+        out["model_type"] = str(md["type"])
+    if md.get("knowledge"):
+        out["knowledge"] = str(md["knowledge"])
+    for key in ("reasoning", "tool_call", "attachment", "open_weights"):
+        if md.get(key) is True:
+            out[key] = True
+    lim = md.get("limit") if isinstance(md.get("limit"), dict) else {}
+    if isinstance(lim.get("context"), (int, float)) and lim["context"]:
+        out["context_limit"] = int(lim["context"])
+    if isinstance(lim.get("output"), (int, float)) and lim["output"]:
+        out["output_limit"] = int(lim["output"])
+    cost = md.get("cost") if isinstance(md.get("cost"), dict) else {}
+    for src, dst in (("input", "cost_input"), ("output", "cost_output"), ("cache_read", "cost_cache_read"), ("cache_write", "cost_cache_write")):
+        if isinstance(cost.get(src), (int, float)):
+            out[dst] = cost[src]
+    return out
 
 
 def catalog_record(identifier: str, metadata: Dict[str, Any], path: str, file_sha256: str, canonical: str = "") -> Dict[str, Any]:
