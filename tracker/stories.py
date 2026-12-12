@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from collections import Counter
 from datetime import datetime, timedelta, timezone
+from functools import lru_cache
 import re
 from typing import Any, Dict, Iterable, List, Optional, Set, Tuple
 
@@ -136,6 +137,7 @@ _ROUTER_PREFIXES: Set[str] = {
 }
 
 
+@lru_cache(maxsize=32768)
 def story_key(raw: str) -> str:
     """'openai/gpt-6.1-terra-pro:batch' -> 'gpt-6-1-terra'; 'tencent/Hy-SimulMT-30B-A3B-FP8' -> 'hy-simulmt'."""
     norm_full = normalize(raw)
@@ -237,6 +239,7 @@ def _model_label(m: Dict[str, Any]) -> str:
     return str(m.get("name", "")) if (not mid or mid.startswith("org:") or " · " in mid) else mid
 
 
+@lru_cache(maxsize=16384)
 def _clean_name(name: str) -> str:
     name = re.sub(r"^[^:]{1,40}:\s+", "", name.strip())  # "OpenAI: GPT-6.1 Terra"
     name = re.sub(r"\s*\([^)]*\)", "", name).strip()
@@ -251,6 +254,7 @@ def _parse(iso: str) -> datetime:
         return datetime.now(timezone.utc)
 
 
+@lru_cache(maxsize=16384)
 def _humanize(key: str) -> str:
     toks: List[str] = []
     for t in key.split("-"):
@@ -348,6 +352,7 @@ _CANON_PROVIDER_TOKENS: Set[str] = {
 }
 
 
+@lru_cache(maxsize=32768)
 def _canonical_model_key(mid: str) -> str:
     """Cross-spelling identity: 'cohere/transcribe-2' == 'cohere-transcribe-2.0'."""
     camel = re.sub(r"(?<=[a-z0-9])(?=[A-Z])", "-", str(mid or ""))
@@ -765,11 +770,14 @@ def build_stories(
     def resolve(k: str) -> Optional[str]:
         if k in primaries:
             return k
-        best = None
-        for p in primaries:
-            if k.startswith(p + "-") and "-" in p and (best is None or len(p) > len(best)):
-                best = p
-        return best
+        # Longest primaries prefix at a token boundary (was a linear scan over
+        # all primaries per key): try progressively shorter '-'-prefixes.
+        toks = k.split("-")
+        for n in range(len(toks) - 1, 1, -1):
+            cand = "-".join(toks[:n])
+            if cand in primaries:
+                return cand
+        return None
 
     groups: Dict[str, Dict[str, Any]] = {}
     for card, kms in non_litellm_keyed:

@@ -2,12 +2,13 @@
 
 from __future__ import annotations
 
+from functools import lru_cache
 import hashlib
 import pathlib
 import re
 import struct
 import urllib.request
-from typing import Dict, List, Optional, Set
+from typing import Dict, List, Optional, Set, Tuple
 
 CACHE_DIR = pathlib.Path(__file__).resolve().parent.parent / ".cache"
 
@@ -104,6 +105,7 @@ DOCKER_INFRA_TOKEN_RE = re.compile(
 )
 
 
+@lru_cache(maxsize=16384)
 def docker_tag_core(tag: str) -> str:
     """Canonical model core of a Docker Hub serving tag.
 
@@ -634,14 +636,28 @@ def humanize_model_id(model_id: str) -> str:
         and parts[-1].isdigit()
     ):
         parts = parts[:-3]
+    def _hash_like(seg: str) -> bool:
+        return (
+            bool(re.fullmatch(r"[0-9a-z]+", seg))
+            and len(seg) >= 6
+            and sum(c.isdigit() for c in seg) >= 2
+            and sum(c.isalpha() for c in seg) >= 2
+            and not re.fullmatch(r"\d+[bmk]", seg)
+        )
+
     while len(parts) > 2:
         last = parts[-1]
+        if _hash_like(last):
+            parts = parts[:-1]
+            continue
+        # Short digit+letter tail (e.g. '2n') sitting on a hash segment is
+        # build noise too ('…-lgb6a0-2n-12-04-2026' after date stripping).
         if (
-            re.fullmatch(r"[0-9a-z]+", last)
-            and len(last) >= 6
-            and sum(c.isdigit() for c in last) >= 2
-            and sum(c.isalpha() for c in last) >= 2
-            and not re.fullmatch(r"\d+[bmk]", last)
+            len(last) <= 2
+            and any(c.isdigit() for c in last)
+            and any(c.isalpha() for c in last)
+            and not re.fullmatch(r"\d+[bmk]", last, re.I)
+            and _hash_like(parts[-2])
         ):
             parts = parts[:-1]
             continue
@@ -749,7 +765,7 @@ def infer_family_title(model_ids: List[str]) -> str:
     return humanize_model_id("-".join(parts))
 
 
-def infer_provider(model_id: str) -> Dict[str, str]:
+def _infer_provider_uncached(model_id: str) -> Dict[str, str]:
     """Return provider metadata (name, slug, accent color) for a model ID."""
     mid = model_id.lower()
     if mid.startswith((
@@ -815,3 +831,14 @@ def infer_provider(model_id: str) -> Dict[str, str]:
     if re.search(r"(?:^|[-_./:])(?:gemini|gemma)-?\d", mid):
         return {"name": "GOOGLE", "slug": "google", "color": "#38bdf8"}
     return {"name": "OPENROUTER", "slug": "openrouter", "color": "#10b981"}
+
+
+@lru_cache(maxsize=16384)
+def _infer_provider_cached(model_id: str) -> Tuple[str, str, str]:
+    d = _infer_provider_uncached(model_id)
+    return d["name"], d["slug"], d["color"]
+
+
+def infer_provider(model_id: str) -> Dict[str, str]:
+    name, slug, color = _infer_provider_cached(model_id)
+    return {"name": name, "slug": slug, "color": color}

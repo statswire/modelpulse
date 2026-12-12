@@ -733,17 +733,6 @@ class AntigravityDesktopScanner:
     def get_upcoming_features_for_build(self, build: Dict[str, str]) -> Dict[str, List[str]]:
         return extract_antigravity_upcoming_features(self.get_full_rodata_for_build(build))
 
-    def get_build_models_map(self, max_stable: int = 8) -> Dict[str, List[str]]:
-        """Return a map of {build_version: [sorted_model_ids]} for client-side build comparison."""
-        builds = self.list_available_builds(max_stable=max_stable)
-        out: Dict[str, List[str]] = {}
-        for b in builds:
-            try:
-                out[b["version"]] = sorted(self.get_models_for_build(b))
-            except Exception:
-                pass
-        return out
-
     def diff_two_builds(
         self,
         old_build: Dict[str, str],

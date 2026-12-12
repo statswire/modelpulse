@@ -12,6 +12,7 @@ released more than RELEASE_GRACE before the card was detected, matched by:
 from __future__ import annotations
 
 from datetime import datetime, timedelta, timezone
+from functools import lru_cache
 import json
 import pathlib
 import re
@@ -74,6 +75,9 @@ _EMBEDDED_YEAR_MONTH_RE = re.compile(
 )
 _PREFIX_PATH = re.compile(r"^(?:[a-z0-9_-]+/)+")
 _DOTTED_VENDOR = re.compile(r"^(?:(?:us-gov|us|eu|global|apac|jp|au|[a-z]+)\.)+(?=[a-z])")
+_PAREN_RE = re.compile(r"\([^)]*\)|\[[^\]]*\]")
+_LETTER_DIGIT_BOUNDARY = re.compile(r"(?<=[a-z])(?=\d)")
+_NONALNUM_RE = re.compile(r"[^a-z0-9]+")
 
 
 def extract_embedded_date(raw: str) -> Optional[str]:
@@ -88,10 +92,11 @@ def extract_embedded_date(raw: str) -> Optional[str]:
     return None
 
 
+@lru_cache(maxsize=32768)
 def normalize(raw: str) -> str:
     """'us.anthropic.claude-sonnet-4-5-20250929-v1:0' -> 'claude-sonnet-4-5-v-1'; 'GPT-5.4 mini (High)' -> 'gpt-5-4-mini'."""
     s = (raw or "").strip().lower()
-    s = re.sub(r"\([^)]*\)|\[[^\]]*\]", " ", s)
+    s = _PAREN_RE.sub(" ", s)
     s = _PREFIX_PATH.sub("", s)
     s = re.split(r"[:@]", s, maxsplit=1)[0]
     s = _DOTTED_VENDOR.sub("", s)
@@ -100,8 +105,8 @@ def normalize(raw: str) -> str:
     s = _EMBEDDED_ISO_DATE_RE.sub("", s)
     s = _EMBEDDED_COMPACT_DATE_RE.sub("", s)
     s = _EMBEDDED_YEAR_MONTH_RE.sub("", s)
-    s = re.sub(r"(?<=[a-z])(?=\d)", "-", s)
-    s = re.sub(r"[^a-z0-9]+", "-", s).strip("-")
+    s = _LETTER_DIGIT_BOUNDARY.sub("-", s)
+    s = _NONALNUM_RE.sub("-", s).strip("-")
     raw_toks = [t for t in s.split("-") if t]
     toks = [t for t in raw_toks if not _DATE_TOKEN.match(t)]
     if not toks or toks == ["anonymous"]:
@@ -117,6 +122,7 @@ def normalize(raw: str) -> str:
     return "-".join(out)
 
 
+@lru_cache(maxsize=32768)
 def strip_variants(key: str) -> str:
     toks = key.split("-")
     while len(toks) > 1 and (

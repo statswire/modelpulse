@@ -426,20 +426,6 @@ class TrackerEngine:
         DATA_DIR.mkdir(parents=True, exist_ok=True)
         SEEN_FILE.write_text(json.dumps(sorted(seen), indent=2), encoding="utf-8")
 
-    def load_previous_timestamps(self) -> Dict[str, str]:
-        """Load existing card timestamps from feed.json so repeat scans never reset a card's timestamp."""
-        data = self._load_feed_cached()
-        out: Dict[str, str] = {}
-        for c in data.get("cards", []):
-            cid = c.get("id")
-            ts = c.get("detected_at")
-            if cid and ts:
-                out[cid] = ts
-        return out
-
-    def load_previous_cards(self) -> List[Dict[str, Any]]:
-        return list(self._load_feed_cached().get("cards", []))
-
     def run_all_scans(self, notify_discord: bool = True, fast_only: bool = False) -> Dict[str, Any]:
         previous_feed_data = self._load_feed_cached()
         raw_prev_cards = previous_feed_data.get("cards", [])
