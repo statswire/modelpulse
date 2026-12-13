@@ -75,6 +75,54 @@ def _site_url(site_url: str = "") -> str:
     return f"https://{owner}.github.io/{repo_name}"
 
 
+_NON_MODEL_GENERIC_SLUGS: Set[str] = {
+    "auto", "dashboard", "delaware", "edit", "exact", "exr",
+    "fallback-generalizations", "false-negative-filter", "iowa",
+    "kentucky", "maryland", "model", "speed", "split", "sun",
+    "toolcall", "voice",
+}
+
+
+def _is_model_directory_story(story: Any) -> bool:
+    if not isinstance(story, dict) or not _models_of(story):
+        return False
+    sid = str(story.get("id") or "").lower()
+    grp = str(story.get("group") or "").lower()
+    scn = str(story.get("scanner") or "").lower()
+    cat = str(story.get("category") or "").lower()
+    if (
+        story.get("is_cli_insights")
+        or story.get("is_eval_leaderboard")
+        or story.get("is_billing")
+        or story.get("is_feature_rpc")
+        or scn in {"eval-leaderboards", "openrouter-diff"}
+        or scn.endswith("-insights")
+        or cat in {"cli-insights", "eval-leaderboard", "billing-sku", "feature-rpc-diff"}
+        or sid.startswith(("story-cli-insights-", "story-eval-lb-", "story-billing-", "story-diff-"))
+        or grp.startswith(("cli-insights-", "eval-lb-", "billing-", "diff-"))
+    ):
+        return False
+    base = slugify_group(str(story.get("group") or story.get("id") or "model"))
+    if re.fullmatch(r"\d+(?:-\d+)?", base) or base in _NON_MODEL_GENERIC_SLUGS:
+        return False
+    return True
+
+
+def _build_story_slugs(usable: List[Dict[str, Any]]) -> Dict[str, str]:
+    taken: Dict[str, str] = {}
+    slugs: Dict[str, str] = {}
+    for story in usable:
+        sid = str(story.get("id") or "")
+        base = slugify_group(str(story.get("group") or sid or "model"))
+        slug, n = base, 2
+        while slug in taken and taken[slug] != sid:
+            slug = f"{base}-{n}"
+            n += 1
+        taken[slug] = sid
+        slugs[sid] = slug
+    return slugs
+
+
 def _models_of(story: Dict[str, Any]) -> List[Dict[str, Any]]:
     ms = story.get("observed_models") or story.get("models") or []
     return [m for m in ms if isinstance(m, dict)]
@@ -182,7 +230,14 @@ def _previous_version(stories: List[Dict[str, Any]], story: Dict[str, Any]) -> O
     return best
 
 
-def _model_page_html(story: Dict[str, Any], prev: Optional[Dict[str, Any]], maker_stories: List[Dict[str, Any]], slug: str, base_url: str) -> str:
+def _model_page_html(
+    story: Dict[str, Any],
+    prev: Optional[Dict[str, Any]],
+    maker_stories: List[Dict[str, Any]],
+    slug: str,
+    base_url: str,
+    slugs: Optional[Dict[str, str]] = None,
+) -> str:
     title_id = _first_id(story)
     headline = str(story.get("card_headline") or story.get("title") or title_id)
     kind = str(story.get("kind") or "")
@@ -245,8 +300,9 @@ def _model_page_html(story: Dict[str, Any], prev: Optional[Dict[str, Any]], make
             )
     more_html = ""
     if maker_stories:
+        slug_map = slugs or {}
         links = "".join(
-            f'<li><a href="./{_esc(slugify_group(str(s.get("group") or s.get("id") or "")))}.html">{_esc(_first_id(s))}</a> · {_esc(_fmt_date(str(s.get("detected_at") or "")))}</li>'
+            f'<li><a href="./{_esc(slug_map.get(str(s.get("id") or ""), slugify_group(str(s.get("group") or s.get("id") or ""))))}.html">{_esc(_first_id(s))}</a> · {_esc(_fmt_date(str(s.get("detected_at") or "")))}</li>'
             for s in maker_stories[:8]
         )
         more_html = f"<h2>More from {_esc(story.get('provider_name') or 'this lab')}</h2><ul>{links}</ul>"
@@ -270,7 +326,7 @@ def _model_page_html(story: Dict[str, Any], prev: Optional[Dict[str, Any]], make
 <h2>Where listed — sightings timeline</h2>
 <table>{src_rows or '<tr><td>No source records retained.</td></tr>'}</table>
 {more_html}
-<footer>Tracked by <a href="https://x.com/StatsWire" target="_blank" rel="noopener">@StatsWire</a> · <a href="../corrections.html">Correction history</a> · Generated {_esc(_fmt_date(str(story.get('updated_at') or story.get('detected_at') or '')))}</footer>
+<footer>Tracked by <a href="https://x.com/StatsWire" target="_blank" rel="noopener">@StatsWire</a> · Join Discord: <a href="https://discord.gg/UAxbnVZBTV" target="_blank" rel="noopener">discord.gg/UAxbnVZBTV</a> · <a href="../corrections.html">Correction history</a> · Generated {_esc(_fmt_date(str(story.get('updated_at') or story.get('detected_at') or '')))}</footer>
 </div></body></html>
 """
 
@@ -311,17 +367,8 @@ def write_model_pages(stories: List[Dict[str, Any]], docs_dir: Path, site_url: s
     base_url = _site_url(site_url)
     models_dir = docs_dir / "models"
     models_dir.mkdir(parents=True, exist_ok=True)
-    usable = [s for s in stories if isinstance(s, dict) and _models_of(s)]
-    taken: Dict[str, str] = {}
-    slugs: Dict[str, str] = {}
-    for story in usable:
-        base = slugify_group(str(story.get("group") or story.get("id") or "model"))
-        slug, n = base, 2
-        while slug in taken and taken[slug] != story.get("id"):
-            slug = f"{base}-{n}"
-            n += 1
-        taken[slug] = str(story.get("id") or "")
-        slugs[str(story.get("id") or "")] = slug
+    usable = [s for s in stories if _is_model_directory_story(s)]
+    slugs = _build_story_slugs(usable)
     by_provider: Dict[str, List[Dict[str, Any]]] = {}
     for s in usable:
         by_provider.setdefault(str(s.get("provider_slug") or ""), []).append(s)
@@ -331,7 +378,7 @@ def write_model_pages(stories: List[Dict[str, Any]], docs_dir: Path, site_url: s
         prev = _previous_version(usable, story)
         maker_stories = [s for s in by_provider.get(str(story.get("provider_slug") or ""), []) if s.get("id") != story.get("id")]
         maker_stories.sort(key=lambda s: str(s.get("detected_at") or ""), reverse=True)
-        content = _model_page_html(story, prev, maker_stories, slug, base_url)
+        content = _model_page_html(story, prev, maker_stories, slug, base_url, slugs=slugs)
         if _write_if_changed(models_dir / f"{slug}.html", content):
             written += 1
     # Remove pages for stories no longer in the feed.
@@ -372,7 +419,7 @@ def write_model_pages(stories: List[Dict[str, Any]], docs_dir: Path, site_url: s
 <input type="search" id="q" placeholder="Search models, labs, IDs…" aria-label="Search models" />
 <div id="rows">{groups}</div>
 <script>document.getElementById('q').addEventListener('input',e=>{{const q=e.target.value.toLowerCase();document.querySelectorAll('.row').forEach(r=>{{r.style.display=r.dataset.search.includes(q)?'':'none'}});}});</script>
-<footer>Tracked by <a href="https://x.com/StatsWire" target="_blank" rel="noopener">@StatsWire</a></footer>
+<footer>Tracked by <a href="https://x.com/StatsWire" target="_blank" rel="noopener">@StatsWire</a> · Join Discord: <a href="https://discord.gg/UAxbnVZBTV" target="_blank" rel="noopener">discord.gg/UAxbnVZBTV</a></footer>
 </div></body></html>
 """
     _write_if_changed(models_dir / "index.html", index_html)
@@ -453,12 +500,16 @@ def write_outcomes_page(stories: List[Dict[str, Any]], docs_dir: Path, site_url:
     rows.sort(key=lambda r: (-r[0], str(r[1].get("detected_at") or "")))
     leads = sorted(r[0] for r in rows)
     median_lead = leads[len(leads) // 2] if leads else 0.0
+    usable = [s for s in stories if _is_model_directory_story(s)]
+    slugs = _build_story_slugs(usable)
     body_rows = ""
     for lead_hours, story, first_seen, official_at, first_src in rows:
-        slug = slugify_group(str(story.get("group") or story.get("id") or "model"))
+        sid = str(story.get("id") or "")
+        slug = slugs.get(sid)
         title = _esc(_first_id(story))
+        model_cell = f'<a href="./models/{_esc(slug)}.html">{title}</a>' if slug else title
         body_rows += (
-            f'<tr><td><a href="./models/{_esc(slug)}.html">{title}</a></td>'
+            f"<tr><td>{model_cell}</td>"
             f"<td>{_esc(story.get('maker_name') or story.get('provider_name') or '')}</td>"
             f"<td>{_esc(first_seen.strftime('%b %d, %Y').replace(' 0', ' '))}</td>"
             f"<td>{_esc(official_at.strftime('%b %d, %Y').replace(' 0', ' '))}</td>"
@@ -479,7 +530,7 @@ def write_outcomes_page(stories: List[Dict[str, Any]], docs_dir: Path, site_url:
 <table><tr><th>Model</th><th>Maker</th><th>First seen (leak source)</th><th>Officially listed</th><th>Lead</th><th>First source</th></tr>
 {body_rows or '<tr><td colspan="6">No confirmed leak-to-official outcomes yet.</td></tr>'}
 </table>
-<footer>Tracked by <a href="https://x.com/StatsWire" target="_blank" rel="noopener">@StatsWire</a> · <a href="./corrections.html">Correction history</a></footer>
+<footer>Tracked by <a href="https://x.com/StatsWire" target="_blank" rel="noopener">@StatsWire</a> · Join Discord: <a href="https://discord.gg/UAxbnVZBTV" target="_blank" rel="noopener">discord.gg/UAxbnVZBTV</a> · <a href="./corrections.html">Correction history</a></footer>
 </div></body></html>
 """
     _write_if_changed(docs_dir / "outcomes.html", page)

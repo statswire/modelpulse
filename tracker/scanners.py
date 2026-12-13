@@ -468,14 +468,32 @@ _AG_ROUTINE_RPC_IGNORE = {
 }
 
 
+def _has_bounded_proto_symbol(rodata: bytes, sym: bytes) -> bool:
+    """Return True when `sym` occurs in `rodata` at a genuine symbol boundary (including Go-glued Request/Response)."""
+    idx = 0
+    while True:
+        pos = rodata.find(sym, idx)
+        if pos == -1:
+            return False
+        if pos == 0:
+            return True
+        prev = rodata[pos - 1]
+        if not (65 <= prev <= 90 or 97 <= prev <= 122):
+            return True
+        prefix = rodata[max(0, pos - 8):pos]
+        if prefix.endswith((b"Request", b"Response", b"Handler")) or rodata[max(0, pos - 3):pos].isupper():
+            return True
+        idx = pos + 1
+
+
 def _has_rpc_proto_anchor(method: str, rodata: bytes) -> bool:
     """Return True when Go .rodata contains protobuf Request/Response/Handler symbols for exact method."""
     if not method or not rodata:
         return False
     m_bytes = method.encode("ascii", "ignore")
     return (
-        (m_bytes + b"Request") in rodata
-        or (m_bytes + b"Response") in rodata
+        _has_bounded_proto_symbol(rodata, m_bytes + b"Request")
+        or _has_bounded_proto_symbol(rodata, m_bytes + b"Response")
         or (b"_" + m_bytes + b"_Handler") in rodata
     )
 
@@ -3521,6 +3539,17 @@ class CodeReferenceScanner:
         baselines["code_ref_last_checked"] = now.isoformat()
         pending: Dict[str, int] = {str(k): int(v) for k, v in (baselines.get("code_ref_pending") or {}).items()}
         alerted: Set[str] = {str(x) for x in (baselines.get("code_ref_alerted") or [])}
+        seeded_sources: Set[str] = {str(x) for x in (baselines.get("code_ref_seeded_sources") or [])}
+        known_catalog_ids: Set[str] = set()
+        for bkey in ("openrouter_models_v2", "litellm_keys", "models_dev_canonical", "npm_observed_models"):
+            raw_b = baselines.get(bkey)
+            items = raw_b.keys() if isinstance(raw_b, dict) else (raw_b if isinstance(raw_b, list) else ())
+            for item in items:
+                s_item = str(item or "").strip().lower()
+                if s_item:
+                    known_catalog_ids.add(s_item)
+                    if "/" in s_item:
+                        known_catalog_ids.add(s_item.split("/", 1)[1])
         now_iso = now.isoformat()
         cards: List[Dict[str, Any]] = []
         seen_now: Set[str] = set()
@@ -3531,6 +3560,8 @@ class CodeReferenceScanner:
                 continue
             if not text:
                 continue
+            first_poll_for_source = url not in seeded_sources
+            seeded_sources.add(url)
             ids = extract_models_from_text(text) | extract_models_from_text(text.lower())
             for mid in sorted(ids):
                 if _is_glued_model_id(mid):
@@ -3538,6 +3569,9 @@ class CodeReferenceScanner:
                 key = f"{label}|{mid}"
                 seen_now.add(key)
                 if key in alerted:
+                    continue
+                if first_poll_for_source and mid.lower() in known_catalog_ids:
+                    alerted.add(key)
                     continue
                 pending[key] = pending.get(key, 0) + 1
                 if pending[key] < 2:
@@ -3567,6 +3601,7 @@ class CodeReferenceScanner:
                 })
         baselines["code_ref_pending"] = {k: v for k, v in pending.items() if k in seen_now or k in alerted}
         baselines["code_ref_alerted"] = sorted(alerted)
+        baselines["code_ref_seeded_sources"] = sorted(seeded_sources)
         _save_baselines(baselines)
         return cards
 

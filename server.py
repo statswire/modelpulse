@@ -84,11 +84,11 @@ def _authorized_scan(headers, expected: str) -> bool:
 
 
 def _data_only_conflict(paths) -> bool:
-    """True when every rebase-conflicted path is generated feed/baseline data."""
+    """True when every rebase-conflicted path is generated feed/baseline/page data."""
     if not paths:
         return False
-    prefixes = ("data/", "docs/data/", "docs/feeds/")
-    exact = {"docs/feed.json", "docs/feed.xml"}
+    prefixes = ("data/", "docs/data/", "docs/feeds/", "docs/models/")
+    exact = {"docs/feed.json", "docs/feed.xml", "docs/outcomes.html", "docs/sitemap.xml"}
     return all(p in exact or p.startswith(prefixes) for p in paths)
 
 

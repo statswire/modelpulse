@@ -875,6 +875,74 @@ class TestSiteAuditFixes(unittest.TestCase):
         self.assertIn("ag_cli_{slug}_v2.json", scanners_src)
         self.assertIn("previous 5 builds", scanners_src)
 
+    def test_data_only_conflict_covers_generated_pages(self) -> None:
+        from server import _data_only_conflict
+
+        self.assertTrue(_data_only_conflict([
+            "data/feed.json",
+            "docs/models/gpt-6-3-astra.html",
+            "docs/models/index.html",
+            "docs/outcomes.html",
+            "docs/sitemap.xml",
+            "docs/data/feed-manifest.json",
+        ]))
+        self.assertFalse(_data_only_conflict(["docs/models/index.html", "docs/index.html"]))
+        self.assertFalse(_data_only_conflict(["tracker/engine.py"]))
+
+    def test_rpc_proto_anchor_rejects_substring_suffix(self) -> None:
+        rodata = b"\x00exa.language_server_pb.StartBattleModeRequest\x00*pb.BattleModeOverridesResponse\x00"
+        self.assertTrue(scanners_module._has_rpc_proto_anchor("StartBattleMode", rodata))
+        self.assertTrue(scanners_module._has_rpc_proto_anchor("BattleModeOverrides", rodata))
+        self.assertFalse(scanners_module._has_rpc_proto_anchor("BattleMode", rodata))
+
+    def test_model_pages_filters_non_models_and_dedupes_outcome_slugs(self) -> None:
+        non_models = [
+            {"id": "story-cli-insights-codex-1", "group": "cli-insights-codex-1", "is_cli_insights": True, "models": [{"id": "codex@1"}]},
+            {"id": "story-eval-lb-1", "group": "eval-lb-1", "scanner": "eval-leaderboards", "models": [{"id": "gpt-6.3"}]},
+            {"id": "story-billing-gem", "group": "billing-gem", "is_billing": True, "models": [{"id": "gemini-4-live"}]},
+            {"id": "story-diff-qwen", "group": "diff-qwen", "scanner": "openrouter-diff", "models": [{"id": "qwen3.8-27b"}]},
+            {"id": "story-2", "group": "2", "models": [{"id": "2"}]},
+        ]
+        m1 = {
+            "id": "story-alpha-1", "group": "alpha-x", "kind": "leak", "provider_slug": "openai", "provider_name": "OpenAI",
+            "detected_at": "2026-12-01T00:00:00Z", "models": [{"id": "gpt-alpha-1"}], "sources": [],
+        }
+        m2 = {
+            "id": "story-alpha-2", "group": "alpha-x", "kind": "leak", "provider_slug": "openai", "provider_name": "OpenAI",
+            "detected_at": "2026-12-02T00:00:00Z", "models": [{"id": "gpt-alpha-2"}],
+            "sources": [
+                {"label": "npm", "scanner": "npm", "detected_at": "2026-12-02T00:00:00Z"},
+                {"label": "OpenRouter", "scanner": "openrouter", "detected_at": "2026-12-05T00:00:00Z"},
+            ],
+        }
+        with tempfile.TemporaryDirectory() as tmp:
+            docs = pathlib.Path(tmp)
+            write_model_pages(non_models + [m1, m2], docs, site_url="https://example.org/tracker")
+            names = sorted(p.name for p in (docs / "models").glob("*.html"))
+            self.assertEqual(names, ["alpha-x-2.html", "alpha-x.html", "index.html"])
+            write_outcomes_page(non_models + [m1, m2], docs, site_url="https://example.org/tracker")
+            outcomes_html = (docs / "outcomes.html").read_text(encoding="utf-8")
+            self.assertIn("./models/alpha-x-2.html", outcomes_html)
+            self.assertIn("discord.gg/UAxbnVZBTV", outcomes_html)
+
+    def test_code_reference_scanner_preseeds_known_catalog_ids_on_first_poll(self) -> None:
+        import json as _json
+
+        text = 'MODELS = ["Kimi-K3.1-Pro", "gpt-9-brandnew"]\n'
+        scanner = scanners_module.CodeReferenceScanner()
+        with tempfile.TemporaryDirectory() as tmp:
+            bl = pathlib.Path(tmp) / "baselines.json"
+            bl.write_text(_json.dumps({"openrouter_models_v2": ["moonshotai/kimi-k3.1-pro"]}), encoding="utf-8")
+            with patch.object(scanners_module, "BASELINES_FILE", bl), \
+                 patch.object(scanners_module, "_http_get_text", return_value=text):
+                self.assertEqual(scanner.scan(), [])
+                data = _json.loads(bl.read_text(encoding="utf-8"))
+                data["code_ref_last_checked"] = "2026-01-01T00:00:00+00:00"
+                bl.write_text(_json.dumps(data), encoding="utf-8")
+                cards2 = scanner.scan()
+                mids = {m["id"] for c in cards2 for m in c.get("models", [])}
+                self.assertEqual(mids, {"gpt-9-brandnew"})
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -2436,9 +2436,86 @@
           return;
         }
 
+        function isCleanDisplayModelId(mid) {
+          const s = String(mid || "").trim();
+          if (!s || s.length > 80 || /[A-Z/\\_: `]/.test(s) || /\.(?=[A-Za-z])/.test(s)) return false;
+          const parts = s.split("-");
+          if (parts.some(p => !p)) return false;
+          for (const part of parts) {
+            if (part.length >= 6 && /^[0-9a-f]+$/.test(part) && /\d/.test(part) && /[a-f]/.test(part)) return false;
+          }
+          return true;
+        }
+        function humanizeModelIdJs(mid) {
+          let parts = String(mid || "").trim().toLowerCase().split("-").filter(Boolean);
+          if (!parts.length) return String(mid || "");
+          if (parts.length >= 4 && /^\d+$/.test(parts[parts.length - 3]) && /^\d+$/.test(parts[parts.length - 2]) && /^\d{4}$/.test(parts[parts.length - 1])) {
+            parts = parts.slice(0, -3);
+          }
+          const hashLike = seg => seg.length >= 5 && /^[0-9a-z]+$/.test(seg) && (seg.match(/\d/g) || []).length >= 2 && (seg.match(/[a-z]/g) || []).length >= 2 && !/^\d+[bmk]$/.test(seg);
+          while (parts.length > 2) {
+            const last = parts[parts.length - 1];
+            if (hashLike(last)) { parts.pop(); continue; }
+            if (last.length <= 2 && /\d/.test(last) && /[a-z]/.test(last) && !/^\d+[bmk]$/i.test(last) && hashLike(parts[parts.length - 2])) { parts.pop(); continue; }
+            break;
+          }
+          let extraTier = "";
+          if (parts.length >= 3 && parts[parts.length - 2] === "extra" && parts[parts.length - 1] === "low") {
+            extraTier = "Extra Low"; parts = parts.slice(0, -2);
+          } else if (parts.length >= 3 && ["high", "medium", "low", "max"].includes(parts[parts.length - 1])) {
+            const t = parts.pop(); extraTier = t.charAt(0).toUpperCase() + t.slice(1);
+          }
+          if (parts[0] === "claude" && parts.length >= 4 && /^\d+$/.test(parts[2]) && /^\d+$/.test(parts[3])) {
+            parts = [parts[0], parts[1], `${parts[2]}.${parts[3]}`, ...parts.slice(4)];
+          } else if ((parts[0] === "grok" || parts[0] === "gpt") && parts.length >= 3 && /^\d+$/.test(parts[1]) && /^\d+$/.test(parts[2])) {
+            parts = [parts[0], `${parts[1]}.${parts[2]}`, ...parts.slice(3)];
+          }
+          const special = {
+            gpt: "GPT", oss: "OSS", xhigh: "XHigh", maas: "MaaS", tts: "TTS", stt: "STT", vl: "VL",
+            "1p": "1P", er: "ER", v1: "v1", v2: "v2", v3: "v3", v4: "V4", r1: "R1", r2: "R2", o5: "o5",
+            k3: "K3", "k3.1": "K3.1", glm: "GLM", tf: "TF", bon: "BoN", le: "LE", di: "DI", v7: "v7",
+            acp: "ACP", r: "R", eap: "EAP", mai: "MAI", swe: "SWE", magi: "MAGI", sft: "SFT", mlx: "MLX",
+            seedance: "Seedance", seedream: "Seedream", pixverse: "PixVerse",
+          };
+          const cap = w => w ? w.charAt(0).toUpperCase() + w.slice(1) : "";
+          const words = [];
+          for (const p of parts) {
+            const g = !special[p] && p.match(/^([a-z]{3,})(\d+(?:\.\d+)?)([a-z]{3,})$/);
+            if (g) {
+              words.push(special[g[1]] || cap(g[1]), g[2], ({ xml: "XML", asr: "ASR" })[g[3]] || cap(g[3]));
+            } else if (special[p]) {
+              words.push(special[p]);
+            } else if (/^[0-9]+(?:\.[0-9]+)?[bmk]?$/i.test(p)) {
+              words.push(/[a-z]/i.test(p[p.length - 1]) ? p.toUpperCase() : p);
+            } else {
+              words.push(cap(p));
+            }
+          }
+          const base = words.join(" ");
+          return extraTier ? `${base} (${extraTier})` : base;
+        }
+        function displayModelIdForCanvas(mid, displayName, item, isCheckpoint) {
+          const s = String(mid || "").trim();
+          if (!s || isCheckpoint) return s;
+          if (s.startsWith("org:") || s.includes(" · ")) return String(displayName || s);
+          const scanners = new Set();
+          if (item && item.scanner) scanners.add(String(item.scanner).toLowerCase().trim());
+          for (const src of (item && item.sources) || []) {
+            if (src && src.scanner) scanners.add(String(src.scanner).toLowerCase().trim());
+          }
+          const isFeatureRpc = Boolean(item && item.is_feature_rpc)
+            || String((item && item.category) || "").toLowerCase() === "feature-rpc-diff"
+            || String((item && item.header) || "").toUpperCase().includes("FEATURE RPC");
+          if (isFeatureRpc || scanners.has("docker-hub") || s.startsWith("/google.") || !isCleanDisplayModelId(s)) return s;
+          const nm = String(displayName || "").trim();
+          if (nm && nm.toLowerCase() !== s.toLowerCase() && !/[/\\_: `\u2014\u2013]/.test(nm) && !isCleanDisplayModelId(nm.replace(/ /g, "-"))) {
+            return nm;
+          }
+          return humanizeModelIdJs(s);
+        }
         const allIds = models.map(m => {
           const rawId = String(m.id || "").trim();
-          return (rawId.startsWith("org:") || rawId.includes(" · ")) ? String(m.name || rawId) : rawId;
+          return displayModelIdForCanvas(rawId, m.name, story, isCkpt);
         }).filter(Boolean);
         if (!allIds.length) allIds.push(story.title || "new-model");
 
