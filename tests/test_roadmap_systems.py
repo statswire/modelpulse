@@ -24,6 +24,14 @@ from tracker.api_schema_diff import (
     extract_google_discovery_capabilities,
     extract_openai_openapi_capabilities,
 )
+from tracker.github_watch import (
+    COMMIT_WATCH_TARGETS,
+    DIR_WATCH_TARGETS,
+    PARTNER_CATALOG_FILES,
+    GitHubWatchScanner,
+    filter_dir_entries,
+    filter_high_signal_commits,
+)
 from tracker.card_renderer import render_alert_card_png
 from tracker.chart_renderer import render_bar_chart_png, render_subscription_comparison_png
 from tracker.history import (
@@ -332,6 +340,81 @@ components:
                 ["data/history/pricing_daily.jsonl", "docs/insights-outliers.json"]
             )
         )
+
+    def test_github_watch_scanner_modes_filters_and_silent_seed(self) -> None:
+        # 1. Architecture dir/file filtering rejects internal helper/renderer/parser noise
+        sglang_cfg = next(c for c in DIR_WATCH_TARGETS if c["key"] == "sglang_models")
+        entries = filter_dir_entries(
+            [
+                {"name": "deepseek_v4.py", "type": "file"},
+                {"name": "__init__.py", "type": "file"},
+                {"name": "registry.py", "type": "file"},
+                {"name": "qwen_renderer.py", "type": "file"},
+                {"name": "tool_parser.py", "type": "file"},
+                {"name": "README.md", "type": "file"},
+            ],
+            sglang_cfg,
+        )
+        self.assertEqual(entries, ["deepseek_v4"])
+
+        # 2. High-signal commit filtering (LiveKit & Azure Foundry)
+        lk = filter_high_signal_commits(
+            [
+                {"sha": "1111111111", "commit": {"message": "feat(google): publish Gemini Live avatars with AvatarSession (#7858)", "committer": {"date": "2026-12-11T20:38:00Z"}}, "html_url": "https://example/1"},
+                {"sha": "2222222222", "commit": {"message": "fix: cancel preemptive replies (#9172)", "committer": {"date": "2026-12-12T23:42:00Z"}}, "html_url": "https://example/2"},
+            ],
+            "livekit",
+        )
+        self.assertEqual(len(lk), 1)
+        self.assertEqual(lk[0]["sha"], "1111111111")
+
+        af = filter_high_signal_commits(
+            [
+                {"sha": "aaaaaaaaaa", "commit": {"message": "Foundry December Release snap. (#48783)", "committer": {"date": "2026-12-11T01:15:00Z"}}, "html_url": "https://example/a"},
+                {"sha": "bbbbbbbbbb", "commit": {"message": "Enable linter rule for no-query-in-point-op (#48571)", "committer": {"date": "2026-12-11T03:51:00Z"}}, "html_url": "https://example/b"},
+            ],
+            "foundry",
+        )
+        self.assertEqual(len(af), 1)
+        self.assertEqual(af[0]["sha"], "aaaaaaaaaa")
+
+        # 3. Silent seed -> 304 no-op -> genuine new architecture card + PNG render
+        scanner = GitHubWatchScanner()
+        state: dict = {}
+        listing_v1 = json.dumps([{"name": "gemma4.py", "type": "file"}]).encode()
+        listing_v2 = json.dumps([{"name": "gemma4.py", "type": "file"}, {"name": "gemma5.py", "type": "file"}]).encode()
+        with patch(
+            "tracker.github_watch._http_get",
+            side_effect=[(200, listing_v1, '"e1"'), (304, b"", '"e1"'), (200, listing_v2, '"e2"')],
+        ):
+            c_seed, ch1 = scanner._scan_dir_target(sglang_cfg, state)
+            self.assertIsNone(c_seed)
+            self.assertTrue(ch1)
+            c_304, ch2 = scanner._scan_dir_target(sglang_cfg, state)
+            self.assertIsNone(c_304)
+            self.assertFalse(ch2)
+            c_new, ch3 = scanner._scan_dir_target(sglang_cfg, state)
+            self.assertIsNotNone(c_new)
+            self.assertTrue(ch3)
+            self.assertIn("gemma5", c_new["cli_insights"][0]["text"])
+            self.assertIsNotNone(render_alert_card_png(c_new))
+
+        # 4. Partner catalog suppresses already-known LiteLLM IDs and alerts only on brand-new IDs
+        pcfg = next(c for c in PARTNER_CATALOG_FILES if c["key"] == "vercel_google")
+        pstate: dict = {}
+        txt_v1 = b'export const MODELS = ["gemini-4-neon"];'
+        txt_v2 = b'export const MODELS = ["gemini-4-neon", "gemini-4-hydrogen", "gemini-4-xenon"];'
+        with patch(
+            "tracker.github_watch._http_get",
+            side_effect=[(200, txt_v1, '"p1"'), (200, txt_v2, '"p2"')],
+        ):
+            p_seed, _ = scanner._scan_partner_catalog(pcfg, pstate, {"gemini4hydrogen"})
+            self.assertIsNone(p_seed)
+            p_card, ch = scanner._scan_partner_catalog(pcfg, pstate, {"gemini4hydrogen"})
+            self.assertIsNotNone(p_card)
+            self.assertTrue(ch)
+            mids = [m["id"] for m in p_card["models"]]
+            self.assertEqual(mids, ["gemini-4-xenon"])
 
 
 if __name__ == "__main__":

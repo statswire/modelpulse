@@ -91,6 +91,7 @@ SCANNER_LABELS: Dict[str, str] = {
     "vllm-registry": "vLLM registry",
     "openai-spec": "OpenAI API spec",
     "api-schema-diff": "API Schema Capability Diff",
+    "github-watch": "GitHub Architecture & Spec Watch",
     "chatgpt-workspace": "ChatGPT workspace registry",
     "pricing-radar": "Official pricing page",
     "github-code-leak": "GitHub benchmark & config",

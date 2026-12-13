@@ -1140,6 +1140,12 @@ def _render_cli_insights_card_png(item: Dict[str, Any]) -> Optional[bytes]:
         "google-api-schema": "@Google",
         "openai-api-schema": "@OpenAI",
         "anthropic-api-schema": "@Anthropic",
+        "gh-transformers": "@HuggingFace",
+        "gh-diffusers": "@HuggingFace",
+        "gh-sglang": "@SGLang",
+        "gh-llamacpp": "@LlamaCpp",
+        "gh-livekit": "@LiveKit",
+        "gh-azure-foundry": "@Azure",
     }
     mention_text = mention_map.get(tool_slug) or PROVIDER_DISPLAY.get(icon_slug, ("CLI", "@CLI"))[1]
     mention_bg, mention_fg = _mention_colors(accent_rgb)
