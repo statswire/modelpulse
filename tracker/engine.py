@@ -453,7 +453,7 @@ class TrackerEngine:
             ]
         else:
             scanner_specs = [
-                ("npm", self.npm_scanner.scan, 0, {"npm"}),
+                ("npm", self.npm_scanner.scan, 0, {"npm", "claude-code-binary-insights"}),
                 ("antigravity-acp", self.ag_acp_scanner.scan, 0, {"antigravity-acp"}),
                 ("docs-registries", self.docs_scanner.scan, 0, {"docs-radar", "models-dev", "litellm"}),
                 ("high-alpha", self.high_alpha_scanner.scan, 0, set()),

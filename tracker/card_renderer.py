@@ -1128,6 +1128,7 @@ def _render_cli_insights_card_png(item: Dict[str, Any]) -> Optional[bytes]:
         "antigravity-insiders": "@Antigravity",
         "antigravity-hub": "@Antigravity",
         "claude-code": "@ClaudeCode",
+        "claude-code-binary": "@ClaudeCode",
         "codex": "@Codex",
         "codex-alpha": "@Codex",
         "gemini-cli": "@GeminiCLI",

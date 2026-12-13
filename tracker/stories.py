@@ -75,6 +75,7 @@ SCANNER_LABELS: Dict[str, str] = {
     "antigravity-cli": "Antigravity CLI build",
     "antigravity-cli-insights": "Antigravity CLI Insights",
     "claude-code-insights": "Claude Code Insights",
+    "claude-code-binary-insights": "Claude Code Binary Insights",
     "codex-insights": "OpenAI Codex CLI Insights",
     "codex-alpha-insights": "OpenAI Codex Alpha Insights",
     "gemini-cli-insights": "Gemini CLI Insights",

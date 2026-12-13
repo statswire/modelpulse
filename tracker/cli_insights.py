@@ -77,6 +77,7 @@ _LOW_SIGNAL_PREFIXES = (
 _TOPIC_RULES: List[Tuple[str, Tuple[str, ...]]] = [
     ("Dynamic Reasoning Effort", ("change reasoning effort", "reasoning effort", "--effort", "xhigh", "thinkinglevel", "ultrathink")),
     ("Conversation Maintenance", ("conversations compact", "conversations clean", "conversations list", "compaction", "transcript", "backup")),
+    ("Native Agent Memory", ("nativememory", "native_memory", "agent-memory", "agent_memory", "dreaming", "auto_dream", "tengu_memory_")),
     ("Agent Avatars & Personas", ("avatar", "pixelbot", "pixel_bot", "mascot", "swarm_bee")),
     ("Computer Use & Desktop Control", ("enable-agy-hub-cua", "cua-shell", "cua_shell", "computer_use", "ax_menu", "resolve_apps", "triple_click", "middle_click")),
     ("Cloud Chat & Tasks", ("codex --cloud", "cloud chat", "command center", "cloud tasks", "local and cloud")),
@@ -304,24 +305,45 @@ def _deterministic_insights(
         insights.append({"topic": topic, "text": text})
 
     if not insights and binary_deltas:
-        # Group compiled-in RPCs and feature flags by functional domain so each bullet
-        # highlights a coherent upcoming capability (never dumping a raw ungrouped wall of names).
-        grouped: Dict[str, List[str]] = {}
+        # Group compiled-in API betas, slash commands, RPCs, and feature flags by functional domain
+        # so each bullet highlights a coherent upcoming capability ahead of public release.
+        grouped_kind: Dict[Tuple[str, str], List[str]] = {}
+        for beta in (binary_deltas.get("beta_headers") or []):
+            topic = _classify_topic(beta)
+            if topic in ("Platform Update", "New Capability", "Workflow Upgrade", "Behavior Update"):
+                topic = "Upcoming API Betas"
+            grouped_kind.setdefault(("beta", topic), []).append(beta)
+        for cmd in (binary_deltas.get("slash_commands") or []):
+            topic = _classify_topic(cmd)
+            if topic in ("Platform Update", "New Capability", "Workflow Upgrade", "Behavior Update"):
+                topic = "Upcoming Slash Commands"
+            grouped_kind.setdefault(("slash", topic), []).append(cmd)
         for rpc in (binary_deltas.get("feature_rpcs") or []):
             topic = _classify_topic(rpc)
             if topic in ("Platform Update", "New Capability", "Workflow Upgrade"):
                 topic = "Upcoming Backend RPCs"
-            grouped.setdefault(topic, []).append(rpc)
+            grouped_kind.setdefault(("rpc_flag", topic), []).append(rpc)
         for flag in (binary_deltas.get("feature_flags") or []):
             topic = _classify_topic(flag)
             if topic in ("Platform Update", "New Capability", "Workflow Upgrade"):
                 topic = "Upcoming Feature Flags"
-            grouped.setdefault(topic, []).append(flag)
+            grouped_kind.setdefault(("rpc_flag", topic), []).append(flag)
 
-        for topic, items in list(grouped.items())[:max_items]:
+        used_bin_topics: set[str] = set()
+        for (kind, topic), items in grouped_kind.items():
+            if len(insights) >= max_items:
+                break
+            if topic in used_bin_topics:
+                continue
+            used_bin_topics.add(topic)
             sample = ", ".join(f"`{x}`" for x in items[:4])
             extra = f" (+{len(items) - 4} more)" if len(items) > 4 else ""
-            verb = "Compiled-in RPC / flag additions" if len(items) > 1 else "New compiled-in endpoint/flag"
+            if kind == "beta":
+                verb = "Compiled-in API beta headers" if len(items) > 1 else "New API beta header"
+            elif kind == "slash":
+                verb = "Compiled-in slash commands" if len(items) > 1 else "New built-in slash command"
+            else:
+                verb = "Compiled-in RPC / flag additions" if len(items) > 1 else "New compiled-in endpoint/flag"
             insights.append({
                 "topic": topic,
                 "text": f"{verb} {sample}{extra} **detected in binary diff ahead of public release**.",

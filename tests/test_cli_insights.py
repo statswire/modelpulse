@@ -22,7 +22,14 @@ from tracker.feeds import _story_headline, _story_summary_text
 from tracker.notifiers import build_story_embed
 from tracker.novelty import ReleasedCatalog
 from tracker.pricing import PricingCatalog
-from tracker.scanners import AntigravityAcpScanner, AntigravityDesktopScanner, CliInsightsScanner, extract_antigravity_upcoming_features
+from tracker.scanners import (
+    AntigravityAcpScanner,
+    AntigravityDesktopScanner,
+    CliInsightsScanner,
+    NpmCliAndSdkScanner,
+    extract_antigravity_upcoming_features,
+    extract_claude_code_upcoming_features,
+)
 from tracker.stories import build_stories
 
 
@@ -236,6 +243,124 @@ class CliInsightsTests(unittest.TestCase):
         self.assertIn("alpha.43", c3[0]["id"])
         self.assertTrue(any("voice" in it["text"].lower() for it in c3[0]["cli_insights"]))
         self.assertFalse(any("named pipes" in it["text"].lower() for it in c3[0]["cli_insights"]))
+
+    def test_extract_claude_code_upcoming_features_filters_noise(self) -> None:
+        sample_bin = (
+            b"ELF_HEADER_STUFF"
+            b'const b1="subagent-review-2026-11-17";const b2="web-search-results-only-2026-11-15";'
+            b'const c1={type:"local-jsx",name:"advisor",description:"Ask advisor"};'
+            b'const c2={type:"prompt",name:"autofix-pr"};'
+            b'process.env.CLAUDE_CODE_ENABLE_DESIGN_SYNC;'
+            b'process.env.CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS;'
+            b'process.env.CLAUDE_CODE_ENABLE_INTERNAL_DEBUG;'
+            b'b("tengu_skills_dashboard_enabled",!1);'
+            b'b("tengu_kairos_push_notifications",!0);'
+            b'b("tengu_wobbly_sundae",!1);'
+            b'b("tengu_bridge_selfheal_heartbeats",!1);'
+            b'l("tengu_skills_dashboard_shown",{});'
+            b'b("tengu_mcp_auto_background_killswitch",!1);'
+        )
+        feats = extract_claude_code_upcoming_features(sample_bin)
+        self.assertEqual(
+            feats["beta_headers"],
+            ["subagent-review-2026-11-17", "web-search-results-only-2026-11-15"],
+        )
+        self.assertEqual(feats["slash_commands"], ["/advisor", "/autofix-pr"])
+        self.assertIn("CLAUDE_CODE_ENABLE_DESIGN_SYNC", feats["feature_flags"])
+        self.assertIn("CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS", feats["feature_flags"])
+        self.assertNotIn("CLAUDE_CODE_ENABLE_INTERNAL_DEBUG", feats["feature_flags"])
+        self.assertIn("tengu_skills_dashboard_enabled", feats["feature_flags"])
+        self.assertIn("tengu_kairos_push_notifications", feats["feature_flags"])
+        # Noise must be excluded
+        self.assertNotIn("tengu_wobbly_sundae", feats["feature_flags"])
+        self.assertNotIn("tengu_bridge_selfheal_heartbeats", feats["feature_flags"])
+        self.assertNotIn("tengu_skills_dashboard_shown", feats["feature_flags"])
+        self.assertNotIn("tengu_mcp_auto_background_killswitch", feats["feature_flags"])
+
+    def test_claude_code_binary_insights_seed_diff_and_never_forget(self) -> None:
+        scanner = NpmCliAndSdkScanner()
+        cfg = next(c for c in NpmCliAndSdkScanner.PACKAGES if c.get("mode") == "claude_binary")
+        feat_state: dict = {}
+
+        v1_feats = {
+            "beta_headers": ["subagent-review-2026-11-17"],
+            "slash_commands": ["/advisor"],
+            "feature_flags": ["CLAUDE_CODE_ENABLE_AUTO_MODE"],
+        }
+        v2_feats = {
+            "beta_headers": ["subagent-review-2026-11-17", "computer-use-2026-12-20"],
+            "slash_commands": ["/advisor", "/memory-sync"],
+            "feature_flags": ["CLAUDE_CODE_ENABLE_AUTO_MODE", "CLAUDE_CODE_ENABLE_COMPUTER_USE"],
+        }
+        # v3 removes a token and re-keeps existing ones — zero brand-new tokens
+        v3_feats = {
+            "beta_headers": ["computer-use-2026-12-20"],
+            "slash_commands": ["/advisor", "/memory-sync"],
+            "feature_flags": ["CLAUDE_CODE_ENABLE_AUTO_MODE"],
+        }
+
+        versions_dict = {
+            "2.1.346": {"dist": {"tarball": "https://registry.npmjs.org/cc-2.1.346.tgz"}},
+            "2.1.347": {"dist": {"tarball": "https://registry.npmjs.org/cc-2.1.347.tgz"}},
+            "2.1.348": {"dist": {"tarball": "https://registry.npmjs.org/cc-2.1.348.tgz"}},
+        }
+        times = {
+            "2.1.346": "2026-12-11T18:48:00Z",
+            "2.1.347": "2026-12-14T12:00:00Z",
+            "2.1.348": "2026-12-15T12:00:00Z",
+        }
+
+        with (
+            patch.object(scanner, "_get_claude_binary_features", side_effect=[v1_feats, v2_feats, v3_feats]) as mock_get,
+            patch("tracker.cli_insights._llm_polish_insights", return_value=None),
+        ):
+            # 1. Initial seed: records baseline, emits ZERO alert cards
+            c_seed = scanner._scan_claude_code_binary_insights(cfg, versions_dict, ["2.1.346"], times, feat_state)
+            self.assertEqual(c_seed, [])
+            self.assertEqual(feat_state["latest_version"], "2.1.346")
+            self.assertIn("subagent-review-2026-11-17", feat_state["seen_tokens"])
+
+            # 2. Same version repeat: zero network calls, zero cards
+            c_repeat = scanner._scan_claude_code_binary_insights(cfg, versions_dict, ["2.1.346"], times, feat_state)
+            self.assertEqual(c_repeat, [])
+            self.assertEqual(mock_get.call_count, 1)
+
+            # 3. New release 2.1.347 with genuinely new beta header, slash command, and feature flag
+            c_new = scanner._scan_claude_code_binary_insights(cfg, versions_dict, ["2.1.346", "2.1.347"], times, feat_state)
+            self.assertEqual(len(c_new), 1)
+            card = c_new[0]
+            self.assertEqual(card["insights_tool_slug"], "claude-code-binary")
+            self.assertEqual(card["scanner"], "claude-code-binary-insights")
+            self.assertEqual(card["build_transition"], "2.1.346 -> 2.1.347")
+            combined_txt = " ".join(it["text"] for it in card["cli_insights"])
+            self.assertIn("computer-use-2026-12-20", combined_txt)
+            self.assertIn("/memory-sync", combined_txt)
+            self.assertIn("CLAUDE_CODE_ENABLE_COMPUTER_USE", combined_txt)
+            self.assertNotIn("subagent-review-2026-11-17", combined_txt)
+
+            # Verify Discord Retina PNG card renders cleanly
+            png = render_alert_card_png(card)
+            self.assertIsNotNone(png)
+            img = Image.open(io.BytesIO(png))
+            self.assertEqual(img.width, 1200)
+
+            # 4. Subsequent build 2.1.348 with no brand-new tokens re-emits previous card (no duplicate alert)
+            c_no_new = scanner._scan_claude_code_binary_insights(cfg, versions_dict, ["2.1.347", "2.1.348"], times, feat_state)
+            self.assertEqual(len(c_no_new), 1)
+            self.assertEqual(c_no_new[0]["id"], card["id"])
+
+    def test_native_agent_memory_topic_classification(self) -> None:
+        insights = summarize_cli_insights(
+            tool_name="Antigravity Hub",
+            old_ver="2.39.0",
+            new_ver="2.40.0",
+            raw_bullets=[],
+            binary_deltas={"feature_rpcs": ["DeleteNativeMemory", "GetNativeMemory", "PutNativeMemory"]},
+            max_items=4,
+            use_llm=False,
+        )
+        self.assertEqual(len(insights), 1)
+        self.assertEqual(insights[0]["topic"], "Native Agent Memory")
 
 
 if __name__ == "__main__":

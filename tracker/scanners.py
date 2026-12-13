@@ -2206,6 +2206,86 @@ class CliInsightsScanner:
         return cards
 
 
+_CC_BETA_ANCHOR_RE = re.compile(rb'-202[56789]-\d{2}-\d{2}["\']')
+_CC_BETA_FULL_RE = re.compile(rb'["\']([a-z][a-z0-9-]{3,50}-202[56789]-\d{2}-\d{2})["\']$')
+_CC_SLASH_CMD_RE = re.compile(rb'type:"(?:local|local-jsx|prompt)",name:"([a-z][a-z0-9_-]{1,28})"')
+_CC_ENV_FLAG_RE = re.compile(
+    rb'CLAUDE_CODE_(?:ENABLE|EXPERIMENTAL|USE)_[A-Z0-9_]{3,48}'
+)
+_CC_ENV_NOISE_RE = re.compile(
+    r"(?:TEST|DEBUG|MOCK|STUB|INTERNAL|TELEMETRY|LOG|TIMEOUT|RETRY|INTERVAL|POLL|PORT|URL|HOST|PATH|DIR|FILE|VERSION|UUID|ID|KEY|TOKEN|SECRET|HEADER|KILLSWITCH|DISABLE|SKIP|IGNORE|FALLBACK|LEGACY|OLD|V1|PROXY|CA_CERTS|NATIVE_TLS)$"
+)
+_CC_TENGU_GATE_RE = re.compile(
+    rb'(tengu_[a-z][a-z0-9_]{4,58})["\'],\s*(?:!1|!0|false|true)\)'
+)
+_CC_TENGU_DOMAIN_RE = re.compile(
+    r"(?:agent|memory|dream|voice|mcp|daemon|workflow|sandbox|effort|thinking|subagent|swarm|browser|computer|desktop|remote|plugin|skill|hook|cron|schedule|review|advisor|brief|artifact|design|worktree|compact|fast_mode|auto_mode|kairos|avatar|persona|context_1m|teleport)",
+    re.I,
+)
+_CC_TENGU_NOISE_RE = re.compile(
+    r"(?:_killswitch|_shown|_clicked|_dismissed|_toggled|_failed|_error|_denied|_refused|_aborted|_crash|_accepted|_warning|_notice|_confirmed|_applied|_reset|_off|_wait|_demote|_observe|_enforce|_ignored|_timeout|_fallback|_retry|_count|_latency|_metric|_limit|_limits|_min_version|_interval|_poll|_disabled|_guard|_check|_debug|_test|_not_found|_tripped|_evict|_sweep|_remint|_reap|_rescued|_onboarding|_attribution|_boundary|heartbeat|keepalive|reconnect|reactivation|orphan|patience|unarchive|signed_out|cse_shim|placeholder|declined|pinned|revive|handoff_metadata|drop_unwatched)",
+    re.I,
+)
+
+
+def extract_claude_code_upcoming_features(raw_bytes: bytes) -> Dict[str, List[str]]:
+    """
+    Extract high-signal upcoming Anthropic API beta headers, built-in slash commands,
+    and curated feature flags (`CLAUDE_CODE_ENABLE/EXPERIMENTAL/USE_*` and descriptive
+    boolean `tengu_*` gates) directly from a compiled `@anthropic-ai/claude-code` Bun binary.
+    """
+    if not raw_bytes:
+        return {"beta_headers": [], "slash_commands": [], "feature_flags": []}
+
+    # Slice from the start of the embedded JS bundle so we skip the native runtime preamble.
+    anchors = [p for p in (raw_bytes.find(b"tengu_"), raw_bytes.find(b"CLAUDE_CODE_")) if p >= 0]
+    buf = raw_bytes[max(0, min(anchors) - 1_000_000) :] if anchors else raw_bytes
+
+    betas: Set[str] = set()
+    for m in _CC_BETA_ANCHOR_RE.finditer(buf):
+        s = max(0, m.start() - 55)
+        bm = _CC_BETA_FULL_RE.search(buf[s : m.end()])
+        if bm:
+            betas.add(bm.group(1).decode("ascii", "ignore"))
+
+    slash_cmds: Set[str] = {
+        "/" + m.decode("ascii", "ignore")
+        for m in _CC_SLASH_CMD_RE.findall(buf)
+    }
+
+    flags: Set[str] = set()
+    buf_len = len(buf)
+    for m in _CC_ENV_FLAG_RE.finditer(buf):
+        start, end = m.start(), m.end()
+        if start > 0 and (65 <= buf[start - 1] <= 90 or 48 <= buf[start - 1] <= 57 or buf[start - 1] == 95):
+            continue
+        if end < buf_len and (65 <= buf[end] <= 90 or 48 <= buf[end] <= 57 or buf[end] == 95):
+            continue
+        tok = m.group(0).decode("ascii", "ignore")
+        if tok and not _CC_ENV_NOISE_RE.search(tok):
+            flags.add(tok)
+
+    for m in _CC_TENGU_GATE_RE.finditer(buf):
+        start = m.start(1)
+        if start > 0 and buf[start - 1] not in (34, 39):  # must be preceded by " or '
+            continue
+        tok = m.group(1).decode("ascii", "ignore")
+        if (
+            tok
+            and not tok.startswith(("tengu_bridge_", "tengu_ccr_"))
+            and tok.count("_") >= 3
+            and _CC_TENGU_DOMAIN_RE.search(tok)
+            and not _CC_TENGU_NOISE_RE.search(tok)
+        ):
+            flags.add(tok)
+
+    return {
+        "beta_headers": sorted(betas),
+        "slash_commands": sorted(slash_cmds),
+        "feature_flags": sorted(flags),
+    }
+
+
 class NpmCliAndSdkScanner:
     """
     Scans official AI CLI & SDK packages on npm — including compiled native binaries
@@ -2369,7 +2449,16 @@ class NpmCliAndSdkScanner:
                         fobj = tf.extractfile(member)
                         if not fobj:
                             continue
-                        data = re.sub(rb".[\x00-\x03]\x00\x80.{3}\x00", b"\n", fobj.read(), flags=re.DOTALL)
+                        raw_member = fobj.read()
+                        try:
+                            feats = extract_claude_code_upcoming_features(raw_member)
+                            if any(feats.values()):
+                                self._claude_binary_features_cache_file(version).write_text(
+                                    json.dumps(feats), encoding="utf-8"
+                                )
+                        except Exception:
+                            pass
+                        data = re.sub(rb".[\x00-\x03]\x00\x80.{3}\x00", b"\n", raw_member, flags=re.DOTALL)
                         for m in re.finditer(rb'\{id:"(claude-[a-z0-9._-]+)",family:"[a-z0-9._-]+"', data):
                             mid = m.group(1).decode("utf-8", "ignore")
                             if not is_legacy_model_id(mid):
@@ -2496,7 +2585,135 @@ class NpmCliAndSdkScanner:
                     selected.append(pv)
         return selected
 
-    def scan_package(self, cfg: Dict[str, str], bin_cache: Dict[str, List[str]], known_litellm: Set[str], observed: Optional[Dict[str, Any]] = None) -> List[Dict[str, Any]]:
+    def _claude_binary_features_cache_file(self, version: str) -> pathlib.Path:
+        CACHE_DIR.mkdir(parents=True, exist_ok=True)
+        slug = re.sub(r"[^a-zA-Z0-9._-]", "_", f"npm_cc_feats_v1_{version}")
+        return CACHE_DIR / f"{slug}.json"
+
+    def _get_claude_binary_features(self, version: str, tarball_url: str) -> Dict[str, List[str]]:
+        cache_file = self._claude_binary_features_cache_file(version)
+        if cache_file.exists():
+            try:
+                cached = json.loads(cache_file.read_text(encoding="utf-8"))
+                if isinstance(cached, dict) and any(cached.get(k) for k in ("beta_headers", "slash_commands", "feature_flags")):
+                    return {
+                        "beta_headers": list(cached.get("beta_headers") or []),
+                        "slash_commands": list(cached.get("slash_commands") or []),
+                        "feature_flags": list(cached.get("feature_flags") or []),
+                    }
+            except Exception:
+                pass
+
+        req = urllib.request.Request(tarball_url, headers={"User-Agent": "ModelPulse-Tracker/2.0"})
+        with urllib.request.urlopen(req, timeout=60) as resp:
+            tar_bytes = resp.read()
+        with tarfile.open(fileobj=io.BytesIO(tar_bytes), mode="r:gz") as tf:
+            for member in tf.getmembers():
+                if member.isfile() and member.size > 1_000_000:
+                    fobj = tf.extractfile(member)
+                    if not fobj:
+                        continue
+                    feats = extract_claude_code_upcoming_features(fobj.read())
+                    if any(feats.values()):
+                        try:
+                            cache_file.write_text(json.dumps(feats), encoding="utf-8")
+                        except Exception:
+                            pass
+                    return feats
+        return {"beta_headers": [], "slash_commands": [], "feature_flags": []}
+
+    def _scan_claude_code_binary_insights(
+        self,
+        cfg: Dict[str, str],
+        versions_dict: Dict[str, Any],
+        selected: List[str],
+        times: Dict[str, str],
+        feat_state: Dict[str, Any],
+    ) -> List[Dict[str, Any]]:
+        if not selected:
+            return []
+        target_ver = selected[-1]
+        prev_seen: Set[str] = set(feat_state.get("seen_tokens") or [])
+        prev_ver = str(feat_state.get("latest_version") or "")
+        prev_card = feat_state.get("latest_card")
+
+        if prev_seen and prev_ver == target_ver:
+            return [prev_card] if isinstance(prev_card, dict) and prev_card.get("cli_insights") else []
+
+        target_tar = (versions_dict.get(target_ver) or {}).get("dist", {}).get("tarball")
+        if not target_tar:
+            return [prev_card] if isinstance(prev_card, dict) and prev_card.get("cli_insights") else []
+
+        feats = self._get_claude_binary_features(target_ver, target_tar)
+        all_curr: Set[str] = (
+            set(feats.get("beta_headers") or [])
+            | set(feats.get("slash_commands") or [])
+            | set(feats.get("feature_flags") or [])
+        )
+        if not all_curr:
+            return [prev_card] if isinstance(prev_card, dict) and prev_card.get("cli_insights") else []
+
+        # One-time baseline seed: record current binary features without spamming Discord.
+        if not prev_seen:
+            feat_state["latest_version"] = target_ver
+            feat_state["seen_tokens"] = sorted(all_curr)
+            feat_state["seeded_at"] = datetime.now(timezone.utc).isoformat()
+            return []
+
+        fresh_betas = [x for x in (feats.get("beta_headers") or []) if x not in prev_seen]
+        fresh_slash = [x for x in (feats.get("slash_commands") or []) if x not in prev_seen]
+        fresh_flags = [x for x in (feats.get("feature_flags") or []) if x not in prev_seen]
+
+        feat_state["latest_version"] = target_ver
+        feat_state["seen_tokens"] = sorted(prev_seen | all_curr)
+
+        if fresh_betas or fresh_slash or fresh_flags:
+            insights = summarize_cli_insights(
+                tool_name="Claude Code Binary",
+                old_ver=prev_ver,
+                new_ver=target_ver,
+                raw_bullets=[],
+                binary_deltas={
+                    "beta_headers": fresh_betas,
+                    "slash_commands": fresh_slash,
+                    "feature_flags": fresh_flags,
+                },
+                max_items=4,
+            )
+            if insights:
+                pkg = cfg["pkg"]
+                card = build_cli_insights_card(
+                    tool_slug="claude-code-binary",
+                    tool_name="Claude Code Binary",
+                    provider_slug="anthropic",
+                    provider_name="Anthropic",
+                    accent_color="#f97316",
+                    old_version=prev_ver,
+                    new_version=target_ver,
+                    insights=insights,
+                    evidence=f"{pkg} (compiled binary feature diff)",
+                    source_text=cfg["source_text"],
+                    links=[
+                        {"label": "Public npm feed", "url": f"https://www.npmjs.com/package/{pkg}?activeTab=versions"},
+                        {"label": "Official tarball", "url": target_tar},
+                    ],
+                    detected_at=times.get(target_ver, datetime.now(timezone.utc).isoformat()),
+                    icon_slug="anthropic",
+                    scanner_name="claude-code-binary-insights",
+                )
+                feat_state["latest_card"] = card
+                return [card]
+
+        return [prev_card] if isinstance(prev_card, dict) and prev_card.get("cli_insights") else []
+
+    def scan_package(
+        self,
+        cfg: Dict[str, str],
+        bin_cache: Dict[str, List[str]],
+        known_litellm: Set[str],
+        observed: Optional[Dict[str, Any]] = None,
+        cc_feat_state: Optional[Dict[str, Any]] = None,
+    ) -> List[Dict[str, Any]]:
         pkg = cfg["pkg"]
         mode = cfg.get("mode", "js_sdk")
         if pkg in {"@google/gemini-cli", "@google/gemini-cli-core"}:
@@ -2590,6 +2807,17 @@ class NpmCliAndSdkScanner:
 
         if observed is not None:
             observed[pkg] = {"version": prev_ver, "models": sorted(prev_models)}
+
+        if mode == "claude_binary" and cc_feat_state is not None:
+            try:
+                cards.extend(
+                    self._scan_claude_code_binary_insights(
+                        cfg, versions_dict, selected, times, cc_feat_state
+                    )
+                )
+            except Exception as exc:
+                print(f"[NpmScanner] Claude binary insights warning ({pkg}): {exc}")
+
         return cards
 
     def scan(self) -> List[Dict[str, Any]]:
@@ -2597,17 +2825,28 @@ class NpmCliAndSdkScanner:
         bin_cache: Dict[str, List[str]] = dict(baselines.get("npm_binary_models", {}))
         orig_cache_keys = set(bin_cache.keys())
         observed: Dict[str, Any] = dict(baselines.get("npm_observed_models", {}))
+        cc_feat_state: Dict[str, Any] = dict(baselines.get("claude_code_binary_features", {}))
+        orig_cc_feat_sig = json.dumps(cc_feat_state, sort_keys=True)
         known_litellm = {_canonical_model_slug(k) for k in baselines.get("litellm_keys", [])}
 
         cards: List[Dict[str, Any]] = []
         for cfg in self.PACKAGES:
             try:
-                cards.extend(self.scan_package(cfg, bin_cache, known_litellm, observed))
+                cards.extend(
+                    self.scan_package(
+                        cfg,
+                        bin_cache,
+                        known_litellm,
+                        observed,
+                        cc_feat_state=cc_feat_state if cfg.get("mode") == "claude_binary" else None,
+                    )
+                )
             except Exception as exc:
                 print(f"[NpmScanner] Warning ({cfg['pkg']}): {exc}")
 
         # Keep only the latest 6 cached binary versions per package so source_baselines.json stays tiny
-        if set(bin_cache.keys()) != orig_cache_keys or observed != baselines.get("npm_observed_models", {}):
+        cc_feat_changed = json.dumps(cc_feat_state, sort_keys=True) != orig_cc_feat_sig
+        if set(bin_cache.keys()) != orig_cache_keys or observed != baselines.get("npm_observed_models", {}) or cc_feat_changed:
             trimmed: Dict[str, List[str]] = {}
             by_pkg: Dict[str, List[str]] = {}
             for k in sorted(bin_cache.keys()):
@@ -2618,6 +2857,8 @@ class NpmCliAndSdkScanner:
                     trimmed[k] = bin_cache[k]
             baselines["npm_binary_models"] = trimmed
             baselines["npm_observed_models"] = observed
+            if cc_feat_changed:
+                baselines["claude_code_binary_features"] = cc_feat_state
             _save_baselines(baselines)
 
         return cards
