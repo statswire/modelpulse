@@ -1734,10 +1734,12 @@ class AntigravityIdeScanner:
     def get_snapshot_for_build(self, build: Dict[str, str]) -> Dict[str, Any]:
         CACHE_DIR.mkdir(parents=True, exist_ok=True)
         slug = re.sub(r"[^0-9A-Za-z._-]", "_", f"{build['channel']}_{build['version']}_{build['execution_id']}")
-        snap_file = CACHE_DIR / f"ag_ide_{slug}_v2.json"
+        snap_file = CACHE_DIR / f"ag_ide_{slug}_v3.json"
         if snap_file.exists():
             try:
-                return json.loads(snap_file.read_text(encoding="utf-8"))
+                cached = json.loads(snap_file.read_text(encoding="utf-8"))
+                if "upcoming_flags" in cached:
+                    return cached
             except Exception:
                 pass
 
@@ -1747,6 +1749,8 @@ class AntigravityIdeScanner:
             headers={"User-Agent": "ModelPulse-Tracker/2.0"},
         )
         models: Set[str] = set()
+        up_rpcs: Set[str] = set()
+        up_flags: Set[str] = set()
         pub_iso = datetime.now(timezone.utc).isoformat()
         decomp = zlib.decompressobj(16 + zlib.MAX_WBITS)
         overlap = b""
@@ -1767,10 +1771,17 @@ class AntigravityIdeScanner:
                     continue
                 window = overlap + chunk
                 models.update(extract_models_from_bytes(window))
+                feats = extract_antigravity_upcoming_features(window)
+                up_rpcs.update(feats.get("rpcs") or [])
+                up_flags.update(feats.get("flags") or [])
                 overlap = window[-1024:]
             tail = decomp.flush()
             if tail:
-                models.update(extract_models_from_bytes(overlap + tail))
+                end_win = overlap + tail
+                models.update(extract_models_from_bytes(end_win))
+                feats = extract_antigravity_upcoming_features(end_win)
+                up_rpcs.update(feats.get("rpcs") or [])
+                up_flags.update(feats.get("flags") or [])
 
         snap = {
             "version": build["version"],
@@ -1778,6 +1789,8 @@ class AntigravityIdeScanner:
             "execution_id": build["execution_id"],
             "detected_at": pub_iso,
             "models": sorted(models),
+            "upcoming_rpcs": sorted(up_rpcs),
+            "upcoming_flags": sorted(up_flags),
         }
         try:
             snap_file.write_text(json.dumps(snap, indent=2), encoding="utf-8")
@@ -1797,43 +1810,100 @@ class AntigravityIdeScanner:
                 old_snap = self.get_snapshot_for_build(older)
                 new_snap = self.get_snapshot_for_build(newer)
                 added = set(new_snap.get("models") or []) - set(old_snap.get("models") or [])
-                if not added:
-                    continue
                 pub_iso = str(new_snap.get("detected_at") or datetime.now(timezone.utc).isoformat())
                 transition = f"{older['version']} -> {newer['version']}"
-                family_groups = group_models_by_family(added)
-                for fam_key in sorted(family_groups.keys()):
-                    mids = sorted(family_groups[fam_key])
-                    provider = infer_provider(mids[0])
-                    title = infer_family_title(mids)
-                    card_id = re.sub(r"[^a-zA-Z0-9._-]", "_", f"ag-ide-{older['version']}-{newer['version']}-{fam_key}")
-                    cards.append(
-                        {
-                            "id": card_id,
-                            "category": "desktop-diff",
-                            "scanner": "antigravity-ide",
-                            "header": f"ANTIGRAVITY IDE DIFF · {provider['name']}",
-                            "title": title,
-                            "subtitle": "Verified Antigravity IDE release comparison",
-                            "build_label": "IDE",
-                            "build_transition": transition,
-                            "old_version": older["version"],
-                            "new_version": newer["version"],
-                            "models": [{"id": mid, "name": humanize_model_id(mid)} for mid in mids],
-                            "evidence": "Antigravity IDE Linux x64 archive",
-                            "source_text": "official public Antigravity IDE releases.",
-                            "disclaimer_1": "Verified differences between official Antigravity IDE builds.",
-                            "disclaimer_2": "Compiled-in model identifiers; does not confirm public rollout.",
-                            "provider_name": provider["name"],
-                            "provider_slug": provider["slug"],
-                            "accent_color": provider["color"],
-                            "links": [
-                                {"label": "IDE release feed", "url": newer["feed_url"]},
-                                {"label": "Official IDE archive", "url": newer["archive_url"]},
-                            ],
-                            "detected_at": pub_iso,
-                        }
-                    )
+                if added:
+                    family_groups = group_models_by_family(added)
+                    for fam_key in sorted(family_groups.keys()):
+                        mids = sorted(family_groups[fam_key])
+                        provider = infer_provider(mids[0])
+                        title = infer_family_title(mids)
+                        card_id = re.sub(r"[^a-zA-Z0-9._-]", "_", f"ag-ide-{older['version']}-{newer['version']}-{fam_key}")
+                        cards.append(
+                            {
+                                "id": card_id,
+                                "category": "desktop-diff",
+                                "scanner": "antigravity-ide",
+                                "header": f"ANTIGRAVITY IDE DIFF · {provider['name']}",
+                                "title": title,
+                                "subtitle": "Verified Antigravity IDE release comparison",
+                                "build_label": "IDE",
+                                "build_transition": transition,
+                                "old_version": older["version"],
+                                "new_version": newer["version"],
+                                "models": [{"id": mid, "name": humanize_model_id(mid)} for mid in mids],
+                                "evidence": "Antigravity IDE Linux x64 archive",
+                                "source_text": "official public Antigravity IDE releases.",
+                                "disclaimer_1": "Verified differences between official Antigravity IDE builds.",
+                                "disclaimer_2": "Compiled-in model identifiers; does not confirm public rollout.",
+                                "provider_name": provider["name"],
+                                "provider_slug": provider["slug"],
+                                "accent_color": provider["color"],
+                                "links": [
+                                    {"label": "IDE release feed", "url": newer["feed_url"]},
+                                    {"label": "Official IDE archive", "url": newer["archive_url"]},
+                                ],
+                                "detected_at": pub_iso,
+                            }
+                        )
+
+                if i == 0:
+                    is_ins = newer.get("channel") == "insiders"
+                    baselines = _load_baselines()
+                    seen_key = "ag_ide_insiders_seen_features" if is_ins else "ag_ide_stable_seen_features"
+                    seen_state = baselines.setdefault(seen_key, {})
+                    prev_seen: Set[str] = set(seen_state.get("tokens") or [])
+                    prev_card = seen_state.get("latest_card")
+                    all_new_rpcs = set(new_snap.get("upcoming_rpcs") or [])
+                    all_new_flags = set(new_snap.get("upcoming_flags") or [])
+                    all_old_rpcs = set(old_snap.get("upcoming_rpcs") or [])
+                    all_old_flags = set(old_snap.get("upcoming_flags") or [])
+
+                    if not prev_seen and (all_new_rpcs or all_new_flags or all_old_rpcs or all_old_flags):
+                        seen_state["tokens"] = sorted(all_new_rpcs | all_new_flags | all_old_rpcs | all_old_flags)
+                        seen_state["latest_version"] = newer["version"]
+                        _save_baselines(baselines)
+                    else:
+                        fresh_rpcs = sorted((all_new_rpcs - all_old_rpcs) - prev_seen)
+                        fresh_flags = sorted((all_new_flags - all_old_flags) - prev_seen)
+                        if fresh_rpcs or fresh_flags:
+                            t_name = "Antigravity IDE Insiders" if is_ins else "Antigravity IDE"
+                            t_slug = "antigravity-ide-insiders" if is_ins else "antigravity-ide"
+                            insights = summarize_cli_insights(
+                                tool_name=t_name,
+                                old_ver=older["version"],
+                                new_ver=newer["version"],
+                                raw_bullets=[],
+                                binary_deltas={"feature_rpcs": fresh_rpcs, "feature_flags": fresh_flags},
+                                max_items=4,
+                            )
+                            if insights:
+                                icard = build_cli_insights_card(
+                                    tool_slug=t_slug,
+                                    tool_name=t_name,
+                                    provider_slug="google",
+                                    provider_name="Google",
+                                    accent_color="#4285F4",
+                                    old_version=older["version"],
+                                    new_version=newer["version"],
+                                    insights=insights,
+                                    evidence="Antigravity IDE archive (upcoming feature diff)",
+                                    source_text="official public Antigravity IDE releases.",
+                                    links=[
+                                        {"label": "IDE release feed", "url": newer["feed_url"]},
+                                        {"label": "Official IDE archive", "url": newer["archive_url"]},
+                                    ],
+                                    detected_at=pub_iso,
+                                    icon_slug="antigravity",
+                                    scanner_name="antigravity-ide",
+                                )
+                                seen_state["tokens"] = sorted(prev_seen | set(fresh_rpcs) | set(fresh_flags))
+                                seen_state["latest_version"] = newer["version"]
+                                seen_state["latest_card"] = icard
+                                _save_baselines(baselines)
+                                cards.append(icard)
+                        elif isinstance(prev_card, dict) and prev_card.get("cli_insights"):
+                            cards.append(prev_card)
             except Exception as exc:
                 print(f"[AntigravityIdeScanner] Diff error ({older['version']} -> {newer['version']}): {exc}")
         return cards
@@ -2201,9 +2271,308 @@ class CliInsightsScanner:
             except Exception as exc:
                 print(f"[CliInsightsScanner] Error scanning {slug}: {exc}")
 
+        try:
+            codex_feat_card, cf_changed = self._scan_codex_feature_flags(baselines)
+            if cf_changed:
+                changed = True
+            if codex_feat_card:
+                cards.append(codex_feat_card)
+        except Exception as exc:
+            print(f"[CliInsightsScanner] Error scanning codex-features: {exc}")
+
+        try:
+            cursor_card, cur_changed = self._scan_cursor_changelog_insights(baselines)
+            if cur_changed:
+                changed = True
+            if cursor_card:
+                cards.append(cursor_card)
+        except Exception as exc:
+            print(f"[CliInsightsScanner] Error scanning cursor: {exc}")
+
         if changed:
             _save_baselines(baselines)
         return cards
+
+    def _scan_cursor_changelog_insights(
+        self, baselines: Dict[str, Any]
+    ) -> Tuple[Optional[Dict[str, Any]], bool]:
+        html_txt = _http_get_text("https://cursor.com/changelog", timeout=15)
+        entries = extract_cursor_changelog_entries(html_txt)
+        if not entries:
+            cstate = baselines.get("cursor_changelog_insights") or {}
+            prev_card = cstate.get("latest_card")
+            return (prev_card if isinstance(prev_card, dict) and prev_card.get("cli_insights") else None), False
+
+        cstate: Dict[str, Any] = baselines.setdefault("cursor_changelog_insights", {})
+        prev_seen: Set[str] = set(cstate.get("seen_slugs") or [])
+        prev_card = cstate.get("latest_card")
+        curr_slugs = [e["slug"] for e in entries]
+
+        # Optional live stable version from Cursor auto-updater
+        live_ver = ""
+        try:
+            um = _http_get_json("https://api2.cursor.sh/updates/api/update/linux-x64/cursor/0.0.1/stable", timeout=8)
+            if isinstance(um, dict):
+                live_ver = str(um.get("version") or um.get("productVersion") or "").strip()
+        except Exception:
+            pass
+
+        if not prev_seen:
+            cstate["seen_slugs"] = sorted(set(curr_slugs))
+            if live_ver:
+                cstate["latest_version"] = live_ver
+            cstate["seeded_at"] = datetime.now(timezone.utc).isoformat()
+            return None, True
+
+        new_entries = [e for e in entries if e["slug"] not in prev_seen]
+        changed = bool(new_entries) or (bool(live_ver) and live_ver != cstate.get("latest_version"))
+        if changed:
+            cstate["seen_slugs"] = sorted(prev_seen | set(curr_slugs))
+
+        if new_entries:
+            top = new_entries[0]
+            raw_bullets: List[str] = [f"Added Cursor feature: {top['title']}."]
+            for sub in (top.get("highlights") or [])[:4]:
+                raw_bullets.append(f"Improved {top['title']}: {sub}.")
+            for extra_e in new_entries[1:3]:
+                raw_bullets.append(f"Added Cursor feature: {extra_e['title']}.")
+            old_v = str(cstate.get("latest_version") or "prev")
+            new_v = live_ver or top["slug"]
+            insights = summarize_cli_insights(
+                tool_name="Cursor",
+                old_ver=old_v,
+                new_ver=new_v,
+                raw_bullets=raw_bullets,
+                max_items=4,
+            )
+            if insights:
+                card = build_cli_insights_card(
+                    tool_slug="cursor",
+                    tool_name="Cursor",
+                    provider_slug="cursor",
+                    provider_name="Cursor",
+                    accent_color="#a78bfa",
+                    old_version=old_v,
+                    new_version=new_v,
+                    insights=insights,
+                    evidence="cursor.com/changelog + Cursor auto-updater",
+                    source_text="official Cursor changelog and release feed.",
+                    links=[
+                        {"label": f"Cursor: {top['title']}", "url": f"https://cursor.com/changelog/{top['slug']}"},
+                        {"label": "Cursor Changelog", "url": "https://cursor.com/changelog"},
+                    ],
+                    detected_at=datetime.now(timezone.utc).isoformat(),
+                    icon_slug="cursor",
+                    scanner_name="cursor-insights",
+                )
+                cstate["latest_version"] = new_v
+                cstate["latest_card"] = card
+                return card, True
+
+        if live_ver:
+            cstate["latest_version"] = live_ver
+        return (prev_card if isinstance(prev_card, dict) and prev_card.get("cli_insights") else None), changed
+
+    def _scan_codex_feature_flags(
+        self, baselines: Dict[str, Any]
+    ) -> Tuple[Optional[Dict[str, Any]], bool]:
+        url = "https://raw.githubusercontent.com/openai/codex/main/codex-rs/features/src/lib.rs"
+        rust_src = _http_get_text(url, timeout=15)
+        specs = extract_codex_feature_specs(rust_src)
+        if not specs:
+            fstate = baselines.get("codex_feature_flags") or {}
+            prev_card = fstate.get("latest_card")
+            return (prev_card if isinstance(prev_card, dict) and prev_card.get("cli_insights") else None), False
+
+        fstate: Dict[str, Any] = baselines.setdefault("codex_feature_flags", {})
+        prev_seen: Set[str] = set(fstate.get("seen_keys") or [])
+        prev_stages: Dict[str, str] = dict(fstate.get("stages") or {})
+        prev_card = fstate.get("latest_card")
+
+        curr_keys = set(specs.keys())
+        curr_stages = {k: v["stage"] for k, v in specs.items()}
+
+        # One-time silent baseline seed so historical 200+ flags do not flood Discord.
+        if not prev_seen:
+            fstate["seen_keys"] = sorted(curr_keys)
+            fstate["stages"] = curr_stages
+            fstate["seeded_at"] = datetime.now(timezone.utc).isoformat()
+            return None, True
+
+        new_keys = sorted(curr_keys - prev_seen)
+        promoted: List[Tuple[str, str, str]] = []
+        for k, meta in sorted(specs.items()):
+            old_st = prev_stages.get(k, "")
+            new_st = meta["stage"]
+            if old_st == "UnderDevelopment" and new_st in ("Experimental", "Stable"):
+                promoted.append((k, old_st, new_st))
+
+        changed = bool(new_keys) or (curr_stages != prev_stages)
+        if changed:
+            fstate["seen_keys"] = sorted(prev_seen | curr_keys)
+            fstate["stages"] = curr_stages
+
+        if new_keys or promoted:
+            raw_bullets: List[str] = []
+            for k in new_keys[:6]:
+                meta = specs[k]
+                if meta.get("description"):
+                    raw_bullets.append(
+                        f"Added Codex feature flag `{k}` ({meta['stage']}): {meta['description']}"
+                    )
+                else:
+                    raw_bullets.append(
+                        f"Added compiled-in Codex feature flag `{k}` ({meta['stage']}) ahead of public release."
+                    )
+            for k, old_st, new_st in promoted[:4]:
+                meta = specs[k]
+                desc = f": {meta['description']}" if meta.get("description") else ""
+                raw_bullets.append(
+                    f"Promoted Codex feature `{k}` from {old_st} to **{new_st}**{desc}"
+                )
+            ver_tag = datetime.now(timezone.utc).strftime("%Y.%m.%d")
+            prev_tag = str(fstate.get("latest_version") or "main")
+            insights = summarize_cli_insights(
+                tool_name="OpenAI Codex Features",
+                old_ver=prev_tag,
+                new_ver=ver_tag,
+                raw_bullets=raw_bullets,
+                binary_deltas={"feature_flags": new_keys} if not raw_bullets else None,
+                max_items=4,
+            )
+            if insights:
+                card = build_cli_insights_card(
+                    tool_slug="codex-features",
+                    tool_name="OpenAI Codex Features",
+                    provider_slug="openai",
+                    provider_name="OpenAI",
+                    accent_color="#10b981",
+                    old_version=prev_tag,
+                    new_version=ver_tag,
+                    insights=insights,
+                    evidence="openai/codex codex-rs/features/src/lib.rs (FeatureSpec diff)",
+                    source_text="official OpenAI Codex Rust FeatureSpec registry.",
+                    links=[
+                        {
+                            "label": "Codex features.rs",
+                            "url": "https://github.com/openai/codex/blob/main/codex-rs/features/src/lib.rs",
+                        }
+                    ],
+                    detected_at=datetime.now(timezone.utc).isoformat(),
+                    icon_slug="openai",
+                    scanner_name="codex-features-insights",
+                )
+                fstate["latest_version"] = ver_tag
+                fstate["latest_card"] = card
+                return card, True
+
+        return (prev_card if isinstance(prev_card, dict) and prev_card.get("cli_insights") else None), changed
+
+
+def extract_cursor_changelog_entries(html_txt: str, max_entries: int = 12) -> List[Dict[str, Any]]:
+    """Parse structured `/changelog/<slug>` release entries and section highlights from cursor.com/changelog."""
+    if not html_txt:
+        return []
+    matches = list(
+        re.finditer(
+            r'<a[^>]+href="/changelog/([a-z0-9][a-z0-9._-]{1,60})"[^>]*>(.*?)</a>',
+            html_txt,
+            re.S | re.I,
+        )
+    )
+    entries: List[Dict[str, Any]] = []
+    seen: Set[str] = set()
+    for idx, m in enumerate(matches):
+        slug = m.group(1).strip()
+        if not slug or slug in seen:
+            continue
+        title = re.sub(r"<[^>]+>", " ", m.group(2))
+        title = re.sub(r"\s+", " ", html.unescape(title)).strip()
+        if len(title) < 4:
+            continue
+        seen.add(slug)
+        start = m.end()
+        end = matches[idx + 1].start() if idx + 1 < len(matches) else min(len(html_txt), start + 6000)
+        chunk = html_txt[start:end]
+        highlights: List[str] = []
+        for hm in re.finditer(r"<h[23][^>]*>(.*?)</h[23]>", chunk, re.S | re.I):
+            htxt = re.sub(r"<[^>]+>", " ", hm.group(1))
+            htxt = re.sub(r"^#\s*", "", re.sub(r"\s+", " ", html.unescape(htxt)).strip())
+            if len(htxt) >= 6 and htxt.lower() not in ("get started", "learn more") and htxt != title:
+                highlights.append(htxt)
+        entries.append({"slug": slug, "title": title, "highlights": highlights[:6]})
+        if len(entries) >= max_entries:
+            break
+    return entries
+
+
+_CODEX_FEAT_NOISE_RE = re.compile(
+    r"(?:_killswitch|_test|_migration|_telemetry|_metrics|_debug|_legacy|_internal|_logging)$",
+    re.I,
+)
+
+
+def extract_codex_feature_specs(rust_src: str) -> Dict[str, Dict[str, str]]:
+    """Parse active `FeatureSpec { ... }` entries from OpenAI Codex's Rust `features/src/lib.rs`."""
+    if not rust_src:
+        return {}
+    out: Dict[str, Dict[str, str]] = {}
+    for m in re.finditer(r"FeatureSpec\s*\{(.*?)\n\s*\}", rust_src, re.S):
+        block = m.group(1)
+        km = re.search(r'key:\s*"([a-z][a-z0-9_]{2,50})"', block)
+        if not km:
+            continue
+        key = km.group(1).strip()
+        if _CODEX_FEAT_NOISE_RE.search(key):
+            continue
+        sm = re.search(r"stage:\s*Stage::([A-Za-z]+)", block)
+        stage = sm.group(1) if sm else "Unknown"
+        if stage in ("Removed", "Deprecated"):
+            continue
+        nm = re.search(r'name:\s*"([^"]{2,100})"', block)
+        dm = re.search(r'description:\s*"([^"]{6,240})"', block)
+        out[key] = {
+            "stage": stage,
+            "name": nm.group(1).strip() if nm else "",
+            "description": dm.group(1).strip() if dm else "",
+        }
+    return out
+
+
+_GROK_ENV_FLAG_RE = re.compile(rb'(?:GROK|XAI)_[A-Z][A-Z0-9_]{3,48}')
+_GROK_ENV_NOISE_RE = re.compile(
+    r"(?:API_KEY|BASE_URL|ENDPOINT|TIMEOUT|DEBUG|TEST|MOCK|LOG|LOGS|LEVEL|PROXY|HOST|PORT|PATH|DIR|FILE|VERSION|TOKEN|SECRET|HEADER|USER_AGENT|HOME|CACHE|CONFIG_PATH|COLOR|NO_COLOR|TERM|CI|ENV|CERT|TLS|SSL|CA_BUNDLE|HTTP|HTTPS)$"
+)
+_GROK_CLI_FLAG_RE = re.compile(
+    rb'--(enable|experimental|agent|voice|computer-use|sandbox|mcp|reasoning|effort|think|swarm|subagent|memory|remote|browser|cloud|autonomous|background)[a-z0-9-]{0,32}'
+)
+
+
+def extract_grok_cli_upcoming_features(raw_bytes: bytes) -> Dict[str, List[str]]:
+    """Extract high-signal feature env vars and CLI capability flags from xAI Grok CLI Rust binary."""
+    if not raw_bytes:
+        return {"feature_flags": []}
+    flags: Set[str] = set()
+    n = len(raw_bytes)
+    for m in _GROK_ENV_FLAG_RE.finditer(raw_bytes):
+        s, e = m.start(), m.end()
+        if s > 0 and (65 <= raw_bytes[s - 1] <= 90 or 48 <= raw_bytes[s - 1] <= 57 or raw_bytes[s - 1] == 95):
+            continue
+        if e < n and (65 <= raw_bytes[e] <= 90 or 48 <= raw_bytes[e] <= 57 or raw_bytes[e] == 95):
+            continue
+        tok = m.group(0).decode("ascii", "ignore")
+        if tok and not _GROK_ENV_NOISE_RE.search(tok):
+            flags.add(tok)
+    for m in _GROK_CLI_FLAG_RE.finditer(raw_bytes):
+        s, e = m.start(), m.end()
+        if s > 0 and raw_bytes[s - 1] not in (0, 9, 10, 13, 32, 34, 39, 40, 44, 58, 91, 96):
+            continue
+        if e < n and raw_bytes[e] not in (0, 9, 10, 13, 32, 34, 39, 41, 44, 58, 61, 93, 96):
+            continue
+        tok = m.group(0).decode("ascii", "ignore")
+        if len(tok) >= 6:
+            flags.add(tok)
+    return {"feature_flags": sorted(flags)}
 
 
 _CC_BETA_ANCHOR_RE = re.compile(rb'-202[56789]-\d{2}-\d{2}["\']')
@@ -2489,6 +2858,14 @@ class NpmCliAndSdkScanner:
                         if not fobj:
                             continue
                         data = _decompress_brotli(fobj.read())
+                        try:
+                            gfeats = extract_grok_cli_upcoming_features(data)
+                            if gfeats.get("feature_flags"):
+                                self._grok_binary_features_cache_file(version).write_text(
+                                    json.dumps(gfeats), encoding="utf-8"
+                                )
+                        except Exception:
+                            pass
                         for m in re.finditer(
                             rb'[\"\'`\s](grok-(?:[456789]|imagine|voice)[a-z0-9._-]{0,30}|composer-[2345][a-z0-9._-]{0,20})(?=[\"\'`\s\[])',
                             data,
@@ -2706,6 +3083,111 @@ class NpmCliAndSdkScanner:
 
         return [prev_card] if isinstance(prev_card, dict) and prev_card.get("cli_insights") else []
 
+    def _grok_binary_features_cache_file(self, version: str) -> pathlib.Path:
+        CACHE_DIR.mkdir(parents=True, exist_ok=True)
+        slug = re.sub(r"[^a-zA-Z0-9._-]", "_", f"npm_grok_feats_v1_{version}")
+        return CACHE_DIR / f"{slug}.json"
+
+    def _get_grok_binary_features(self, version: str, tarball_url: str) -> Dict[str, List[str]]:
+        cache_file = self._grok_binary_features_cache_file(version)
+        if cache_file.exists():
+            try:
+                cached = json.loads(cache_file.read_text(encoding="utf-8"))
+                if isinstance(cached, dict) and cached.get("feature_flags"):
+                    return {"feature_flags": list(cached.get("feature_flags") or [])}
+            except Exception:
+                pass
+        req = urllib.request.Request(tarball_url, headers={"User-Agent": "ModelPulse-Tracker/2.0"})
+        with urllib.request.urlopen(req, timeout=60) as resp:
+            tar_bytes = resp.read()
+        with tarfile.open(fileobj=io.BytesIO(tar_bytes), mode="r:gz") as tf:
+            for member in tf.getmembers():
+                if member.isfile() and member.name.endswith(".br") and member.size > 500_000:
+                    fobj = tf.extractfile(member)
+                    if not fobj:
+                        continue
+                    data = _decompress_brotli(fobj.read())
+                    feats = extract_grok_cli_upcoming_features(data)
+                    if feats.get("feature_flags"):
+                        try:
+                            cache_file.write_text(json.dumps(feats), encoding="utf-8")
+                        except Exception:
+                            pass
+                    return feats
+        return {"feature_flags": []}
+
+    def _scan_grok_cli_binary_insights(
+        self,
+        cfg: Dict[str, str],
+        versions_dict: Dict[str, Any],
+        selected: List[str],
+        times: Dict[str, str],
+        feat_state: Dict[str, Any],
+    ) -> List[Dict[str, Any]]:
+        if not selected:
+            return []
+        target_ver = selected[-1]
+        prev_seen: Set[str] = set(feat_state.get("seen_tokens") or [])
+        prev_ver = str(feat_state.get("latest_version") or "")
+        prev_card = feat_state.get("latest_card")
+
+        if prev_seen and prev_ver == target_ver:
+            return [prev_card] if isinstance(prev_card, dict) and prev_card.get("cli_insights") else []
+
+        target_tar = (versions_dict.get(target_ver) or {}).get("dist", {}).get("tarball")
+        if not target_tar:
+            return [prev_card] if isinstance(prev_card, dict) and prev_card.get("cli_insights") else []
+
+        feats = self._get_grok_binary_features(target_ver, target_tar)
+        curr_flags = set(feats.get("feature_flags") or [])
+        if not curr_flags:
+            return [prev_card] if isinstance(prev_card, dict) and prev_card.get("cli_insights") else []
+
+        if not prev_seen:
+            feat_state["latest_version"] = target_ver
+            feat_state["seen_tokens"] = sorted(curr_flags)
+            feat_state["seeded_at"] = datetime.now(timezone.utc).isoformat()
+            return []
+
+        fresh_flags = sorted(curr_flags - prev_seen)
+        feat_state["latest_version"] = target_ver
+        feat_state["seen_tokens"] = sorted(prev_seen | curr_flags)
+
+        if fresh_flags:
+            insights = summarize_cli_insights(
+                tool_name="xAI Grok CLI",
+                old_ver=prev_ver,
+                new_ver=target_ver,
+                raw_bullets=[],
+                binary_deltas={"feature_flags": fresh_flags},
+                max_items=4,
+            )
+            if insights:
+                pkg = cfg["pkg"]
+                card = build_cli_insights_card(
+                    tool_slug="grok-cli-binary",
+                    tool_name="xAI Grok CLI",
+                    provider_slug="xai",
+                    provider_name="xAI",
+                    accent_color="#e2e8f0",
+                    old_version=prev_ver,
+                    new_version=target_ver,
+                    insights=insights,
+                    evidence=f"{pkg} (compiled binary feature diff)",
+                    source_text=cfg["source_text"],
+                    links=[
+                        {"label": "Public npm feed", "url": f"https://www.npmjs.com/package/{pkg}?activeTab=versions"},
+                        {"label": "Official tarball", "url": target_tar},
+                    ],
+                    detected_at=times.get(target_ver, datetime.now(timezone.utc).isoformat()),
+                    icon_slug="xai",
+                    scanner_name="grok-cli-binary-insights",
+                )
+                feat_state["latest_card"] = card
+                return [card]
+
+        return [prev_card] if isinstance(prev_card, dict) and prev_card.get("cli_insights") else []
+
     def scan_package(
         self,
         cfg: Dict[str, str],
@@ -2713,6 +3195,7 @@ class NpmCliAndSdkScanner:
         known_litellm: Set[str],
         observed: Optional[Dict[str, Any]] = None,
         cc_feat_state: Optional[Dict[str, Any]] = None,
+        grok_feat_state: Optional[Dict[str, Any]] = None,
     ) -> List[Dict[str, Any]]:
         pkg = cfg["pkg"]
         mode = cfg.get("mode", "js_sdk")
@@ -2818,6 +3301,16 @@ class NpmCliAndSdkScanner:
             except Exception as exc:
                 print(f"[NpmScanner] Claude binary insights warning ({pkg}): {exc}")
 
+        if mode == "grok_binary" and grok_feat_state is not None:
+            try:
+                cards.extend(
+                    self._scan_grok_cli_binary_insights(
+                        cfg, versions_dict, selected, times, grok_feat_state
+                    )
+                )
+            except Exception as exc:
+                print(f"[NpmScanner] Grok binary insights warning ({pkg}): {exc}")
+
         return cards
 
     def scan(self) -> List[Dict[str, Any]]:
@@ -2827,6 +3320,8 @@ class NpmCliAndSdkScanner:
         observed: Dict[str, Any] = dict(baselines.get("npm_observed_models", {}))
         cc_feat_state: Dict[str, Any] = dict(baselines.get("claude_code_binary_features", {}))
         orig_cc_feat_sig = json.dumps(cc_feat_state, sort_keys=True)
+        grok_feat_state: Dict[str, Any] = dict(baselines.get("grok_cli_binary_features", {}))
+        orig_grok_feat_sig = json.dumps(grok_feat_state, sort_keys=True)
         known_litellm = {_canonical_model_slug(k) for k in baselines.get("litellm_keys", [])}
 
         cards: List[Dict[str, Any]] = []
@@ -2839,6 +3334,7 @@ class NpmCliAndSdkScanner:
                         known_litellm,
                         observed,
                         cc_feat_state=cc_feat_state if cfg.get("mode") == "claude_binary" else None,
+                        grok_feat_state=grok_feat_state if cfg.get("mode") == "grok_binary" else None,
                     )
                 )
             except Exception as exc:
@@ -2846,7 +3342,13 @@ class NpmCliAndSdkScanner:
 
         # Keep only the latest 6 cached binary versions per package so source_baselines.json stays tiny
         cc_feat_changed = json.dumps(cc_feat_state, sort_keys=True) != orig_cc_feat_sig
-        if set(bin_cache.keys()) != orig_cache_keys or observed != baselines.get("npm_observed_models", {}) or cc_feat_changed:
+        grok_feat_changed = json.dumps(grok_feat_state, sort_keys=True) != orig_grok_feat_sig
+        if (
+            set(bin_cache.keys()) != orig_cache_keys
+            or observed != baselines.get("npm_observed_models", {})
+            or cc_feat_changed
+            or grok_feat_changed
+        ):
             trimmed: Dict[str, List[str]] = {}
             by_pkg: Dict[str, List[str]] = {}
             for k in sorted(bin_cache.keys()):
@@ -2859,6 +3361,8 @@ class NpmCliAndSdkScanner:
             baselines["npm_observed_models"] = observed
             if cc_feat_changed:
                 baselines["claude_code_binary_features"] = cc_feat_state
+            if grok_feat_changed:
+                baselines["grok_cli_binary_features"] = grok_feat_state
             _save_baselines(baselines)
 
         return cards
@@ -2929,6 +3433,52 @@ class HuggingFaceOpenSourceScanner:
     MIRROR_MIN_AGE_GAP_DAYS = 14
     MAX_CARDS_PER_ORG = 5
     MAX_SEEN_PER_ORG = 400
+
+    WEIGHT_FILE_EXTS = (".safetensors", ".gguf", ".bin", ".pt", ".pth", ".onnx", ".npz", ".mlx")
+
+    @classmethod
+    def classify_repo_weights(cls, repo_meta: Optional[Dict[str, Any]]) -> Dict[str, Any]:
+        """Classify HF repo lifecycle (`weights_live` vs `empty_placeholder`) from siblings & safetensors metadata."""
+        if not isinstance(repo_meta, dict):
+            return {"state": "unknown", "weight_files": 0, "has_config": False, "params_b": None}
+        siblings = repo_meta.get("siblings")
+        if not isinstance(siblings, list):
+            return {"state": "unknown", "weight_files": 0, "has_config": False, "params_b": None}
+        weight_files = 0
+        has_config = False
+        for s in siblings:
+            fname = str((s.get("rfilename") if isinstance(s, dict) else s) or "").lower()
+            if fname.endswith(cls.WEIGHT_FILE_EXTS):
+                weight_files += 1
+            if fname == "config.json" or fname.endswith("/config.json"):
+                has_config = True
+        params_b: Optional[float] = None
+        st = repo_meta.get("safetensors")
+        if isinstance(st, dict) and isinstance(st.get("total"), (int, float)) and st["total"] > 0:
+            params_b = round(float(st["total"]) / 1e9, 2)
+        state = "weights_live" if (weight_files > 0 or (params_b is not None and params_b > 0)) else "empty_placeholder"
+        return {
+            "state": state,
+            "weight_files": weight_files,
+            "has_config": has_config,
+            "params_b": params_b,
+        }
+
+    def _fetch_repo_weight_meta(
+        self, repo_id: str, hf_hdrs: Optional[Dict[str, str]] = None
+    ) -> Tuple[Optional[int], Optional[Dict[str, Any]]]:
+        """Fetch repo siblings & safetensors metadata; returns (http_status, json_dict)."""
+        url = f"https://huggingface.co/api/models/{repo_id}?expand=siblings&expand=safetensors"
+        hdrs = {"User-Agent": "ModelPulse-Tracker/2.0"}
+        if hf_hdrs:
+            hdrs.update(hf_hdrs)
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url, headers=hdrs), timeout=8) as resp:
+                return resp.status, json.loads(resp.read().decode("utf-8", errors="replace"))
+        except urllib.error.HTTPError as exc:
+            return exc.code, None
+        except Exception:
+            return None, None
 
     def _is_existing_hf_mirror(
         self,
@@ -3017,6 +3567,7 @@ class HuggingFaceOpenSourceScanner:
         prev_checked_at: str = "",
         first_run: bool = False,
         now_dt: Optional[datetime] = None,
+        weight_info: Optional[Dict[str, Any]] = None,
     ) -> Dict[str, Any]:
         repo_id = entry["id"]
         short_name = repo_id.split("/")[-1]
@@ -3025,6 +3576,15 @@ class HuggingFaceOpenSourceScanner:
         pipeline = entry.get("pipeline_tag") or "model"
         org_flip = False
         notes: List[str] = []
+        lifecycle_state = str((weight_info or {}).get("state") or "unknown")
+        if lifecycle_state == "empty_placeholder":
+            notes.append("Placeholder repository — no model weight files uploaded yet.")
+        elif lifecycle_state == "weights_live":
+            w_cnt = int((weight_info or {}).get("weight_files") or 0)
+            p_b = (weight_info or {}).get("params_b")
+            param_txt = f" (~{p_b:g}B params)" if isinstance(p_b, (int, float)) and p_b > 0 else ""
+            if w_cnt > 0 or param_txt:
+                notes.append(f"Weights verified: {w_cnt} weight file(s){param_txt}.")
         if not first_run and created_at and now_dt is not None:
             try:
                 created_dt = datetime.fromisoformat(created_at.replace("Z", "+00:00"))
@@ -3060,6 +3620,10 @@ class HuggingFaceOpenSourceScanner:
         }
         if created_at:
             card["created_at"] = created_at
+        if lifecycle_state != "unknown":
+            card["hf_lifecycle_state"] = lifecycle_state
+            if lifecycle_state == "empty_placeholder":
+                card["subtitle"] = f"Empty placeholder repository — weights not uploaded yet ({org})"
         if not first_run:
             if prev_checked_at:
                 card["prior_absent_at"] = prev_checked_at
@@ -3140,10 +3704,35 @@ class HuggingFaceOpenSourceScanner:
                 if mirror:
                     continue
                 backfill = observation["backfill"]
-                card = self._repo_card(org, label, slug, color, e, e["createdAt"] if backfill else now_iso,
-                                       prev_checked_at=observation["prior_absent_at"], first_run=backfill, now_dt=now)
+                weight_info = None
+                if not backfill:
+                    try:
+                        w_status, w_meta = self._fetch_repo_weight_meta(rid, hf_hdrs=hf_hdrs)
+                        if w_status == 200 and isinstance(w_meta, dict):
+                            weight_info = self.classify_repo_weights(w_meta)
+                    except Exception:
+                        weight_info = None
+                card = self._repo_card(
+                    org,
+                    label,
+                    slug,
+                    color,
+                    e,
+                    e["createdAt"] if backfill else now_iso,
+                    prev_checked_at=observation["prior_absent_at"],
+                    first_run=backfill,
+                    now_dt=now,
+                    weight_info=weight_info,
+                )
                 if backfill:
                     card["backfill"] = True
+                if weight_info and weight_info.get("state") == "empty_placeholder":
+                    ph_watch = baselines.setdefault("hf_placeholder_watch", {})
+                    ph_watch[rid] = {
+                        "org": org, "label": label, "slug": slug, "color": color,
+                        "entry": {k: e[k] for k in ("id", "createdAt", "pipeline_tag") if k in e},
+                        "first_seen": now_iso,
+                    }
                 cards.append(card)
             if deferred:
                 pending_all[org] = deferred
@@ -3151,6 +3740,47 @@ class HuggingFaceOpenSourceScanner:
                 pending_all.pop(org, None)
             seen.extend(rid for rid in repos if rid not in seen_set and rid not in deferred)
             seen_all[org] = seen[-self.MAX_SEEN_PER_ORG:]
+
+        # Follow up on empty placeholder repos: promote to Weights Uploaded or record pulled/private.
+        ph_watch = baselines.get("hf_placeholder_watch")
+        if isinstance(ph_watch, dict) and ph_watch:
+            hf_tok_ph = (os.environ.get("HF_TOKEN") or "").strip()
+            hf_hdrs_ph = {"Authorization": f"Bearer {hf_tok_ph}"} if hf_tok_ph else None
+            expire_iso = (now - timedelta(days=30)).isoformat()
+            for ph_rid, ph_info in list(ph_watch.items())[:10]:
+                if str(ph_info.get("first_seen") or "") < expire_iso:
+                    ph_watch.pop(ph_rid, None)
+                    continue
+                if ph_rid in {c.get("models", [{}])[0].get("id") for c in cards}:
+                    continue
+                try:
+                    st_ph, meta_ph = self._fetch_repo_weight_meta(ph_rid, hf_hdrs=hf_hdrs_ph)
+                    if st_ph in (401, 403, 404):
+                        pulled = baselines.setdefault("hf_pulled_repos", {})
+                        pulled[ph_rid] = {"pulled_at": now_iso, "http_status": st_ph}
+                        ph_watch.pop(ph_rid, None)
+                    elif st_ph == 200 and isinstance(meta_ph, dict):
+                        wi_ph = self.classify_repo_weights(meta_ph)
+                        if wi_ph.get("state") == "weights_live":
+                            w_card = self._repo_card(
+                                ph_info["org"],
+                                ph_info["label"],
+                                ph_info["slug"],
+                                ph_info["color"],
+                                ph_info["entry"],
+                                now_iso,
+                                prev_checked_at=str(ph_info.get("first_seen") or ""),
+                                first_run=False,
+                                now_dt=now,
+                                weight_info=wi_ph,
+                            )
+                            w_card["id"] = re.sub(r"[^a-zA-Z0-9._-]", "_", f"hf-weights-{ph_rid}")
+                            w_card["header"] = f"HUGGING FACE WEIGHTS UPLOADED · {ph_info['label']}"
+                            w_card["subtitle"] = f"Weights uploaded to previously empty repository ({ph_info['org']})"
+                            cards.append(w_card)
+                            ph_watch.pop(ph_rid, None)
+                except Exception:
+                    pass
 
         should_stamp = bool(cards) or not prev_checked_at
         if not should_stamp and prev_checked_at:

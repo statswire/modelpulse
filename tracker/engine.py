@@ -9,11 +9,14 @@ import json
 import os
 import pathlib
 import re
+import sys
 import threading
 import time
 from typing import Any, Callable, Dict, List, Optional, Set, Tuple
 
 from tracker import novelty, pricing as pricing_mod, stories as story_mod
+from tracker.api_schema_diff import ApiSchemaCapabilityScanner
+from tracker.history import run_daily_history_snapshot
 from tracker.extractor import is_legacy_model_id
 from tracker.intelligence import DevinCliScanner, DevinDesktopScanner, LiteLlmRegistryScanner, ModelsDevApiScanner, ModelsDevGitScanner, IdentityLedger, classify_known, dedupe_intelligence_cards, intelligence_metrics, reconcile_identities
 from tracker.extractor import is_legacy_model_id
@@ -316,6 +319,7 @@ class TrackerEngine:
         self.hf_scanner = HuggingFaceOpenSourceScanner()
         self.high_alpha_scanner = HighAlphaLeakChannelsScanner()
         self.openai_spec_scanner = OpenAiApiSpecScanner()
+        self.api_schema_scanner = ApiSchemaCapabilityScanner()
         self.intelligence_scanners = [ModelsDevApiScanner(), LiteLlmRegistryScanner(), ModelsDevGitScanner(), DevinCliScanner(), DevinDesktopScanner()]
         self._merge_lock = threading.RLock()
         self._feed_cache_meta: Optional[Tuple[pathlib.Path, int, int]] = None
@@ -453,7 +457,7 @@ class TrackerEngine:
             ]
         else:
             scanner_specs = [
-                ("npm", self.npm_scanner.scan, 0, {"npm", "claude-code-binary-insights"}),
+                ("npm", self.npm_scanner.scan, 0, {"npm", "claude-code-binary-insights", "grok-cli-binary-insights"}),
                 ("antigravity-acp", self.ag_acp_scanner.scan, 0, {"antigravity-acp"}),
                 ("docs-registries", self.docs_scanner.scan, 0, {"docs-radar", "models-dev", "litellm"}),
                 ("high-alpha", self.high_alpha_scanner.scan, 0, set()),
@@ -463,12 +467,13 @@ class TrackerEngine:
                 ("antigravity", lambda: self.ag_scanner.scan(max_stable=8), 0, {"antigravity"}),
                 ("antigravity-ide", lambda: self.ag_ide_scanner.scan(max_stable=2), 900, {"antigravity-ide"}),
                 ("antigravity-cli", lambda: self.ag_cli_scanner.scan(max_builds=3), 300, {"antigravity-cli", "antigravity-cli-insights"}),
-                ("cli-insights", self.cli_insights_scanner.scan, 600, {"claude-code-insights", "codex-insights", "codex-alpha-insights", "gemini-cli-insights"}),
+                ("cli-insights", self.cli_insights_scanner.scan, 600, {"claude-code-insights", "codex-insights", "codex-alpha-insights", "codex-features-insights", "cursor-insights", "gemini-cli-insights"}),
                 ("kimi-vllm-openrouter", self.kimi_router_scanner.scan, 0, {"kimi-code", "vllm-registry", "openrouter"}),
                 ("code-references", self.code_ref_scanner.scan, 900, {"code-references"}),
                 ("arena", self.arena_scanner.scan, 180, {"lmarena"}),
                 ("huggingface", self.hf_scanner.scan, 0, {"huggingface"}),
                 ("openai-spec", self.openai_spec_scanner.scan, 0, {"openai-spec"}),
+                ("api-schema-diff", self.api_schema_scanner.scan, 900, {"api-schema-diff"}),
             ]
 
         fresh_cards: List[Dict[str, Any]] = []
@@ -895,6 +900,11 @@ class TrackerEngine:
                 write_outcomes_page(stories, DOCS_DATA_DIR.parent)
             except Exception as exc:
                 print(f"[ModelPulse] Model pages generation warning: {exc}")
+            if not fast_only and "unittest" not in sys.modules and not os.environ.get("PYTEST_CURRENT_TEST"):
+                try:
+                    run_daily_history_snapshot(stories)
+                except Exception as exc:
+                    print(f"[ModelPulse] Daily history snapshot warning: {exc}")
 
             return feed_payload
 

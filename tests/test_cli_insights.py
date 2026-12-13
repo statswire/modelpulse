@@ -227,6 +227,8 @@ class CliInsightsTests(unittest.TestCase):
                 patch.object(scanner, "_fetch_claude_code_latest", return_value=None),
                 patch.object(scanner, "_fetch_github_releases_latest", return_value=None),
                 patch.object(scanner, "_fetch_codex_alpha_upcoming", side_effect=fetches),
+                patch.object(scanner, "_scan_codex_feature_flags", return_value=(None, False)),
+                patch.object(scanner, "_scan_cursor_changelog_insights", return_value=(None, False)),
                 patch("tracker.cli_insights._llm_polish_insights", return_value=None),
             ):
                 c1 = scanner.scan()

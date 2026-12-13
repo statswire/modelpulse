@@ -1,0 +1,338 @@
+"""Regression tests for ModelPulse 2.0 roadmap systems:
+1. Codex FeatureSpec & Grok CLI binary feature diffs
+2. Structured API Schema Capability Diffs (Google, OpenAI, Anthropic)
+3. Daily Historical Snapshots & Benchmark/Pricing Outlier Finder
+4. Cursor Changelog Insights & Hugging Face Weight Lifecycle States
+5. Dark-Mode Bar Chart & Subscription Comparison PNG Renderer
+"""
+
+from __future__ import annotations
+
+import io
+import json
+import pathlib
+import tempfile
+import unittest
+from unittest.mock import patch
+
+from PIL import Image
+
+import server
+from tracker.api_schema_diff import (
+    ApiSchemaCapabilityScanner,
+    extract_anthropic_sdk_capabilities,
+    extract_google_discovery_capabilities,
+    extract_openai_openapi_capabilities,
+)
+from tracker.card_renderer import render_alert_card_png
+from tracker.chart_renderer import render_bar_chart_png, render_subscription_comparison_png
+from tracker.history import (
+    detect_benchmark_outliers,
+    detect_pricing_and_context_changes,
+    extract_pricing_snapshot,
+    run_daily_history_snapshot,
+)
+from tracker.scanners import (
+    CliInsightsScanner,
+    HuggingFaceOpenSourceScanner,
+    NpmCliAndSdkScanner,
+    extract_codex_feature_specs,
+    extract_cursor_changelog_entries,
+    extract_grok_cli_upcoming_features,
+)
+
+
+class RoadmapSystemsTests(unittest.TestCase):
+    def test_codex_feature_specs_parse_seed_and_promotion(self) -> None:
+        rust_v1 = """
+        FeatureSpec {
+            id: Feature::BrowserUse,
+            key: "browser_use",
+            stage: Stage::UnderDevelopment,
+        }
+        FeatureSpec {
+            id: Feature::Noise,
+            key: "internal_killswitch",
+            stage: Stage::UnderDevelopment,
+        }
+        FeatureSpec {
+            id: Feature::Old,
+            key: "legacy_flag",
+            stage: Stage::Removed,
+        }
+        """
+        rust_v2 = """
+        FeatureSpec {
+            id: Feature::BrowserUse,
+            key: "browser_use",
+            stage: Stage::Experimental {
+                name: "Browser Use",
+                description: "Allow Codex agents to control a live browser session",
+            },
+        }
+        FeatureSpec {
+            id: Feature::PersistentReasoning,
+            key: "persistent_reasoning",
+            stage: Stage::UnderDevelopment,
+        }
+        """
+        specs1 = extract_codex_feature_specs(rust_v1)
+        self.assertEqual(list(specs1.keys()), ["browser_use"])
+        self.assertEqual(specs1["browser_use"]["stage"], "UnderDevelopment")
+
+        scanner = CliInsightsScanner()
+        baselines: dict = {}
+        with (
+            patch("tracker.scanners._http_get_text", side_effect=[rust_v1, rust_v2]),
+            patch("tracker.cli_insights._llm_polish_insights", return_value=None),
+        ):
+            c_seed, ch1 = scanner._scan_codex_feature_flags(baselines)
+            self.assertIsNone(c_seed)
+            self.assertTrue(ch1)
+            c_diff, ch2 = scanner._scan_codex_feature_flags(baselines)
+            self.assertIsNotNone(c_diff)
+            self.assertTrue(ch2)
+            self.assertEqual(c_diff["insights_tool_slug"], "codex-features")
+            joined = " ".join(it["text"] for it in c_diff["cli_insights"])
+            self.assertIn("persistent_reasoning", joined)
+            self.assertIn("browser_use", joined)
+            png = render_alert_card_png(c_diff)
+            self.assertIsNotNone(png)
+
+    def test_grok_cli_binary_extractor_and_scanner(self) -> None:
+        raw = (
+            b"GROK_ENABLE_VOICE_AGENT\x00XAI_COMPUTER_USE_MODE\x00"
+            b"XAI_API_KEY\x00GROK_DEBUG\x00--enable-swarm\x00--computer-use\x00"
+        )
+        feats = extract_grok_cli_upcoming_features(raw)
+        self.assertIn("GROK_ENABLE_VOICE_AGENT", feats["feature_flags"])
+        self.assertIn("XAI_COMPUTER_USE_MODE", feats["feature_flags"])
+        self.assertIn("--enable-swarm", feats["feature_flags"])
+        self.assertIn("--computer-use", feats["feature_flags"])
+        self.assertNotIn("XAI_API_KEY", feats["feature_flags"])
+        self.assertNotIn("GROK_DEBUG", feats["feature_flags"])
+
+        scanner = NpmCliAndSdkScanner()
+        cfg = next(c for c in NpmCliAndSdkScanner.PACKAGES if c.get("mode") == "grok_binary")
+        state: dict = {}
+        versions = {
+            "1.0.111": {"dist": {"tarball": "https://example/111.tgz"}},
+            "1.0.112": {"dist": {"tarball": "https://example/112.tgz"}},
+        }
+        with (
+            patch.object(
+                scanner,
+                "_get_grok_binary_features",
+                side_effect=[
+                    {"feature_flags": ["--enable-swarm"]},
+                    {"feature_flags": ["--enable-swarm", "XAI_COMPUTER_USE_MODE"]},
+                ],
+            ),
+            patch("tracker.cli_insights._llm_polish_insights", return_value=None),
+        ):
+            self.assertEqual(scanner._scan_grok_cli_binary_insights(cfg, versions, ["1.0.111"], {}, state), [])
+            cards = scanner._scan_grok_cli_binary_insights(cfg, versions, ["1.0.111", "1.0.112"], {}, state)
+            self.assertEqual(len(cards), 1)
+            self.assertEqual(cards[0]["insights_tool_slug"], "grok-cli-binary")
+            self.assertIn("XAI_COMPUTER_USE_MODE", cards[0]["cli_insights"][0]["text"])
+
+    def test_structured_api_schema_extractors_and_diff(self) -> None:
+        g_doc = {
+            "schemas": {
+                "ThinkingConfig": {"properties": {"thinkingLevel": {"enum": ["LOW", "HIGH", "XHIGH", "THINKING_LEVEL_UNSPECIFIED"]}}},
+                "Tool": {"properties": {"googleSearch": {}, "computerUse": {}}},
+                "GenerationConfig": {"properties": {"responseModalities": {"items": {"enum": ["TEXT", "AUDIO"]}}}},
+                "GenerateContentRequest": {"properties": {"contents": {}, "cacheControl": {}}},
+            }
+        }
+        gcaps = extract_google_discovery_capabilities(g_doc)
+        self.assertEqual(gcaps["reasoning_enums"], ["HIGH", "LOW", "XHIGH"])
+        self.assertEqual(gcaps["tool_types"], ["computerUse", "googleSearch"])
+        self.assertEqual(gcaps["modalities"], ["AUDIO", "TEXT"])
+
+        oa_yaml = """paths:
+  /responses:
+    post: {}
+  /agents/memory_stores:
+    post: {}
+components:
+  schemas:
+    ReasoningEffort:
+      type: string
+      enum:
+        - low
+        - high
+        - persistent
+    Tool:
+      anyOf:
+        - $ref: '#/components/schemas/ComputerTool'
+        - $ref: '#/components/schemas/ApplyPatchToolParam'
+    CreateResponse:
+      properties:
+        reasoning:
+          type: object
+        prompt_cache_retention:
+          type: string
+"""
+        ocaps = extract_openai_openapi_capabilities(oa_yaml)
+        self.assertIn("persistent", ocaps["reasoning_enums"])
+        self.assertIn("ComputerTool", ocaps["tool_types"])
+        self.assertIn("responses.prompt_cache_retention", ocaps["request_params"])
+        self.assertIn("/agents/memory_stores", ocaps["endpoints"])
+
+        acaps = extract_anthropic_sdk_capabilities(
+            {
+                "beta/messages.d.ts": (
+                    "export type Beta = 'subagent-review-2026-11-17';\n"
+                    "type: 'memory_toolset_20261030';\n"
+                    "export type EffortLevel = 'low' | 'high' | 'max';\n"
+                    "export interface BetaMessageCreateParamsBase {\n  thinking?: object;\n  effort?: string;\n}\n"
+                )
+            }
+        )
+        self.assertIn("subagent-review-2026-11-17", acaps["beta_headers"])
+        self.assertIn("memory_toolset_20261030", acaps["tool_types"])
+        self.assertIn("max", acaps["reasoning_enums"])
+        self.assertIn("messages.effort", acaps["request_params"])
+
+        # Verify silent seed + diff card + PNG render
+        sc = ApiSchemaCapabilityScanner()
+        state: dict = {}
+        c1, ch1 = sc._diff_provider(
+            state=state,
+            prov_key="openai",
+            tool_slug="openai-api-schema",
+            tool_name="OpenAI API Schema",
+            provider_slug="openai",
+            provider_name="OpenAI",
+            accent_color="#10b981",
+            evidence="openapi.yaml",
+            source_text="OpenAI OpenAPI",
+            link_label="spec",
+            link_url="https://example/spec",
+            version_label="2.3.0",
+            extracted={"reasoning_enums": ["low", "high"], "tool_types": [], "request_params": [], "endpoints": []},
+        )
+        self.assertIsNone(c1)
+        self.assertTrue(ch1)
+        c2, ch2 = sc._diff_provider(
+            state=state,
+            prov_key="openai",
+            tool_slug="openai-api-schema",
+            tool_name="OpenAI API Schema",
+            provider_slug="openai",
+            provider_name="OpenAI",
+            accent_color="#10b981",
+            evidence="openapi.yaml",
+            source_text="OpenAI OpenAPI",
+            link_label="spec",
+            link_url="https://example/spec",
+            version_label="2.4.0",
+            extracted={"reasoning_enums": ["low", "high", "persistent"], "tool_types": [], "request_params": [], "endpoints": []},
+        )
+        self.assertIsNotNone(c2)
+        self.assertTrue(ch2)
+        self.assertIn("persistent", c2["cli_insights"][0]["text"])
+        self.assertIsNotNone(render_alert_card_png(c2))
+
+    def test_daily_history_and_outlier_discovery(self) -> None:
+        day1_api = {
+            "google": {"models": {"gemini-4-hydrogen": {"name": "Gemini 4 Hydrogen", "cost": {"input": 1.0, "output": 4.0}, "limit": {"context": 200000, "output": 65536}}}},
+            "openai": {"models": {"gpt-6-3-astra": {"name": "GPT-6.3 Astra", "cost": {"input": 10.0, "output": 40.0}, "limit": {"context": 400000, "output": 128000}}}},
+        }
+        day2_api = {
+            "google": {"models": {"gemini-4-hydrogen": {"name": "Gemini 4 Hydrogen", "cost": {"input": 0.5, "output": 2.0}, "limit": {"context": 1000000, "output": 65536}}}},
+            "openai": {"models": {"gpt-6-3-astra": {"name": "GPT-6.3 Astra", "cost": {"input": 10.0, "output": 40.0}, "limit": {"context": 400000, "output": 128000}}}},
+        }
+        p1 = extract_pricing_snapshot(day1_api)
+        p2 = extract_pricing_snapshot(day2_api)
+        changes = detect_pricing_and_context_changes(p1, p2)
+        kinds = {c["kind"] for c in changes}
+        self.assertIn("price_drop", kinds)
+        self.assertIn("context_jump", kinds)
+
+        boards = {
+            "Terminal-Bench": [
+                {"rank": 1, "model": "Gemini 4 Hydrogen (high)", "score": 82.0, "unit": "%"},
+                {"rank": 2, "model": "Gemini 4 Hydrogen (xhigh)", "score": 80.5, "unit": "%"},
+                {"rank": 3, "model": "GPT-6.3 Astra (high)", "score": 79.0, "unit": "%"},
+            ]
+        }
+        outliers = detect_benchmark_outliers(boards, p2)
+        okinds = {o["kind"] for o in outliers}
+        self.assertIn("lower_effort_beats_higher", okinds)
+        self.assertIn("cheaper_beats_expensive", okinds)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            td = pathlib.Path(tmp)
+            with (
+                patch("tracker.history.PRICING_HISTORY_FILE", td / "pricing_daily.jsonl"),
+                patch("tracker.history.BENCHMARKS_HISTORY_FILE", td / "benchmarks_daily.jsonl"),
+                patch("tracker.history.OPENROUTER_HISTORY_FILE", td / "openrouter_daily.jsonl"),
+                patch("tracker.history.OUTLIERS_OUTPUT_FILE", td / "insights-outliers.json"),
+            ):
+                stories = [{"leaderboard_source": "Terminal-Bench", "leaderboard_unit": "%", "leaderboard_top20": boards["Terminal-Bench"]}]
+                r1 = run_daily_history_snapshot(stories, models_dev_api=day1_api, openrouter_models=[{"id": "google/gemini-4-hydrogen"}], date_str="2026-12-12")
+                self.assertTrue(r1["wrote"]["pricing"])
+                # Same day repeat must be idempotent
+                r1_dup = run_daily_history_snapshot(stories, models_dev_api=day1_api, openrouter_models=[{"id": "google/gemini-4-hydrogen"}], date_str="2026-12-12")
+                self.assertFalse(r1_dup["wrote"]["pricing"])
+                # Day 2 appends and surfaces price drop + context jump + benchmark outliers
+                r2 = run_daily_history_snapshot(stories, models_dev_api=day2_api, openrouter_models=[{"id": "google/gemini-4-hydrogen"}], date_str="2026-12-13")
+                self.assertTrue(r2["wrote"]["pricing"])
+                self.assertGreaterEqual(r2["outliers_count"], 3)
+                written = json.loads((td / "insights-outliers.json").read_text(encoding="utf-8"))
+                self.assertEqual(written["history_days"]["pricing"], 2)
+
+    def test_cursor_changelog_parser_and_hf_weight_lifecycle(self) -> None:
+        html = (
+            '<a href="/changelog/voice-chat">Voice Chat with Agents</a>'
+            '<h2><a href="#start">#</a>Start a call</h2>'
+            '<h2><a href="#grok">#</a>Powered by Grok Voice</h2>'
+            '<a href="/changelog/multiplayer-slack">Multiplayer Agents</a>'
+        )
+        entries = extract_cursor_changelog_entries(html)
+        self.assertEqual(len(entries), 2)
+        self.assertEqual(entries[0]["slug"], "voice-chat")
+        self.assertIn("Powered by Grok Voice", entries[0]["highlights"])
+
+        empty = HuggingFaceOpenSourceScanner.classify_repo_weights({"siblings": [{"rfilename": "README.md"}, {"rfilename": "config.json"}]})
+        self.assertEqual(empty["state"], "empty_placeholder")
+        self.assertTrue(empty["has_config"])
+
+        live = HuggingFaceOpenSourceScanner.classify_repo_weights(
+            {"siblings": [{"rfilename": "model-00001-of-00004.safetensors"}], "safetensors": {"total": 36_170_000_000}}
+        )
+        self.assertEqual(live["state"], "weights_live")
+        self.assertEqual(live["weight_files"], 1)
+        self.assertEqual(live["params_b"], 36.17)
+
+    def test_dark_chart_renderer_and_rebase_conflict_whitelist(self) -> None:
+        bar_png = render_bar_chart_png(
+            "Terminal-Bench — Price vs Performance",
+            "Top models by score",
+            [
+                {"label": "Gemini 4 Hydrogen", "value": 82.0, "color": "#4285F4", "note": "$1.25/1M"},
+                {"label": "GPT-6.3 Astra", "value": 79.0, "color": "#10b981", "note": "$17.50/1M"},
+            ],
+            unit="%",
+            source_note="Terminal-Bench",
+        )
+        self.assertIsNotNone(bar_png)
+        img1 = Image.open(io.BytesIO(bar_png))
+        self.assertEqual(img1.width, 1200)
+
+        sub_png = render_subscription_comparison_png()
+        self.assertIsNotNone(sub_png)
+        img2 = Image.open(io.BytesIO(sub_png))
+        self.assertEqual(img2.width, 1200)
+
+        self.assertTrue(
+            server._data_only_conflict(
+                ["data/history/pricing_daily.jsonl", "docs/insights-outliers.json"]
+            )
+        )
+
+
+if __name__ == "__main__":
+    unittest.main()

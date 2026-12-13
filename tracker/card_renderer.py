@@ -1127,11 +1127,19 @@ def _render_cli_insights_card_png(item: Dict[str, Any]) -> Optional[bytes]:
         "antigravity-cli": "@Antigravity",
         "antigravity-insiders": "@Antigravity",
         "antigravity-hub": "@Antigravity",
+        "antigravity-ide": "@Antigravity",
+        "antigravity-ide-insiders": "@Antigravity",
         "claude-code": "@ClaudeCode",
         "claude-code-binary": "@ClaudeCode",
         "codex": "@Codex",
         "codex-alpha": "@Codex",
+        "codex-features": "@Codex",
+        "grok-cli-binary": "@xAI",
+        "cursor": "@Cursor",
         "gemini-cli": "@GeminiCLI",
+        "google-api-schema": "@Google",
+        "openai-api-schema": "@OpenAI",
+        "anthropic-api-schema": "@Anthropic",
     }
     mention_text = mention_map.get(tool_slug) or PROVIDER_DISPLAY.get(icon_slug, ("CLI", "@CLI"))[1]
     mention_bg, mention_fg = _mention_colors(accent_rgb)

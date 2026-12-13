@@ -297,6 +297,7 @@ class TestCardHeadlinesAndQuotaFilters(unittest.TestCase):
                     ((eng.arena_scanner, "scan"), {"return_value": []}),
                     ((eng.hf_scanner, "scan"), {"return_value": []}),
                     ((eng.openai_spec_scanner, "scan"), {"return_value": []}),
+                    ((eng.api_schema_scanner, "scan"), {"return_value": []}),
                     ((eng, "intelligence_scanners"), {"new": []}),
                     ((pr_mod, "get_pricing_catalog"), {"return_value": PricingCatalog({})}),
                     ((nov_mod, "get_catalog"), {"return_value": nov_mod.ReleasedCatalog({})}),

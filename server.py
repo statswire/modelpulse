@@ -88,7 +88,7 @@ def _data_only_conflict(paths) -> bool:
     if not paths:
         return False
     prefixes = ("data/", "docs/data/", "docs/feeds/", "docs/models/")
-    exact = {"docs/feed.json", "docs/feed.xml", "docs/outcomes.html", "docs/sitemap.xml"}
+    exact = {"docs/feed.json", "docs/feed.xml", "docs/outcomes.html", "docs/sitemap.xml", "docs/insights-outliers.json"}
     return all(p in exact or p.startswith(prefixes) for p in paths)
 
 
@@ -284,7 +284,7 @@ def run_ci_daemon(
 
         with git_lock:
             paths = ["data/feed.json", "data/seen_ids.json", "data/source_baselines.json", "data/hints.json", "docs/data/feed.json"]
-            for extra in ("data/discord_receipts.json", "docs/feed.xml", "docs/feed.json", "docs/feeds", "docs/data/feed-manifest.json", "docs/models", "docs/outcomes.html", "docs/sitemap.xml"):
+            for extra in ("data/discord_receipts.json", "data/history", "docs/feed.xml", "docs/feed.json", "docs/feeds", "docs/data/feed-manifest.json", "docs/models", "docs/outcomes.html", "docs/sitemap.xml", "docs/insights-outliers.json"):
                 if (ROOT_DIR / extra).exists():
                     paths.append(extra)
             existing_paths = [p for p in paths if (ROOT_DIR / p).exists()]

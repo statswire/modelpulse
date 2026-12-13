@@ -1662,14 +1662,26 @@
       const isCkpt = models.some(m => m && m.uuid);
       const headline = dropHeadline(s, models, isCkpt);
       if (Array.isArray(s.cli_insights) && s.cli_insights.length) {
-        const ver = String(s.build_transition || s.new_version || "").replace(/->/g, "→").trim();
-        const lines = [ver ? `${headline} (${ver})` : headline, ""];
-        s.cli_insights.slice(0, 3).forEach(ins => {
+        const toolName = String(s.insights_tool || headline.replace(/^New\s+/i, "").replace(/\s+Insights$/i, "")).trim();
+        const ver = String(s.new_version || s.build_transition || "").replace(/->/g, "→").trim();
+        const opener = ver ? `${toolName} (${ver}) contains notable additions:` : `${toolName} contains notable additions:`;
+        const lines = [opener, ""];
+        s.cli_insights.slice(0, 4).forEach(ins => {
           const t = String(ins.topic || "").trim();
-          const b = String(ins.text || "").replace(/\*\*([^*]+)\*\*/g, "$1").trim();
-          lines.push(t ? `• ${t}: ${b}` : `• ${b}`);
+          let b = String(ins.text || "").replace(/\*\*([^*]+)\*\*/g, "$1").trim();
+          // Turn raw binary-diff boilerplate into crisp, tweet-ready plain English with exact symbol pills
+          const binM = b.match(/^(?:Compiled-in [^.]+?|New (?:compiled-in endpoint\/flag|API beta header|built-in slash command|reasoning\/thinking enum|API [a-z ]+)) (`[^`]+`(?:,\s*`[^`]+`)*(?:\s*\(\+\d+ more\))?)\s+(?:detected in binary diff ahead of public release|added to live [^.]+)\.?$/i);
+          if (binM) {
+            const syms = binM[1].replace(/`/g, "");
+            b = t ? `${t}: ${syms}` : syms;
+          } else if (t) {
+            b = `${t}: ${b.replace(/`/g, "")}`;
+          } else {
+            b = b.replace(/`/g, "");
+          }
+          lines.push(`• ${b}`);
         });
-        lines.push("", "Tracked by @StatsWire");
+        lines.push("", "Tracked by @StatsWire · discord.gg/UAxbnVZBTV");
         return lines.join("\n");
       }
       if (Array.isArray(s.leaderboard_top20) && s.leaderboard_top20.length) {
@@ -2033,11 +2045,19 @@
             "antigravity-cli": "@Antigravity",
             "antigravity-insiders": "@Antigravity",
             "antigravity-hub": "@Antigravity",
+            "antigravity-ide": "@Antigravity",
+            "antigravity-ide-insiders": "@Antigravity",
             "claude-code": "@ClaudeCode",
             "claude-code-binary": "@ClaudeCode",
             "codex": "@Codex",
             "codex-alpha": "@Codex",
+            "codex-features": "@Codex",
+            "grok-cli-binary": "@xAI",
+            "cursor": "@Cursor",
             "gemini-cli": "@GeminiCLI",
+            "google-api-schema": "@Google",
+            "openai-api-schema": "@OpenAI",
+            "anthropic-api-schema": "@Anthropic",
           };
           const insMention = toolMentionMap[String(story.insights_tool_slug || "").toLowerCase()] || mention;
 
