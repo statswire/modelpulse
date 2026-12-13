@@ -1,18 +1,120 @@
 {
-  "generated_at": "2026-12-13T10:55:58.964561+00:00",
-  "scan_completed_at": "2026-12-13T11:01:34.338807+00:00",
+  "generated_at": "2026-12-13T11:02:12.043582+00:00",
+  "scan_completed_at": "2026-12-13T11:02:20.479792+00:00",
   "github_user": "statswire",
   "stats": {
     "stories": 476,
     "leaks": 84,
-    "releases": 139,
-    "stories_24h": 32,
-    "sources_ok": 19,
+    "releases": 140,
+    "stories_24h": 33,
+    "sources_ok": 21,
     "total_cards": 709,
-    "new_in_this_scan": 0,
+    "new_in_this_scan": 1,
     "scan_mode": "fast"
   },
   "stories": [
+    {
+      "id": "story-kokoro",
+      "group": "kokoro",
+      "scanner": "gateway-radar",
+      "scanners": [
+        "gateway-radar",
+        "models-dev-git"
+      ],
+      "kind": "release",
+      "open_weights": false,
+      "title": "Kokoro 82M",
+      "provider_slug": "unknown",
+      "provider_name": "AI",
+      "accent_color": "#0891b2",
+      "detected_at": "2026-12-09T03:32:38.589106+00:00",
+      "updated_at": "2026-12-13T11:02:12.258788+00:00",
+      "first_source": "Registry Update",
+      "lead": "4 days before detection on OpenCode Zen",
+      "released_on": "",
+      "pricing": "",
+      "codenames": [],
+      "models": [
+        {
+          "id": "kokoro-82m",
+          "name": "Kokoro 82M"
+        }
+      ],
+      "sources": [
+        {
+          "label": "Registry Update",
+          "scanner": "models-dev-git",
+          "detected_at": "2026-12-09T03:32:38.589106+00:00",
+          "title": "kokoro-82m",
+          "url": "https://codeload.github.com/anomalyco/models.dev/zip/163278c5c36389d80fbd1df7a7333b52df311f50",
+          "backfill": false,
+          "build": "163278c5c36389d80fbd1df7a7333b52df311f50",
+          "evidence_path": "data/intelligence/evidence/models-dev-git/0033879b494ae00a88590100766db9f4244b6a060a33891c0d1a66a451c2cb0d.json.gz"
+        },
+        {
+          "label": "OpenCode Zen",
+          "scanner": "gateway-radar",
+          "detected_at": "2026-12-13T11:02:12.258788+00:00",
+          "title": "New Model on OpenCode Zen: kokoro-82m",
+          "url": "https://opencode.ai/zen/v1/models",
+          "backfill": false,
+          "build": "",
+          "evidence_path": ""
+        }
+      ],
+      "active_source": {
+        "scanner": "gateway-radar",
+        "label": "OpenCode Zen",
+        "url": "https://opencode.ai/zen/v1/models",
+        "detected_at": "2026-12-13T11:02:12.258788+00:00"
+      },
+      "source_count": 2,
+      "backfill": false,
+      "header": "LISTING · AI",
+      "card_ids": [
+        "intel-04debd2484fe1febf5c4",
+        "opencode-zen-diff-64e5b12f"
+      ],
+      "event_label": "Listed",
+      "intelligence_only": false,
+      "candidate_only": false,
+      "registry_evidence": [
+        {
+          "id": "openrouter/hexgrad/kokoro-82m",
+          "family": "kokoro-82m",
+          "file_path": "providers/openrouter/models/hexgrad/kokoro-82m.toml",
+          "file_sha256": "6a3187d687c796f1fc763b6ad5df731bca46701e8c13d5c1c00b2343144cbeb0",
+          "excerpt": "{\"openrouter/hexgrad/kokoro-82m\": {\"schema\": 2, \"v2_only\": true, \"base_model\": \"hexgrad/kokoro-82m\", \"api\": {\"speech\": {\"base_url\": \"https://openrouter.ai/api/v1\", \"sdk\": {\"aisdk\": \"@ai-sdk/openai\", \"opencodeai\": \"@opencode/ai/providers/openai-compatible/speech\"}}}, \"cost\": {\"text\": {\"input\": {\"unit\": \"character\", \"price\": 0.99}}}}}",
+          "canonical_id": "hexgrad/kokoro-82m",
+          "provider": "unknown",
+          "provider_evidence": "Hosting route does not establish creator",
+          "method": "structured catalog definition",
+          "definition_url": "https://github.com/anomalyco/models.dev/blob/163278c5c36389d80fbd1df7a7333b52df311f50/providers/openrouter/models/hexgrad/kokoro-82m.toml",
+          "build": "163278c5c36389d80fbd1df7a7333b52df311f50",
+          "source_url": "https://codeload.github.com/anomalyco/models.dev/zip/163278c5c36389d80fbd1df7a7333b52df311f50",
+          "first_seen": "2026-12-09T03:31:51+00:00"
+        }
+      ],
+      "observed_models": [
+        {
+          "id": "kokoro-82m",
+          "name": "Kokoro 82M"
+        }
+      ],
+      "prior_absent_at": "2026-12-12T23:08:31.734019+00:00",
+      "evidence_diffs": [
+        {
+          "source": "OpenCode Zen",
+          "scanner": "gateway-radar",
+          "detected_at": "2026-12-13T11:02:12.258788+00:00",
+          "prior_absent_at": "2026-12-12T23:08:31.734019+00:00",
+          "diff": "--- opencode.ai/zen/v1/models (2026-12-12T23:08:31.734019+00:00)\n+++ opencode.ai/zen/v1/models (2026-12-13T11:02:12.258788+00:00)\n+ id: kokoro-82m"
+        }
+      ],
+      "card_headline": "Listed on OpenCode Zen",
+      "x_post_text": "Listed on OpenCode Zen: Kokoro 82M\n\nFirst detected 09 Dec 03:32 UTC in Registry Update\n⏱ 4 days before detection on OpenCode Zen\nAlso observed in OpenCode Zen\nIDs: kokoro-82m\n\nvia @StatsWire",
+      "discord_alerted_at": "2026-12-13T11:02:20.472434+00:00"
+    },
     {
       "id": "story-diff-qwen-3-5",
       "group": "diff-qwen-3-5",
@@ -16413,79 +16515,6 @@
       ],
       "card_headline": "Registry update in models.dev registry",
       "x_post_text": "Registry Update 163278c5c363: eleven-v4\n\nregistry evidence, not a model launch. availability and lab ownership still need verification.\nhttps://codeload.github.com/anomalyco/models.dev/zip/163278c5c36389d80fbd1df7a7333b52df311f50"
-    },
-    {
-      "id": "story-kokoro",
-      "group": "kokoro",
-      "scanner": "models-dev-git",
-      "scanners": [
-        "models-dev-git"
-      ],
-      "kind": "registry",
-      "open_weights": false,
-      "title": "Kokoro",
-      "provider_slug": "unknown",
-      "provider_name": "Unattributed",
-      "accent_color": "#0891b2",
-      "detected_at": "2026-12-09T03:32:38.589106+00:00",
-      "updated_at": "2026-12-09T03:32:38.589106+00:00",
-      "first_source": "Registry Update",
-      "lead": "",
-      "released_on": "",
-      "pricing": "",
-      "codenames": [],
-      "models": [
-        {
-          "id": "kokoro-82m",
-          "name": "openrouter/hexgrad/kokoro-82m"
-        }
-      ],
-      "sources": [
-        {
-          "label": "Registry Update",
-          "scanner": "models-dev-git",
-          "detected_at": "2026-12-09T03:32:38.589106+00:00",
-          "title": "kokoro-82m",
-          "url": "https://codeload.github.com/anomalyco/models.dev/zip/163278c5c36389d80fbd1df7a7333b52df311f50",
-          "backfill": false,
-          "build": "163278c5c36389d80fbd1df7a7333b52df311f50",
-          "evidence_path": "data/intelligence/evidence/models-dev-git/0033879b494ae00a88590100766db9f4244b6a060a33891c0d1a66a451c2cb0d.json.gz"
-        }
-      ],
-      "active_source": {
-        "scanner": "models-dev-git",
-        "label": "Registry Update",
-        "url": "https://codeload.github.com/anomalyco/models.dev/zip/163278c5c36389d80fbd1df7a7333b52df311f50",
-        "detected_at": "2026-12-09T03:32:38.589106+00:00"
-      },
-      "source_count": 1,
-      "backfill": false,
-      "header": "REGISTRY UPDATE · UNATTRIBUTED",
-      "card_ids": [
-        "intel-04debd2484fe1febf5c4"
-      ],
-      "event_label": "Registry update",
-      "intelligence_only": true,
-      "candidate_only": false,
-      "registry_evidence": [
-        {
-          "id": "openrouter/hexgrad/kokoro-82m",
-          "family": "kokoro-82m",
-          "file_path": "providers/openrouter/models/hexgrad/kokoro-82m.toml",
-          "file_sha256": "6a3187d687c796f1fc763b6ad5df731bca46701e8c13d5c1c00b2343144cbeb0",
-          "excerpt": "{\"openrouter/hexgrad/kokoro-82m\": {\"schema\": 2, \"v2_only\": true, \"base_model\": \"hexgrad/kokoro-82m\", \"api\": {\"speech\": {\"base_url\": \"https://openrouter.ai/api/v1\", \"sdk\": {\"aisdk\": \"@ai-sdk/openai\", \"opencodeai\": \"@opencode/ai/providers/openai-compatible/speech\"}}}, \"cost\": {\"text\": {\"input\": {\"unit\": \"character\", \"price\": 0.99}}}}}",
-          "canonical_id": "hexgrad/kokoro-82m",
-          "provider": "unknown",
-          "provider_evidence": "Hosting route does not establish creator",
-          "method": "structured catalog definition",
-          "definition_url": "https://github.com/anomalyco/models.dev/blob/163278c5c36389d80fbd1df7a7333b52df311f50/providers/openrouter/models/hexgrad/kokoro-82m.toml",
-          "build": "163278c5c36389d80fbd1df7a7333b52df311f50",
-          "source_url": "https://codeload.github.com/anomalyco/models.dev/zip/163278c5c36389d80fbd1df7a7333b52df311f50",
-          "first_seen": "2026-12-09T03:31:51+00:00"
-        }
-      ],
-      "card_headline": "Registry update in models.dev registry",
-      "x_post_text": "Registry Update 163278c5c363: kokoro-82m\n\nregistry evidence, not a model launch. availability and lab ownership still need verification.\nhttps://codeload.github.com/anomalyco/models.dev/zip/163278c5c36389d80fbd1df7a7333b52df311f50"
     },
     {
       "id": "story-speech-2-8-turbo",
@@ -43861,6 +43890,43 @@
   ],
   "cards": [
     {
+      "id": "opencode-zen-diff-64e5b12f",
+      "category": "cli-sdk-diff",
+      "scanner": "gateway-radar",
+      "gateway_name": "OpenCode Zen",
+      "header": "OPENCODE ZEN STEALTH & MODEL GATEWAY · LIVE DIFF",
+      "title": "New Model on OpenCode Zen: kokoro-82m",
+      "subtitle": "Newly exposed model / stealth codename in opencode.ai/zen/v1/models (+1 new)",
+      "build_label": "Gateway Diff",
+      "build_transition": "+1 model(s) (119 active)",
+      "models": [
+        {
+          "id": "kokoro-82m",
+          "name": "Kokoro 82M"
+        }
+      ],
+      "evidence": "opencode.ai/zen/v1/models",
+      "source_text": "public OpenCode Zen /v1/models catalog.",
+      "disclaimer_1": "",
+      "disclaimer_2": "",
+      "provider_name": "OPENCODE ZEN",
+      "provider_slug": "openrouter",
+      "accent_color": "#10b981",
+      "links": [
+        {
+          "label": "OpenCode Zen Models JSON",
+          "url": "https://opencode.ai/zen/v1/models"
+        }
+      ],
+      "detected_at": "2026-12-13T11:02:12.258788+00:00",
+      "evidence_diff": "--- opencode.ai/zen/v1/models (2026-12-12T23:08:31.734019+00:00)\n+++ opencode.ai/zen/v1/models (2026-12-13T11:02:12.258788+00:00)\n+ id: kokoro-82m",
+      "prior_absent_at": "2026-12-12T23:08:31.734019+00:00",
+      "tracker_observed_at": "2026-12-13T11:02:14.377940+00:00",
+      "pricing": null,
+      "x_post_text": "🚨 OPENCODE ZEN STEALTH & MODEL GATEWAY · LIVE DIFF\nNew Model on OpenCode Zen: kokoro-82m spotted in Gateway Diff +1 model(s) (119 active)!\n\n• Kokoro 82M (kokoro-82m)\n\nEvidence: opencode.ai/zen/v1/models\nSource: public OpenCode Zen /v1/models catalog.\n\nTracked by @StatsWire",
+      "discord_alerted_at": "2026-12-13T11:02:20.472434+00:00"
+    },
+    {
       "id": "openrouter-diff-qwen_qwen3.5-9b-42b245a5",
       "category": "cli-sdk-diff",
       "scanner": "openrouter-diff",
@@ -59856,7 +59922,8 @@
       ],
       "tracker_observed_at": "2026-12-09T03:32:51.904565+00:00",
       "pricing": null,
-      "x_post_text": "models.dev source definitions 163278c5c363: openrouter/hexgrad/kokoro-82m\n\nregistry evidence, not a model launch. availability and lab ownership still need verification.\nhttps://codeload.github.com/anomalyco/models.dev/zip/163278c5c36389d80fbd1df7a7333b52df311f50"
+      "x_post_text": "models.dev source definitions 163278c5c363: openrouter/hexgrad/kokoro-82m\n\nregistry evidence, not a model launch. availability and lab ownership still need verification.\nhttps://codeload.github.com/anomalyco/models.dev/zip/163278c5c36389d80fbd1df7a7333b52df311f50",
+      "discord_alerted_at": "2026-12-13T11:02:20.472434+00:00"
     },
     {
       "id": "intel-8e6f0e9d3da8797e8598",
@@ -97180,52 +97247,6 @@
       "filtered_released": 1,
       "pricing": null,
       "x_post_text": "🚨 ANTIGRAVITY ACP (UNMANIFESTED DROP) · GOOGLE\nSonnet 5.5 High BoN LE (ACP v1.4.2 Discovery Doc) spotted in Discovery Doc Diff v1.4.1 -> v1.4.2 · 1,478,577 -> 1,489,047 bytes (+10,470)!\n\n• Sonnet 5.5 High BoN LE (sonnet-5.5-high-bon-le)\n• Gemini 4 Argon Disabled (gemini-4-argon-disabled)\n• Barium B Concise Final Response DI TF (barium-b-concise-final-response-di-tf)\n• Barium B Final Visibles v7 TF (barium-b-final-visibles-v7-tf)\n• Gemini 4 Argon Cyber Permissive (gemini-4-argon-cyber-permissive)\n\nEvidence: agy_acp_server.par -> google3/google/internal/cloud/code/cloudcode-pa_prod_google_rest_v1internal.json\nSource: official Google Antigravity ACP Server release archives on dl.google.com.\n\nTracked by @StatsWire"
-    },
-    {
-      "id": "gh-python-genai-gemini-4-flash-scrubbed",
-      "category": "cli-sdk-diff",
-      "scanner": "git-forensics",
-      "header": "GOOGLE PYTHON-GENAI SDK GIT FORENSICS · GOOGLE",
-      "title": "Gemini 4 Flash Preview (Added Jun 10 -> Removed Aug 10)",
-      "subtitle": "Historical SDK tokenizer commit scrubbed 2.5 months ago — NOT in current main",
-      "build_label": "Git Commit History",
-      "build_transition": "ca97c580 (2026-06-10 Added) -> 6a4c0b0a (2026-08-10 Removed)",
-      "models": [
-        {
-          "id": "gemini-4-flash-preview",
-          "name": "Added Jun 10, 2026 (Gemma 4 Tokenizer · Commit ca97c580)"
-        },
-        {
-          "id": "-gemini-4-flash-preview",
-          "name": "Removed Aug 10, 2026 (Scrubbed from main · Commit 6a4c0b0a)"
-        },
-        {
-          "id": "gemini-3.8-flash",
-          "name": "Current Active Latest Flash in Google SDK / CLI Today",
-          "released_on": "2026-09-02"
-        }
-      ],
-      "evidence": "googleapis/python-genai -> google/genai/_local_tokenizer_loader.py",
-      "source_text": "official googleapis/python-genai git history (added Jun 10, 2026 in ca97c580; deleted Aug 10, 2026 in 6a4c0b0a — not present in main today).",
-      "disclaimer_1": "Fact-check note: circulating screenshots of gemini-4-flash-preview come from a June 10, 2026 commit removed by Google on August 10, 2026.",
-      "disclaimer_2": "Not a live API rollout; live monitoring is active if Google re-adds gemini-4-flash.",
-      "provider_name": "GOOGLE",
-      "provider_slug": "google",
-      "accent_color": "#38bdf8",
-      "links": [
-        {
-          "label": "Added Commit (Jun 10)",
-          "url": "https://github.com/googleapis/python-genai/commit/ca97c5805666f6386d0148848132c07ce81e2c72"
-        },
-        {
-          "label": "Removed Commit (Aug 10)",
-          "url": "https://github.com/googleapis/python-genai/commit/6a4c0b0a1748bf42ecd78bae9d401592be32eaca"
-        }
-      ],
-      "detected_at": "2026-08-10T16:50:03+00:00",
-      "x_post_text": "🚨 GOOGLE PYTHON-GENAI SDK GIT FORENSICS · GOOGLE\nGemini 4 Flash Preview (Added Jun 10 -> Removed Aug 10) spotted in Git Commit History ca97c580 (2026-06-10 Added) -> 6a4c0b0a (2026-08-10 Removed)!\n\n• Added Jun 10, 2026 (Gemma 4 Tokenizer · Commit ca97c580) (gemini-4-flash-preview)\n• Removed Aug 10, 2026 (Scrubbed from main · Commit 6a4c0b0a) (-gemini-4-flash-preview)\n• Current Active Latest Flash in Google SDK / CLI Today (gemini-3.8-flash)\n\nEvidence: googleapis/python-genai -> google/genai/_local_tokenizer_loader.py\nSource: official googleapis/python-genai git history (added Jun 10, 2026 in ca97c580; deleted Aug 10, 2026 in 6a4c0b0a — not present in main today).\n\nTracked by @StatsWire",
-      "tracker_observed_at": "2026-12-13T10:36:11.173342+00:00",
-      "pricing": null
     }
   ],
   "intelligence_status": {
@@ -97361,72 +97382,72 @@
         },
         "gemini-v1alpha": {
           "status": "ok",
-          "scheduled_at": "2026-12-13T11:01:32.483720+00:00",
-          "checked_at": "2026-12-13T11:01:32.483720+00:00",
-          "last_success": "2026-12-13T11:01:32.483720+00:00",
+          "scheduled_at": "2026-12-13T11:02:12.356563+00:00",
+          "checked_at": "2026-12-13T11:02:12.356563+00:00",
+          "last_success": "2026-12-13T11:02:12.356563+00:00",
           "reason": ""
         },
         "gemini-v1beta": {
           "status": "ok",
-          "scheduled_at": "2026-12-13T11:01:32.757732+00:00",
-          "checked_at": "2026-12-13T11:01:32.757732+00:00",
-          "last_success": "2026-12-13T11:01:32.757732+00:00",
+          "scheduled_at": "2026-12-13T11:02:12.479427+00:00",
+          "checked_at": "2026-12-13T11:02:12.479427+00:00",
+          "last_success": "2026-12-13T11:02:12.479427+00:00",
           "reason": ""
         },
         "live-api-openai": {
           "status": "ok",
-          "scheduled_at": "2026-12-13T11:01:33.707396+00:00",
-          "checked_at": "2026-12-13T11:01:33.707396+00:00",
-          "last_success": "2026-12-13T11:01:33.707396+00:00",
+          "scheduled_at": "2026-12-13T11:02:13.769010+00:00",
+          "checked_at": "2026-12-13T11:02:13.769010+00:00",
+          "last_success": "2026-12-13T11:02:13.769010+00:00",
           "reason": ""
         },
         "live-api-anthropic": {
           "status": "ok",
-          "scheduled_at": "2026-12-13T11:01:33.707507+00:00",
-          "checked_at": "2026-12-13T11:01:33.707507+00:00",
-          "last_success": "2026-12-13T11:01:33.707507+00:00",
+          "scheduled_at": "2026-12-13T11:02:13.769141+00:00",
+          "checked_at": "2026-12-13T11:02:13.769141+00:00",
+          "last_success": "2026-12-13T11:02:13.769141+00:00",
           "reason": ""
         },
         "live-api-zai": {
           "status": "ok",
-          "scheduled_at": "2026-12-13T11:01:33.707597+00:00",
-          "checked_at": "2026-12-13T11:01:33.707597+00:00",
-          "last_success": "2026-12-13T11:01:33.707597+00:00",
+          "scheduled_at": "2026-12-13T11:02:13.769231+00:00",
+          "checked_at": "2026-12-13T11:02:13.769231+00:00",
+          "last_success": "2026-12-13T11:02:13.769231+00:00",
           "reason": ""
         },
         "live-api-deepseek": {
           "status": "ok",
-          "scheduled_at": "2026-12-13T11:01:33.707613+00:00",
-          "checked_at": "2026-12-13T11:01:33.707613+00:00",
-          "last_success": "2026-12-13T11:01:33.707613+00:00",
+          "scheduled_at": "2026-12-13T11:02:13.769248+00:00",
+          "checked_at": "2026-12-13T11:02:13.769248+00:00",
+          "last_success": "2026-12-13T11:02:13.769248+00:00",
           "reason": ""
         },
         "live-api-moonshot": {
           "status": "ok",
-          "scheduled_at": "2026-12-13T11:01:33.707755+00:00",
-          "checked_at": "2026-12-13T11:01:33.707755+00:00",
-          "last_success": "2026-12-13T11:01:33.707755+00:00",
+          "scheduled_at": "2026-12-13T11:02:13.769333+00:00",
+          "checked_at": "2026-12-13T11:02:13.769333+00:00",
+          "last_success": "2026-12-13T11:02:13.769333+00:00",
           "reason": ""
         },
         "live-api-groq": {
           "status": "ok",
-          "scheduled_at": "2026-12-13T11:01:33.707773+00:00",
-          "checked_at": "2026-12-13T11:01:33.707773+00:00",
-          "last_success": "2026-12-13T11:01:33.707773+00:00",
+          "scheduled_at": "2026-12-13T11:02:13.769351+00:00",
+          "checked_at": "2026-12-13T11:02:13.769351+00:00",
+          "last_success": "2026-12-13T11:02:13.769351+00:00",
           "reason": ""
         },
         "live-api-cohere": {
           "status": "skipped",
-          "scheduled_at": "2026-12-13T11:01:32.757845+00:00",
+          "scheduled_at": "2026-12-13T11:02:12.479608+00:00",
           "checked_at": null,
           "last_success": null,
           "reason": "cooldown"
         },
         "design-arena": {
           "status": "ok",
-          "scheduled_at": "2026-12-13T11:01:32.588998+00:00",
-          "checked_at": "2026-12-13T11:01:32.588998+00:00",
-          "last_success": "2026-12-13T11:01:32.588998+00:00",
+          "scheduled_at": "2026-12-13T11:02:12.403645+00:00",
+          "checked_at": "2026-12-13T11:02:12.403645+00:00",
+          "last_success": "2026-12-13T11:02:12.403645+00:00",
           "reason": ""
         },
         "artificial-analysis": {
@@ -97438,37 +97459,37 @@
         },
         "keyless-provider-catalogs": {
           "status": "skipped",
-          "scheduled_at": "2026-12-13T11:01:32.227703+00:00",
+          "scheduled_at": "2026-12-13T11:02:12.258813+00:00",
           "checked_at": "2026-12-13T11:00:52.182953+00:00",
           "last_success": "2026-12-13T11:00:52.182953+00:00",
           "reason": "cooldown"
         },
         "opencode-zen-gateway": {
           "status": "ok",
-          "scheduled_at": "2026-12-13T11:01:32.818253+00:00",
-          "checked_at": "2026-12-13T11:01:32.818253+00:00",
-          "last_success": "2026-12-13T11:01:32.818253+00:00",
+          "scheduled_at": "2026-12-13T11:02:13.465826+00:00",
+          "checked_at": "2026-12-13T11:02:13.465826+00:00",
+          "last_success": "2026-12-13T11:02:13.465826+00:00",
           "reason": ""
         },
         "vercel-ai-gateway": {
           "status": "ok",
-          "scheduled_at": "2026-12-13T11:01:32.818436+00:00",
-          "checked_at": "2026-12-13T11:01:32.818436+00:00",
-          "last_success": "2026-12-13T11:01:32.818436+00:00",
+          "scheduled_at": "2026-12-13T11:02:13.466139+00:00",
+          "checked_at": "2026-12-13T11:02:13.466139+00:00",
+          "last_success": "2026-12-13T11:02:13.466139+00:00",
           "reason": ""
         },
         "deepinfra-gateway": {
           "status": "ok",
-          "scheduled_at": "2026-12-13T11:01:32.819989+00:00",
-          "checked_at": "2026-12-13T11:01:32.819989+00:00",
-          "last_success": "2026-12-13T11:01:32.819989+00:00",
+          "scheduled_at": "2026-12-13T11:02:13.468492+00:00",
+          "checked_at": "2026-12-13T11:02:13.468492+00:00",
+          "last_success": "2026-12-13T11:02:13.468492+00:00",
           "reason": ""
         },
         "chutes-gateway": {
           "status": "ok",
-          "scheduled_at": "2026-12-13T11:01:32.820796+00:00",
-          "checked_at": "2026-12-13T11:01:32.820796+00:00",
-          "last_success": "2026-12-13T11:01:32.820796+00:00",
+          "scheduled_at": "2026-12-13T11:02:13.469573+00:00",
+          "checked_at": "2026-12-13T11:02:13.469573+00:00",
+          "last_success": "2026-12-13T11:02:13.469573+00:00",
           "reason": ""
         },
         "docker-hub-tags": {
@@ -97529,8 +97550,8 @@
         },
         "live-api-xai": {
           "status": "failed",
-          "scheduled_at": "2026-12-13T11:01:33.707728+00:00",
-          "checked_at": "2026-12-13T11:01:33.707728+00:00",
+          "scheduled_at": "2026-12-13T11:02:13.769309+00:00",
+          "checked_at": "2026-12-13T11:02:13.769309+00:00",
           "last_success": null,
           "reason": "HTTPError (HTTP 403:permission-denied)"
         },
@@ -97542,11 +97563,11 @@
           "reason": "cooldown"
         },
         "chatgpt-workspace": {
-          "status": "skipped",
-          "scheduled_at": "2026-12-13T11:01:32.234174+00:00",
-          "checked_at": "2026-12-13T11:00:12.627456+00:00",
-          "last_success": "2026-12-13T11:00:12.627456+00:00",
-          "reason": "cooldown"
+          "status": "ok",
+          "scheduled_at": "2026-12-13T11:02:14.226293+00:00",
+          "checked_at": "2026-12-13T11:02:14.226293+00:00",
+          "last_success": "2026-12-13T11:02:14.226293+00:00",
+          "reason": "29 models / 111 keys (v142)"
         },
         "github-pr-scrub": {
           "status": "ok",
@@ -97731,131 +97752,131 @@
     "high-alpha-fast": {
       "poll_interval_seconds": 25,
       "stale": false,
-      "last_attempt": "2026-12-13T11:01:31.970034+00:00",
+      "last_attempt": "2026-12-13T11:02:12.043806+00:00",
       "status": "ok",
-      "last_success": "2026-12-13T11:01:34.197731+00:00",
+      "last_success": "2026-12-13T11:02:14.377940+00:00",
       "error_type": null,
       "error_detail": null,
       "consecutive_failures": 0,
-      "duration_seconds": 2.228,
+      "duration_seconds": 2.334,
       "subsources": {
         "gemini-v1alpha": {
           "status": "ok",
-          "scheduled_at": "2026-12-13T11:01:32.483720+00:00",
-          "checked_at": "2026-12-13T11:01:32.483720+00:00",
-          "last_success": "2026-12-13T11:01:32.483720+00:00",
+          "scheduled_at": "2026-12-13T11:02:12.356563+00:00",
+          "checked_at": "2026-12-13T11:02:12.356563+00:00",
+          "last_success": "2026-12-13T11:02:12.356563+00:00",
           "reason": ""
         },
         "gemini-v1beta": {
           "status": "ok",
-          "scheduled_at": "2026-12-13T11:01:32.757732+00:00",
-          "checked_at": "2026-12-13T11:01:32.757732+00:00",
-          "last_success": "2026-12-13T11:01:32.757732+00:00",
+          "scheduled_at": "2026-12-13T11:02:12.479427+00:00",
+          "checked_at": "2026-12-13T11:02:12.479427+00:00",
+          "last_success": "2026-12-13T11:02:12.479427+00:00",
           "reason": ""
         },
         "live-api-cohere": {
           "status": "skipped",
-          "scheduled_at": "2026-12-13T11:01:32.757845+00:00",
+          "scheduled_at": "2026-12-13T11:02:12.479608+00:00",
           "checked_at": null,
           "last_success": null,
           "reason": "cooldown"
         },
         "design-arena": {
           "status": "ok",
-          "scheduled_at": "2026-12-13T11:01:32.588998+00:00",
-          "checked_at": "2026-12-13T11:01:32.588998+00:00",
-          "last_success": "2026-12-13T11:01:32.588998+00:00",
+          "scheduled_at": "2026-12-13T11:02:12.403645+00:00",
+          "checked_at": "2026-12-13T11:02:12.403645+00:00",
+          "last_success": "2026-12-13T11:02:12.403645+00:00",
           "reason": ""
         },
         "keyless-provider-catalogs": {
           "status": "skipped",
-          "scheduled_at": "2026-12-13T11:01:32.227703+00:00",
+          "scheduled_at": "2026-12-13T11:02:12.258813+00:00",
           "checked_at": "2026-12-13T11:00:52.182953+00:00",
           "last_success": "2026-12-13T11:00:52.182953+00:00",
           "reason": "cooldown"
         },
         "live-api-openai": {
           "status": "ok",
-          "scheduled_at": "2026-12-13T11:01:33.707396+00:00",
-          "checked_at": "2026-12-13T11:01:33.707396+00:00",
-          "last_success": "2026-12-13T11:01:33.707396+00:00",
+          "scheduled_at": "2026-12-13T11:02:13.769010+00:00",
+          "checked_at": "2026-12-13T11:02:13.769010+00:00",
+          "last_success": "2026-12-13T11:02:13.769010+00:00",
           "reason": ""
         },
         "live-api-anthropic": {
           "status": "ok",
-          "scheduled_at": "2026-12-13T11:01:33.707507+00:00",
-          "checked_at": "2026-12-13T11:01:33.707507+00:00",
-          "last_success": "2026-12-13T11:01:33.707507+00:00",
+          "scheduled_at": "2026-12-13T11:02:13.769141+00:00",
+          "checked_at": "2026-12-13T11:02:13.769141+00:00",
+          "last_success": "2026-12-13T11:02:13.769141+00:00",
           "reason": ""
         },
         "live-api-zai": {
           "status": "ok",
-          "scheduled_at": "2026-12-13T11:01:33.707597+00:00",
-          "checked_at": "2026-12-13T11:01:33.707597+00:00",
-          "last_success": "2026-12-13T11:01:33.707597+00:00",
+          "scheduled_at": "2026-12-13T11:02:13.769231+00:00",
+          "checked_at": "2026-12-13T11:02:13.769231+00:00",
+          "last_success": "2026-12-13T11:02:13.769231+00:00",
           "reason": ""
         },
         "live-api-deepseek": {
           "status": "ok",
-          "scheduled_at": "2026-12-13T11:01:33.707613+00:00",
-          "checked_at": "2026-12-13T11:01:33.707613+00:00",
-          "last_success": "2026-12-13T11:01:33.707613+00:00",
+          "scheduled_at": "2026-12-13T11:02:13.769248+00:00",
+          "checked_at": "2026-12-13T11:02:13.769248+00:00",
+          "last_success": "2026-12-13T11:02:13.769248+00:00",
           "reason": ""
         },
         "live-api-xai": {
           "status": "failed",
-          "scheduled_at": "2026-12-13T11:01:33.707728+00:00",
-          "checked_at": "2026-12-13T11:01:33.707728+00:00",
+          "scheduled_at": "2026-12-13T11:02:13.769309+00:00",
+          "checked_at": "2026-12-13T11:02:13.769309+00:00",
           "last_success": null,
           "reason": "HTTPError (HTTP 403:permission-denied)"
         },
         "live-api-moonshot": {
           "status": "ok",
-          "scheduled_at": "2026-12-13T11:01:33.707755+00:00",
-          "checked_at": "2026-12-13T11:01:33.707755+00:00",
-          "last_success": "2026-12-13T11:01:33.707755+00:00",
+          "scheduled_at": "2026-12-13T11:02:13.769333+00:00",
+          "checked_at": "2026-12-13T11:02:13.769333+00:00",
+          "last_success": "2026-12-13T11:02:13.769333+00:00",
           "reason": ""
         },
         "live-api-groq": {
           "status": "ok",
-          "scheduled_at": "2026-12-13T11:01:33.707773+00:00",
-          "checked_at": "2026-12-13T11:01:33.707773+00:00",
-          "last_success": "2026-12-13T11:01:33.707773+00:00",
+          "scheduled_at": "2026-12-13T11:02:13.769351+00:00",
+          "checked_at": "2026-12-13T11:02:13.769351+00:00",
+          "last_success": "2026-12-13T11:02:13.769351+00:00",
           "reason": ""
         },
         "chatgpt-workspace": {
-          "status": "skipped",
-          "scheduled_at": "2026-12-13T11:01:32.234174+00:00",
-          "checked_at": "2026-12-13T11:00:12.627456+00:00",
-          "last_success": "2026-12-13T11:00:12.627456+00:00",
-          "reason": "cooldown"
+          "status": "ok",
+          "scheduled_at": "2026-12-13T11:02:14.226293+00:00",
+          "checked_at": "2026-12-13T11:02:14.226293+00:00",
+          "last_success": "2026-12-13T11:02:14.226293+00:00",
+          "reason": "29 models / 111 keys (v142)"
         },
         "opencode-zen-gateway": {
           "status": "ok",
-          "scheduled_at": "2026-12-13T11:01:32.818253+00:00",
-          "checked_at": "2026-12-13T11:01:32.818253+00:00",
-          "last_success": "2026-12-13T11:01:32.818253+00:00",
+          "scheduled_at": "2026-12-13T11:02:13.465826+00:00",
+          "checked_at": "2026-12-13T11:02:13.465826+00:00",
+          "last_success": "2026-12-13T11:02:13.465826+00:00",
           "reason": ""
         },
         "vercel-ai-gateway": {
           "status": "ok",
-          "scheduled_at": "2026-12-13T11:01:32.818436+00:00",
-          "checked_at": "2026-12-13T11:01:32.818436+00:00",
-          "last_success": "2026-12-13T11:01:32.818436+00:00",
+          "scheduled_at": "2026-12-13T11:02:13.466139+00:00",
+          "checked_at": "2026-12-13T11:02:13.466139+00:00",
+          "last_success": "2026-12-13T11:02:13.466139+00:00",
           "reason": ""
         },
         "deepinfra-gateway": {
           "status": "ok",
-          "scheduled_at": "2026-12-13T11:01:32.819989+00:00",
-          "checked_at": "2026-12-13T11:01:32.819989+00:00",
-          "last_success": "2026-12-13T11:01:32.819989+00:00",
+          "scheduled_at": "2026-12-13T11:02:13.468492+00:00",
+          "checked_at": "2026-12-13T11:02:13.468492+00:00",
+          "last_success": "2026-12-13T11:02:13.468492+00:00",
           "reason": ""
         },
         "chutes-gateway": {
           "status": "ok",
-          "scheduled_at": "2026-12-13T11:01:32.820796+00:00",
-          "checked_at": "2026-12-13T11:01:32.820796+00:00",
-          "last_success": "2026-12-13T11:01:32.820796+00:00",
+          "scheduled_at": "2026-12-13T11:02:13.469573+00:00",
+          "checked_at": "2026-12-13T11:02:13.469573+00:00",
+          "last_success": "2026-12-13T11:02:13.469573+00:00",
           "reason": ""
         }
       }
@@ -97863,13 +97884,13 @@
     "openrouter-fast": {
       "poll_interval_seconds": 25,
       "stale": false,
-      "last_attempt": "2026-12-13T11:01:31.975730+00:00",
+      "last_attempt": "2026-12-13T11:02:12.043938+00:00",
       "status": "ok",
-      "last_success": "2026-12-13T11:01:33.924388+00:00",
+      "last_success": "2026-12-13T11:02:13.647676+00:00",
       "error_type": null,
       "error_detail": null,
       "consecutive_failures": 0,
-      "duration_seconds": 1.949
+      "duration_seconds": 1.604
     },
     "antigravity-ide": {
       "poll_interval_seconds": 900,
@@ -97917,8 +97938,8 @@
     }
   },
   "identities": {
-    "identifiers": 35082,
-    "declared_aliases": 21794,
+    "identifiers": 35083,
+    "declared_aliases": 21795,
     "pending_candidates": 22
   },
   "intelligence_metrics": {
