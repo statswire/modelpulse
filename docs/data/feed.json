@@ -1,18 +1,265 @@
 {
-  "generated_at": "2026-12-13T07:02:37.483582+00:00",
-  "scan_completed_at": "2026-12-13T07:02:38.588730+00:00",
+  "generated_at": "2026-12-13T07:03:38.015052+00:00",
+  "scan_completed_at": "2026-12-13T07:05:44.797247+00:00",
   "github_user": "statswire",
   "stats": {
     "stories": 477,
     "leaks": 85,
     "releases": 139,
-    "stories_24h": 31,
-    "sources_ok": 20,
-    "total_cards": 708,
-    "new_in_this_scan": 1,
+    "stories_24h": 32,
+    "sources_ok": 17,
+    "total_cards": 710,
+    "new_in_this_scan": 0,
     "scan_mode": "fast"
   },
   "stories": [
+    {
+      "id": "story-gemini-4-live",
+      "group": "gemini-4-live",
+      "scanner": "zai-gateway",
+      "scanners": [
+        "docs-radar",
+        "litellm-intelligence",
+        "vertex-ai-quotas",
+        "zai-gateway"
+      ],
+      "kind": "leak",
+      "open_weights": false,
+      "title": "Gemini 4 Live",
+      "provider_slug": "google",
+      "provider_name": "Google",
+      "accent_color": "#38bdf8",
+      "detected_at": "2026-12-02T15:43:15.665567+00:00",
+      "updated_at": "2026-12-13T07:03:41.140840+00:00",
+      "first_source": "Vertex AI Quotas registry",
+      "lead": "",
+      "released_on": "",
+      "pricing": "",
+      "codenames": [],
+      "models": [
+        {
+          "id": "gemini-4-live",
+          "name": "Gemini 4 Live"
+        }
+      ],
+      "sources": [
+        {
+          "label": "Vertex AI Quotas registry",
+          "scanner": "vertex-ai-quotas",
+          "detected_at": "2026-12-02T15:43:15.665567+00:00",
+          "title": "New GOOGLE Model(s) on Google Gemini API: gemini-4-live, gemini-4-live-translate",
+          "url": "https://console.cloud.google.com/iam-admin/quotas",
+          "backfill": false,
+          "build": "",
+          "evidence_path": ""
+        },
+        {
+          "label": "Gemini API Docs",
+          "scanner": "docs-radar",
+          "detected_at": "2026-12-02T17:15:59.733586+00:00",
+          "title": "New Model Spotted in Gemini API Official Models Page",
+          "url": "https://ai.google.dev/gemini-api/docs/models",
+          "backfill": false,
+          "build": "",
+          "evidence_path": ""
+        },
+        {
+          "label": "LiteLLM commit-pinned registry",
+          "scanner": "litellm-intelligence",
+          "detected_at": "2026-12-02T19:11:57.755353+00:00",
+          "title": "gemini-4-live",
+          "url": "https://raw.githubusercontent.com/BerriAI/litellm/8661a083f02ba28460212e51bb30e2acd911a122/model_prices_and_context_window.json",
+          "backfill": false,
+          "build": "8661a083f02ba28460212e51bb30e2acd911a122",
+          "evidence_path": "data/intelligence/evidence/litellm-intelligence/f29f857fd16be7de066dbd00c16f2b80c5cd4b31c82c9c43a134a23a92fcb045.json.gz"
+        },
+        {
+          "label": "Zai.is Multi-lab Gateway",
+          "scanner": "zai-gateway",
+          "detected_at": "2026-12-13T07:03:41.140840+00:00",
+          "title": "Gemini 4 Live",
+          "url": "https://zai.is/pricing",
+          "backfill": false,
+          "build": "",
+          "evidence_path": ""
+        }
+      ],
+      "active_source": {
+        "scanner": "zai-gateway",
+        "label": "Zai.is Multi-lab Gateway",
+        "url": "https://zai.is/pricing",
+        "detected_at": "2026-12-13T07:03:41.140840+00:00"
+      },
+      "source_count": 4,
+      "backfill": false,
+      "header": "LEAK · GOOGLE",
+      "card_ids": [
+        "vertex-quota-google-d12597c8",
+        "docs-diff-gemini-docs-2d14a695",
+        "intel-bf891551327772bd0086",
+        "zai-gateway-model-gemini-4-live"
+      ],
+      "event_label": "",
+      "intelligence_only": false,
+      "candidate_only": false,
+      "registry_evidence": [
+        {
+          "id": "gemini/gemini-4-live",
+          "family": "gemini-4-live",
+          "file_path": "model_prices_and_context_window.json",
+          "excerpt": "{\"gemini/gemini-4-live\": {\"gemini_audio_only_live\": true, \"input_cost_per_audio_token\": 3e-06, \"input_cost_per_image_token\": 1e-06, \"input_cost_per_token\": 7.5e-07, \"input_cost_per_video_token\": 1e-06, \"litellm_provider\": \"gemini\", \"max_input_tokens\": 131072, \"max_output_tokens\": 65536, \"mode\": \"realtime\", \"output_cost_per_audio_token\": 1.2e-05, \"output_cost_per_token\": 4.5e-06, \"search_context_cost_per_query\": {\"search_context_size_low\": 0.014, \"search_context_size_medium\": 0.014, \"search_context_size_high\": 0.014}, \"source\": \"https://ai.google.dev/gemini-api/docs/pricing#gemini-4-live\", \"supports_audio_input\": true, \"supports_audio_output\": true, \"supports_function_calling\": true, \"supports_reasoning\": true, \"supports_response_schema\": false, \"supports_vision\": true, \"supports_web_search\": true, \"tpm\": 250000.0}}",
+          "provider": "unknown",
+          "provider_evidence": "Integration route is not lab ownership",
+          "file_sha256": "f29f857fd16be7de066dbd00c16f2b80c5cd4b31c82c9c43a134a23a92fcb045",
+          "method": "structured registry",
+          "build": "8661a083f02ba28460212e51bb30e2acd911a122",
+          "source_url": "https://raw.githubusercontent.com/BerriAI/litellm/8661a083f02ba28460212e51bb30e2acd911a122/model_prices_and_context_window.json",
+          "first_seen": "2026-12-02T19:11:09+00:00"
+        }
+      ],
+      "context_length": 131072,
+      "observed_models": [
+        {
+          "id": "gemini-4-live",
+          "name": "Gemini 4 Live (131k context window)"
+        }
+      ],
+      "input_modalities": [
+        "text",
+        "image",
+        "audio",
+        "video"
+      ],
+      "output_modalities": [
+        "audio",
+        "text"
+      ],
+      "prior_absent_at": "2026-12-13T06:53:56.178231+00:00",
+      "evidence_diffs": [
+        {
+          "source": "Zai.is Multi-lab Gateway",
+          "scanner": "zai-gateway",
+          "detected_at": "2026-12-13T07:03:41.140840+00:00",
+          "prior_absent_at": "2026-12-13T06:53:56.178231+00:00",
+          "diff": "--- api.zai.is/api/pricing (2026-12-13T06:53:56.178231+00:00)\n+++ api.zai.is/api/pricing (2026-12-13T07:03:41.140840+00:00)\n+ model_name: gemini-4-live\n+ display_name: Gemini 4 Live\n+ vendor: Google\n+ context_window: 131,072\n+ modalities: text+image+audio+video -> audio+text"
+        }
+      ],
+      "card_headline": "Listed on Zai.is Multi-lab Gateway",
+      "discord_alerted_at": "2026-12-13T07:05:10.237966+00:00",
+      "x_post_text": "Listed on Zai.is Multi-lab Gateway: Gemini 4 Live\n\nFirst detected 02 Dec 15:43 UTC in Vertex AI Quotas registry\nAlso observed in Gemini API Docs, LiteLLM commit-pinned registry, Zai.is Multi-lab Gateway\nIDs: gemini-4-live\n\nvia @StatsWire"
+    },
+    {
+      "id": "story-diff-qwen-3-5",
+      "group": "diff-qwen-3-5",
+      "scanner": "openrouter-diff",
+      "scanners": [
+        "openrouter-diff"
+      ],
+      "kind": "registry",
+      "open_weights": false,
+      "title": "Qwen3.5 9B",
+      "provider_slug": "qwen",
+      "provider_name": "Qwen",
+      "accent_color": "#3b82f6",
+      "detected_at": "2026-12-10T18:01:27.373895+00:00",
+      "updated_at": "2026-12-13T07:03:34.219365+00:00",
+      "first_source": "OpenRouter Spec Diff",
+      "lead": "",
+      "released_on": "2026-02-15",
+      "pricing": "",
+      "codenames": [],
+      "models": [
+        {
+          "id": "qwen3.5-9b",
+          "name": "Qwen3.5-9B",
+          "released_on": "2026-02-23"
+        }
+      ],
+      "sources": [
+        {
+          "label": "OpenRouter Spec Diff",
+          "scanner": "openrouter-diff",
+          "detected_at": "2026-12-10T18:01:27.373895+00:00",
+          "title": "Qwen: Qwen3.5 397B A17B Spec Diff",
+          "url": "https://openrouter.ai/qwen/qwen3.5-397b-a17b",
+          "backfill": false,
+          "build": "",
+          "evidence_path": ""
+        }
+      ],
+      "active_source": {
+        "scanner": "openrouter-diff",
+        "label": "OpenRouter Spec Diff",
+        "url": "https://openrouter.ai/qwen/qwen3.5-397b-a17b",
+        "detected_at": "2026-12-10T18:01:27.373895+00:00"
+      },
+      "source_count": 1,
+      "backfill": false,
+      "header": "SPEC DIFF · QWEN",
+      "card_ids": [
+        "openrouter-diff-qwen_qwen3.5-397b-a17b-d1c1da8b",
+        "openrouter-diff-qwen_qwen3.5-27b_tee-7d0c1f9d",
+        "openrouter-diff-qwen_qwen3.5-9b-c46ba447"
+      ],
+      "event_label": "",
+      "intelligence_only": false,
+      "candidate_only": false,
+      "registry_evidence": [],
+      "context_length": 262144,
+      "input_modalities": [
+        "text",
+        "image",
+        "video"
+      ],
+      "output_modalities": [
+        "text"
+      ],
+      "is_metadata_diff": true,
+      "skip_discord": true,
+      "prior_absent_at": "2026-12-10T17:59:52.860257+00:00",
+      "evidence_diffs": [
+        {
+          "source": "OpenRouter Spec Diff",
+          "scanner": "openrouter-diff",
+          "detected_at": "2026-12-10T18:01:27.373895+00:00",
+          "prior_absent_at": "2026-12-10T17:59:52.860257+00:00",
+          "diff": "--- openrouter.ai/api/v1/models (qwen/qwen3.5-397b-a17b) (2026-12-10T17:59:52.860257+00:00)\n+++ openrouter.ai/api/v1/models (qwen/qwen3.5-397b-a17b) (2026-12-10T18:01:27.373895+00:00)\n- pricing: $0.50 / $3.60 per 1M ($0.30 cached)\n+ pricing: $0.45 / $3.00 per 1M ($0.22 cached)"
+        },
+        {
+          "source": "OpenRouter Spec Diff",
+          "scanner": "openrouter-diff",
+          "detected_at": "2026-12-11T11:18:04.813217+00:00",
+          "prior_absent_at": "2026-12-11T11:08:21.348700+00:00",
+          "diff": "--- openrouter.ai/api/v1/models (qwen/qwen3.5-27b:tee) (2026-12-11T11:08:21.348700+00:00)\n+++ openrouter.ai/api/v1/models (qwen/qwen3.5-27b:tee) (2026-12-11T11:18:04.813217+00:00)\n- pricing: $0.18 / $1.50 per 1M ($0.02 cached)\n+ pricing: $0.18 / $1.50 per 1M ($0.04 cached)"
+        },
+        {
+          "source": "OpenRouter Spec Diff",
+          "scanner": "openrouter-diff",
+          "detected_at": "2026-12-13T07:03:34.219365+00:00",
+          "prior_absent_at": "2026-12-13T07:02:37.536109+00:00",
+          "diff": "--- openrouter.ai/api/v1/models (qwen/qwen3.5-9b) (2026-12-13T07:02:37.536109+00:00)\n+++ openrouter.ai/api/v1/models (qwen/qwen3.5-9b) (2026-12-13T07:03:34.219365+00:00)\n- pricing: $0.09 / $0.12 per 1M ($0.08 cached)\n+ pricing: $0.08 / $0.12 per 1M ($0.07 cached)"
+        }
+      ],
+      "metadata_changes": [
+        {
+          "field": "pricing",
+          "before": "$0.50 / $3.60 per 1M ($0.30 cached)",
+          "after": "$0.45 / $3.00 per 1M ($0.22 cached)"
+        },
+        {
+          "field": "pricing",
+          "before": "$0.18 / $1.50 per 1M ($0.02 cached)",
+          "after": "$0.18 / $1.50 per 1M ($0.04 cached)"
+        },
+        {
+          "field": "pricing",
+          "before": "$0.09 / $0.12 per 1M ($0.08 cached)",
+          "after": "$0.08 / $0.12 per 1M ($0.07 cached)"
+        }
+      ],
+      "card_headline": "Qwen3.5 9B",
+      "x_post_text": "Qwen3.5 9B: Qwen3.5 9B\n\nFirst detected 10 Dec 18:01 UTC in OpenRouter Spec Diff\n📅 Catalog / identifier date: 2026-02-15\n\nvia @StatsWire"
+    },
     {
       "id": "story-diff-glm-4-7",
       "group": "diff-glm-4-7",
@@ -208,118 +455,6 @@
       ],
       "card_headline": "Qwen3.6 27B",
       "x_post_text": "Qwen3.6 27B: Qwen3.6 27B\n\nFirst detected 09 Dec 02:28 UTC in OpenRouter Spec Diff\n📅 Catalog / identifier date: 2026-04-17\n\nvia @StatsWire"
-    },
-    {
-      "id": "story-diff-qwen-3-5",
-      "group": "diff-qwen-3-5",
-      "scanner": "openrouter-diff",
-      "scanners": [
-        "openrouter-diff"
-      ],
-      "kind": "registry",
-      "open_weights": false,
-      "title": "Qwen3.5 9B",
-      "provider_slug": "qwen",
-      "provider_name": "Qwen",
-      "accent_color": "#3b82f6",
-      "detected_at": "2026-12-10T18:01:27.373895+00:00",
-      "updated_at": "2026-12-13T06:03:41.402475+00:00",
-      "first_source": "OpenRouter Spec Diff",
-      "lead": "",
-      "released_on": "2026-02-15",
-      "pricing": "",
-      "codenames": [],
-      "models": [
-        {
-          "id": "qwen3.5-9b",
-          "name": "Qwen3.5-9B",
-          "released_on": "2026-02-23"
-        }
-      ],
-      "sources": [
-        {
-          "label": "OpenRouter Spec Diff",
-          "scanner": "openrouter-diff",
-          "detected_at": "2026-12-10T18:01:27.373895+00:00",
-          "title": "Qwen: Qwen3.5 397B A17B Spec Diff",
-          "url": "https://openrouter.ai/qwen/qwen3.5-397b-a17b",
-          "backfill": false,
-          "build": "",
-          "evidence_path": ""
-        }
-      ],
-      "active_source": {
-        "scanner": "openrouter-diff",
-        "label": "OpenRouter Spec Diff",
-        "url": "https://openrouter.ai/qwen/qwen3.5-397b-a17b",
-        "detected_at": "2026-12-10T18:01:27.373895+00:00"
-      },
-      "source_count": 1,
-      "backfill": false,
-      "header": "SPEC DIFF · QWEN",
-      "card_ids": [
-        "openrouter-diff-qwen_qwen3.5-397b-a17b-d1c1da8b",
-        "openrouter-diff-qwen_qwen3.5-27b_tee-7d0c1f9d",
-        "openrouter-diff-qwen_qwen3.5-9b-42b245a5"
-      ],
-      "event_label": "",
-      "intelligence_only": false,
-      "candidate_only": false,
-      "registry_evidence": [],
-      "context_length": 262144,
-      "input_modalities": [
-        "text",
-        "image",
-        "video"
-      ],
-      "output_modalities": [
-        "text"
-      ],
-      "is_metadata_diff": true,
-      "skip_discord": true,
-      "prior_absent_at": "2026-12-10T17:59:52.860257+00:00",
-      "evidence_diffs": [
-        {
-          "source": "OpenRouter Spec Diff",
-          "scanner": "openrouter-diff",
-          "detected_at": "2026-12-10T18:01:27.373895+00:00",
-          "prior_absent_at": "2026-12-10T17:59:52.860257+00:00",
-          "diff": "--- openrouter.ai/api/v1/models (qwen/qwen3.5-397b-a17b) (2026-12-10T17:59:52.860257+00:00)\n+++ openrouter.ai/api/v1/models (qwen/qwen3.5-397b-a17b) (2026-12-10T18:01:27.373895+00:00)\n- pricing: $0.50 / $3.60 per 1M ($0.30 cached)\n+ pricing: $0.45 / $3.00 per 1M ($0.22 cached)"
-        },
-        {
-          "source": "OpenRouter Spec Diff",
-          "scanner": "openrouter-diff",
-          "detected_at": "2026-12-11T11:18:04.813217+00:00",
-          "prior_absent_at": "2026-12-11T11:08:21.348700+00:00",
-          "diff": "--- openrouter.ai/api/v1/models (qwen/qwen3.5-27b:tee) (2026-12-11T11:08:21.348700+00:00)\n+++ openrouter.ai/api/v1/models (qwen/qwen3.5-27b:tee) (2026-12-11T11:18:04.813217+00:00)\n- pricing: $0.18 / $1.50 per 1M ($0.02 cached)\n+ pricing: $0.18 / $1.50 per 1M ($0.04 cached)"
-        },
-        {
-          "source": "OpenRouter Spec Diff",
-          "scanner": "openrouter-diff",
-          "detected_at": "2026-12-13T06:03:41.402475+00:00",
-          "prior_absent_at": "2026-12-13T05:48:37.237963+00:00",
-          "diff": "--- openrouter.ai/api/v1/models (qwen/qwen3.5-9b) (2026-12-13T05:48:37.237963+00:00)\n+++ openrouter.ai/api/v1/models (qwen/qwen3.5-9b) (2026-12-13T06:03:41.402475+00:00)\n- pricing: $0.08 / $0.12 per 1M ($0.07 cached)\n+ pricing: $0.09 / $0.12 per 1M ($0.08 cached)"
-        }
-      ],
-      "metadata_changes": [
-        {
-          "field": "pricing",
-          "before": "$0.50 / $3.60 per 1M ($0.30 cached)",
-          "after": "$0.45 / $3.00 per 1M ($0.22 cached)"
-        },
-        {
-          "field": "pricing",
-          "before": "$0.18 / $1.50 per 1M ($0.02 cached)",
-          "after": "$0.18 / $1.50 per 1M ($0.04 cached)"
-        },
-        {
-          "field": "pricing",
-          "before": "$0.08 / $0.12 per 1M ($0.07 cached)",
-          "after": "$0.09 / $0.12 per 1M ($0.08 cached)"
-        }
-      ],
-      "card_headline": "Qwen3.5 9B",
-      "x_post_text": "Qwen3.5 9B: Qwen3.5 9B\n\nFirst detected 10 Dec 18:01 UTC in OpenRouter Spec Diff\n📅 Catalog / identifier date: 2026-02-15\n\nvia @StatsWire"
     },
     {
       "id": "story-gpt-6-3-astra",
@@ -37174,102 +37309,6 @@
       "x_post_text": "Listed on Hugging Face: dStreamer\n\nFirst detected 02 Dec 17:23 UTC in Hugging Face\n\nvia @StatsWire"
     },
     {
-      "id": "story-gemini-4-live",
-      "group": "gemini-4-live",
-      "scanner": "docs-radar",
-      "scanners": [
-        "docs-radar",
-        "litellm-intelligence",
-        "vertex-ai-quotas"
-      ],
-      "kind": "leak",
-      "open_weights": false,
-      "title": "Gemini 4 Live",
-      "provider_slug": "google",
-      "provider_name": "Google",
-      "accent_color": "#38bdf8",
-      "detected_at": "2026-12-02T15:43:15.665567+00:00",
-      "updated_at": "2026-12-02T17:15:59.733586+00:00",
-      "first_source": "Vertex AI Quotas registry",
-      "lead": "",
-      "released_on": "",
-      "pricing": "",
-      "codenames": [],
-      "models": [
-        {
-          "id": "gemini-4-live",
-          "name": "gemini/gemini-4-live"
-        }
-      ],
-      "sources": [
-        {
-          "label": "Vertex AI Quotas registry",
-          "scanner": "vertex-ai-quotas",
-          "detected_at": "2026-12-02T15:43:15.665567+00:00",
-          "title": "New GOOGLE Model(s) on Google Gemini API: gemini-4-live, gemini-4-live-translate",
-          "url": "https://console.cloud.google.com/iam-admin/quotas",
-          "backfill": false,
-          "build": "",
-          "evidence_path": ""
-        },
-        {
-          "label": "Gemini API Docs",
-          "scanner": "docs-radar",
-          "detected_at": "2026-12-02T17:15:59.733586+00:00",
-          "title": "New Model Spotted in Gemini API Official Models Page",
-          "url": "https://ai.google.dev/gemini-api/docs/models",
-          "backfill": false,
-          "build": "",
-          "evidence_path": ""
-        },
-        {
-          "label": "LiteLLM commit-pinned registry",
-          "scanner": "litellm-intelligence",
-          "detected_at": "2026-12-02T19:11:57.755353+00:00",
-          "title": "gemini-4-live",
-          "url": "https://raw.githubusercontent.com/BerriAI/litellm/8661a083f02ba28460212e51bb30e2acd911a122/model_prices_and_context_window.json",
-          "backfill": false,
-          "build": "8661a083f02ba28460212e51bb30e2acd911a122",
-          "evidence_path": "data/intelligence/evidence/litellm-intelligence/f29f857fd16be7de066dbd00c16f2b80c5cd4b31c82c9c43a134a23a92fcb045.json.gz"
-        }
-      ],
-      "active_source": {
-        "scanner": "docs-radar",
-        "label": "Gemini API Docs",
-        "url": "https://ai.google.dev/gemini-api/docs/models",
-        "detected_at": "2026-12-02T17:15:59.733586+00:00"
-      },
-      "source_count": 3,
-      "backfill": false,
-      "header": "LEAK · GOOGLE",
-      "card_ids": [
-        "vertex-quota-google-d12597c8",
-        "docs-diff-gemini-docs-2d14a695",
-        "intel-bf891551327772bd0086"
-      ],
-      "event_label": "",
-      "intelligence_only": false,
-      "candidate_only": false,
-      "registry_evidence": [
-        {
-          "id": "gemini/gemini-4-live",
-          "family": "gemini-4-live",
-          "file_path": "model_prices_and_context_window.json",
-          "excerpt": "{\"gemini/gemini-4-live\": {\"gemini_audio_only_live\": true, \"input_cost_per_audio_token\": 3e-06, \"input_cost_per_image_token\": 1e-06, \"input_cost_per_token\": 7.5e-07, \"input_cost_per_video_token\": 1e-06, \"litellm_provider\": \"gemini\", \"max_input_tokens\": 131072, \"max_output_tokens\": 65536, \"mode\": \"realtime\", \"output_cost_per_audio_token\": 1.2e-05, \"output_cost_per_token\": 4.5e-06, \"search_context_cost_per_query\": {\"search_context_size_low\": 0.014, \"search_context_size_medium\": 0.014, \"search_context_size_high\": 0.014}, \"source\": \"https://ai.google.dev/gemini-api/docs/pricing#gemini-4-live\", \"supports_audio_input\": true, \"supports_audio_output\": true, \"supports_function_calling\": true, \"supports_reasoning\": true, \"supports_response_schema\": false, \"supports_vision\": true, \"supports_web_search\": true, \"tpm\": 250000.0}}",
-          "provider": "unknown",
-          "provider_evidence": "Integration route is not lab ownership",
-          "file_sha256": "f29f857fd16be7de066dbd00c16f2b80c5cd4b31c82c9c43a134a23a92fcb045",
-          "method": "structured registry",
-          "build": "8661a083f02ba28460212e51bb30e2acd911a122",
-          "source_url": "https://raw.githubusercontent.com/BerriAI/litellm/8661a083f02ba28460212e51bb30e2acd911a122/model_prices_and_context_window.json",
-          "first_seen": "2026-12-02T19:11:09+00:00"
-        }
-      ],
-      "card_headline": "New model ID in Gemini API Docs",
-      "discord_alerted_at": "2026-12-02T17:18:42.768431+00:00",
-      "x_post_text": "New model ID in Gemini API Docs: Gemini 4 Live\n\nFirst detected 02 Dec 15:43 UTC in Vertex AI Quotas registry\nAlso observed in Gemini API Docs, LiteLLM commit-pinned registry\n\nvia @StatsWire"
-    },
-    {
       "id": "story-gemini-4-live-translate",
       "group": "gemini-4-live-translate",
       "scanner": "docs-radar",
@@ -43880,6 +43919,130 @@
   ],
   "cards": [
     {
+      "id": "zai-gateway-model-gemini-4-live",
+      "category": "cli-sdk-diff",
+      "scanner": "zai-gateway",
+      "header": "ZAI.IS MULTI-LAB GATEWAY · GOOGLE",
+      "title": "Gemini 4 Live",
+      "subtitle": "Newly listed model in zai.is unified gateway catalog (/api/pricing)",
+      "build_label": "Gateway Model ID",
+      "build_transition": "gemini-4-live",
+      "models": [
+        {
+          "id": "gemini-4-live",
+          "name": "Gemini 4 Live (131k context window)",
+          "context_length": 131072,
+          "input_modalities": [
+            "text",
+            "image",
+            "audio",
+            "video"
+          ],
+          "output_modalities": [
+            "audio",
+            "text"
+          ]
+        }
+      ],
+      "evidence": "api.zai.is/api/pricing",
+      "source_text": "public zai.is /api/pricing JSON model catalog (ByteDance, Sand AI, Google, OpenAI, Moonshot, MiniMax, xAI).",
+      "disclaimer_1": "Third-party unified API gateway listing; verify first-party lab rollout separately.",
+      "disclaimer_2": "Public gateway metadata (modalities, context window, supported endpoint types).",
+      "provider_name": "GOOGLE",
+      "provider_slug": "google",
+      "accent_color": "#38bdf8",
+      "links": [
+        {
+          "label": "zai.is Models Catalog",
+          "url": "https://zai.is/pricing"
+        },
+        {
+          "label": "zai.is Pricing API",
+          "url": "https://api.zai.is/api/pricing"
+        }
+      ],
+      "detected_at": "2026-12-13T07:03:41.140840+00:00",
+      "prior_absent_at": "2026-12-13T06:53:56.178231+00:00",
+      "evidence_diff": "--- api.zai.is/api/pricing (2026-12-13T06:53:56.178231+00:00)\n+++ api.zai.is/api/pricing (2026-12-13T07:03:41.140840+00:00)\n+ model_name: gemini-4-live\n+ display_name: Gemini 4 Live\n+ vendor: Google\n+ context_window: 131,072\n+ modalities: text+image+audio+video -> audio+text",
+      "context_length": 131072,
+      "input_modalities": [
+        "text",
+        "image",
+        "audio",
+        "video"
+      ],
+      "output_modalities": [
+        "audio",
+        "text"
+      ],
+      "tracker_observed_at": "2026-12-13T07:03:53.286077+00:00",
+      "pricing": null,
+      "x_post_text": "🚨 ZAI.IS MULTI-LAB GATEWAY · GOOGLE\nGemini 4 Live spotted in Gateway Model ID gemini-4-live!\n\n• Gemini 4 Live (131k context window) (gemini-4-live)\n\nEvidence: api.zai.is/api/pricing\nSource: public zai.is /api/pricing JSON model catalog (ByteDance, Sand AI, Google, OpenAI, Moonshot, MiniMax, xAI).\n\nTracked by @StatsWire",
+      "discord_alerted_at": "2026-12-13T07:05:10.237966+00:00"
+    },
+    {
+      "id": "openrouter-diff-qwen_qwen3.5-9b-c46ba447",
+      "category": "cli-sdk-diff",
+      "scanner": "openrouter-diff",
+      "header": "OPENROUTER SPEC & PRICING DIFF · QWEN",
+      "title": "Qwen: Qwen3.5-9B Spec Diff",
+      "subtitle": "Model specification or pricing changed on OpenRouter (pricing: $0.09 / $0.12 per 1M ($0.08 cached) -> $0.08 / $0.12 per 1M ($0.07 cached))",
+      "build_label": "Metadata Diff",
+      "build_transition": "pricing: $0.09 / $0.12 per 1M ($0.08 cached) -> $0.08 / $0.12 per 1M ($0.07 cached)",
+      "models": [
+        {
+          "id": "qwen/qwen3.5-9b",
+          "name": "Qwen: Qwen3.5-9B",
+          "context_length": 262144,
+          "input_modalities": [
+            "text",
+            "image",
+            "video"
+          ],
+          "output_modalities": [
+            "text"
+          ]
+        }
+      ],
+      "evidence": "openrouter.ai/api/v1/models?output_modalities=all",
+      "source_text": "official public OpenRouter /api/v1/models JSON registry.",
+      "disclaimer_1": "",
+      "disclaimer_2": "",
+      "provider_name": "QWEN",
+      "provider_slug": "qwen",
+      "accent_color": "#3b82f6",
+      "is_metadata_diff": true,
+      "skip_discord": true,
+      "metadata_changes": [
+        {
+          "field": "pricing",
+          "before": "$0.09 / $0.12 per 1M ($0.08 cached)",
+          "after": "$0.08 / $0.12 per 1M ($0.07 cached)"
+        }
+      ],
+      "evidence_diff": "--- openrouter.ai/api/v1/models (qwen/qwen3.5-9b) (2026-12-13T07:02:37.536109+00:00)\n+++ openrouter.ai/api/v1/models (qwen/qwen3.5-9b) (2026-12-13T07:03:34.219365+00:00)\n- pricing: $0.09 / $0.12 per 1M ($0.08 cached)\n+ pricing: $0.08 / $0.12 per 1M ($0.07 cached)",
+      "prior_absent_at": "2026-12-13T07:02:37.536109+00:00",
+      "links": [
+        {
+          "label": "OpenRouter Model Page",
+          "url": "https://openrouter.ai/qwen/qwen3.5-9b"
+        }
+      ],
+      "detected_at": "2026-12-13T07:03:34.219365+00:00",
+      "context_length": 262144,
+      "input_modalities": [
+        "text",
+        "image",
+        "video"
+      ],
+      "output_modalities": [
+        "text"
+      ],
+      "pricing": null,
+      "tracker_observed_at": "2026-12-13T07:03:34.718047+00:00",
+      "x_post_text": "🚨 OPENROUTER SPEC & PRICING DIFF · QWEN\nQwen: Qwen3.5-9B Spec Diff spotted in Metadata Diff pricing: $0.09 / $0.12 per 1M ($0.08 cached) -> $0.08 / $0.12 per 1M ($0.07 cached)!\n\n• Qwen: Qwen3.5-9B (qwen/qwen3.5-9b)\n\nEvidence: openrouter.ai/api/v1/models?output_modalities=all\nSource: official public OpenRouter /api/v1/models JSON registry.\n\nTracked by @StatsWire"
+    },
+    {
       "id": "openrouter-diff-z-ai_glm-4.7-a646c693",
       "category": "cli-sdk-diff",
       "scanner": "openrouter-diff",
@@ -43998,68 +44161,6 @@
       "pricing": null,
       "tracker_observed_at": "2026-12-13T06:58:37.304656+00:00",
       "x_post_text": "🚨 OPENROUTER SPEC & PRICING DIFF · QWEN\nQwen: Qwen3.6 35B A3B Spec Diff spotted in Metadata Diff pricing: $0.12 / $0.88 per 1M ($0.10 cached) -> $0.12 / $0.90 per 1M ($0.11 cached)!\n\n• Qwen: Qwen3.6 35B A3B (qwen/qwen3.6-35b-a3b)\n\nEvidence: openrouter.ai/api/v1/models?output_modalities=all\nSource: official public OpenRouter /api/v1/models JSON registry.\n\nTracked by @StatsWire"
-    },
-    {
-      "id": "openrouter-diff-qwen_qwen3.5-9b-42b245a5",
-      "category": "cli-sdk-diff",
-      "scanner": "openrouter-diff",
-      "header": "OPENROUTER SPEC & PRICING DIFF · QWEN",
-      "title": "Qwen: Qwen3.5-9B Spec Diff",
-      "subtitle": "Model specification or pricing changed on OpenRouter (pricing: $0.08 / $0.12 per 1M ($0.07 cached) -> $0.09 / $0.12 per 1M ($0.08 cached))",
-      "build_label": "Metadata Diff",
-      "build_transition": "pricing: $0.08 / $0.12 per 1M ($0.07 cached) -> $0.09 / $0.12 per 1M ($0.08 cached)",
-      "models": [
-        {
-          "id": "qwen/qwen3.5-9b",
-          "name": "Qwen: Qwen3.5-9B",
-          "context_length": 262144,
-          "input_modalities": [
-            "text",
-            "image",
-            "video"
-          ],
-          "output_modalities": [
-            "text"
-          ]
-        }
-      ],
-      "evidence": "openrouter.ai/api/v1/models?output_modalities=all",
-      "source_text": "official public OpenRouter /api/v1/models JSON registry.",
-      "disclaimer_1": "",
-      "disclaimer_2": "",
-      "provider_name": "QWEN",
-      "provider_slug": "qwen",
-      "accent_color": "#3b82f6",
-      "is_metadata_diff": true,
-      "skip_discord": true,
-      "metadata_changes": [
-        {
-          "field": "pricing",
-          "before": "$0.08 / $0.12 per 1M ($0.07 cached)",
-          "after": "$0.09 / $0.12 per 1M ($0.08 cached)"
-        }
-      ],
-      "evidence_diff": "--- openrouter.ai/api/v1/models (qwen/qwen3.5-9b) (2026-12-13T05:48:37.237963+00:00)\n+++ openrouter.ai/api/v1/models (qwen/qwen3.5-9b) (2026-12-13T06:03:41.402475+00:00)\n- pricing: $0.08 / $0.12 per 1M ($0.07 cached)\n+ pricing: $0.09 / $0.12 per 1M ($0.08 cached)",
-      "prior_absent_at": "2026-12-13T05:48:37.237963+00:00",
-      "links": [
-        {
-          "label": "OpenRouter Model Page",
-          "url": "https://openrouter.ai/qwen/qwen3.5-9b"
-        }
-      ],
-      "detected_at": "2026-12-13T06:03:41.402475+00:00",
-      "context_length": 262144,
-      "input_modalities": [
-        "text",
-        "image",
-        "video"
-      ],
-      "output_modalities": [
-        "text"
-      ],
-      "pricing": null,
-      "tracker_observed_at": "2026-12-13T06:03:42.048582+00:00",
-      "x_post_text": "🚨 OPENROUTER SPEC & PRICING DIFF · QWEN\nQwen: Qwen3.5-9B Spec Diff spotted in Metadata Diff pricing: $0.08 / $0.12 per 1M ($0.07 cached) -> $0.09 / $0.12 per 1M ($0.08 cached)!\n\n• Qwen: Qwen3.5-9B (qwen/qwen3.5-9b)\n\nEvidence: openrouter.ai/api/v1/models?output_modalities=all\nSource: official public OpenRouter /api/v1/models JSON registry.\n\nTracked by @StatsWire"
     },
     {
       "id": "lmarena-lb-diff-c5db0e62",
@@ -97175,18 +97276,64 @@
       "filtered_released": 1,
       "pricing": null,
       "x_post_text": "🚨 ANTIGRAVITY ACP (UNMANIFESTED DROP) · GOOGLE\nSonnet 5.5 High BoN LE (ACP v1.4.2 Discovery Doc) spotted in Discovery Doc Diff v1.4.1 -> v1.4.2 · 1,478,577 -> 1,489,047 bytes (+10,470)!\n\n• Sonnet 5.5 High BoN LE (sonnet-5.5-high-bon-le)\n• Gemini 4 Argon Disabled (gemini-4-argon-disabled)\n• Barium B Concise Final Response DI TF (barium-b-concise-final-response-di-tf)\n• Barium B Final Visibles v7 TF (barium-b-final-visibles-v7-tf)\n• Gemini 4 Argon Cyber Permissive (gemini-4-argon-cyber-permissive)\n\nEvidence: agy_acp_server.par -> google3/google/internal/cloud/code/cloudcode-pa_prod_google_rest_v1internal.json\nSource: official Google Antigravity ACP Server release archives on dl.google.com.\n\nTracked by @StatsWire"
+    },
+    {
+      "id": "gh-python-genai-gemini-4-flash-scrubbed",
+      "category": "cli-sdk-diff",
+      "scanner": "git-forensics",
+      "header": "GOOGLE PYTHON-GENAI SDK GIT FORENSICS · GOOGLE",
+      "title": "Gemini 4 Flash Preview (Added Jun 10 -> Removed Aug 10)",
+      "subtitle": "Historical SDK tokenizer commit scrubbed 2.5 months ago — NOT in current main",
+      "build_label": "Git Commit History",
+      "build_transition": "ca97c580 (2026-06-10 Added) -> 6a4c0b0a (2026-08-10 Removed)",
+      "models": [
+        {
+          "id": "gemini-4-flash-preview",
+          "name": "Added Jun 10, 2026 (Gemma 4 Tokenizer · Commit ca97c580)"
+        },
+        {
+          "id": "-gemini-4-flash-preview",
+          "name": "Removed Aug 10, 2026 (Scrubbed from main · Commit 6a4c0b0a)"
+        },
+        {
+          "id": "gemini-3.8-flash",
+          "name": "Current Active Latest Flash in Google SDK / CLI Today",
+          "released_on": "2026-09-02"
+        }
+      ],
+      "evidence": "googleapis/python-genai -> google/genai/_local_tokenizer_loader.py",
+      "source_text": "official googleapis/python-genai git history (added Jun 10, 2026 in ca97c580; deleted Aug 10, 2026 in 6a4c0b0a — not present in main today).",
+      "disclaimer_1": "Fact-check note: circulating screenshots of gemini-4-flash-preview come from a June 10, 2026 commit removed by Google on August 10, 2026.",
+      "disclaimer_2": "Not a live API rollout; live monitoring is active if Google re-adds gemini-4-flash.",
+      "provider_name": "GOOGLE",
+      "provider_slug": "google",
+      "accent_color": "#38bdf8",
+      "links": [
+        {
+          "label": "Added Commit (Jun 10)",
+          "url": "https://github.com/googleapis/python-genai/commit/ca97c5805666f6386d0148848132c07ce81e2c72"
+        },
+        {
+          "label": "Removed Commit (Aug 10)",
+          "url": "https://github.com/googleapis/python-genai/commit/6a4c0b0a1748bf42ecd78bae9d401592be32eaca"
+        }
+      ],
+      "detected_at": "2026-08-10T16:50:03+00:00",
+      "x_post_text": "🚨 GOOGLE PYTHON-GENAI SDK GIT FORENSICS · GOOGLE\nGemini 4 Flash Preview (Added Jun 10 -> Removed Aug 10) spotted in Git Commit History ca97c580 (2026-06-10 Added) -> 6a4c0b0a (2026-08-10 Removed)!\n\n• Added Jun 10, 2026 (Gemma 4 Tokenizer · Commit ca97c580) (gemini-4-flash-preview)\n• Removed Aug 10, 2026 (Scrubbed from main · Commit 6a4c0b0a) (-gemini-4-flash-preview)\n• Current Active Latest Flash in Google SDK / CLI Today (gemini-3.8-flash)\n\nEvidence: googleapis/python-genai -> google/genai/_local_tokenizer_loader.py\nSource: official googleapis/python-genai git history (added Jun 10, 2026 in ca97c580; deleted Aug 10, 2026 in 6a4c0b0a — not present in main today).\n\nTracked by @StatsWire",
+      "tracker_observed_at": "2026-12-13T07:04:09.168896+00:00",
+      "pricing": null
     }
   ],
   "intelligence_status": {
     "models-dev-api": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-13T06:53:51.956840+00:00",
+      "last_attempt": "2026-12-13T07:03:38.021181+00:00",
       "status": "ok",
-      "last_success": "2026-12-13T06:53:52.741894+00:00",
+      "last_success": "2026-12-13T07:03:39.430230+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 0.785,
+      "duration_seconds": 1.426,
       "latest_build": "1f4a99ba40c9b068f45511072e8d5d706d4e29cb43541bb812bdbabfb7d38189",
       "builds_retained": 557,
       "identifiers": 11231,
@@ -97195,12 +97342,12 @@
     "litellm-intelligence": {
       "poll_interval_seconds": 180,
       "stale": false,
-      "last_attempt": "2026-12-13T06:53:51.956952+00:00",
+      "last_attempt": "2026-12-13T07:03:38.022114+00:00",
       "status": "ok",
-      "last_success": "2026-12-13T06:53:53.520941+00:00",
+      "last_success": "2026-12-13T07:03:39.541316+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 1.57,
+      "duration_seconds": 1.519,
       "latest_build": "343ab6a568a4d18fea10dcbc9dceedcc00d31f91",
       "builds_retained": 220,
       "identifiers": 7422,
@@ -97223,13 +97370,13 @@
     "devin-cli": {
       "poll_interval_seconds": 300,
       "stale": false,
-      "last_attempt": "2026-12-13T06:49:20.221999+00:00",
+      "last_attempt": "2026-12-13T07:03:49.510043+00:00",
       "status": "ok",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 0.534,
+      "duration_seconds": 0.666,
       "error_detail": null,
-      "last_success": "2026-12-13T06:49:20.756380+00:00",
+      "last_success": "2026-12-13T07:03:50.176259+00:00",
       "latest_build": "3000.17.16",
       "builds_retained": 3,
       "identifiers": 0,
@@ -97254,247 +97401,247 @@
     "npm": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-13T06:53:51.956506+00:00",
+      "last_attempt": "2026-12-13T07:03:38.015371+00:00",
       "status": "ok",
-      "last_success": "2026-12-13T06:54:02.602153+00:00",
+      "last_success": "2026-12-13T07:03:49.737838+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 10.646,
+      "duration_seconds": 11.722,
       "error_detail": null
     },
     "antigravity-acp": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-13T06:53:51.956606+00:00",
+      "last_attempt": "2026-12-13T07:03:38.015507+00:00",
       "status": "ok",
-      "last_success": "2026-12-13T06:54:42.247138+00:00",
+      "last_success": "2026-12-13T07:04:25.760053+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 50.291,
+      "duration_seconds": 47.745,
       "error_detail": null
     },
     "docs-registries": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-13T06:53:51.956717+00:00",
+      "last_attempt": "2026-12-13T07:03:38.015652+00:00",
       "status": "ok",
-      "last_success": "2026-12-13T06:54:22.767318+00:00",
+      "last_success": "2026-12-13T07:04:09.168896+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 30.817,
+      "duration_seconds": 31.153,
       "error_detail": null
     },
     "high-alpha": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-13T06:53:51.956782+00:00",
+      "last_attempt": "2026-12-13T07:03:38.015887+00:00",
       "status": "ok",
-      "last_success": "2026-12-13T06:54:55.359770+00:00",
+      "last_success": "2026-12-13T07:05:08.009217+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 63.403,
+      "duration_seconds": 89.993,
       "subsources": {
         "cloud-billing": {
           "status": "ok",
-          "scheduled_at": "2026-12-13T06:54:15.258639+00:00",
-          "checked_at": "2026-12-13T06:54:15.258639+00:00",
-          "last_success": "2026-12-13T06:54:15.258639+00:00",
+          "scheduled_at": "2026-12-13T07:04:02.628112+00:00",
+          "checked_at": "2026-12-13T07:04:02.628112+00:00",
+          "last_success": "2026-12-13T07:04:02.628112+00:00",
           "reason": "fallback via public SKU catalog (HTTP 403)"
         },
         "cloud-billing-public": {
           "status": "ok",
-          "scheduled_at": "2026-12-13T06:54:15.258619+00:00",
-          "checked_at": "2026-12-13T06:54:15.258619+00:00",
-          "last_success": "2026-12-13T06:54:15.258619+00:00",
+          "scheduled_at": "2026-12-13T07:04:02.628087+00:00",
+          "checked_at": "2026-12-13T07:04:02.628087+00:00",
+          "last_success": "2026-12-13T07:04:02.628087+00:00",
           "reason": ""
         },
         "gemini-v1alpha": {
           "status": "ok",
-          "scheduled_at": "2026-12-13T07:02:37.641706+00:00",
-          "checked_at": "2026-12-13T07:02:37.641706+00:00",
-          "last_success": "2026-12-13T07:02:37.641706+00:00",
+          "scheduled_at": "2026-12-13T07:05:22.940970+00:00",
+          "checked_at": "2026-12-13T07:05:22.940970+00:00",
+          "last_success": "2026-12-13T07:05:22.940970+00:00",
           "reason": ""
         },
         "gemini-v1beta": {
           "status": "ok",
-          "scheduled_at": "2026-12-13T07:02:37.750755+00:00",
-          "checked_at": "2026-12-13T07:02:37.750755+00:00",
-          "last_success": "2026-12-13T07:02:37.750755+00:00",
+          "scheduled_at": "2026-12-13T07:05:23.422383+00:00",
+          "checked_at": "2026-12-13T07:05:23.422383+00:00",
+          "last_success": "2026-12-13T07:05:23.422383+00:00",
           "reason": ""
         },
         "live-api-openai": {
           "status": "ok",
-          "scheduled_at": "2026-12-13T07:02:38.423698+00:00",
-          "checked_at": "2026-12-13T07:02:38.423698+00:00",
-          "last_success": "2026-12-13T07:02:38.423698+00:00",
+          "scheduled_at": "2026-12-13T07:05:24.518607+00:00",
+          "checked_at": "2026-12-13T07:05:24.518607+00:00",
+          "last_success": "2026-12-13T07:05:24.518607+00:00",
           "reason": ""
         },
         "live-api-anthropic": {
           "status": "ok",
-          "scheduled_at": "2026-12-13T07:02:38.423819+00:00",
-          "checked_at": "2026-12-13T07:02:38.423819+00:00",
-          "last_success": "2026-12-13T07:02:38.423819+00:00",
+          "scheduled_at": "2026-12-13T07:05:24.518730+00:00",
+          "checked_at": "2026-12-13T07:05:24.518730+00:00",
+          "last_success": "2026-12-13T07:05:24.518730+00:00",
           "reason": ""
         },
         "live-api-zai": {
           "status": "ok",
-          "scheduled_at": "2026-12-13T07:02:38.423892+00:00",
-          "checked_at": "2026-12-13T07:02:38.423892+00:00",
-          "last_success": "2026-12-13T07:02:38.423892+00:00",
+          "scheduled_at": "2026-12-13T07:05:24.518802+00:00",
+          "checked_at": "2026-12-13T07:05:24.518802+00:00",
+          "last_success": "2026-12-13T07:05:24.518802+00:00",
           "reason": ""
         },
         "live-api-deepseek": {
           "status": "ok",
-          "scheduled_at": "2026-12-13T07:02:38.423908+00:00",
-          "checked_at": "2026-12-13T07:02:38.423908+00:00",
-          "last_success": "2026-12-13T07:02:38.423908+00:00",
+          "scheduled_at": "2026-12-13T07:05:24.518819+00:00",
+          "checked_at": "2026-12-13T07:05:24.518819+00:00",
+          "last_success": "2026-12-13T07:05:24.518819+00:00",
           "reason": ""
         },
         "live-api-moonshot": {
           "status": "ok",
-          "scheduled_at": "2026-12-13T07:02:38.423990+00:00",
-          "checked_at": "2026-12-13T07:02:38.423990+00:00",
-          "last_success": "2026-12-13T07:02:38.423990+00:00",
+          "scheduled_at": "2026-12-13T07:05:24.518909+00:00",
+          "checked_at": "2026-12-13T07:05:24.518909+00:00",
+          "last_success": "2026-12-13T07:05:24.518909+00:00",
           "reason": ""
         },
         "live-api-groq": {
           "status": "ok",
-          "scheduled_at": "2026-12-13T07:02:38.424008+00:00",
-          "checked_at": "2026-12-13T07:02:38.424008+00:00",
-          "last_success": "2026-12-13T07:02:38.424008+00:00",
+          "scheduled_at": "2026-12-13T07:05:24.518928+00:00",
+          "checked_at": "2026-12-13T07:05:24.518928+00:00",
+          "last_success": "2026-12-13T07:05:24.518928+00:00",
           "reason": ""
         },
         "live-api-cohere": {
           "status": "skipped",
-          "scheduled_at": "2026-12-13T07:02:37.750860+00:00",
+          "scheduled_at": "2026-12-13T07:05:23.422501+00:00",
           "checked_at": null,
           "last_success": null,
           "reason": "cooldown"
         },
         "design-arena": {
           "status": "ok",
-          "scheduled_at": "2026-12-13T07:02:37.680933+00:00",
-          "checked_at": "2026-12-13T07:02:37.680933+00:00",
-          "last_success": "2026-12-13T07:02:37.680933+00:00",
+          "scheduled_at": "2026-12-13T07:05:23.252959+00:00",
+          "checked_at": "2026-12-13T07:05:23.252959+00:00",
+          "last_success": "2026-12-13T07:05:23.252959+00:00",
           "reason": ""
         },
         "artificial-analysis": {
           "status": "skipped",
-          "scheduled_at": "2026-12-13T06:53:52.677707+00:00",
+          "scheduled_at": "2026-12-13T07:03:38.377974+00:00",
           "checked_at": "2026-12-13T06:39:13.517529+00:00",
           "last_success": null,
           "reason": "cooldown"
         },
         "keyless-provider-catalogs": {
           "status": "skipped",
-          "scheduled_at": "2026-12-13T07:02:37.530410+00:00",
-          "checked_at": "2026-12-13T07:00:01.398594+00:00",
-          "last_success": "2026-12-13T07:00:01.398594+00:00",
+          "scheduled_at": "2026-12-13T07:05:22.483592+00:00",
+          "checked_at": "2026-12-13T07:03:14.386884+00:00",
+          "last_success": "2026-12-13T07:03:14.386884+00:00",
           "reason": "cooldown"
         },
         "opencode-zen-gateway": {
           "status": "ok",
-          "scheduled_at": "2026-12-13T07:02:38.031949+00:00",
-          "checked_at": "2026-12-13T07:02:38.031949+00:00",
-          "last_success": "2026-12-13T07:02:38.031949+00:00",
+          "scheduled_at": "2026-12-13T07:05:23.537792+00:00",
+          "checked_at": "2026-12-13T07:05:23.537792+00:00",
+          "last_success": "2026-12-13T07:05:23.537792+00:00",
           "reason": ""
         },
         "vercel-ai-gateway": {
           "status": "ok",
-          "scheduled_at": "2026-12-13T07:02:38.032135+00:00",
-          "checked_at": "2026-12-13T07:02:38.032135+00:00",
-          "last_success": "2026-12-13T07:02:38.032135+00:00",
+          "scheduled_at": "2026-12-13T07:05:23.537999+00:00",
+          "checked_at": "2026-12-13T07:05:23.537999+00:00",
+          "last_success": "2026-12-13T07:05:23.537999+00:00",
           "reason": ""
         },
         "deepinfra-gateway": {
           "status": "ok",
-          "scheduled_at": "2026-12-13T07:02:38.033444+00:00",
-          "checked_at": "2026-12-13T07:02:38.033444+00:00",
-          "last_success": "2026-12-13T07:02:38.033444+00:00",
+          "scheduled_at": "2026-12-13T07:05:23.539441+00:00",
+          "checked_at": "2026-12-13T07:05:23.539441+00:00",
+          "last_success": "2026-12-13T07:05:23.539441+00:00",
           "reason": ""
         },
         "chutes-gateway": {
           "status": "ok",
-          "scheduled_at": "2026-12-13T07:02:38.033963+00:00",
-          "checked_at": "2026-12-13T07:02:38.033963+00:00",
-          "last_success": "2026-12-13T07:02:38.033963+00:00",
+          "scheduled_at": "2026-12-13T07:05:23.540053+00:00",
+          "checked_at": "2026-12-13T07:05:23.540053+00:00",
+          "last_success": "2026-12-13T07:05:23.540053+00:00",
           "reason": ""
         },
         "docker-hub-tags": {
-          "status": "ok",
-          "scheduled_at": "2026-12-13T06:53:58.806289+00:00",
+          "status": "skipped",
+          "scheduled_at": "2026-12-13T07:03:44.277161+00:00",
           "checked_at": "2026-12-13T06:53:58.806289+00:00",
           "last_success": "2026-12-13T06:53:58.806289+00:00",
-          "reason": ""
+          "reason": "cooldown"
         },
         "cloud-catalog-azure": {
           "status": "skipped",
-          "scheduled_at": "2026-12-13T06:53:58.806412+00:00",
+          "scheduled_at": "2026-12-13T07:03:44.277294+00:00",
           "checked_at": "2026-12-13T06:39:16.487641+00:00",
           "last_success": "2026-12-13T06:39:16.487641+00:00",
           "reason": "cooldown"
         },
         "cloud-catalog-bedrock": {
           "status": "skipped",
-          "scheduled_at": "2026-12-13T06:53:58.806430+00:00",
+          "scheduled_at": "2026-12-13T07:03:44.277323+00:00",
           "checked_at": "2026-12-13T06:39:17.298882+00:00",
           "last_success": "2026-12-13T06:39:17.298882+00:00",
           "reason": "cooldown"
         },
         "media-labs-radar": {
           "status": "skipped",
-          "scheduled_at": "2026-12-13T06:53:58.806443+00:00",
+          "scheduled_at": "2026-12-13T07:03:44.277337+00:00",
           "checked_at": "2026-12-13T06:39:19.376005+00:00",
           "last_success": "2026-12-13T06:39:19.376005+00:00",
           "reason": "cooldown"
         },
         "benchmark-radar": {
           "status": "skipped",
-          "scheduled_at": "2026-12-13T06:53:58.806446+00:00",
+          "scheduled_at": "2026-12-13T07:03:44.277340+00:00",
           "checked_at": "2026-12-13T06:39:20.035671+00:00",
           "last_success": "2026-12-13T06:39:20.035671+00:00",
           "reason": "cooldown"
         },
         "lab-newsrooms-rss": {
-          "status": "ok",
-          "scheduled_at": "2026-12-13T06:54:01.672312+00:00",
+          "status": "skipped",
+          "scheduled_at": "2026-12-13T07:03:44.277353+00:00",
           "checked_at": "2026-12-13T06:54:01.672312+00:00",
           "last_success": "2026-12-13T06:54:01.672312+00:00",
-          "reason": ""
+          "reason": "cooldown"
         },
         "modelscope-hub": {
           "status": "skipped",
-          "scheduled_at": "2026-12-13T06:54:07.622343+00:00",
+          "scheduled_at": "2026-12-13T07:03:44.277379+00:00",
           "checked_at": null,
           "last_success": null,
-          "reason": "waf_egress (HTTPError)"
+          "reason": "cooldown"
         },
         "google-discovery-schemas": {
           "status": "skipped",
-          "scheduled_at": "2026-12-13T06:53:58.214587+00:00",
+          "scheduled_at": "2026-12-13T07:03:44.277143+00:00",
           "checked_at": "2026-12-13T06:49:22.320859+00:00",
           "last_success": "2026-12-13T06:49:22.320859+00:00",
           "reason": "cooldown"
         },
         "live-api-xai": {
           "status": "failed",
-          "scheduled_at": "2026-12-13T07:02:38.423969+00:00",
-          "checked_at": "2026-12-13T07:02:38.423969+00:00",
+          "scheduled_at": "2026-12-13T07:05:24.518886+00:00",
+          "checked_at": "2026-12-13T07:05:24.518886+00:00",
           "last_success": null,
           "reason": "HTTPError (HTTP 403:permission-denied)"
         },
         "eval-leaderboards": {
           "status": "skipped",
-          "scheduled_at": "2026-12-13T06:53:52.678449+00:00",
+          "scheduled_at": "2026-12-13T07:03:38.378280+00:00",
           "checked_at": "2026-12-13T06:39:14.366194+00:00",
           "last_success": "2026-12-13T06:39:14.366194+00:00",
           "reason": "cooldown"
         },
         "chatgpt-workspace": {
           "status": "skipped",
-          "scheduled_at": "2026-12-13T07:02:37.531482+00:00",
-          "checked_at": "2026-12-13T07:00:38.001925+00:00",
-          "last_success": "2026-12-13T07:00:38.001925+00:00",
+          "scheduled_at": "2026-12-13T07:05:22.485784+00:00",
+          "checked_at": "2026-12-13T07:03:14.830470+00:00",
+          "last_success": "2026-12-13T07:03:14.830470+00:00",
           "reason": "cooldown"
         },
         "github-pr-scrub": {
@@ -97503,37 +97650,37 @@
           "reason": "6/6 repos"
         },
         "official-changelogs": {
-          "status": "ok",
-          "scheduled_at": "2026-12-13T06:54:04.661380+00:00",
+          "status": "skipped",
+          "scheduled_at": "2026-12-13T07:03:44.277366+00:00",
           "checked_at": "2026-12-13T06:54:04.661380+00:00",
           "last_success": "2026-12-13T06:54:04.661380+00:00",
-          "reason": ""
+          "reason": "cooldown"
         },
         "zai-docs": {
           "status": "ok",
-          "scheduled_at": "2026-12-13T06:53:58.361218+00:00",
-          "checked_at": "2026-12-13T06:53:58.361218+00:00",
-          "last_success": "2026-12-13T06:53:58.361218+00:00",
+          "scheduled_at": "2026-12-13T07:03:44.599251+00:00",
+          "checked_at": "2026-12-13T07:03:44.599251+00:00",
+          "last_success": "2026-12-13T07:03:44.599251+00:00",
           "reason": ""
         },
         "bigmodel-docs": {
           "status": "ok",
-          "scheduled_at": "2026-12-13T06:53:58.979498+00:00",
-          "checked_at": "2026-12-13T06:53:58.979498+00:00",
-          "last_success": "2026-12-13T06:53:58.979498+00:00",
+          "scheduled_at": "2026-12-13T07:03:45.066198+00:00",
+          "checked_at": "2026-12-13T07:03:45.066198+00:00",
+          "last_success": "2026-12-13T07:03:45.066198+00:00",
           "reason": ""
         },
         "minimax-docs-cn": {
           "status": "failed",
-          "scheduled_at": "2026-12-13T06:54:03.946742+00:00",
-          "checked_at": "2026-12-13T06:54:03.946742+00:00",
+          "scheduled_at": "2026-12-13T07:03:51.129103+00:00",
+          "checked_at": "2026-12-13T07:03:51.129103+00:00",
           "last_success": null,
           "reason": "ValueError"
         },
         "minimax-docs": {
           "status": "blind",
-          "scheduled_at": "2026-12-13T06:54:04.407422+00:00",
-          "checked_at": "2026-12-13T06:54:04.407422+00:00",
+          "scheduled_at": "2026-12-13T07:03:51.467417+00:00",
+          "checked_at": "2026-12-13T07:03:51.467417+00:00",
           "last_success": null,
           "reason": "no_structured_model_links"
         }
@@ -97543,12 +97690,12 @@
     "models-dev-api": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-13T06:53:51.956840+00:00",
+      "last_attempt": "2026-12-13T07:03:38.021181+00:00",
       "status": "ok",
-      "last_success": "2026-12-13T06:53:52.741894+00:00",
+      "last_success": "2026-12-13T07:03:39.430230+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 0.785,
+      "duration_seconds": 1.426,
       "latest_build": "1f4a99ba40c9b068f45511072e8d5d706d4e29cb43541bb812bdbabfb7d38189",
       "builds_retained": 557,
       "identifiers": 11231,
@@ -97557,12 +97704,12 @@
     "litellm-intelligence": {
       "poll_interval_seconds": 180,
       "stale": false,
-      "last_attempt": "2026-12-13T06:53:51.956952+00:00",
+      "last_attempt": "2026-12-13T07:03:38.022114+00:00",
       "status": "ok",
-      "last_success": "2026-12-13T06:53:53.520941+00:00",
+      "last_success": "2026-12-13T07:03:39.541316+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 1.57,
+      "duration_seconds": 1.519,
       "latest_build": "343ab6a568a4d18fea10dcbc9dceedcc00d31f91",
       "builds_retained": 220,
       "identifiers": 7422,
@@ -97585,13 +97732,13 @@
     "devin-cli": {
       "poll_interval_seconds": 300,
       "stale": false,
-      "last_attempt": "2026-12-13T06:49:20.221999+00:00",
+      "last_attempt": "2026-12-13T07:03:49.510043+00:00",
       "status": "ok",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 0.534,
+      "duration_seconds": 0.666,
       "error_detail": null,
-      "last_success": "2026-12-13T06:49:20.756380+00:00",
+      "last_success": "2026-12-13T07:03:50.176259+00:00",
       "latest_build": "3000.17.16",
       "builds_retained": 3,
       "identifiers": 0,
@@ -97614,197 +97761,197 @@
     "antigravity": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-13T06:53:51.957401+00:00",
+      "last_attempt": "2026-12-13T07:03:38.022957+00:00",
       "status": "ok",
-      "last_success": "2026-12-13T06:54:39.365027+00:00",
+      "last_success": "2026-12-13T07:04:30.107499+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 47.408,
+      "duration_seconds": 52.085,
       "error_detail": null
     },
     "kimi-vllm-openrouter": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-13T06:53:53.526638+00:00",
+      "last_attempt": "2026-12-13T07:03:39.447188+00:00",
       "status": "ok",
-      "last_success": "2026-12-13T06:54:01.415022+00:00",
+      "last_success": "2026-12-13T07:03:53.286077+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 7.888,
+      "duration_seconds": 13.839,
       "error_detail": null
     },
     "arena": {
       "poll_interval_seconds": 180,
       "stale": false,
-      "last_attempt": "2026-12-13T06:53:53.579077+00:00",
+      "last_attempt": "2026-12-13T07:03:39.541352+00:00",
       "status": "ok",
-      "last_success": "2026-12-13T06:54:44.394536+00:00",
+      "last_success": "2026-12-13T07:04:30.554957+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 50.815,
+      "duration_seconds": 51.014,
       "error_detail": null
     },
     "huggingface": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-13T06:54:01.415068+00:00",
+      "last_attempt": "2026-12-13T07:03:42.484478+00:00",
       "status": "ok",
-      "last_success": "2026-12-13T06:54:07.041782+00:00",
+      "last_success": "2026-12-13T07:03:49.175931+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 5.627,
+      "duration_seconds": 6.691,
       "error_detail": null
     },
     "openai-spec": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-13T06:54:02.602198+00:00",
+      "last_attempt": "2026-12-13T07:03:49.175971+00:00",
       "status": "ok",
-      "last_success": "2026-12-13T06:54:02.984267+00:00",
+      "last_success": "2026-12-13T07:03:49.509993+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 0.382,
+      "duration_seconds": 0.334,
       "error_detail": null
     },
     "antigravity-cli": {
       "poll_interval_seconds": 300,
       "stale": false,
-      "last_attempt": "2026-12-13T06:49:11.856418+00:00",
+      "last_attempt": "2026-12-13T07:03:38.024296+00:00",
       "status": "ok",
-      "last_success": "2026-12-13T06:49:16.656109+00:00",
+      "last_success": "2026-12-13T07:03:42.484449+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 4.8,
+      "duration_seconds": 4.46,
       "error_detail": null
     },
     "high-alpha-fast": {
       "poll_interval_seconds": 25,
       "stale": false,
-      "last_attempt": "2026-12-13T07:02:37.483833+00:00",
+      "last_attempt": "2026-12-13T07:05:22.427867+00:00",
       "status": "ok",
-      "last_success": "2026-12-13T07:02:38.453021+00:00",
+      "last_success": "2026-12-13T07:05:24.558288+00:00",
       "error_type": null,
       "error_detail": null,
       "consecutive_failures": 0,
-      "duration_seconds": 0.969,
+      "duration_seconds": 2.13,
       "subsources": {
         "gemini-v1alpha": {
           "status": "ok",
-          "scheduled_at": "2026-12-13T07:02:37.641706+00:00",
-          "checked_at": "2026-12-13T07:02:37.641706+00:00",
-          "last_success": "2026-12-13T07:02:37.641706+00:00",
+          "scheduled_at": "2026-12-13T07:05:22.940970+00:00",
+          "checked_at": "2026-12-13T07:05:22.940970+00:00",
+          "last_success": "2026-12-13T07:05:22.940970+00:00",
           "reason": ""
         },
         "keyless-provider-catalogs": {
           "status": "skipped",
-          "scheduled_at": "2026-12-13T07:02:37.530410+00:00",
-          "checked_at": "2026-12-13T07:00:01.398594+00:00",
-          "last_success": "2026-12-13T07:00:01.398594+00:00",
+          "scheduled_at": "2026-12-13T07:05:22.483592+00:00",
+          "checked_at": "2026-12-13T07:03:14.386884+00:00",
+          "last_success": "2026-12-13T07:03:14.386884+00:00",
           "reason": "cooldown"
         },
         "gemini-v1beta": {
           "status": "ok",
-          "scheduled_at": "2026-12-13T07:02:37.750755+00:00",
-          "checked_at": "2026-12-13T07:02:37.750755+00:00",
-          "last_success": "2026-12-13T07:02:37.750755+00:00",
+          "scheduled_at": "2026-12-13T07:05:23.422383+00:00",
+          "checked_at": "2026-12-13T07:05:23.422383+00:00",
+          "last_success": "2026-12-13T07:05:23.422383+00:00",
           "reason": ""
         },
         "live-api-cohere": {
           "status": "skipped",
-          "scheduled_at": "2026-12-13T07:02:37.750860+00:00",
+          "scheduled_at": "2026-12-13T07:05:23.422501+00:00",
           "checked_at": null,
           "last_success": null,
           "reason": "cooldown"
         },
         "design-arena": {
           "status": "ok",
-          "scheduled_at": "2026-12-13T07:02:37.680933+00:00",
-          "checked_at": "2026-12-13T07:02:37.680933+00:00",
-          "last_success": "2026-12-13T07:02:37.680933+00:00",
+          "scheduled_at": "2026-12-13T07:05:23.252959+00:00",
+          "checked_at": "2026-12-13T07:05:23.252959+00:00",
+          "last_success": "2026-12-13T07:05:23.252959+00:00",
           "reason": ""
         },
         "chatgpt-workspace": {
           "status": "skipped",
-          "scheduled_at": "2026-12-13T07:02:37.531482+00:00",
-          "checked_at": "2026-12-13T07:00:38.001925+00:00",
-          "last_success": "2026-12-13T07:00:38.001925+00:00",
+          "scheduled_at": "2026-12-13T07:05:22.485784+00:00",
+          "checked_at": "2026-12-13T07:03:14.830470+00:00",
+          "last_success": "2026-12-13T07:03:14.830470+00:00",
           "reason": "cooldown"
         },
         "opencode-zen-gateway": {
           "status": "ok",
-          "scheduled_at": "2026-12-13T07:02:38.031949+00:00",
-          "checked_at": "2026-12-13T07:02:38.031949+00:00",
-          "last_success": "2026-12-13T07:02:38.031949+00:00",
+          "scheduled_at": "2026-12-13T07:05:23.537792+00:00",
+          "checked_at": "2026-12-13T07:05:23.537792+00:00",
+          "last_success": "2026-12-13T07:05:23.537792+00:00",
           "reason": ""
         },
         "vercel-ai-gateway": {
           "status": "ok",
-          "scheduled_at": "2026-12-13T07:02:38.032135+00:00",
-          "checked_at": "2026-12-13T07:02:38.032135+00:00",
-          "last_success": "2026-12-13T07:02:38.032135+00:00",
+          "scheduled_at": "2026-12-13T07:05:23.537999+00:00",
+          "checked_at": "2026-12-13T07:05:23.537999+00:00",
+          "last_success": "2026-12-13T07:05:23.537999+00:00",
           "reason": ""
         },
         "deepinfra-gateway": {
           "status": "ok",
-          "scheduled_at": "2026-12-13T07:02:38.033444+00:00",
-          "checked_at": "2026-12-13T07:02:38.033444+00:00",
-          "last_success": "2026-12-13T07:02:38.033444+00:00",
+          "scheduled_at": "2026-12-13T07:05:23.539441+00:00",
+          "checked_at": "2026-12-13T07:05:23.539441+00:00",
+          "last_success": "2026-12-13T07:05:23.539441+00:00",
           "reason": ""
         },
         "chutes-gateway": {
           "status": "ok",
-          "scheduled_at": "2026-12-13T07:02:38.033963+00:00",
-          "checked_at": "2026-12-13T07:02:38.033963+00:00",
-          "last_success": "2026-12-13T07:02:38.033963+00:00",
+          "scheduled_at": "2026-12-13T07:05:23.540053+00:00",
+          "checked_at": "2026-12-13T07:05:23.540053+00:00",
+          "last_success": "2026-12-13T07:05:23.540053+00:00",
           "reason": ""
         },
         "live-api-openai": {
           "status": "ok",
-          "scheduled_at": "2026-12-13T07:02:38.423698+00:00",
-          "checked_at": "2026-12-13T07:02:38.423698+00:00",
-          "last_success": "2026-12-13T07:02:38.423698+00:00",
+          "scheduled_at": "2026-12-13T07:05:24.518607+00:00",
+          "checked_at": "2026-12-13T07:05:24.518607+00:00",
+          "last_success": "2026-12-13T07:05:24.518607+00:00",
           "reason": ""
         },
         "live-api-anthropic": {
           "status": "ok",
-          "scheduled_at": "2026-12-13T07:02:38.423819+00:00",
-          "checked_at": "2026-12-13T07:02:38.423819+00:00",
-          "last_success": "2026-12-13T07:02:38.423819+00:00",
+          "scheduled_at": "2026-12-13T07:05:24.518730+00:00",
+          "checked_at": "2026-12-13T07:05:24.518730+00:00",
+          "last_success": "2026-12-13T07:05:24.518730+00:00",
           "reason": ""
         },
         "live-api-zai": {
           "status": "ok",
-          "scheduled_at": "2026-12-13T07:02:38.423892+00:00",
-          "checked_at": "2026-12-13T07:02:38.423892+00:00",
-          "last_success": "2026-12-13T07:02:38.423892+00:00",
+          "scheduled_at": "2026-12-13T07:05:24.518802+00:00",
+          "checked_at": "2026-12-13T07:05:24.518802+00:00",
+          "last_success": "2026-12-13T07:05:24.518802+00:00",
           "reason": ""
         },
         "live-api-deepseek": {
           "status": "ok",
-          "scheduled_at": "2026-12-13T07:02:38.423908+00:00",
-          "checked_at": "2026-12-13T07:02:38.423908+00:00",
-          "last_success": "2026-12-13T07:02:38.423908+00:00",
+          "scheduled_at": "2026-12-13T07:05:24.518819+00:00",
+          "checked_at": "2026-12-13T07:05:24.518819+00:00",
+          "last_success": "2026-12-13T07:05:24.518819+00:00",
           "reason": ""
         },
         "live-api-xai": {
           "status": "failed",
-          "scheduled_at": "2026-12-13T07:02:38.423969+00:00",
-          "checked_at": "2026-12-13T07:02:38.423969+00:00",
+          "scheduled_at": "2026-12-13T07:05:24.518886+00:00",
+          "checked_at": "2026-12-13T07:05:24.518886+00:00",
           "last_success": null,
           "reason": "HTTPError (HTTP 403:permission-denied)"
         },
         "live-api-moonshot": {
           "status": "ok",
-          "scheduled_at": "2026-12-13T07:02:38.423990+00:00",
-          "checked_at": "2026-12-13T07:02:38.423990+00:00",
-          "last_success": "2026-12-13T07:02:38.423990+00:00",
+          "scheduled_at": "2026-12-13T07:05:24.518909+00:00",
+          "checked_at": "2026-12-13T07:05:24.518909+00:00",
+          "last_success": "2026-12-13T07:05:24.518909+00:00",
           "reason": ""
         },
         "live-api-groq": {
           "status": "ok",
-          "scheduled_at": "2026-12-13T07:02:38.424008+00:00",
-          "checked_at": "2026-12-13T07:02:38.424008+00:00",
-          "last_success": "2026-12-13T07:02:38.424008+00:00",
+          "scheduled_at": "2026-12-13T07:05:24.518928+00:00",
+          "checked_at": "2026-12-13T07:05:24.518928+00:00",
+          "last_success": "2026-12-13T07:05:24.518928+00:00",
           "reason": ""
         }
       }
@@ -97812,13 +97959,13 @@
     "openrouter-fast": {
       "poll_interval_seconds": 25,
       "stale": false,
-      "last_attempt": "2026-12-13T07:02:37.483928+00:00",
+      "last_attempt": "2026-12-13T07:05:22.427994+00:00",
       "status": "ok",
-      "last_success": "2026-12-13T07:02:38.028208+00:00",
+      "last_success": "2026-12-13T07:05:23.547862+00:00",
       "error_type": null,
       "error_detail": null,
       "consecutive_failures": 0,
-      "duration_seconds": 0.544
+      "duration_seconds": 1.12
     },
     "antigravity-ide": {
       "poll_interval_seconds": 900,
