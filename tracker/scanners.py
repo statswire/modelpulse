@@ -4661,6 +4661,28 @@ class DocsAndGlobalRegistryScanner:
             "accent_color": "#f97316",
             "link_url": "https://learn.microsoft.com/en-us/azure/foundry/foundry-models/concepts/models-from-partners",
         },
+        {
+            "key": "deepseek-api-news",
+            "url": "https://api-docs.deepseek.com/updates",
+            "header": "DEEPSEEK API NEWS · DEEPSEEK",
+            "title": "DeepSeek API News",
+            "evidence": "api-docs.deepseek.com/updates",
+            "source_text": "official DeepSeek API News & Change Log page.",
+            "provider_slug": "deepseek",
+            "accent_color": "#06b6d4",
+            "link_url": "https://api-docs.deepseek.com/updates",
+        },
+        {
+            "key": "deepseek-api-models",
+            "url": "https://api-docs.deepseek.com/quick_start/pricing",
+            "header": "DEEPSEEK API MODELS · DEEPSEEK",
+            "title": "DeepSeek API Models & Pricing",
+            "evidence": "api-docs.deepseek.com/quick_start/pricing",
+            "source_text": "official DeepSeek API Models & Pricing documentation.",
+            "provider_slug": "deepseek",
+            "accent_color": "#06b6d4",
+            "link_url": "https://api-docs.deepseek.com/quick_start/pricing",
+        },
     ]
 
     MODELS_DEV_URL = "https://models.dev/api.json?type=all"
@@ -6862,6 +6884,16 @@ class HighAlphaLeakChannelsScanner:
             "https://docs.x.ai/developers/release-notes",
             "md_entries",
             "xAI API Release Notes",
+        ),
+        (
+            "deepseek-api-updates",
+            "DEEPSEEK",
+            "deepseek",
+            "#06b6d4",
+            "https://api-docs.deepseek.com/updates",
+            "https://api-docs.deepseek.com/updates",
+            "html_h2",
+            "DeepSeek API News",
         ),
     ]
     OFFICIAL_CHANGELOG_MODEL_RE = re.compile(

@@ -416,6 +416,17 @@ components:
             mids = [m["id"] for m in p_card["models"]]
             self.assertEqual(mids, ["gemini-4-xenon"])
 
+    def test_deepseek_public_api_docs_and_changelog_wired(self) -> None:
+        from tracker.scanners import DocsAndGlobalRegistryScanner, HighAlphaLeakChannelsScanner, _document_model_ids
+
+        doc_keys = {t["key"] for t in DocsAndGlobalRegistryScanner.DOCS_TARGETS}
+        self.assertIn("deepseek-api-news", doc_keys)
+        self.assertIn("deepseek-api-models", doc_keys)
+        cl_keys = {row[0] for row in HighAlphaLeakChannelsScanner.OFFICIAL_CHANGELOG_FEEDS}
+        self.assertIn("deepseek-api-updates", cl_keys)
+        extracted = _document_model_ids("DeepSeek API news: deepseek-v4.1-flash-1214 now live.")
+        self.assertIn("deepseek-v4.1-flash-1214", extracted)
+
 
 if __name__ == "__main__":
     unittest.main()
