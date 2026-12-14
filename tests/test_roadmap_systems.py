@@ -428,6 +428,15 @@ components:
         extracted = _document_model_ids("DeepSeek API news: deepseek-v4.1-flash-1214 now live.")
         self.assertIn("deepseek-v4.1-flash-1214", extracted)
 
+    def test_novelty_keeps_new_dated_snapshot_of_existing_family(self) -> None:
+        from datetime import datetime, timezone
+        from tracker import novelty
+
+        cat = novelty.ReleasedCatalog({"deepseek-4-1-flash": "2026-09-10"})
+        det = datetime(2026, 12, 14, 11, 41, tzinfo=timezone.utc)
+        self.assertIsNone(novelty.is_old_model("deepseek-v4.1-flash-1214", det, cat))
+        self.assertIsNotNone(novelty.is_old_model("deepseek-v4.1-flash-1017", det, cat))
+
 
 if __name__ == "__main__":
     unittest.main()

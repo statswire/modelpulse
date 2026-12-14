@@ -1,0 +1,164 @@
+name: Publish Verified Model Card (UI + Discord)
+
+on:
+  workflow_dispatch:
+    inputs:
+      model_id:
+        description: "Exact model identifier (e.g. deepseek-v4.1-flash-1214)"
+        required: true
+        type: string
+      model_name:
+        description: "Human-readable model name (e.g. DeepSeek V4.1 Flash 1214)"
+        required: true
+        type: string
+      provider_slug:
+        description: "Provider slug (e.g. deepseek, google, openai, anthropic)"
+        required: true
+        type: string
+      provider_name:
+        description: "Display provider name (e.g. DeepSeek)"
+        required: true
+        type: string
+      accent_color:
+        description: "Hex accent color"
+        required: false
+        default: "#06b6d4"
+        type: string
+      headline:
+        description: "Card headline (e.g. New DeepSeek Model)"
+        required: false
+        default: ""
+        type: string
+      source_label:
+        description: "Source badge label (e.g. DeepSeek API News)"
+        required: false
+        default: "Official API News"
+        type: string
+      evidence:
+        description: "Evidence string (e.g. api-docs.deepseek.com/updates)"
+        required: true
+        type: string
+      link_url:
+        description: "Primary-source URL"
+        required: true
+        type: string
+      kind:
+        description: "leak or release"
+        required: false
+        default: "release"
+        type: choice
+        options:
+          - release
+          - leak
+      context_length:
+        description: "Context length in tokens (0 to omit)"
+        required: false
+        default: "0"
+        type: string
+      input_modalities:
+        description: "Comma-separated input modalities (e.g. text,image)"
+        required: false
+        default: "text"
+        type: string
+      output_modalities:
+        description: "Comma-separated output modalities (e.g. text)"
+        required: false
+        default: "text"
+        type: string
+      note:
+        description: "Optional concise 1-line note on the card"
+        required: false
+        default: ""
+        type: string
+      detected_at:
+        description: "ISO-8601 UTC timestamp (leave empty for now)"
+        required: false
+        default: ""
+        type: string
+      send_discord:
+        description: "Send card to Discord webhook"
+        required: false
+        default: true
+        type: boolean
+
+permissions:
+  contents: write
+
+jobs:
+  publish-card:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Pillow for Retina PNG card rendering
+        run: pip install -q Pillow
+
+      - name: Publish verified card to feed and Discord
+        env:
+          GITHUB_USER: ${{ github.repository_owner }}
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          MODEL_ID: ${{ inputs.model_id }}
+          MODEL_NAME: ${{ inputs.model_name }}
+          PROVIDER_SLUG: ${{ inputs.provider_slug }}
+          PROVIDER_NAME: ${{ inputs.provider_name }}
+          ACCENT_COLOR: ${{ inputs.accent_color }}
+          HEADLINE: ${{ inputs.headline }}
+          SOURCE_LABEL: ${{ inputs.source_label }}
+          EVIDENCE: ${{ inputs.evidence }}
+          LINK_URL: ${{ inputs.link_url }}
+          KIND: ${{ inputs.kind }}
+          CONTEXT_LENGTH: ${{ inputs.context_length }}
+          INPUT_MODALITIES: ${{ inputs.input_modalities }}
+          OUTPUT_MODALITIES: ${{ inputs.output_modalities }}
+          NOTE: ${{ inputs.note }}
+          DETECTED_AT: ${{ inputs.detected_at }}
+          SEND_DISCORD: ${{ inputs.send_discord }}
+        run: |
+          ARGS=(
+            --model-id "$MODEL_ID"
+            --model-name "$MODEL_NAME"
+            --provider-slug "$PROVIDER_SLUG"
+            --provider-name "$PROVIDER_NAME"
+            --accent-color "$ACCENT_COLOR"
+            --headline "$HEADLINE"
+            --source-label "$SOURCE_LABEL"
+            --evidence "$EVIDENCE"
+            --link-url "$LINK_URL"
+            --kind "$KIND"
+            --context-length "$CONTEXT_LENGTH"
+            --input-modalities "$INPUT_MODALITIES"
+            --output-modalities "$OUTPUT_MODALITIES"
+            --note "$NOTE"
+            --detected-at "$DETECTED_AT"
+          )
+          if [ "$SEND_DISCORD" = "true" ]; then
+            ARGS+=(--send-discord)
+          fi
+          python scripts/publish_verified_card.py "${ARGS[@]}"
+
+      - name: Commit and push updated feed & Discord receipt
+        run: |
+          git config user.name "modelpulse-bot"
+          git config user.email "modelpulse-bot@users.noreply.github.com"
+          git add data/feed.json data/seen_ids.json data/discord_receipts.json data/feed-manifest.json docs/data/feed.json docs/data/feed-manifest.json docs/feed.json docs/feed.xml docs/feeds docs/models docs/outcomes.html docs/sitemap.xml 2>/dev/null || true
+          if git diff --cached --quiet; then
+            echo "No changes to commit."
+            exit 0
+          fi
+          git commit -m "chore(feed): publish verified card ${MODEL_ID}"
+          for i in 1 2 3; do
+            git push origin HEAD:main && exit 0
+            git pull --rebase origin main
+          done
+          exit 1
+        env:
+          MODEL_ID: ${{ inputs.model_id }}

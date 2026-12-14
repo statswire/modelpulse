@@ -73,6 +73,9 @@ _EMBEDDED_COMPACT_DATE_RE = re.compile(
 _EMBEDDED_YEAR_MONTH_RE = re.compile(
     r"(?:^|(?<=[-_./]))(202\d)-(0[1-9]|1[0-2])(?=$|[-_.:/])"
 )
+_TRAILING_MMDD_RE = re.compile(
+    r"(?<=[-_./])(0[1-9]|1[0-2])(0[1-9]|[12]\d|3[01])(?=$|(?=[-_](?:preview|exp|fast|high|low|medium|xhigh|max|lite|pro|chat|it|instruct|fp8|fp4|nvfp4|free)\b))"
+)
 _PREFIX_PATH = re.compile(r"^(?:[a-z0-9_-]+/)+")
 _DOTTED_VENDOR = re.compile(r"^(?:(?:us-gov|us|eu|global|apac|jp|au|[a-z]+)\.)+(?=[a-z])")
 _PAREN_RE = re.compile(r"\([^)]*\)|\[[^\]]*\]")
@@ -80,7 +83,7 @@ _LETTER_DIGIT_BOUNDARY = re.compile(r"(?<=[a-z])(?=\d)")
 _NONALNUM_RE = re.compile(r"[^a-z0-9]+")
 
 
-def extract_embedded_date(raw: str) -> Optional[str]:
+def extract_embedded_date(raw: str, reference_dt: Optional[datetime] = None) -> Optional[str]:
     """Extract an explicit YYYY-MM-DD release/snapshot date embedded in a model ID, if any."""
     s = (raw or "").strip()
     m = _EMBEDDED_ISO_DATE_RE.search(s)
@@ -89,6 +92,19 @@ def extract_embedded_date(raw: str) -> Optional[str]:
     m = _EMBEDDED_COMPACT_DATE_RE.search(s)
     if m:
         return f"{m.group(1)}-{m.group(2)}-{m.group(3)}"
+    # Support 4-digit MMDD snapshot suffixes (e.g. deepseek-v4.1-flash-1214, deepseek-r1-0528)
+    # on versioned model IDs (must contain a prior digit/version so bare numbers aren't misread).
+    m4 = _TRAILING_MMDD_RE.search(s.lower())
+    if m4 and any(ch.isdigit() for ch in s[: m4.start()]):
+        mm, dd = int(m4.group(1)), int(m4.group(2))
+        ref = reference_dt or datetime.now(timezone.utc)
+        for yr in (ref.year, ref.year - 1):
+            try:
+                cand = datetime(yr, mm, dd, tzinfo=timezone.utc)
+            except ValueError:
+                continue
+            if cand <= ref + timedelta(days=14):
+                return cand.strftime("%Y-%m-%d")
     return None
 
 
@@ -191,9 +207,9 @@ class ReleasedCatalog:
                             release[key] = date
         return cls(release, extra_public_names)
 
-    def released_on(self, raw: str) -> Optional[Tuple[str, str]]:
+    def released_on(self, raw: str, reference_dt: Optional[datetime] = None) -> Optional[Tuple[str, str]]:
         """Return (date, reason) when the model is already public, else None."""
-        emb = extract_embedded_date(raw)
+        emb = extract_embedded_date(raw, reference_dt=reference_dt)
         key = normalize(raw)
         if not key:
             return (emb, f"version date {emb}") if emb else None
@@ -201,12 +217,16 @@ class ReleasedCatalog:
         for k in (key, base):
             if k in self.release:
                 cat_date = self.release[k]
+                if emb and emb > cat_date:
+                    return emb, f"dated snapshot {emb}"
                 if emb and emb < cat_date:
                     return emb, f"version date {emb}"
                 return cat_date, f"released as {k}"
         for cand in (key, base):
             if any(c.isdigit() for c in cand) and cand.count("-") >= 1 and cand in self.prefix_min:
                 cat_date = self.prefix_min[cand]
+                if emb and emb > cat_date:
+                    return emb, f"dated snapshot {emb}"
                 if emb and emb < cat_date:
                     return emb, f"version date {emb}"
                 return cat_date, f"family {cand} shipped"
@@ -339,16 +359,23 @@ def _parse_dt(iso: str) -> datetime:
     return parsed if parsed is not None else datetime.now(timezone.utc)
 
 
+def _catalog_released_on(catalog: Any, raw: str, reference_dt: Optional[datetime] = None) -> Optional[Tuple[str, str]]:
+    try:
+        return catalog.released_on(raw, reference_dt=reference_dt)
+    except TypeError:
+        return catalog.released_on(raw)
+
+
 def is_old_model(raw: str, detected_at: datetime, catalog: Optional[ReleasedCatalog]) -> Optional[str]:
     if is_legacy_model_id(raw.lower()) or is_legacy_model_id(normalize(raw)):
         return "legacy generation"
-    emb = extract_embedded_date(raw)
+    emb = extract_embedded_date(raw, reference_dt=detected_at)
     cutoff = (detected_at - RELEASE_GRACE).strftime("%Y-%m-%d")
     if emb and emb < cutoff:
         return f"version date ({emb})"
     if catalog is None:
         return None
-    hit = catalog.released_on(raw)
+    hit = _catalog_released_on(catalog, raw, reference_dt=detected_at)
     if hit and hit[0] < cutoff:
         return f"{hit[1]} ({hit[0]})"
     return None
@@ -383,8 +410,8 @@ def apply(cards: Iterable[Dict[str, Any]], catalog: Optional[ReleasedCatalog] = 
         removed: List[str] = []
         for m in card["models"]:
             label = _model_label(m)
-            rel_hit = catalog.released_on(label) if (catalog is not None and label) else None
-            emb_date = extract_embedded_date(label) if label else None
+            rel_hit = _catalog_released_on(catalog, label, reference_dt=det) if (catalog is not None and label) else None
+            emb_date = extract_embedded_date(label, reference_dt=det) if label else None
             rel_date = rel_hit[0] if rel_hit else (emb_date or "")
             if rel_date and not m.get("released_on"):
                 m["released_on"] = rel_date

@@ -4665,7 +4665,7 @@ class DocsAndGlobalRegistryScanner:
             "key": "deepseek-api-news",
             "url": "https://api-docs.deepseek.com/updates",
             "sitemap_url": "https://api-docs.deepseek.com/sitemap.xml",
-            "sitemap_path_re": r"https://api-docs\.deepseek\.com/news/news\d+",
+            "sitemap_path_re": r"https://api-docs\.deepseek\.com/(?:zh-cn/)?news/[A-Za-z0-9._-]+",
             "header": "DEEPSEEK API NEWS · DEEPSEEK",
             "title": "DeepSeek API News",
             "evidence": "api-docs.deepseek.com/news",
