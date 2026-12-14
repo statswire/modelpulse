@@ -4664,9 +4664,11 @@ class DocsAndGlobalRegistryScanner:
         {
             "key": "deepseek-api-news",
             "url": "https://api-docs.deepseek.com/updates",
+            "sitemap_url": "https://api-docs.deepseek.com/sitemap.xml",
+            "sitemap_path_re": r"https://api-docs\.deepseek\.com/news/news\d+",
             "header": "DEEPSEEK API NEWS · DEEPSEEK",
             "title": "DeepSeek API News",
-            "evidence": "api-docs.deepseek.com/updates",
+            "evidence": "api-docs.deepseek.com/news",
             "source_text": "official DeepSeek API News & Change Log page.",
             "provider_slug": "deepseek",
             "accent_color": "#06b6d4",
@@ -4808,7 +4810,34 @@ class DocsAndGlobalRegistryScanner:
         # 2. Scan Cursor Docs, Anthropic Docs, OpenAI Docs, Google Gemini Docs, GCP Vertex AI, AWS Bedrock, xAI Docs
         for tgt in self.DOCS_TARGETS:
             try:
-                raw_html = _http_get_text(tgt["url"], timeout=12)
+                raw_chunks: List[str] = []
+                active_link_url = tgt["link_url"]
+                active_evidence = tgt["evidence"]
+                try:
+                    raw_chunks.append(_http_get_text(tgt["url"], timeout=12))
+                except Exception:
+                    if not tgt.get("sitemap_url"):
+                        raise
+                if tgt.get("sitemap_url") and tgt.get("sitemap_path_re"):
+                    try:
+                        sm_xml = _http_get_text(tgt["sitemap_url"], timeout=12)
+                        sm_urls = sorted(
+                            set(re.findall(tgt["sitemap_path_re"], sm_xml)),
+                            reverse=True,
+                        )
+                        for sm_u in sm_urls[:2]:
+                            try:
+                                raw_chunks.append(_http_get_text(sm_u, timeout=12))
+                            except Exception:
+                                continue
+                        if sm_urls:
+                            active_link_url = sm_urls[0]
+                            active_evidence = sm_urls[0].replace("https://", "")
+                    except Exception:
+                        pass
+                raw_html = "\n".join(raw_chunks)
+                if not raw_html:
+                    continue
                 found_ids = sorted(_document_model_ids(raw_html))
                 if not found_ids:
                     continue
@@ -4838,7 +4867,7 @@ class DocsAndGlobalRegistryScanner:
                             "build_label": "Docs Diff",
                             "build_transition": f"+{len(added_ids)} new identifier(s)",
                             "models": [{"id": mid, "name": humanize_model_id(mid)} for mid in added_ids[:8]],
-                            "evidence": tgt["evidence"],
+                            "evidence": active_evidence,
                             "source_text": tgt["source_text"],
                             "disclaimer_1": "",
                             "disclaimer_2": "",
@@ -4846,7 +4875,7 @@ class DocsAndGlobalRegistryScanner:
                             "provider_slug": tgt["provider_slug"],
                             "accent_color": tgt["accent_color"],
                             "links": [
-                                {"label": "Official Docs Page", "url": tgt["link_url"]},
+                                {"label": "Official Docs Page", "url": active_link_url},
                                 {"label": "Raw Docs Feed", "url": tgt["url"]},
                             ],
                             "detected_at": datetime.now(timezone.utc).isoformat(),
