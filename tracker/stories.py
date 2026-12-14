@@ -26,6 +26,7 @@ PROVIDER_NAMES: Dict[str, str] = {
     "mistral": "Mistral", "deepseek": "DeepSeek", "qwen": "Qwen", "kimi": "Moonshot", "zai": "Z.ai",
     "minimax": "MiniMax", "nvidia": "NVIDIA", "microsoft": "Microsoft", "azure": "Azure", "amazon": "Amazon",
     "cohere": "Cohere", "perplexity": "Perplexity", "cursor": "Cursor", "thinkingmachines": "Thinking Machines",
+    "sensetime": "SenseTime",
 }
 LITELLM_PREFIX_PROVIDERS: Dict[str, Tuple[str, str]] = {
     "azure": ("azure", "Azure"),
@@ -60,7 +61,7 @@ ARENA_ORGS: Dict[str, str] = {
     "google": "google", "openai": "openai", "anthropic": "anthropic", "xai": "xai", "meta": "meta",
     "microsoft-ai": "microsoft", "microsoft": "microsoft", "deepseek": "deepseek", "alibaba": "qwen",
     "moonshot": "kimi", "zhipu": "zai", "zai": "zai", "mistral": "mistral", "amazon": "amazon",
-    "minimax": "minimax", "nvidia": "nvidia", "cohere": "cohere",
+    "minimax": "minimax", "nvidia": "nvidia", "cohere": "cohere", "sensetime": "sensetime",
 }
 
 SCANNER_LABELS: Dict[str, str] = {

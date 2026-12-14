@@ -466,6 +466,97 @@ components:
         )
         self.assertEqual(trimmed, "FulfillAgentBrowserRequest")
 
+    def test_minimax_and_sensetime_docs_targets_and_mixed_case_extraction(self) -> None:
+        from tracker.extractor import infer_provider
+        from tracker.scanners import DocsAndGlobalRegistryScanner, _document_model_ids
+
+        doc_map = {t["key"]: t for t in DocsAndGlobalRegistryScanner.DOCS_TARGETS}
+        self.assertIn("minimax-api-overview", doc_map)
+        self.assertEqual(
+            doc_map["minimax-api-overview"]["url"],
+            "https://platform.minimax.io/docs/api-reference/api-overview",
+        )
+        self.assertIn(
+            "https://platform.minimaxi.com/docs/api-reference/api-overview",
+            doc_map["minimax-api-overview"].get("fallback_urls") or [],
+        )
+        self.assertIn("sensetime-news", doc_map)
+        self.assertEqual(doc_map["sensetime-news"]["url"], "https://www.sensetime.com/cn/news")
+
+        extracted = _document_model_ids(
+            "MiniMax API Overview: MiniMax-M4-Highspeed, MiniMax-M4. "
+            "SenseTime launches SenseNova-6.9 and SenseNova-6.9-Flash. "
+            "DeepSeek-V4.1-Flash-1214 now live."
+        )
+        for mid in ("minimax-m4-highspeed", "minimax-m4", "sensenova-6.9", "sensenova-6.9-flash", "deepseek-v4.1-flash-1214"):
+            self.assertIn(mid, extracted)
+        self.assertEqual(infer_provider("minimax-m4-highspeed")["slug"], "minimax")
+        self.assertEqual(infer_provider("sensenova-6.9-flash")["slug"], "sensetime")
+
+    def test_models_dev_fresh_release_promotion_filters_old_resellers(self) -> None:
+        import re
+        from tracker.scanners import DocsAndGlobalRegistryScanner
+        from tracker.stories import build_stories
+
+        primary = {"openai", "minimax", "deepseek", "sensetime"}
+        tune_re = re.compile(r"(?:uncensored|abliterat|heretic|roleplay|nsfw|venice-edition)", re.I)
+        prev_canon = {"gpt-audio-1.5", "minimax-m4"}
+
+        # Brand-new fresh release (<=3d) on an early aggregator -> PROMOTED
+        self.assertTrue(
+            DocsAndGlobalRegistryScanner._should_emit_models_dev_entry(
+                "nano-gpt/minimax/minimax-m4-highspeed",
+                {"prov_id": "nano-gpt", "name": "MiniMax M4 Highspeed", "canonical": "minimax-m4-highspeed", "release_date": "2026-12-14"},
+                prev_canon, primary, "2026-11-14", "2026-12-11", tune_re,
+            )
+        )
+        # Aggregator listing an older model (>3d release_date) -> REJECTED
+        self.assertFalse(
+            DocsAndGlobalRegistryScanner._should_emit_models_dev_entry(
+                "keln/amazon-fmr/ergo",
+                {"prov_id": "keln", "name": "Amazon Ergo 1.0", "canonical": "ergo-1.0", "release_date": "2026-12-07"},
+                prev_canon, primary, "2026-11-14", "2026-12-11", tune_re,
+            )
+        )
+        # Aggregator listing an undated model -> REJECTED
+        self.assertFalse(
+            DocsAndGlobalRegistryScanner._should_emit_models_dev_entry(
+                "orcarouter/openai/gpt-audio-1.5",
+                {"prov_id": "orcarouter", "name": "GPT Audio 1.5", "canonical": "gpt-audio-1.5", "release_date": ""},
+                prev_canon, primary, "2026-11-14", "2026-12-11", tune_re,
+            )
+        )
+        # Community tune -> REJECTED even with today's date
+        self.assertFalse(
+            DocsAndGlobalRegistryScanner._should_emit_models_dev_entry(
+                "venice/gemma-4-uncensored",
+                {"prov_id": "venice", "name": "Gemma 4 Uncensored", "canonical": "gemma-4-uncensored", "release_date": "2026-12-14"},
+                prev_canon, primary, "2026-11-14", "2026-12-11", tune_re,
+            )
+        )
+        # Story built from promoted models-dev card is NOT muted as registry/intelligence_only
+        from tracker.novelty import ReleasedCatalog
+        from tracker.pricing import PricingCatalog
+
+        stories = build_stories([{
+            "id": "models-dev-diff-deadbeef",
+            "scanner": "models-dev",
+            "title": "1 New Model(s) Added to models.dev",
+            "provider_slug": "modelsdev",
+            "provider_name": "MODELS.DEV",
+            "detected_at": "2026-12-14T14:43:00+00:00",
+            "models": [{
+                "id": "nano-gpt/minimax/minimax-m4-highspeed",
+                "name": "MiniMax M4 Highspeed (NanoGPT · release: 2026-12-14)",
+                "released_on": "2026-12-14",
+            }],
+            "links": [{"label": "models.dev API", "url": "https://models.dev/api.json?type=all"}],
+        }], catalog=ReleasedCatalog({}), pricing_catalog=PricingCatalog({}))
+        self.assertEqual(len(stories), 1)
+        self.assertFalse(stories[0].get("intelligence_only"))
+        self.assertNotEqual(stories[0].get("kind"), "registry")
+        self.assertEqual(stories[0].get("provider_slug"), "minimax")
+
 
 if __name__ == "__main__":
     unittest.main()

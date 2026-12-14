@@ -537,10 +537,14 @@ _TEXT_FAMILY_PREFIX = (
     r"gemini|gemma|claude|gpt|o[3-9]|grok|deepseek|qwen[0-9.]*|kimi|glm|minimax|llama|"
     r"mistral|magistral|devstral|codestral|ministral|pixtral|voxtral|lyria|veo|imagen|sora|"
     r"codex|composer|mai|nemotron|phi|seedance|seedream|seed|magi|pixverse|vidu|"
-    r"hunyuan|ernie|mimo|step|fable|mythos|astra|muse|swe"
+    r"hunyuan|ernie|mimo|step|fable|mythos|astra|muse|swe|sensenova"
 )
 _TEXT_MODEL_RE = re.compile(
     rf"(?<![A-Za-z0-9_-])((?:{_TEXT_FAMILY_PREFIX})-(?:[a-z0-9][a-z0-9._-]{{1,48}}|[2-9]))(?![A-Za-z0-9_-])"
+)
+# Official vendor docs that publish mixed-case IDs (e.g. MiniMax-M4-Highspeed, SenseNova-6.9-Flash, DeepSeek-V4.1-Flash-1214).
+_MIXED_CASE_TEXT_MODEL_RE = re.compile(
+    r"(?<![A-Za-z0-9_-])((?:MiniMax-M[345]|SenseNova-[56789]|DeepSeek-[VR][2-9])[A-Za-z0-9._-]{0,36})(?![A-Za-z0-9_-])"
 )
 _TEXT_FILE_SUFFIX_RE = re.compile(r"\.(?:js|mjs|cjs|ts|tsx|jsx|md|mdx|json|ya?ml|png|jpe?g|svg|webp|gif|html?|css|py|txt|zip|gz)$")
 
@@ -599,21 +603,24 @@ def extract_models_from_text(text: str) -> Set[str]:
     """
     models: Set[str] = set()
     text = _mask_test_contexts(text)
-    for m in _TEXT_MODEL_RE.finditer(text):
-        mid = m.group(1).rstrip(".-_")
-        if _TEXT_FILE_SUFFIX_RE.search(mid) or (
-            not any(ch.isdigit() for ch in mid)
-            and not mid.endswith("-eap")
-            and not mid.startswith(_DIGITLESS_TEXT_PREFIXES)
-        ):
-            continue
-        if mid in EXCLUDED_EXACT or len(mid) < 5 or is_legacy_model_id(mid):
-            continue
-        if _is_glued_model_id(mid):
-            continue
-        if mid.startswith("muse-") and re.search(r"(?:free-week|pricing|at-a-glance|first-call|overview|docs)$", mid):
-            continue
-        models.add(mid)
+    for pattern, normalize_lower in ((_TEXT_MODEL_RE, False), (_MIXED_CASE_TEXT_MODEL_RE, True)):
+        for m in pattern.finditer(text):
+            mid = m.group(1).rstrip(".-_")
+            if normalize_lower:
+                mid = mid.lower()
+            if _TEXT_FILE_SUFFIX_RE.search(mid) or (
+                not any(ch.isdigit() for ch in mid)
+                and not mid.endswith("-eap")
+                and not mid.startswith(_DIGITLESS_TEXT_PREFIXES)
+            ):
+                continue
+            if mid in EXCLUDED_EXACT or len(mid) < 5 or is_legacy_model_id(mid):
+                continue
+            if _is_glued_model_id(mid):
+                continue
+            if mid.startswith("muse-") and re.search(r"(?:free-week|pricing|at-a-glance|first-call|overview|docs)$", mid):
+                continue
+            models.add(mid)
     return models
 
 
@@ -797,6 +804,8 @@ def _infer_provider_uncached(model_id: str) -> Dict[str, str]:
         return {"name": "MOONSHOT · KIMI", "slug": "kimi", "color": "#6366f1"}
     if mid.startswith(("minimax",)):
         return {"name": "MINIMAX", "slug": "minimax", "color": "#ec4899"}
+    if mid.startswith(("sensenova", "sensetime/")):
+        return {"name": "SENSETIME", "slug": "sensetime", "color": "#6366f1"}
     if mid.startswith(("glm", "zai", "zhipu", "thudm")):
         return {"name": "Z.AI · ZHIPU GLM", "slug": "zai", "color": "#14b8a6"}
     if mid.startswith(("nvidia/", "nemotron", "cosmos")):

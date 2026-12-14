@@ -4703,10 +4703,65 @@ class DocsAndGlobalRegistryScanner:
             "accent_color": "#06b6d4",
             "link_url": "https://api-docs.deepseek.com/quick_start/pricing",
         },
+        {
+            "key": "minimax-api-overview",
+            "url": "https://platform.minimax.io/docs/api-reference/api-overview",
+            "fallback_urls": ["https://platform.minimaxi.com/docs/api-reference/api-overview"],
+            "header": "MINIMAX API DOCS · MINIMAX",
+            "title": "MiniMax Official API Models",
+            "evidence": "platform.minimax.io/docs/api-reference/api-overview",
+            "source_text": "official MiniMax API Overview & Model catalog documentation.",
+            "provider_slug": "minimax",
+            "accent_color": "#ec4899",
+            "link_url": "https://platform.minimax.io/docs/api-reference/api-overview",
+        },
+        {
+            "key": "sensetime-news",
+            "url": "https://www.sensetime.com/cn/news",
+            "header": "SENSETIME NEWSROOM · SENSETIME",
+            "title": "SenseTime News (SenseNova Releases)",
+            "evidence": "sensetime.com/cn/news",
+            "source_text": "official SenseTime newsroom (SenseNova releases).",
+            "provider_slug": "sensetime",
+            "accent_color": "#6366f1",
+            "link_url": "https://www.sensetime.com/cn/news",
+        },
     ]
 
     MODELS_DEV_URL = "https://models.dev/api.json?type=all"
     LITELLM_JSON_URL = "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
+    MODELS_DEV_FRESH_RELEASE_DAYS = 3
+
+    @classmethod
+    def _should_emit_models_dev_entry(
+        cls,
+        full_key: str,
+        meta: Dict[str, str],
+        prev_canon: Set[str],
+        primary_providers: Set[str],
+        recent_cutoff: str,
+        fresh_release_cutoff: str,
+        community_tune_re: re.Pattern,
+    ) -> bool:
+        """Allow primary-provider new models plus genuinely fresh (<=3d) new canonical models on any models.dev provider."""
+        canon = meta.get("canonical", full_key.split("/")[-1].lower())
+        rdate = (meta.get("release_date") or "").strip()[:10]
+        prov_id = meta.get("prov_id", "")
+        mname = meta.get("name", full_key)
+        if community_tune_re.search(f"{full_key} {mname}"):
+            return False
+        if is_legacy_model_id(canon) or is_legacy_model_id(full_key.split("/")[-1]):
+            return False
+        if rdate and rdate < recent_cutoff:
+            return False
+        if prov_id in primary_providers:
+            return canon not in prev_canon or not rdate
+        # Early-listing aggregators (e.g. nano-gpt/minimax/minimax-m4-highspeed, cerebras/inkling-2-small):
+        # promote to a Discord-eligible card ONLY when the canonical model is brand-new AND carries a fresh
+        # YYYY-MM-DD release_date within the last 3 days so older reseller re-listings stay suppressed.
+        if canon in prev_canon:
+            return False
+        return bool(re.match(r"^\d{4}-\d{2}-\d{2}$", rdate) and rdate >= fresh_release_cutoff)
 
     def scan(self) -> List[Dict[str, Any]]:
         cards: List[Dict[str, Any]] = []
@@ -4719,7 +4774,7 @@ class DocsAndGlobalRegistryScanner:
             "xai", "deepseek", "moonshotai", "moonshotai-cn", "alibaba", "alibaba-cn",
             "zai", "zhipuai", "minimax", "minimax-cn", "mistral", "meta", "nvidia",
             "cohere", "amazon-bedrock", "azure", "github-copilot", "opencode", "perplexity",
-            "stepfun", "xiaomi", "tencent", "bytedance",
+            "stepfun", "xiaomi", "tencent", "bytedance", "sensetime",
         }
         community_tune_re = re.compile(
             r"(?:uncensored|abliterat|heretic|roleplay|nsfw|venice-edition)",
@@ -4731,7 +4786,9 @@ class DocsAndGlobalRegistryScanner:
                 all_mdev_keys: Set[str] = set()
                 all_canonical_ids: Set[str] = set()
                 key_meta: Dict[str, Dict[str, str]] = {}
-                recent_cutoff = (datetime.now(timezone.utc) - timedelta(days=30)).strftime("%Y-%m-%d")
+                now_utc = datetime.now(timezone.utc)
+                recent_cutoff = (now_utc - timedelta(days=30)).strftime("%Y-%m-%d")
+                fresh_release_cutoff = (now_utc - timedelta(days=self.MODELS_DEV_FRESH_RELEASE_DAYS)).strftime("%Y-%m-%d")
 
                 for prov_id, prov in mdev.items():
                     if not isinstance(prov, dict) or "models" not in prov:
@@ -4766,25 +4823,34 @@ class DocsAndGlobalRegistryScanner:
 
                 raw_new_mdev = sorted(all_mdev_keys - prev_mdev) if prev_mdev else []
                 newly_added_mdev: List[Dict[str, str]] = []
+                seen_batch_canon: Set[str] = set()
                 for fk in raw_new_mdev:
                     meta = key_meta.get(fk, {})
                     canon = meta.get("canonical", fk.split("/")[-1].lower())
-                    rdate = meta.get("release_date", "")
+                    if canon in seen_batch_canon:
+                        continue
+                    if not self._should_emit_models_dev_entry(
+                        fk,
+                        meta,
+                        prev_canon,
+                        primary_mdev_providers,
+                        recent_cutoff,
+                        fresh_release_cutoff,
+                        community_tune_re,
+                    ):
+                        continue
+                    seen_batch_canon.add(canon)
+                    rdate = (meta.get("release_date") or "").strip()[:10]
                     prov_id = meta.get("prov_id", "")
                     mname = meta.get("name", fk)
-                    # Strictly require official primary providers (ignores nano-gpt, poe, venice, etc.)
-                    if prov_id not in primary_mdev_providers:
-                        continue
-                    if community_tune_re.search(f"{fk} {mname}"):
-                        continue
-                    if rdate and rdate < recent_cutoff:
-                        continue
-                    if canon not in prev_canon or not rdate:
-                        label_date = f" · release: {rdate}" if rdate else " · unannounced"
-                        newly_added_mdev.append({
-                            "id": fk,
-                            "name": f"{mname} ({meta.get('pname', prov_id)}{label_date})",
-                        })
+                    label_date = f" · release: {rdate}" if rdate else " · unannounced"
+                    entry: Dict[str, str] = {
+                        "id": fk,
+                        "name": f"{mname} ({meta.get('pname', prov_id)}{label_date})",
+                    }
+                    if re.match(r"^\d{4}-\d{2}-\d{2}$", rdate):
+                        entry["released_on"] = rdate
+                    newly_added_mdev.append(entry)
 
                 if all_mdev_keys and (all_mdev_keys != prev_mdev or all_canonical_ids != prev_canon):
                     baselines["models_dev"] = sorted(all_mdev_keys)
@@ -4834,7 +4900,17 @@ class DocsAndGlobalRegistryScanner:
                 try:
                     raw_chunks.append(_http_get_text(tgt["url"], timeout=12))
                 except Exception:
-                    if not tgt.get("sitemap_url"):
+                    fallback_ok = False
+                    for fb_url in tgt.get("fallback_urls") or []:
+                        try:
+                            raw_chunks.append(_http_get_text(fb_url, timeout=12))
+                            active_link_url = fb_url
+                            active_evidence = fb_url.replace("https://", "")
+                            fallback_ok = True
+                            break
+                        except Exception:
+                            continue
+                    if not fallback_ok and not tgt.get("sitemap_url"):
                         raise
                 if tgt.get("sitemap_url") and tgt.get("sitemap_path_re"):
                     try:
