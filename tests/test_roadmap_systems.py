@@ -486,10 +486,11 @@ components:
         extracted = _document_model_ids(
             "MiniMax API Overview: MiniMax-M4-Highspeed, MiniMax-M4. "
             "SenseTime launches SenseNova-6.9 and SenseNova-6.9-Flash. "
-            "DeepSeek-V4.1-Flash-1214 now live."
+            "DeepSeek-V4.1-Flash-1214 now live. Legacy DeepSeek-V3.1-Think ignored."
         )
         for mid in ("minimax-m4-highspeed", "minimax-m4", "sensenova-6.9", "sensenova-6.9-flash", "deepseek-v4.1-flash-1214"):
             self.assertIn(mid, extracted)
+        self.assertNotIn("deepseek-v3.1-think", extracted)
         self.assertEqual(infer_provider("minimax-m4-highspeed")["slug"], "minimax")
         self.assertEqual(infer_provider("sensenova-6.9-flash")["slug"], "sensetime")
 

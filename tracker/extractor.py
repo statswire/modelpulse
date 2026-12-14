@@ -145,6 +145,7 @@ def is_legacy_model_id(model_id: str) -> bool:
         "gpt-5.0", "gpt-5-0", "gpt-5.1", "gpt-5-1", "gpt-5.2", "gpt-5-2", "gpt-5.3", "gpt-5-3", "gpt-5.4", "gpt-5-4",
         "o1", "o3", "o4-mini",
         "grok-1", "grok-2", "grok-3", "llama-2", "llama-3", "llama3", "dall-e", "dalle",
+        "deepseek-v2", "deepseek-v3", "deepseek-r1",
     )
     placeholder_exact = {
         "gpt-default", "gpt-chat-latest", "mistral-common", "gemini-default", "claude-default",
@@ -544,7 +545,7 @@ _TEXT_MODEL_RE = re.compile(
 )
 # Official vendor docs that publish mixed-case IDs (e.g. MiniMax-M4-Highspeed, SenseNova-6.9-Flash, DeepSeek-V4.1-Flash-1214).
 _MIXED_CASE_TEXT_MODEL_RE = re.compile(
-    r"(?<![A-Za-z0-9_-])((?:MiniMax-M[345]|SenseNova-[56789]|DeepSeek-[VR][2-9])[A-Za-z0-9._-]{0,36})(?![A-Za-z0-9_-])"
+    r"(?<![A-Za-z0-9_-])((?:MiniMax-M[345]|SenseNova-[56789]|DeepSeek-(?:V[4-9]|R[2-9]))[A-Za-z0-9._-]{0,36})(?![A-Za-z0-9_-])"
 )
 _TEXT_FILE_SUFFIX_RE = re.compile(r"\.(?:js|mjs|cjs|ts|tsx|jsx|md|mdx|json|ya?ml|png|jpe?g|svg|webp|gif|html?|css|py|txt|zip|gz)$")
 
