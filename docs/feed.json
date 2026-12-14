@@ -10,16 +10,85 @@
       "url": "https://x.com/StatsWire"
     }
   ],
-  "_generated_at": "2026-12-14T08:25:06.393552+00:00",
+  "_generated_at": "2026-12-14T08:41:28.890374+00:00",
   "items": [
+    {
+      "id": "story-molmo-3",
+      "url": "https://statswire.github.io/modelpulse/#model/molmo-3",
+      "external_url": "https://huggingface.co/allenai/Molmo3-8B",
+      "title": "[New model ID in vLLM registry] Molmo3",
+      "content_text": "Source: Hugging Face\nModels: Molmo3, Molmo3-4B, Molmo3-8B",
+      "date_published": "2026-12-03T15:50:36.876123+00:00",
+      "date_modified": "2026-12-14T08:39:54.828053+00:00",
+      "tags": [
+        "release",
+        "opensource"
+      ],
+      "authors": [
+        {
+          "name": "Olmo / Molmo"
+        }
+      ],
+      "_modelpulse": {
+        "group": "molmo-3",
+        "kind": "release",
+        "provider_slug": "opensource",
+        "provider_name": "Olmo / Molmo",
+        "models": [
+          "Molmo3",
+          "Molmo3-4B",
+          "Molmo3-8B"
+        ],
+        "context_length": null,
+        "pricing": "",
+        "prior_absent_at": null,
+        "is_removal": false,
+        "is_metadata_diff": false,
+        "is_benchmark": false,
+        "sources": [
+          {
+            "label": "Hugging Face",
+            "scanner": "huggingface",
+            "detected_at": "2026-12-03T15:50:36.876123+00:00",
+            "title": "Molmo3 8B",
+            "url": "https://huggingface.co/allenai/Molmo3-8B",
+            "backfill": false,
+            "build": "",
+            "evidence_path": ""
+          },
+          {
+            "label": "vLLM pull request",
+            "scanner": "engine-pr-leak",
+            "detected_at": "2026-12-12T05:07:33Z",
+            "title": "allenai/Molmo3-4B (vLLM PR #73788)",
+            "url": "https://github.com/vllm-project/vllm/pull/73788",
+            "backfill": false,
+            "build": "",
+            "evidence_path": ""
+          },
+          {
+            "label": "vLLM registry",
+            "scanner": "vllm-registry",
+            "detected_at": "2026-12-14T08:39:54.828053+00:00",
+            "title": "New Engine Architecture: Molmo3",
+            "url": "https://raw.githubusercontent.com/vllm-project/vllm/main/vllm/model_executor/models/registry.py",
+            "backfill": false,
+            "build": "",
+            "evidence_path": ""
+          }
+        ],
+        "metadata_changes": [],
+        "evidence_diffs": []
+      }
+    },
     {
       "id": "story-diff-qwen-3-6",
       "url": "https://statswire.github.io/modelpulse/#model/diff-qwen-3-6",
       "external_url": "https://openrouter.ai/qwen/qwen3.6-27b:tee",
       "title": "Qwen3.6 27B",
-      "content_text": "Source: OpenRouter Spec Diff\nModels: qwen3.6-27b\nContext: 262,144\nPrior absent at: 2026-12-09T02:25:17.294003+00:00\nChange pricing: $0.25 / $2.43 per 1M ($0.02 cached) -> $0.25 / $2.43 per 1M ($0.09 cached)\nChange pricing: $0.25 / $2.43 per 1M ($0.09 cached) -> $0.32 / $3.20 per 1M\nChange pricing: $0.12 / $0.90 per 1M ($0.11 cached) -> $0.12 / $0.88 per 1M ($0.10 cached)\nDiff:\n--- openrouter.ai/api/v1/models (qwen/qwen3.6-27b:tee) (2026-12-09T02:25:17.294003+00:00)\n+++ openrouter.ai/api/v1/models (qwen/qwen3.6-27b:tee) (2026-12-09T02:28:10.843971+00:00)\n- pricing: $0.25 / $2.43 per 1M ($0.02 cached)\n+ pricing: $0.25 / $2.43 per 1M ($0.09 cached)",
+      "content_text": "Source: OpenRouter Spec Diff\nModels: qwen3.6-27b\nContext: 262,144\nPrior absent at: 2026-12-09T02:25:17.294003+00:00\nChange pricing: $0.25 / $2.43 per 1M ($0.02 cached) -> $0.25 / $2.43 per 1M ($0.09 cached)\nChange pricing: $0.25 / $2.43 per 1M ($0.09 cached) -> $0.32 / $3.20 per 1M\nChange pricing: $0.12 / $0.88 per 1M ($0.10 cached) -> $0.12 / $0.90 per 1M ($0.11 cached)\nDiff:\n--- openrouter.ai/api/v1/models (qwen/qwen3.6-27b:tee) (2026-12-09T02:25:17.294003+00:00)\n+++ openrouter.ai/api/v1/models (qwen/qwen3.6-27b:tee) (2026-12-09T02:28:10.843971+00:00)\n- pricing: $0.25 / $2.43 per 1M ($0.02 cached)\n+ pricing: $0.25 / $2.43 per 1M ($0.09 cached)",
       "date_published": "2026-12-09T02:28:10.843971+00:00",
-      "date_modified": "2026-12-14T08:13:33.387276+00:00",
+      "date_modified": "2026-12-14T08:34:42.440854+00:00",
       "tags": [
         "registry",
         "qwen",
@@ -69,8 +138,8 @@
           },
           {
             "field": "pricing",
-            "before": "$0.12 / $0.90 per 1M ($0.11 cached)",
-            "after": "$0.12 / $0.88 per 1M ($0.10 cached)"
+            "before": "$0.12 / $0.88 per 1M ($0.10 cached)",
+            "after": "$0.12 / $0.90 per 1M ($0.11 cached)"
           }
         ],
         "evidence_diffs": [
@@ -91,9 +160,9 @@
           {
             "source": "OpenRouter Spec Diff",
             "scanner": "openrouter-diff",
-            "detected_at": "2026-12-14T08:13:33.387276+00:00",
-            "prior_absent_at": "2026-12-14T08:13:13.416564+00:00",
-            "diff": "--- openrouter.ai/api/v1/models (qwen/qwen3.6-35b-a3b) (2026-12-14T08:13:13.416564+00:00)\n+++ openrouter.ai/api/v1/models (qwen/qwen3.6-35b-a3b) (2026-12-14T08:13:33.387276+00:00)\n- pricing: $0.12 / $0.90 per 1M ($0.11 cached)\n+ pricing: $0.12 / $0.88 per 1M ($0.10 cached)"
+            "detected_at": "2026-12-14T08:34:42.440854+00:00",
+            "prior_absent_at": "2026-12-14T08:28:47.270956+00:00",
+            "diff": "--- openrouter.ai/api/v1/models (qwen/qwen3.6-35b-a3b) (2026-12-14T08:28:47.270956+00:00)\n+++ openrouter.ai/api/v1/models (qwen/qwen3.6-35b-a3b) (2026-12-14T08:34:42.440854+00:00)\n- pricing: $0.12 / $0.88 per 1M ($0.10 cached)\n+ pricing: $0.12 / $0.90 per 1M ($0.11 cached)"
           }
         ]
       }
@@ -3023,64 +3092,6 @@
             "detected_at": "2026-12-12T05:50:48.043695+00:00",
             "title": "Terminal-Bench — Agentic Coding · Top 20",
             "url": "https://www.tbench.ai/leaderboard",
-            "backfill": false,
-            "build": "",
-            "evidence_path": ""
-          }
-        ],
-        "metadata_changes": [],
-        "evidence_diffs": []
-      }
-    },
-    {
-      "id": "story-molmo-3",
-      "url": "https://statswire.github.io/modelpulse/#model/molmo-3",
-      "external_url": "https://huggingface.co/allenai/Molmo3-8B",
-      "title": "[Model ID in vLLM pull request] Molmo3",
-      "content_text": "Source: Hugging Face\nModels: Molmo3-4B, Molmo3-8B",
-      "date_published": "2026-12-03T15:50:36.876123+00:00",
-      "date_modified": "2026-12-12T05:07:33+00:00",
-      "tags": [
-        "release",
-        "opensource"
-      ],
-      "authors": [
-        {
-          "name": "Olmo / Molmo"
-        }
-      ],
-      "_modelpulse": {
-        "group": "molmo-3",
-        "kind": "release",
-        "provider_slug": "opensource",
-        "provider_name": "Olmo / Molmo",
-        "models": [
-          "Molmo3-4B",
-          "Molmo3-8B"
-        ],
-        "context_length": null,
-        "pricing": "",
-        "prior_absent_at": null,
-        "is_removal": false,
-        "is_metadata_diff": false,
-        "is_benchmark": false,
-        "sources": [
-          {
-            "label": "Hugging Face",
-            "scanner": "huggingface",
-            "detected_at": "2026-12-03T15:50:36.876123+00:00",
-            "title": "Molmo3 8B",
-            "url": "https://huggingface.co/allenai/Molmo3-8B",
-            "backfill": false,
-            "build": "",
-            "evidence_path": ""
-          },
-          {
-            "label": "vLLM pull request",
-            "scanner": "engine-pr-leak",
-            "detected_at": "2026-12-12T05:07:33Z",
-            "title": "allenai/Molmo3-4B (vLLM PR #73788)",
-            "url": "https://github.com/vllm-project/vllm/pull/73788",
             "backfill": false,
             "build": "",
             "evidence_path": ""
