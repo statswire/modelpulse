@@ -437,6 +437,24 @@ components:
         self.assertIsNone(novelty.is_old_model("deepseek-v4.1-flash-1214", det, cat))
         self.assertIsNotNone(novelty.is_old_model("deepseek-v4.1-flash-1017", det, cat))
 
+    def test_benchmark_table_card_renderer(self) -> None:
+        from tracker.chart_renderer import render_benchmark_table_png
+
+        png = render_benchmark_table_png(
+            title="DeepSeek-V4.1-Flash-1214",
+            subtitle="Agentic benchmarks vs the field",
+            models=[("DeepSeek-V4.1-", "Flash-1214"), ("1017",), ("Claude", "Opus 5.5")],
+            rows=[
+                {"name": "Terminal-Bench 4.1", "scores": [61.1, 39.2, 66.4]},
+                {"name": "SWE-sweep", "scores": [13.1, 4.9, 10.1]},
+            ],
+            provider_slug="deepseek",
+            delta_label="vs 1017",
+            delta_base_col=1,
+        )
+        self.assertIsNotNone(png)
+        self.assertTrue(png.startswith(b"\x89PNG"))
+
 
 if __name__ == "__main__":
     unittest.main()
