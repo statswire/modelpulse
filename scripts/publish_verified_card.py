@@ -133,7 +133,7 @@ def main() -> int:
     if card.get("card_notes"):
         target_story["card_notes"] = card["card_notes"]
 
-    engine = engine_mod.ModelTrackerEngine(github_user=os.environ.get("GITHUB_USER", "statswire"))
+    engine = engine_mod.TrackerEngine(github_user=os.environ.get("GITHUB_USER", "statswire"))
     seen_ids = engine.load_seen_ids()
     marks = engine_mod._story_alert_marks(target_story)
     discord_sent = False
