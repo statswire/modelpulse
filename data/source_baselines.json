@@ -6969,7 +6969,7 @@
     "models": 2313,
     "rsc_ckpts": 126,
     "empty_samples": [
-      "https://arena.ai/ len=140545 rsc=48272 title='Arena AI: The Official AI Ranking &amp; LLM Leaderboard' flags=next_f,initialModels",
+      "https://arena.ai/ len=140547 rsc=48274 title='Arena AI: The Official AI Ranking &amp; LLM Leaderboard' flags=next_f,initialModels",
       "https://arena.ai/leaderboard/code len=71199 rsc=27324 title='AI Coding Leaderboard: Best AI Models for Coding' flags=next_f"
     ]
   },
@@ -7531,7 +7531,7 @@
       "speed.ultrafast.access"
     ],
     "recent_additions": {},
-    "last_checked": "2026-12-14T19:51:52.901080+00:00"
+    "last_checked": "2026-12-14T20:04:58.360315+00:00"
   },
   "chutes_models": [
     "Amazon-FMR/Ergo-TEE",
@@ -7587,88 +7587,82 @@
   },
   "cli_insights_baselines": {
     "claude-code": {
+      "version": "2.1.347",
+      "detected_at": "2026-12-14T20:02:24.515310+00:00",
       "card": {
-        "accent_color": "#f97316",
-        "build_label": "Version",
-        "build_transition": "2.1.345 -> 2.1.346",
+        "id": "cli-insights-claude-code-2.1.346-2.1.347",
         "category": "cli-insights",
-        "cli_insights": [
-          {
-            "text": "Added a warning to `claude plugin uninstall` and `/plugin` when a plugin's saved options or secrets may not have been deleted, with what to do next.",
-            "topic": "Hooks, Plugins & Skills"
-          },
-          {
-            "text": "Added `sandbox.allowNewRepositories` for macOS: with it on, sandboxed commands can clone or create git repositories inside your project.",
-            "topic": "Auth, Security & Sandbox"
-          },
-          {
-            "text": "Added `cc_entrypoint`, the name of the Claude Code app in use, to `metadata.user_id` in requests through an LLM gateway; `CLAUDE_CODE_ATTRIBUTION_HEADER=0` leaves it out.",
-            "topic": "Model & Endpoint Support"
-          }
-        ],
-        "detected_at": "2026-12-11T19:59:16.649622+00:00",
-        "disclaimer_1": "Verified feature diff between official Claude Code releases (2.1.345 -> 2.1.346).",
-        "disclaimer_2": "Summarized directly from official release notes and compiled CLI artifacts.",
-        "evidence": "anthropics/claude-code CHANGELOG.md",
+        "scanner": "claude-code-insights",
         "header": "CLI INSIGHTS \u00b7 CLAUDE CODE",
-        "id": "cli-insights-claude-code-2.1.345-2.1.346",
-        "insights_icon_slug": "anthropic",
+        "title": "New Claude Code Insights",
         "insights_title": "New Claude Code Insights",
         "insights_tool": "Claude Code",
         "insights_tool_slug": "claude-code",
+        "insights_icon_slug": "anthropic",
+        "subtitle": "Version 2.1.346 -> 2.1.347",
+        "build_label": "Version",
+        "build_transition": "2.1.346 -> 2.1.347",
+        "old_version": "2.1.346",
+        "new_version": "2.1.347",
+        "cli_insights": [
+          {
+            "topic": "MCP Hook Metadata",
+            "text": "Added skills from MCP servers (beta) on Bedrock, Vertex, Foundry and other clouds, though not in `claude -p`, if an admin sets `disableDirectMcpSkills` to `false` in managed settings."
+          },
+          {
+            "topic": "Hooks, Plugins & Skills",
+            "text": "Added a warning when removing a plugin marketplace or running `claude plugin prune` can't delete a plugin's saved options or secrets."
+          },
+          {
+            "topic": "Model & Endpoint Support",
+            "text": "Added `/eval-builder` (beta on paid Claude plans) to test `/code-review` on your past pull requests and see if a `REVIEW.md` change helps."
+          }
+        ],
         "is_cli_insights": true,
+        "models": [
+          {
+            "id": "claude-code@2.1.347",
+            "name": "Claude Code 2.1.346 -> 2.1.347"
+          }
+        ],
+        "evidence": "anthropics/claude-code CHANGELOG.md",
+        "source_text": "official Anthropic Claude Code changelog.",
+        "disclaimer_1": "Verified feature diff between official Claude Code releases (2.1.346 -> 2.1.347).",
+        "disclaimer_2": "Summarized directly from official release notes and compiled CLI artifacts.",
+        "provider_name": "Anthropic",
+        "provider_slug": "anthropic",
+        "accent_color": "#f97316",
         "links": [
           {
             "label": "Claude Code release notes",
             "url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md"
           }
         ],
-        "models": [
-          {
-            "id": "claude-code@2.1.346",
-            "name": "Claude Code 2.1.345 -> 2.1.346"
-          }
-        ],
-        "new_version": "2.1.346",
-        "old_version": "2.1.345",
-        "provider_name": "Anthropic",
-        "provider_slug": "anthropic",
-        "scanner": "claude-code-insights",
-        "source_text": "official Anthropic Claude Code changelog.",
-        "subtitle": "Version 2.1.345 -> 2.1.346",
-        "title": "New Claude Code Insights"
+        "detected_at": "2026-12-14T20:02:24.515310+00:00"
       },
-      "detected_at": "2026-12-11T19:59:16.649622+00:00",
       "seen_bullets": [
-        "fixed web search failing with a 400 error on vertex ai when claude code doesn't recognize the model id",
-        "fixed words like \"down\" or \"escape\" acting as keys in menus and questions when you type quickly or dictate",
-        "fixed workflows sometimes stopping with a \"bad file descriptor\" error",
-        "fixed worktree sessions and subagents refusing ordinary bash commands, such as loops and `source`",
-        "gateway: added `managed.require_loaded_settings`, which refuses requests from people whose claude code hasn't loaded your organization's settings",
-        "gateway: added sign-ins, and each request's ip address and user agent, to the audit events",
-        "gateway: added startup warnings for four settings that claude desktop stops accepting on december 17, 2026, such as `chattabenabled`",
-        "gateway: changed the gateway to start with a warning, instead of not starting, when a `desktop` setting is one that claude desktop has removed",
-        "improved automatic session titles: they now name the goal of the work",
-        "improved cloud scheduled tasks: if nobody answers when claude asks to open a web page, it now searches for the page instead",
-        "improved cloud sessions: claude can now tell when your network settings blocked a site, so it's less likely to try other sites",
-        "improved cloud sessions: when your network settings block a site, claude can now use an allowed official source for the same thing, or ask you to allow the site",
-        "improved compaction speed: `/compact`, auto-compact and `/rewind` now write the summary directly, without a draft first",
         "improved costs behind an `anthropic_base_url` proxy: status lines of subagents now use far fewer tokens",
         "improved how quickly plugins load when you have many, especially on windows",
         "improved linux and wsl: claude code now says why when the sandbox can't start",
         "improved managed settings: turning auto mode off for your organization now also applies to running sessions, soon after they next enter auto mode",
+        "improved mouse use in fullscreen mode: scrollbars, panel close buttons and slider arrows are easier to click",
         "improved npm 12 installs: when npm skips claude code's install script, the error now gives the command that fixes it, and `claude` exits with status 126",
         "improved plan approval: if you start typing while \"yes\" is selected, your words now go to claude as feedback",
+        "improved reading on bedrock, vertex and foundry, and with telemetry off: claude opens short pdfs that you @-mention, reads the first 10 pages of long ones, and finds up to 500 files at once",
+        "improved screen reader mode: headings and quotes say what they are, `/` and `@` say how many suggestions there are, and voiceover in macos terminal reads each reply once it's finished",
         "improved screen reader mode: mcp questions and forms, tabs and `/diff` now say what's selected, and ctrl+c clears the text field in prompts",
         "improved screen reader mode: up and down move through the `/` and `@` suggestions, and enter runs a command only if you arrow to it or type its full name",
         "improved startup: the prompt can now appear up to 2 seconds sooner",
         "improved the agents view: while it's open, agents that have finished usually stay ready for up to 4 hours instead of one",
         "improved the speed of diffs for small edits in very large files",
         "linux: changed (breaking) the sandbox to start your system's `bwrap` and `socat` even if others come first on `path`; managed `sandbox.bwrappath` and `sandbox.socatpath` pick others",
+        "linux: fixed claude code crashing at startup where a seccomp profile blocks the `personality` system call",
         "linux: fixed sandboxed commands silently losing what they write to a hidden `~/.ssh`, `~/.aws` or `~/.okta`; most such writes now fail with an error",
         "macos: fixed \"not logged in\" at startup and remote mcp servers asking you to sign in again when the keychain is slow, and the keychain locking again after you enter its password",
         "macos: fixed `sysctl` failing in the sandbox for values that the sandbox allows, such as `hw.ncpu`; ones that it refuses are now left out of the output with no error",
+        "macos: fixed sandboxed commands taking minutes to start on network and cloud drives when a wildcard `read` deny rule is set (regression in 2.1.346)",
         "macos: improved home-folder searches to cause fewer \"access data from other apps\" prompts: claude's built-in `rg` now skips `~/library/containers` and `~/library/group containers`",
+        "remote control: fixed a message running though you pressed stop before claude started on it, and claude desktop and vs code sessions showing as idle while an auto mode prompt waits",
         "remote control: fixed a session keeping its old name when you rename it while the terminal or vs code is closed",
         "remote control: fixed each notification starting a turn that fails after your stored sign-in expires, in terminal and `claude -p` sessions",
         "remote control: fixed messages being lost when claude code closed or restarted before claude had read them",
@@ -7681,11 +7675,14 @@
         "self-hosted runner: added `claude_code_self_hosted_runner_session_queue_wait_seconds`, how long sessions waited for a runner, to each runner's `/metrics`",
         "self-hosted runner: added a daily log warning, from 30 days before the environment secret expires, and a metric with its expiry time",
         "self-hosted runner: added a log line that says what to do when a session can't start because git has no credentials",
+        "self-hosted runner: added a log warning and two `/metrics` gauges for low memory on linux, and `connected` and `last_error` in `get /healthz`, which show why a runner isn't polling",
         "self-hosted runner: added log lines and metrics on how long each step of a session's start takes, and on tool calls that a failing `pretooluse` hook didn't check",
+        "self-hosted runner: added secret rotation without a restart: the orchestrator picks up a new secret from `--environment-secret-file`",
         "self-hosted runner: added startup warnings for hooks that can't run and host config that can't be read",
         "self-hosted runner: added warnings when anthropic stops trying to start a runner for a session, and when `--exec-path` names a file that can't be run",
         "self-hosted runner: changed (breaking) runners with `--hooks-dir`: the runner or a session can now fail to start if that folder hangs or errors for 60 seconds",
         "self-hosted runner: changed (breaking) sessions to use the cloud provider and sign-in command in `managed-settings.json`, on your cloud bill; before you update, delete any there that you don't want",
+        "self-hosted runner: changed (breaking) sessions with `--nested-model-access` and server-managed settings: an older claude code started inside one is refused. update it, or turn the option off",
         "self-hosted runner: changed (breaking) what claude code passes to git. if you put your own `git` script in git's place and it blocks what it doesn't know, sessions and plugin installs can fail",
         "self-hosted runner: changed (breaking) who can edit a runner's `--base-dir` on macos and linux: other sandboxed sessions must start in it, or allow it in user or managed settings",
         "self-hosted runner: changed (breaking, in 2.1.283) a wrapper's `--system-prompt` or `--append-system-prompt` text to add to the server's prompt. to replace it, use the flag's `-file` form",
@@ -7705,13 +7702,16 @@
         "self-hosted runner: fixed sessions failing to start when anthropic's api asked the runner to wait, when their tool lists were very long, and after some failed or leftover git fetches",
         "self-hosted runner: fixed sessions with `--push-outcome-on-release` losing their commits after a slow push",
         "self-hosted runner: fixed sessions' worktrees being deleted when the server or a proxy refused the session, and sessions picking up another conversation",
+        "self-hosted runner: fixed the runner exiting, and stopping all its sessions, when reading one session's output failed",
         "self-hosted runner: fixed the runner not exiting while a program that a post-session hook started still runs, and ignoring time limits and shutdowns when a hook prints without end",
         "windows: changed `claude purge` to leave data in place and exit with status 1 in a few setups, such as `~/.claude` linked to a network share; its output lists what to delete by hand",
         "windows: changed bash commands to ask before they write, move or delete shortcuts (`.lnk`) and system files",
         "windows: changed bash to refuse most commands whose backslashes a `pretooluse` hook doubled. remove such a hook: since 2.1.340 it isn't needed, and it can make `rm` delete the wrong files",
         "windows: changed how bash commands treat backslashes, to match git bash; check skills and instructions for commands with two backslashes in a row",
+        "windows: fixed a crash at startup when astrill vpn is installed",
         "windows: fixed commands that claude runs continuing after you quit the app, and background commands after you rewind",
         "windows: fixed commands that hang or keep running after you stop them, on an unreachable network drive or over ssh",
+        "windows: fixed folders and file links opening in an explorer window that you can't see",
         "windows: fixed folders that you trusted in vs code being asked about again in a terminal, and the other way round",
         "windows: fixed garbled command output in japanese, chinese and korean, and slow downloads and zip commands in powershell",
         "windows: fixed mcp servers added in a terminal missing in vs code for the same folder, and the other way round",
@@ -7719,9 +7719,9 @@
         "windows: fixed subagents and workflows failing when your computer wakes from sleep",
         "windows: fixed tools of local python mcp servers hanging when they start another program, such as git",
         "windows: improved how soon powershell commands start on bedrock, vertex and foundry, and with telemetry off; `claude_code_disable_shell_head_start=1` turns this off",
-        "windows: improved memory use, by about a quarter for each session, and how quickly hooks start on bedrock, vertex and foundry"
-      ],
-      "version": "2.1.346"
+        "windows: improved memory use, by about a quarter for each session, and how quickly hooks start on bedrock, vertex and foundry",
+        "windows: improved startup time for projects on mapped network drives"
+      ]
     },
     "codex": {
       "card": {
@@ -8623,7 +8623,7 @@
     "Tinker model_info.py|qwen3.8-27b",
     "Tinker model_info.py|qwen4-35b-a3b"
   ],
-  "code_ref_last_checked": "2026-12-14T19:41:57.460957+00:00",
+  "code_ref_last_checked": "2026-12-14T19:57:26.217873+00:00",
   "code_ref_pending": {
     "Tinker model_info.py|deepseek-v3.1": 2,
     "Tinker model_info.py|deepseek-v3.1-base": 2,
@@ -13760,11 +13760,12 @@
       "website": ""
     }
   },
-  "docker_hub_last_checked": "2026-12-14T19:41:58.364092+00:00",
+  "docker_hub_last_checked": "2026-12-14T19:57:28.443067+00:00",
   "docker_hub_seen_cores": {
     "lmsysorg/sglang": [
       "cann9-2-0-950",
       "cann9-2-0-a3",
+      "ergo-optimization",
       "glm53",
       "glm53-flash",
       "inkling-2-small",
@@ -13832,6 +13833,7 @@
       "dev-inkling-2-small-tpu",
       "dev-k31pro-agentx",
       "dev-muse-spark-agentx",
+      "ergo-optimization-b8d2b21",
       "glm53-fp8kv-rubin-66d7ab0",
       "glm53-fp8kv-rubin-c569263",
       "latest-cu130-runtime",
@@ -14904,10 +14906,6 @@
       1114
     ],
     "ggml-org/llama.cpp": [
-      34438,
-      34439,
-      34440,
-      34442,
       34443,
       34444,
       34445,
@@ -15103,7 +15101,11 @@
       34721,
       34723,
       34724,
-      34725
+      34725,
+      34726,
+      34727,
+      34728,
+      34729
     ],
     "huggingface/transformers": [
       51857,
@@ -15552,7 +15554,6 @@
       20491
     ],
     "sgl-project/sglang": [
-      57916,
       57917,
       57918,
       57920,
@@ -15751,12 +15752,10 @@
       58130,
       58131,
       58132,
-      58133
+      58133,
+      58134
     ],
     "vllm-project/vllm": [
-      74117,
-      74118,
-      74119,
       74120,
       74121,
       74122,
@@ -15953,7 +15952,10 @@
       74363,
       74365,
       74366,
-      74367
+      74367,
+      74368,
+      74369,
+      74370
     ]
   },
   "eval_leaderboards": {
@@ -18238,7 +18240,7 @@
     "veo-3.1-lite-generate-preview"
   ],
   "google_schema_radar": {
-    "last_checked_at": "2026-12-14T19:41:58.195867+00:00",
+    "last_checked_at": "2026-12-14T19:57:27.843863+00:00",
     "revisions": {
       "aiplatform-v1beta1": "20261209",
       "generativelanguage-v1alpha": "20261214",
@@ -18701,7 +18703,7 @@
       "XAI_USER"
     ]
   },
-  "hf_last_checked_at": "2026-12-14T19:47:03.542207+00:00",
+  "hf_last_checked_at": "2026-12-14T20:02:35.021318+00:00",
   "hf_pending_mirror_checks": {},
   "hf_seen_repos_v2": {
     "BAAI": [
@@ -29563,7 +29565,7 @@
       "zai-org/GLM-5.3-Flash"
     ]
   },
-  "mdev_provider_discoveries_last_checked": "2026-12-14T19:51:25.676980+00:00",
+  "mdev_provider_discoveries_last_checked": "2026-12-14T20:03:40.257557+00:00",
   "mdev_recent_canonical": {
     "audio31understanding": "2026-12-08",
     "clef2": "2026-12-10",
@@ -41385,14 +41387,14 @@
     "zhipuai/glm-5.4",
     "zhipuai/glm-5v-turbo"
   ],
-  "modelscope_last_checked_at": "2026-12-14T19:42:00.678283+00:00",
+  "modelscope_last_checked_at": "2026-12-14T19:57:30.895624+00:00",
   "ms_copilot_waza_evals_v2": [
     "gpt-5.5",
     "gpt-5.6-terra",
     "gpt-6.1-sol",
     "gpt-6.1-terra"
   ],
-  "newsroom_last_checked": "2026-12-14T19:41:58.847125+00:00",
+  "newsroom_last_checked": "2026-12-14T19:57:29.062871+00:00",
   "npm_binary_models": {
     "@anthropic-ai/claude-code-linux-x64@2.1.339": [
       "claude-fable-5-2claude-opus-4-5",
@@ -41899,7 +41901,7 @@
       "version": "7.74.0"
     }
   },
-  "official_changelog_last_checked": "2026-12-14T19:42:00.551992+00:00",
+  "official_changelog_last_checked": "2026-12-14T19:57:30.774562+00:00",
   "official_changelog_seen_entries": {
     "anthropic-api-release-notes": [
       "1d2a872100557fa9",
@@ -44092,7 +44094,7 @@
     "whisper-large-v3-turbo"
   ],
   "openrouter_all_modalities_seeded": true,
-  "openrouter_last_checked_at": "2026-12-14T19:48:49.867924+00:00",
+  "openrouter_last_checked_at": "2026-12-14T20:03:40.396370+00:00",
   "openrouter_live_prev": [
     "aion-labs/aion-2.0",
     "aion-labs/aion-3.0",
@@ -50353,7 +50355,7 @@
     },
     "qwen/qwen3.6-35b-a3b": {
       "context_length": 262144,
-      "pricing": "$0.12 / $0.88 per 1M ($0.10 cached)",
+      "pricing": "$0.12 / $0.90 per 1M ($0.11 cached)",
       "in": [
         "text",
         "image",
@@ -55916,7 +55918,7 @@
     "grok-4-6",
     "grok-4-7"
   ],
-  "zai_gateway_last_checked_at": "2026-12-14T19:51:55.300752+00:00",
+  "zai_gateway_last_checked_at": "2026-12-14T20:02:26.344338+00:00",
   "zai_gateway_models": [
     "deep-research-max-preview-04-2026",
     "deep-research-preview-04-2026",
