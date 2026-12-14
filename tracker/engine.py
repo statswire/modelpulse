@@ -66,6 +66,8 @@ RETIRED_CARD_IDS: Set[str] = {
     "devin-cli-3000.12.57-3000.13.4-openai",
     "vertex-quota-kimi-bc14cc95",
     "vertex-quota-google-f3afe98e",
+    # 2026-12-14 false-positive over-trimming of existing FulfillAgentBrowserRequest RPC
+    "cli-insights-antigravity-insiders-2.40.0-1.0.20261214110037__Insiders_",
     # 2026-11-18 aggregator route/metadata syncs of old/already-tracked models (models-dev & litellm-intelligence)
     "intel-4ad4c1bab7fc82e03cda",
     "intel-9b0456e9d15ddcef4f33",

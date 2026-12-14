@@ -455,6 +455,17 @@ components:
         self.assertIsNotNone(png)
         self.assertTrue(png.startswith(b"\x89PNG"))
 
+    def test_trim_go_rodata_method_does_not_overtrim_request_suffix(self) -> None:
+        from tracker.scanners import _trim_go_rodata_method
+
+        rodata = b"/exa.language_server_pb.LanguageServerService/FulfillAgentBrowserRequestPRIMARY_ENCRYPTION_RESOURCE"
+        trimmed = _trim_go_rodata_method(
+            "FulfillAgentBrowserRequestPRIMARY_ENCRYPTION_RESOURCE",
+            ["FulfillAgentBrowserRequestPRIMARY_ENCRYPTION_RESOURCE"],
+            rodata,
+        )
+        self.assertEqual(trimmed, "FulfillAgentBrowserRequest")
+
 
 if __name__ == "__main__":
     unittest.main()

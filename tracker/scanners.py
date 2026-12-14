@@ -510,6 +510,18 @@ def _trim_go_rodata_method(raw_method: str, all_raw: List[str], rodata: bytes) -
         for idx in reversed(upper_indices):
             cand = raw_method[:idx]
             if sum(1 for c in cand if c.isupper()) >= 2 and _has_rpc_proto_anchor(cand, rodata):
+                # Do not over-trim an RPC whose own name ends with Request/Response (e.g.
+                # FulfillAgentBrowserRequestPRIMARY... -> FulfillAgentBrowser) just because
+                # `<cand>Request` itself sits in .rodata.
+                rest = raw_method[idx:]
+                if rest.startswith("Request") or rest.startswith("Response"):
+                    suf = "Request" if rest.startswith("Request") else "Response"
+                    full_cand = cand + suf
+                    if (
+                        b"/" + full_cand.encode("ascii", "ignore") in rodata
+                        or f"_{full_cand}_Handler".encode("ascii", "ignore") in rodata
+                    ):
+                        return full_cand
                 return cand
         # 0b. Check glued lowercase tail on the last PascalCase segment (e.g. ClaimBankedQuotaResetcloud, ReadMcpAppResourcem)
         last_upper = max((idx for idx, ch in enumerate(raw_method) if ch.isupper()), default=-1)
@@ -873,7 +885,13 @@ class AntigravityDesktopScanner:
                 prev_seen: Set[str] = set(seen_state.get("tokens") or [])
                 prev_card = seen_state.get("latest_card")
 
-                fresh_rpcs = [r for r in added_up_rpcs if r not in prev_seen]
+                known_rpcs = set(old_feats.get("rpcs") or []) | prev_seen | set(new_feats.get("rpcs") or [])
+                fresh_rpcs = [
+                    r for r in added_up_rpcs
+                    if r not in prev_seen
+                    and f"{r}Request" not in known_rpcs
+                    and f"{r}Response" not in known_rpcs
+                ]
                 fresh_flags = [f for f in added_up_flags if f not in prev_seen]
 
                 if fresh_rpcs or fresh_flags:
