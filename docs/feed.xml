@@ -3,10 +3,52 @@
   <id>https://statswire.github.io/modelpulse/feed.xml</id>
   <title>Stats Wire Model Tracker</title>
   <subtitle>Live AI model leaks, releases, open-weight drops, removals &amp; spec diffs</subtitle>
-  <updated>2026-12-14T20:38:23.007884+00:00</updated>
+  <updated>2026-12-14T20:58:02.475145+00:00</updated>
   <link rel="self" type="application/atom+xml" href="https://statswire.github.io/modelpulse/feed.xml" />
   <link rel="alternate" type="text/html" href="https://statswire.github.io/modelpulse/" />
   <generator>Stats Wire Model Tracker</generator>
+  <entry>
+    <id>urn:modelpulse:story:story-subq-snap-1-3</id>
+    <title>[Listed on Vercel AI Gateway] SubQ Snap 1.3</title>
+    <link rel="alternate" type="text/html" href="https://statswire.github.io/modelpulse/#model/subq-snap-1-3" />
+    <published>2026-12-08T05:28:36.649328+00:00</published>
+    <updated>2026-12-14T20:57:58.622905+00:00</updated>
+    <author><name>Subquadratic</name></author>
+    <category term="release" />
+    <category term="unknown" />
+    <summary type="text">Source: Registry Update
+Lead: 6 days before detection on Vercel AI Gateway
+Models: subquadratic/subq-snap-1.3
+Context: 393,216
+Prior absent at: 2026-12-14T20:47:41.582568+00:00
+Diff:
+--- ai-gateway.vercel.sh/v1/models (2026-12-14T20:47:41.582568+00:00)
++++ ai-gateway.vercel.sh/v1/models (2026-12-14T20:57:58.622905+00:00)
++ id: subquadratic/subq-snap-1.3
++   context_window: 393,216</summary>
+  </entry>
+  <entry>
+    <id>urn:modelpulse:story:story-diff-qwen-3-5</id>
+    <title>Qwen3.5 9B</title>
+    <link rel="alternate" type="text/html" href="https://statswire.github.io/modelpulse/#model/diff-qwen-3-5" />
+    <published>2026-12-11T11:18:04.813217+00:00</published>
+    <updated>2026-12-14T20:43:40.401734+00:00</updated>
+    <author><name>Qwen</name></author>
+    <category term="registry" />
+    <category term="qwen" />
+    <summary type="text">Source: OpenRouter Spec Diff
+Models: qwen3.5-9b
+Context: 262,144
+Prior absent at: 2026-12-11T11:08:21.348700+00:00
+Change pricing: $0.18 / $1.50 per 1M ($0.02 cached) -&gt; $0.18 / $1.50 per 1M ($0.04 cached)
+Change pricing: $0.45 / $3.00 per 1M ($0.22 cached) -&gt; $0.60 / $3.60 per 1M ($0.12 cached)
+Change pricing: $0.09 / $0.12 per 1M ($0.08 cached) -&gt; $0.08 / $0.12 per 1M ($0.07 cached)
+Diff:
+--- openrouter.ai/api/v1/models (qwen/qwen3.5-27b:tee) (2026-12-11T11:08:21.348700+00:00)
++++ openrouter.ai/api/v1/models (qwen/qwen3.5-27b:tee) (2026-12-11T11:18:04.813217+00:00)
+- pricing: $0.18 / $1.50 per 1M ($0.02 cached)
++ pricing: $0.18 / $1.50 per 1M ($0.04 cached)</summary>
+  </entry>
   <entry>
     <id>urn:modelpulse:story:story-drex-max-2</id>
     <title>[Listed on OpenRouter] Drex Max v2</title>
@@ -90,28 +132,6 @@ Diff:
 +++ openrouter.ai/api/v1/models (z-ai/glm-5.3-flash) (2026-12-14T20:28:32.173793+00:00)
 - pricing: $0.04 / $0.18 per 1M ($0.04 cached)
 + pricing: $0.07 / $0.24 per 1M ($0.02 cached)</summary>
-  </entry>
-  <entry>
-    <id>urn:modelpulse:story:story-diff-qwen-3-5</id>
-    <title>Qwen3.5 9B</title>
-    <link rel="alternate" type="text/html" href="https://statswire.github.io/modelpulse/#model/diff-qwen-3-5" />
-    <published>2026-12-11T11:18:04.813217+00:00</published>
-    <updated>2026-12-14T20:07:18.370041+00:00</updated>
-    <author><name>Qwen</name></author>
-    <category term="registry" />
-    <category term="qwen" />
-    <summary type="text">Source: OpenRouter Spec Diff
-Models: qwen3.5-9b
-Context: 262,144
-Prior absent at: 2026-12-11T11:08:21.348700+00:00
-Change pricing: $0.18 / $1.50 per 1M ($0.02 cached) -&gt; $0.18 / $1.50 per 1M ($0.04 cached)
-Change pricing: $0.45 / $3.00 per 1M ($0.22 cached) -&gt; $0.60 / $3.60 per 1M ($0.12 cached)
-Change pricing: $0.08 / $0.12 per 1M ($0.07 cached) -&gt; $0.09 / $0.12 per 1M ($0.08 cached)
-Diff:
---- openrouter.ai/api/v1/models (qwen/qwen3.5-27b:tee) (2026-12-11T11:08:21.348700+00:00)
-+++ openrouter.ai/api/v1/models (qwen/qwen3.5-27b:tee) (2026-12-11T11:18:04.813217+00:00)
-- pricing: $0.18 / $1.50 per 1M ($0.02 cached)
-+ pricing: $0.18 / $1.50 per 1M ($0.04 cached)</summary>
   </entry>
   <entry>
     <id>urn:modelpulse:story:story-cli-insights-codex-alpha-0.178.0-alpha.6-0.178.0-alpha.7</id>
@@ -1764,24 +1784,5 @@ Version: 0.175.0 -&gt; 0.176.0
 - Dynamic Reasoning Effort: With `config_tools` enabled, edit and approve proposed reasoning effort and subagent limits for the current session or save them as defaults.
 - On-Demand Subagent Models: `codex exec --json` now reports message phases and subagent creation events.
 - Platform Update: Compatible terminals can reopen saved local Codex conversations when restoring a pane.</summary>
-  </entry>
-  <entry>
-    <id>urn:modelpulse:story:story-gemini-transcribe-live-1</id>
-    <title>[Listed on Vercel AI Gateway] Gemini Transcribe Live 1</title>
-    <link rel="alternate" type="text/html" href="https://statswire.github.io/modelpulse/#model/gemini-transcribe-live-1" />
-    <published>2026-12-03T01:23:55.604202+00:00</published>
-    <updated>2026-12-10T17:18:09.199536+00:00</updated>
-    <author><name>Google</name></author>
-    <category term="release" />
-    <category term="google" />
-    <summary type="text">Source: Vertex AI Quotas registry
-Lead: 7 days before detection on Vercel AI Gateway
-Models: google/gemini-transcribe-live-1
-Prior absent at: 2026-12-08T16:00:03.345637+00:00
-Diff:
---- generativelanguage.googleapis.com/v1alpha/models (2026-12-08T16:00:03.345637+00:00)
-+++ generativelanguage.googleapis.com/v1alpha/models (2026-12-10T16:00:56.615084+00:00)
-+ id: gemini-transcribe-1
-+ id: gemini-transcribe-live-1</summary>
   </entry>
 </feed>
