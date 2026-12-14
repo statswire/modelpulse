@@ -12,12 +12,12 @@
       "model": "groq:openai/gpt-oss-120b",
       "slug": "groq-openai-gpt-oss-120b",
       "provider": "groq",
-      "timestamp": "2026-12-08T17:20:50.633183+00:00",
-      "score_pct": 95.45,
-      "passed": 21,
-      "total": 22,
+      "timestamp": "2026-12-14T04:56:58.517370+00:00",
+      "score_pct": 95.65,
+      "passed": 22,
+      "total": 23,
       "attempted": 24,
-      "api_errors": 2,
+      "api_errors": 1,
       "categories": {
         "agentic": {
           "attempted": 6,
@@ -35,10 +35,10 @@
         },
         "constraints": {
           "attempted": 6,
-          "api_errors": 1,
-          "total": 5,
-          "passed": 4,
-          "score_pct": 80.0
+          "api_errors": 0,
+          "total": 6,
+          "passed": 5,
+          "score_pct": 83.33
         },
         "visual_svg": {
           "attempted": 6,
@@ -48,26 +48,26 @@
           "score_pct": 100.0
         }
       },
-      "median_latency_ms": 1529.5,
+      "median_latency_ms": 1480.8,
       "total_cost_usd": 0.0,
       "cost_per_solved_usd": 0.0,
-      "run_count": 2,
+      "run_count": 3,
       "drift": {
         "model": "groq:openai/gpt-oss-120b",
         "provider": "groq",
-        "baseline_timestamp": "2026-12-08T14:09:25.665613+00:00",
-        "latest_timestamp": "2026-12-08T17:20:50.633183+00:00",
-        "shared_tasks": 20,
+        "baseline_timestamp": "2026-12-08T17:20:50.633183+00:00",
+        "latest_timestamp": "2026-12-14T04:56:58.517370+00:00",
+        "shared_tasks": 22,
         "comparable": true,
-        "baseline_score_pct": 95.0,
-        "latest_score_pct": 95.0,
+        "baseline_score_pct": 95.45,
+        "latest_score_pct": 95.45,
         "score_delta_pct": 0.0,
         "regressions": [],
         "improvements": [],
-        "baseline_latency_ms": 1401.3,
-        "latest_latency_ms": 1477.1,
-        "latency_delta_pct": 5.4,
-        "verbosity_delta_pct": -9.9,
+        "baseline_latency_ms": 1529.5,
+        "latest_latency_ms": 1536.5,
+        "latency_delta_pct": 0.5,
+        "verbosity_delta_pct": 3.5,
         "drift_detected": false,
         "signals": []
       }
@@ -121,9 +121,9 @@
       "model": "openrouter/free",
       "slug": "openrouter-free",
       "provider": "openrouter",
-      "timestamp": "2026-12-08T14:16:24.017153+00:00",
-      "score_pct": 62.5,
-      "passed": 15,
+      "timestamp": "2026-12-14T05:07:27.674575+00:00",
+      "score_pct": 91.67,
+      "passed": 22,
       "total": 24,
       "attempted": 24,
       "api_errors": 0,
@@ -132,15 +132,15 @@
           "attempted": 6,
           "api_errors": 0,
           "total": 6,
-          "passed": 5,
-          "score_pct": 83.33
+          "passed": 6,
+          "score_pct": 100.0
         },
         "coding": {
           "attempted": 6,
           "api_errors": 0,
           "total": 6,
-          "passed": 1,
-          "score_pct": 16.67
+          "passed": 5,
+          "score_pct": 83.33
         },
         "constraints": {
           "attempted": 6,
@@ -153,15 +153,78 @@
           "attempted": 6,
           "api_errors": 0,
           "total": 6,
-          "passed": 4,
-          "score_pct": 66.67
+          "passed": 6,
+          "score_pct": 100.0
         }
       },
-      "median_latency_ms": 15898.0,
+      "median_latency_ms": 9604.2,
       "total_cost_usd": 0.0,
       "cost_per_solved_usd": 0.0,
-      "run_count": 1
+      "run_count": 2,
+      "drift": {
+        "model": "openrouter/free",
+        "provider": "openrouter",
+        "baseline_timestamp": "2026-12-08T14:16:24.017153+00:00",
+        "latest_timestamp": "2026-12-14T05:07:27.674575+00:00",
+        "shared_tasks": 24,
+        "comparable": true,
+        "baseline_score_pct": 62.5,
+        "latest_score_pct": 91.67,
+        "score_delta_pct": 29.17,
+        "regressions": [],
+        "improvements": [
+          "ag-04-tool-budget",
+          "cd-01-weighted-intervals",
+          "cd-03-rpn-trunc-zero",
+          "cd-05-largest-remainder",
+          "cd-06-csv-fsm",
+          "sv-04-clock-300",
+          "sv-05-flowchart"
+        ],
+        "baseline_latency_ms": 15898.0,
+        "latest_latency_ms": 9604.2,
+        "latency_delta_pct": -39.6,
+        "verbosity_delta_pct": 49.4,
+        "drift_detected": true,
+        "signals": [
+          "task_flips:+7/-0",
+          "latency:-39.6%",
+          "verbosity:+49.4%"
+        ]
+      }
     }
   ],
-  "drift_alerts": []
+  "drift_alerts": [
+    {
+      "model": "openrouter/free",
+      "provider": "openrouter",
+      "baseline_timestamp": "2026-12-08T14:16:24.017153+00:00",
+      "latest_timestamp": "2026-12-14T05:07:27.674575+00:00",
+      "shared_tasks": 24,
+      "comparable": true,
+      "baseline_score_pct": 62.5,
+      "latest_score_pct": 91.67,
+      "score_delta_pct": 29.17,
+      "regressions": [],
+      "improvements": [
+        "ag-04-tool-budget",
+        "cd-01-weighted-intervals",
+        "cd-03-rpn-trunc-zero",
+        "cd-05-largest-remainder",
+        "cd-06-csv-fsm",
+        "sv-04-clock-300",
+        "sv-05-flowchart"
+      ],
+      "baseline_latency_ms": 15898.0,
+      "latest_latency_ms": 9604.2,
+      "latency_delta_pct": -39.6,
+      "verbosity_delta_pct": 49.4,
+      "drift_detected": true,
+      "signals": [
+        "task_flips:+7/-0",
+        "latency:-39.6%",
+        "verbosity:+49.4%"
+      ]
+    }
+  ]
 }
