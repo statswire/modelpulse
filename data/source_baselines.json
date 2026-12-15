@@ -3868,10 +3868,10 @@
     ],
     "last_transition": {
       "from": "0.0.1797350443-g96fc4e",
-      "to": "0.0.1797364848-ge5f18e",
       "new": [],
       "removed": [],
       "returned": [],
+      "to": "0.0.1797364848-ge5f18e",
       "unchanged_count": 90
     },
     "removed_models": [
@@ -7590,59 +7590,58 @@
   },
   "cli_insights_baselines": {
     "claude-code": {
-      "version": "2.1.348",
-      "detected_at": "2026-12-15T20:16:54.210040+00:00",
       "card": {
-        "id": "cli-insights-claude-code-2.1.347-2.1.348",
+        "accent_color": "#f97316",
+        "build_label": "Version",
+        "build_transition": "2.1.347 -> 2.1.348",
         "category": "cli-insights",
-        "scanner": "claude-code-insights",
+        "cli_insights": [
+          {
+            "text": "Added a warning on stderr when `claude -p` continues although a managed hook couldn't run, timed out or returned invalid JSON (on Windows, only with text output in a terminal).",
+            "topic": "Hooks, Plugins & Skills"
+          },
+          {
+            "text": "Added `CLAUDE_CODE_RESTORE_CONFIG_FROM_BACKUP`: with it set, `claude -p` restores a damaged `~/.claude.json` from its newest good backup instead of exiting.",
+            "topic": "Conversation Maintenance"
+          },
+          {
+            "text": "Added keys to select text and open links in fullscreen mode: `Shift+Left` at an empty prompt shows a cursor to select from, and `Ctrl+]` opens the link under it.",
+            "topic": "New Capability"
+          }
+        ],
+        "detected_at": "2026-12-15T20:16:54.210040+00:00",
+        "disclaimer_1": "Verified feature diff between official Claude Code releases (2.1.347 -> 2.1.348).",
+        "disclaimer_2": "Summarized directly from official release notes and compiled CLI artifacts.",
+        "evidence": "anthropics/claude-code CHANGELOG.md",
         "header": "CLI INSIGHTS \u00b7 CLAUDE CODE",
-        "title": "New Claude Code Insights",
+        "id": "cli-insights-claude-code-2.1.347-2.1.348",
+        "insights_icon_slug": "anthropic",
         "insights_title": "New Claude Code Insights",
         "insights_tool": "Claude Code",
         "insights_tool_slug": "claude-code",
-        "insights_icon_slug": "anthropic",
-        "subtitle": "Version 2.1.347 -> 2.1.348",
-        "build_label": "Version",
-        "build_transition": "2.1.347 -> 2.1.348",
-        "old_version": "2.1.347",
-        "new_version": "2.1.348",
-        "cli_insights": [
-          {
-            "topic": "Hooks, Plugins & Skills",
-            "text": "Added a warning on stderr when `claude -p` continues although a managed hook couldn't run, timed out or returned invalid JSON (on Windows, only with text output in a terminal)."
-          },
-          {
-            "topic": "Conversation Maintenance",
-            "text": "Added `CLAUDE_CODE_RESTORE_CONFIG_FROM_BACKUP`: with it set, `claude -p` restores a damaged `~/.claude.json` from its newest good backup instead of exiting."
-          },
-          {
-            "topic": "New Capability",
-            "text": "Added keys to select text and open links in fullscreen mode: `Shift+Left` at an empty prompt shows a cursor to select from, and `Ctrl+]` opens the link under it."
-          }
-        ],
         "is_cli_insights": true,
-        "models": [
-          {
-            "id": "claude-code@2.1.348",
-            "name": "Claude Code 2.1.347 -> 2.1.348"
-          }
-        ],
-        "evidence": "anthropics/claude-code CHANGELOG.md",
-        "source_text": "official Anthropic Claude Code changelog.",
-        "disclaimer_1": "Verified feature diff between official Claude Code releases (2.1.347 -> 2.1.348).",
-        "disclaimer_2": "Summarized directly from official release notes and compiled CLI artifacts.",
-        "provider_name": "Anthropic",
-        "provider_slug": "anthropic",
-        "accent_color": "#f97316",
         "links": [
           {
             "label": "Claude Code release notes",
             "url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md"
           }
         ],
-        "detected_at": "2026-12-15T20:16:54.210040+00:00"
+        "models": [
+          {
+            "id": "claude-code@2.1.348",
+            "name": "Claude Code 2.1.347 -> 2.1.348"
+          }
+        ],
+        "new_version": "2.1.348",
+        "old_version": "2.1.347",
+        "provider_name": "Anthropic",
+        "provider_slug": "anthropic",
+        "scanner": "claude-code-insights",
+        "source_text": "official Anthropic Claude Code changelog.",
+        "subtitle": "Version 2.1.347 -> 2.1.348",
+        "title": "New Claude Code Insights"
       },
+      "detected_at": "2026-12-15T20:16:54.210040+00:00",
       "seen_bullets": [
         "linux: fixed `~/.claude.json` not being saved, and first-run setup repeating, when the file is writable but its folder is read-only, as in a sandbox",
         "linux: fixed claude code crashing at startup where a seccomp profile blocks the `personality` system call",
@@ -7724,7 +7723,8 @@
         "windows: improved how soon powershell commands start on bedrock, vertex and foundry, and with telemetry off; `claude_code_disable_shell_head_start=1` turns this off",
         "windows: improved memory use, by about a quarter for each session, and how quickly hooks start on bedrock, vertex and foundry",
         "windows: improved startup time for projects on mapped network drives"
-      ]
+      ],
+      "version": "2.1.348"
     },
     "codex": {
       "card": {
@@ -8599,7 +8599,7 @@
     "xai.grok-4.3",
     "xai.grok-4.6"
   ],
-  "cloud_catalog_bedrock_last_checked": "2026-12-15T20:22:20.259109+00:00",
+  "cloud_catalog_bedrock_last_checked": "2026-12-15T20:55:19.047646+00:00",
   "cloud_catalogs_last_checked": "2026-12-06T03:50:03.301175+00:00",
   "code_ref_alerted": [
     "Tinker model_info.py|deepseek-v3.1",
@@ -8641,7 +8641,7 @@
     "Tinker model_info.py|qwen3.8-27b",
     "Tinker model_info.py|qwen4-35b-a3b"
   ],
-  "code_ref_last_checked": "2026-12-15T20:33:32.462372+00:00",
+  "code_ref_last_checked": "2026-12-15T20:50:05.794621+00:00",
   "code_ref_pending": {
     "Tinker model_info.py|deepseek-v3.1": 2,
     "Tinker model_info.py|deepseek-v3.1-base": 2,
@@ -11074,6 +11074,11 @@
       "display_name": "Inkling 2 Mini",
       "provider": "thinkingmachines"
     },
+    "inlet": {
+      "active": true,
+      "display_name": "Arrow 2.5 Telos",
+      "provider": "quiver"
+    },
     "intellect-3": {
       "active": false,
       "display_name": "Prime Intellect: INTELLECT-3",
@@ -12543,11 +12548,6 @@
       "active": true,
       "display_name": "Z-Image Turbo",
       "provider": "alibaba"
-    },
-    "inlet": {
-      "display_name": "Arrow 2.5 Telos",
-      "provider": "quiver",
-      "active": true
     }
   },
   "design_arena_private_slots": {
@@ -13848,7 +13848,7 @@
       "website": ""
     }
   },
-  "docker_hub_last_checked": "2026-12-15T20:33:38.455970+00:00",
+  "docker_hub_last_checked": "2026-12-15T20:50:02.576824+00:00",
   "docker_hub_seen_cores": {
     "lmsysorg/sglang": [
       "cann9-2-0-950",
@@ -16262,8 +16262,6 @@
       58542
     ],
     "vllm-project/vllm": [
-      74490,
-      74492,
       74493,
       74494,
       74495,
@@ -16461,7 +16459,9 @@
       74723,
       74724,
       74725,
-      74726
+      74726,
+      74728,
+      74729
     ]
   },
   "eval_leaderboards": {
@@ -16571,7 +16571,7 @@
           "openai-o4-mini": 6.1,
           "anthropic-claude-sonnet-4": 5.8
         },
-        "updated_at": "2026-12-15T20:22:09.158484+00:00"
+        "updated_at": "2026-12-15T20:55:09.395320+00:00"
       },
       "livebench": {
         "ranks": {
@@ -16646,7 +16646,7 @@
           "mistral-large-4": 40.87,
           "gemma-4-31b": 32.43
         },
-        "updated_at": "2026-12-15T20:22:09.158484+00:00"
+        "updated_at": "2026-12-15T20:55:09.395320+00:00"
       },
       "terminal-bench": {
         "ranks": {
@@ -16745,10 +16745,10 @@
           "nemotron-3-5-super-vl-none-mini-swe-agent": 0.3,
           "inkling-none-mini-swe-agent": 0.0
         },
-        "updated_at": "2026-12-15T20:22:09.158484+00:00"
+        "updated_at": "2026-12-15T20:55:09.395320+00:00"
       }
     },
-    "last_checked": "2026-12-15T20:22:09.158484+00:00"
+    "last_checked": "2026-12-15T20:55:09.395320+00:00"
   },
   "factory_droid_cli": {
     "current_models": [
@@ -17784,7 +17784,7 @@
       ]
     },
     "sglang_models": {
-      "etag": "\"1f5b643f37e8cb80701931d7ef4d626f7e7e83a5\"",
+      "etag": "\"6f29953ac0f0dc695a19b8036241b992a37c0bd7\"",
       "seeded_at": "2026-12-13T12:56:37.955616+00:00",
       "seen": [
         "afmoe",
@@ -18903,7 +18903,7 @@
     "veo-3.1-lite-generate-preview"
   ],
   "google_schema_radar": {
-    "last_checked_at": "2026-12-15T20:33:37.952432+00:00",
+    "last_checked_at": "2026-12-15T20:50:01.810022+00:00",
     "revisions": {
       "aiplatform-v1beta1": "20261210",
       "generativelanguage-v1alpha": "20261214",
@@ -19472,7 +19472,7 @@
       "XAI_USER"
     ]
   },
-  "hf_last_checked_at": "2026-12-15T20:39:04.760648+00:00",
+  "hf_last_checked_at": "2026-12-15T20:55:24.036672+00:00",
   "hf_pending_mirror_checks": {
     "nvidia": {
       "nvidia/Qwen4-35B-NVFP4": {
@@ -19482,7 +19482,7 @@
           "id": "nvidia/Qwen4-35B-NVFP4",
           "pipeline_tag": "text-generation"
         },
-        "last_attempt": "2026-12-15T20:44:49.900927+00:00",
+        "last_attempt": "2026-12-15T20:55:24.036672+00:00",
         "prior_absent_at": "2026-12-15T15:34:23.451945+00:00"
       }
     }
@@ -24191,6 +24191,7 @@
     "databricks/databricks-claude-sonnet-5-5",
     "databricks/databricks-deepseek-v4-1-flash",
     "databricks/databricks-deepseek-v4-1-flash-1017",
+    "databricks/databricks-deepseek-v4-1-flash-1017-fast",
     "databricks/databricks-deepseek-v4-flash-0731",
     "databricks/databricks-deepseek-v4-pro-0813",
     "databricks/databricks-gemini-2-5-flash",
@@ -24275,6 +24276,7 @@
     "databricks/system.ai.gemini-4-neon",
     "databricks/system.ai.gpt-6-2-astra",
     "databricks/system.ai.gpt-6-2-sol",
+    "databricks/system.ai.gpt-6-3-astra",
     "databricks/system.ai.kimi-k3",
     "dataforseo/search",
     "davinci-002",
@@ -29562,7 +29564,7 @@
   ],
   "live_api_last_poll_at": "2026-12-15T20:00:05.887037+00:00",
   "live_provider_api_backoff_until": {
-    "cohere": "2026-12-15T20:52:09.155913+00:00"
+    "cohere": "2026-12-15T21:25:09.326368+00:00"
   },
   "live_provider_api_current": {
     "anthropic": [
@@ -29820,7 +29822,7 @@
     "openai:gpt-6.3-astra-healthcare": "2026-12-11T19:59:10.387678+00:00"
   },
   "live_provider_api_last_checked": {
-    "cohere": "2026-12-15T20:22:09.155913+00:00"
+    "cohere": "2026-12-15T20:55:09.326368+00:00"
   },
   "live_provider_api_models": {
     "anthropic": [
@@ -30419,7 +30421,7 @@
       "zai-org/GLM-5.3-Flash"
     ]
   },
-  "mdev_provider_discoveries_last_checked": "2026-12-15T20:44:34.961562+00:00",
+  "mdev_provider_discoveries_last_checked": "2026-12-15T20:57:22.807421+00:00",
   "mdev_recent_canonical": {
     "arrow25": "2026-12-15",
     "arrow25telos": "2026-12-15",
@@ -30454,7 +30456,7 @@
     "v41flash1214uncensored": "2026-12-15",
     "v41flashabliterated": "2026-12-09"
   },
-  "media_bench_last_checked": "2026-12-15T20:22:21.087347+00:00",
+  "media_bench_last_checked": "2026-12-15T20:55:19.671570+00:00",
   "media_labs_seen_models": {
     "bfl": [
       "flux-2-flex",
@@ -42280,14 +42282,14 @@
     "zhipuai/glm-5.4",
     "zhipuai/glm-5v-turbo"
   ],
-  "modelscope_last_checked_at": "2026-12-15T20:38:51.182996+00:00",
+  "modelscope_last_checked_at": "2026-12-15T20:50:05.335635+00:00",
   "ms_copilot_waza_evals_v2": [
     "gpt-5.5",
     "gpt-5.6-terra",
     "gpt-6.1-sol",
     "gpt-6.1-terra"
   ],
-  "newsroom_last_checked": "2026-12-15T20:33:40.788656+00:00",
+  "newsroom_last_checked": "2026-12-15T20:50:03.321849+00:00",
   "npm_binary_models": {
     "@anthropic-ai/claude-code-linux-x64@2.1.340": [
       "claude-fable-5-2claude-opus-4-5",
@@ -42472,7 +42474,6 @@
   },
   "npm_observed_models": {
     "@anthropic-ai/claude-agent-sdk": {
-      "version": "0.3.348",
       "models": [
         "claude-fable-5",
         "claude-fable-5-1",
@@ -42485,10 +42486,10 @@
         "claude-opus-5-5",
         "claude-sonnet-5",
         "claude-sonnet-5-5"
-      ]
+      ],
+      "version": "0.3.348"
     },
     "@anthropic-ai/claude-code-linux-x64": {
-      "version": "2.1.348",
       "models": [
         "claude-fable-5",
         "claude-fable-5-1",
@@ -42504,10 +42505,10 @@
         "claude-sonnet-5",
         "claude-sonnet-5-5",
         "claude-sonnet-5-5us.anthropic.claude-sonnet-4-6lean_promptopus_5_prompt_bundle"
-      ]
+      ],
+      "version": "2.1.348"
     },
     "@anthropic-ai/sdk": {
-      "version": "1.21.0",
       "models": [
         "claude-fable-5",
         "claude-fable-5-1",
@@ -42521,16 +42522,16 @@
         "claude-opus-5-5",
         "claude-sonnet-5",
         "claude-sonnet-5-5"
-      ]
+      ],
+      "version": "1.21.0"
     },
     "@github/copilot-sdk": {
-      "version": "1.0.34-unstable.44588354783.g40dd772",
       "models": [
         "gpt-5.4"
-      ]
+      ],
+      "version": "1.0.34-unstable.44588354783.g40dd772"
     },
     "@google/gemini-cli": {
-      "version": "0.75.0-nightly.20261215.ga637190d5",
       "models": [
         "gemini-3-flash",
         "gemini-3-flash-base",
@@ -42547,10 +42548,10 @@
         "gemini-3.5-flash-base",
         "gemini-3.5-flash-lite",
         "gemini-3.8-flash"
-      ]
+      ],
+      "version": "0.75.0-nightly.20261215.ga637190d5"
     },
     "@google/gemini-cli-core": {
-      "version": "0.75.0-nightly.20261215.ga637190d5",
       "models": [
         "gemini-3-flash",
         "gemini-3-flash-base",
@@ -42571,10 +42572,10 @@
         "gemini-3.7-flash",
         "gemini-3.8-flash",
         "gemini-3.9-flash"
-      ]
+      ],
+      "version": "0.75.0-nightly.20261215.ga637190d5"
     },
     "@google/genai": {
-      "version": "3.10.0",
       "models": [
         "gemini-3-flash-preview",
         "gemini-3-pro-image",
@@ -42611,10 +42612,10 @@
         "lyria-3.5",
         "veo-2.0",
         "veo-2.0-g"
-      ]
+      ],
+      "version": "3.10.0"
     },
     "@openai/codex": {
-      "version": "0.179.0-alpha.4-linux-x64",
       "models": [
         "gpt-5.5",
         "gpt-5.6-luna",
@@ -42630,10 +42631,10 @@
         "gpt-6.3-astra",
         "gpt-daybreak-blue-latest",
         "gpt-daybreak-red-latest"
-      ]
+      ],
+      "version": "0.179.0-alpha.4-linux-x64"
     },
     "@qwen-code/qwen-code": {
-      "version": "0.30.3",
       "models": [
         "claude-fable-5",
         "claude-fable-5-1",
@@ -42688,10 +42689,10 @@
         "grok-build-0.1",
         "lyria-3-clip-preview",
         "lyria-3-pro-preview"
-      ]
+      ],
+      "version": "0.30.3"
     },
     "@xai-official/grok-linux-x64": {
-      "version": "1.0.114",
       "models": [
         "grok-4.20-0309-reasoning",
         "grok-4.20-multi-agent",
@@ -42699,10 +42700,10 @@
         "grok-4.6",
         "grok-4.7",
         "grok-4.7-high-fast"
-      ]
+      ],
+      "version": "1.0.114"
     },
     "@xai-official/sdk": {
-      "version": "0.2.14",
       "models": [
         "grok-4-latest",
         "grok-4.20",
@@ -42728,10 +42729,10 @@
         "grok-voice-latest",
         "grok-voice-transcribe-1.0",
         "grok-voice-transcribe-2.0"
-      ]
+      ],
+      "version": "0.2.14"
     },
     "openai": {
-      "version": "7.74.1",
       "models": [
         "codex-mini-latest",
         "gpt-5-chat-latest",
@@ -42794,10 +42795,11 @@
         "gpt-realtime-2.1-mini",
         "gpt-realtime-mini",
         "gpt-rosalind-research"
-      ]
+      ],
+      "version": "7.74.1"
     }
   },
-  "official_changelog_last_checked": "2026-12-15T20:33:42.431428+00:00",
+  "official_changelog_last_checked": "2026-12-15T20:50:05.133290+00:00",
   "official_changelog_seen_entries": {
     "anthropic-api-release-notes": [
       "1d2a872100557fa9",
@@ -45016,7 +45018,7 @@
     "whisper-large-v3-turbo"
   ],
   "openrouter_all_modalities_seeded": true,
-  "openrouter_last_checked_at": "2026-12-15T20:43:33.876684+00:00",
+  "openrouter_last_checked_at": "2026-12-15T20:58:02.822483+00:00",
   "openrouter_live_prev": [
     "aion-labs/aion-2.0",
     "aion-labs/aion-3.0",
@@ -45265,6 +45267,7 @@
     "intfloat/e5-large-v2",
     "intfloat/multilingual-e5-large",
     "jaredpalmer/kev-4b",
+    "juice/juice-1",
     "krea/k3-edit",
     "krea/krea-2-large",
     "krea/krea-2-medium",
@@ -45780,6 +45783,17 @@
       "pricing": "",
       "in": [
         "text"
+      ],
+      "out": [
+        "text"
+      ]
+    },
+    "juice/juice-1": {
+      "context_length": 32000,
+      "pricing": "$4.00 / $22.00 per 1M",
+      "in": [
+        "text",
+        "image"
       ],
       "out": [
         "text"
@@ -51346,7 +51360,7 @@
     },
     "qwen/qwen3.6-35b-a3b": {
       "context_length": 262144,
-      "pricing": "$0.12 / $0.88 per 1M ($0.10 cached)",
+      "pricing": "$0.11 / $0.83 per 1M ($0.10 cached)",
       "in": [
         "text",
         "image",
@@ -51406,7 +51420,7 @@
     },
     "deepseek/deepseek-v4-pro": {
       "context_length": 1048576,
-      "pricing": "$0.71 / $1.54 per 1M ($0.21 cached)",
+      "pricing": "$0.70 / $1.54 per 1M ($0.21 cached)",
       "in": [
         "text"
       ],
@@ -51922,7 +51936,7 @@
     },
     "qwen/qwen3.5-9b": {
       "context_length": 262144,
-      "pricing": "$0.09 / $0.12 per 1M ($0.08 cached)",
+      "pricing": "$0.07 / $0.11 per 1M ($0.07 cached)",
       "in": [
         "text",
         "image",
@@ -54219,6 +54233,7 @@
     "intfloat/e5-large-v2",
     "intfloat/multilingual-e5-large",
     "jaredpalmer/kev-4b",
+    "juice/juice-1",
     "krea/k3-edit",
     "krea/krea-2-large",
     "krea/krea-2-medium",
@@ -56930,7 +56945,7 @@
     "grok-4-6",
     "grok-4-7"
   ],
-  "zai_gateway_last_checked_at": "2026-12-15T20:44:40.159747+00:00",
+  "zai_gateway_last_checked_at": "2026-12-15T20:55:11.948659+00:00",
   "zai_gateway_models": [
     "deep-research-max-preview-04-2026",
     "deep-research-preview-04-2026",
