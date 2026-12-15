@@ -3,10 +3,25 @@
   <id>https://statswire.github.io/modelpulse/feed.xml</id>
   <title>Stats Wire Model Tracker</title>
   <subtitle>Live AI model leaks, releases, open-weight drops, removals &amp; spec diffs</subtitle>
-  <updated>2026-12-15T20:12:59.345649+00:00</updated>
+  <updated>2026-12-15T20:18:22.167262+00:00</updated>
   <link rel="self" type="application/atom+xml" href="https://statswire.github.io/modelpulse/feed.xml" />
   <link rel="alternate" type="text/html" href="https://statswire.github.io/modelpulse/" />
   <generator>Stats Wire Model Tracker</generator>
+  <entry>
+    <id>urn:modelpulse:story:story-cli-insights-claude-code-2.1.347-2.1.348</id>
+    <title>New Claude Code Insights</title>
+    <link rel="alternate" type="text/html" href="https://statswire.github.io/modelpulse/#model/cli-insights-claude-code-2.1.347-2.1.348" />
+    <published>2026-12-15T20:16:54.210040+00:00</published>
+    <updated>2026-12-15T20:16:54.210040+00:00</updated>
+    <author><name>Anthropic</name></author>
+    <category term="leak" />
+    <category term="anthropic" />
+    <summary type="text">Source: Claude Code Insights
+Version: 2.1.347 -&gt; 2.1.348
+- Hooks, Plugins &amp; Skills: Added a warning on stderr when `claude -p` continues although a managed hook couldn't run, timed out or returned invalid JSON (on Windows, only with text output in a terminal).
+- Conversation Maintenance: Added `CLAUDE_CODE_RESTORE_CONFIG_FROM_BACKUP`: with it set, `claude -p` restores a damaged `~/.claude.json` from its newest good backup instead of exiting.
+- New Capability: Added keys to select text and open links in fullscreen mode: `Shift+Left` at an empty prompt shows a cursor to select from, and `Ctrl+]` opens the link under it.</summary>
+  </entry>
   <entry>
     <id>urn:modelpulse:story:story-diff-qwen-3-6</id>
     <title>Qwen3.6 27B</title>
@@ -157,13 +172,13 @@ Diff:
     <id>urn:modelpulse:story:story-toolcall</id>
     <title>[Listed on OpenRouter] Toolcall Fast</title>
     <link rel="alternate" type="text/html" href="https://statswire.github.io/modelpulse/#model/toolcall" />
-    <published>2026-12-07T15:51:16.381456+00:00</published>
+    <published>2026-12-01T19:16:56.370106+00:00</published>
     <updated>2026-12-15T18:54:15.397932+00:00</updated>
     <author><name>Scaledown</name></author>
     <category term="release" />
     <category term="unknown" />
     <summary type="text">Source: Registry Update
-Lead: 8 days before detection on OpenRouter
+Lead: 13 days before detection on OpenRouter
 Models: scaledown/toolcall-fast:free
 Context: 100,000
 Prior absent at: 2026-12-15T18:48:41.053598+00:00
@@ -1722,18 +1737,5 @@ Diff:
 +++ openrouter.ai/api/v1/models (moonshotai/kimi-k2.7-code) (2026-12-13T03:03:19.362198+00:00)
 - pricing: $0.89 / $4.30 per 1M ($0.21 cached)
 + pricing: $0.63 / $3.50 per 1M ($0.15 cached)</summary>
-  </entry>
-  <entry>
-    <id>urn:modelpulse:story:story-cli-insights-antigravity-insiders-2.40.0-1.0.20261213010710__Insiders_</id>
-    <title>New Antigravity Insiders Insights</title>
-    <link rel="alternate" type="text/html" href="https://statswire.github.io/modelpulse/#model/cli-insights-antigravity-insiders-2.40.0-1.0.20261213010710__Insiders_" />
-    <published>2026-12-13T01:07:10+00:00</published>
-    <updated>2026-12-13T01:07:10+00:00</updated>
-    <author><name>Google</name></author>
-    <category term="leak" />
-    <category term="google" />
-    <summary type="text">Source: Antigravity desktop build
-Version: 2.40.0 -&gt; 1.0.20261213010710 (Insiders)
-- Computer Use &amp; Desktop Control: New compiled-in endpoint/flag `enable-agy-hub-cua-system-settings` **detected in binary diff ahead of public release**.</summary>
   </entry>
 </feed>
