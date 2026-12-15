@@ -10,8 +10,55 @@
       "url": "https://x.com/StatsWire"
     }
   ],
-  "_generated_at": "2026-12-15T16:33:51.758647+00:00",
+  "_generated_at": "2026-12-15T16:42:43.691484+00:00",
   "items": [
+    {
+      "id": "story-cli-insights-codex-alpha-0.179.0-alpha.3-0.179.0-alpha.4",
+      "url": "https://statswire.github.io/modelpulse/#model/cli-insights-codex-alpha-0.179.0-alpha.3-0.179.0-alpha.4",
+      "external_url": "https://github.com/openai/codex/releases/tag/rust-v0.179.0-alpha.4",
+      "title": "New OpenAI Codex Alpha Insights",
+      "content_text": "Source: OpenAI Codex Alpha Insights\nVersion: 0.179.0-alpha.3 -> 0.179.0-alpha.4\n- MCP Support: Reuse MCP tool catalogs across turns without retaining live bindings.",
+      "date_published": "2026-12-15T16:40:51+00:00",
+      "date_modified": "2026-12-15T16:40:51+00:00",
+      "tags": [
+        "leak",
+        "openai"
+      ],
+      "authors": [
+        {
+          "name": "OpenAI"
+        }
+      ],
+      "_modelpulse": {
+        "group": "cli-insights-codex-alpha-0.179.0-alpha.3-0.179.0-alpha.4",
+        "kind": "leak",
+        "provider_slug": "openai",
+        "provider_name": "OpenAI",
+        "models": [
+          "codex-alpha@0.179.0-alpha.4"
+        ],
+        "context_length": null,
+        "pricing": "",
+        "prior_absent_at": null,
+        "is_removal": false,
+        "is_metadata_diff": false,
+        "is_benchmark": false,
+        "sources": [
+          {
+            "label": "OpenAI Codex Alpha Insights",
+            "scanner": "codex-alpha-insights",
+            "detected_at": "2026-12-15T16:40:51Z",
+            "title": "New OpenAI Codex Alpha Insights",
+            "url": "https://github.com/openai/codex/releases/tag/rust-v0.179.0-alpha.4",
+            "backfill": false,
+            "build": "",
+            "evidence_path": ""
+          }
+        ],
+        "metadata_changes": [],
+        "evidence_diffs": []
+      }
+    },
     {
       "id": "story-diff-qwen-3-6",
       "url": "https://statswire.github.io/modelpulse/#model/diff-qwen-3-6",
@@ -6238,68 +6285,6 @@
         ],
         "metadata_changes": [],
         "evidence_diffs": []
-      }
-    },
-    {
-      "id": "story-diff-qwen-3-8-flash",
-      "url": "https://statswire.github.io/modelpulse/#model/diff-qwen-3-8-flash",
-      "external_url": "https://openrouter.ai/qwen/qwen3.8-flash",
-      "title": "Qwen3.8 Flash",
-      "content_text": "Source: OpenRouter Spec Diff\nModels: qwen3.8-flash\nContext: 1,000,000\nPrior absent at: 2026-12-12T00:13:14.677723+00:00\nChange pricing: $0.11 / $0.38 per 1M ($0.01 cached) -> $0.15 / $0.47 per 1M ($0.02 cached)\nDiff:\n--- openrouter.ai/api/v1/models (qwen/qwen3.8-flash) (2026-12-12T00:13:14.677723+00:00)\n+++ openrouter.ai/api/v1/models (qwen/qwen3.8-flash) (2026-12-12T00:23:15.437479+00:00)\n- pricing: $0.11 / $0.38 per 1M ($0.01 cached)\n+ pricing: $0.15 / $0.47 per 1M ($0.02 cached)",
-      "date_published": "2026-12-12T00:23:15.437479+00:00",
-      "date_modified": "2026-12-12T00:23:15.437479+00:00",
-      "tags": [
-        "registry",
-        "qwen",
-        "spec-diff"
-      ],
-      "authors": [
-        {
-          "name": "Qwen"
-        }
-      ],
-      "_modelpulse": {
-        "group": "diff-qwen-3-8-flash",
-        "kind": "registry",
-        "provider_slug": "qwen",
-        "provider_name": "Qwen",
-        "models": [
-          "qwen3.8-flash"
-        ],
-        "context_length": 1000000,
-        "pricing": "",
-        "prior_absent_at": "2026-12-12T00:13:14.677723+00:00",
-        "is_removal": false,
-        "is_metadata_diff": true,
-        "is_benchmark": false,
-        "sources": [
-          {
-            "label": "OpenRouter Spec Diff",
-            "scanner": "openrouter-diff",
-            "detected_at": "2026-12-12T00:23:15.437479+00:00",
-            "title": "Qwen: Qwen3.8 Flash Spec Diff",
-            "url": "https://openrouter.ai/qwen/qwen3.8-flash",
-            "backfill": false,
-            "build": "",
-            "evidence_path": ""
-          }
-        ],
-        "metadata_changes": [
-          {
-            "field": "pricing",
-            "before": "$0.11 / $0.38 per 1M ($0.01 cached)",
-            "after": "$0.15 / $0.47 per 1M ($0.02 cached)"
-          }
-        ],
-        "evidence_diffs": [
-          {
-            "source": "OpenRouter Spec Diff",
-            "scanner": "openrouter-diff",
-            "detected_at": "2026-12-12T00:23:15.437479+00:00",
-            "prior_absent_at": "2026-12-12T00:13:14.677723+00:00",
-            "diff": "--- openrouter.ai/api/v1/models (qwen/qwen3.8-flash) (2026-12-12T00:13:14.677723+00:00)\n+++ openrouter.ai/api/v1/models (qwen/qwen3.8-flash) (2026-12-12T00:23:15.437479+00:00)\n- pricing: $0.11 / $0.38 per 1M ($0.01 cached)\n+ pricing: $0.15 / $0.47 per 1M ($0.02 cached)"
-          }
-        ]
       }
     }
   ]

@@ -6975,7 +6975,7 @@
     "models": 2295,
     "rsc_ckpts": 126,
     "empty_samples": [
-      "https://arena.ai/ len=201886 rsc=47592 title='Arena AI: The Official AI Ranking &amp; LLM Leaderboard' flags=next_f,initialModels",
+      "https://arena.ai/ len=201881 rsc=47587 title='Arena AI: The Official AI Ranking &amp; LLM Leaderboard' flags=next_f,initialModels",
       "https://arena.ai/leaderboard/code len=71223 rsc=27321 title='AI Coding Leaderboard: Best AI Models for Coding' flags=next_f"
     ]
   },
@@ -7796,58 +7796,51 @@
       "version": "0.177.0"
     },
     "codex-alpha": {
+      "version": "0.179.0-alpha.4",
+      "detected_at": "2026-12-15T16:40:51Z",
       "card": {
-        "accent_color": "#10b981",
-        "build_label": "Version",
-        "build_transition": "0.179.0-alpha.2 -> 0.179.0-alpha.3",
+        "id": "cli-insights-codex-alpha-0.179.0-alpha.3-0.179.0-alpha.4",
         "category": "cli-insights",
-        "cli_insights": [
-          {
-            "text": "Encode local plugin mentions as links in TUI prompts.",
-            "topic": "Hooks, Plugins & Skills"
-          },
-          {
-            "text": "Report remote plugin archive download failures separately from verification.",
-            "topic": "Remote Plugin Auth & Sessions"
-          },
-          {
-            "text": "Tag MCP discovery metrics with the session protocol flag and transport.",
-            "topic": "MCP Hook Metadata"
-          }
-        ],
-        "detected_at": "2026-12-15T04:06:58Z",
-        "disclaimer_1": "Verified feature diff between official OpenAI Codex Alpha releases (0.179.0-alpha.2 -> 0.179.0-alpha.3).",
-        "disclaimer_2": "Summarized directly from official release notes and compiled CLI artifacts.",
-        "evidence": "openai/codex alpha compare (unreleased main commits)",
+        "scanner": "codex-alpha-insights",
         "header": "CLI INSIGHTS \u00b7 OPENAI CODEX ALPHA",
-        "id": "cli-insights-codex-alpha-0.179.0-alpha.2-0.179.0-alpha.3",
-        "insights_icon_slug": "openai",
+        "title": "New OpenAI Codex Alpha Insights",
         "insights_title": "New OpenAI Codex Alpha Insights",
         "insights_tool": "OpenAI Codex Alpha",
         "insights_tool_slug": "codex-alpha",
+        "insights_icon_slug": "openai",
+        "subtitle": "Version 0.179.0-alpha.3 -> 0.179.0-alpha.4",
+        "build_label": "Version",
+        "build_transition": "0.179.0-alpha.3 -> 0.179.0-alpha.4",
+        "old_version": "0.179.0-alpha.3",
+        "new_version": "0.179.0-alpha.4",
+        "cli_insights": [
+          {
+            "topic": "MCP Support",
+            "text": "Reuse MCP tool catalogs across turns without retaining live bindings."
+          }
+        ],
         "is_cli_insights": true,
+        "models": [
+          {
+            "id": "codex-alpha@0.179.0-alpha.4",
+            "name": "OpenAI Codex Alpha 0.179.0-alpha.3 -> 0.179.0-alpha.4"
+          }
+        ],
+        "evidence": "openai/codex alpha compare (unreleased main commits)",
+        "source_text": "official OpenAI Codex alpha commit diff.",
+        "disclaimer_1": "Verified feature diff between official OpenAI Codex Alpha releases (0.179.0-alpha.3 -> 0.179.0-alpha.4).",
+        "disclaimer_2": "Summarized directly from official release notes and compiled CLI artifacts.",
+        "provider_name": "OpenAI",
+        "provider_slug": "openai",
+        "accent_color": "#10b981",
         "links": [
           {
             "label": "OpenAI Codex Alpha release notes",
-            "url": "https://github.com/openai/codex/releases/tag/rust-v0.179.0-alpha.3"
+            "url": "https://github.com/openai/codex/releases/tag/rust-v0.179.0-alpha.4"
           }
         ],
-        "models": [
-          {
-            "id": "codex-alpha@0.179.0-alpha.3",
-            "name": "OpenAI Codex Alpha 0.179.0-alpha.2 -> 0.179.0-alpha.3"
-          }
-        ],
-        "new_version": "0.179.0-alpha.3",
-        "old_version": "0.179.0-alpha.2",
-        "provider_name": "OpenAI",
-        "provider_slug": "openai",
-        "scanner": "codex-alpha-insights",
-        "source_text": "official OpenAI Codex alpha commit diff.",
-        "subtitle": "Version 0.179.0-alpha.2 -> 0.179.0-alpha.3",
-        "title": "New OpenAI Codex Alpha Insights"
+        "detected_at": "2026-12-15T16:40:51Z"
       },
-      "detected_at": "2026-12-15T04:06:58Z",
       "seen_bullets": [
         "add an account plugin catalog for the cloud picker",
         "add an opt-in search mcp preference for local cli threads",
@@ -7905,6 +7898,7 @@
         "retry transient mcp http startup failures on later turns",
         "reuse discovered skill roots when loading plugins",
         "reuse executor config reads for http mcp discovery",
+        "reuse mcp tool catalogs across turns without retaining live bindings",
         "reuse unaffected mcp status catalogs when the oauth store changes",
         "revalidate plugin recommendations after initial inventory sync",
         "set the mcp server working directory in tool scenario tests",
@@ -7924,8 +7918,7 @@
         "tag plugin archive verification telemetry with catalog scope",
         "upgrade `rmcp` to 3.12.1 and preserve mcp client compatibility",
         "upgrade the voice host to webrtc 0.21.2"
-      ],
-      "version": "0.179.0-alpha.3"
+      ]
     },
     "gemini-cli": {
       "card": {
@@ -16209,7 +16202,6 @@
       58507
     ],
     "vllm-project/vllm": [
-      74454,
       74456,
       74458,
       74459,
@@ -16408,7 +16400,8 @@
       74680,
       74681,
       74682,
-      74683
+      74683,
+      74684
     ]
   },
   "eval_leaderboards": {
@@ -19366,7 +19359,7 @@
           "id": "nvidia/Qwen4-35B-NVFP4",
           "pipeline_tag": "text-generation"
         },
-        "last_attempt": "2026-12-15T16:32:25.355545+00:00",
+        "last_attempt": "2026-12-15T16:42:02.592097+00:00",
         "prior_absent_at": "2026-12-15T15:34:23.451945+00:00"
       }
     }
@@ -30271,7 +30264,7 @@
       "zai-org/GLM-5.3-Flash"
     ]
   },
-  "mdev_provider_discoveries_last_checked": "2026-12-15T16:34:48.166493+00:00",
+  "mdev_provider_discoveries_last_checked": "2026-12-15T16:41:08.949372+00:00",
   "mdev_recent_canonical": {
     "audio31understanding": "2026-12-08",
     "clef2": "2026-12-10",
@@ -42099,7 +42092,7 @@
     "zhipuai/glm-5.4",
     "zhipuai/glm-5v-turbo"
   ],
-  "modelscope_last_checked_at": "2026-12-15T16:22:46.610905+00:00",
+  "modelscope_last_checked_at": "2026-12-15T16:36:56.833749+00:00",
   "ms_copilot_waza_evals_v2": [
     "gpt-5.5",
     "gpt-5.6-terra",
@@ -51161,7 +51154,7 @@
     },
     "deepseek/deepseek-v4-pro": {
       "context_length": 1048576,
-      "pricing": "$0.84 / $1.54 per 1M ($0.20 cached)",
+      "pricing": "$0.83 / $1.54 per 1M ($0.20 cached)",
       "in": [
         "text"
       ],
@@ -56676,7 +56669,7 @@
     "grok-4-6",
     "grok-4-7"
   ],
-  "zai_gateway_last_checked_at": "2026-12-15T16:32:11.869354+00:00",
+  "zai_gateway_last_checked_at": "2026-12-15T16:41:40.882387+00:00",
   "zai_gateway_models": [
     "deep-research-max-preview-04-2026",
     "deep-research-preview-04-2026",
