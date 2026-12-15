@@ -146,6 +146,9 @@ def is_legacy_model_id(model_id: str) -> bool:
         "o1", "o3", "o4-mini",
         "grok-1", "grok-2", "grok-3", "llama-2", "llama-3", "llama3", "dall-e", "dalle",
         "deepseek-v2", "deepseek-v3", "deepseek-r1",
+        "codestral-24", "codestral-25", "mistral-moderation-24", "devstral-2-25",
+        "command-r", "command-light", "command-nightly",
+        "flux-1.0", "flux-11", "eleven-v1", "eleven-v2", "eleven-v3", "kimi-k2",
     )
     placeholder_exact = {
         "gpt-default", "gpt-chat-latest", "mistral-common", "gemini-default", "claude-default",
@@ -535,17 +538,18 @@ def extract_models_from_bytes(data: bytes) -> Set[str]:
 
 # Families whose IDs we track in delimited text (docs, SDK sources, release notes, JS bundles).
 _TEXT_FAMILY_PREFIX = (
-    r"gemini|gemma|claude|gpt|o[3-9]|grok|deepseek|qwen[0-9.]*|kimi|glm|minimax|llama|"
-    r"mistral|magistral|devstral|codestral|ministral|pixtral|voxtral|lyria|veo|imagen|sora|"
-    r"codex|composer|mai|nemotron|phi|seedance|seedream|seed|magi|pixverse|vidu|"
-    r"hunyuan|ernie|mimo|step|fable|mythos|astra|muse|swe|sensenova"
+    r"gemini|gemma|claude|gpt|o[3-9]|grok|deepseek|qwen[0-9.]*|wan[0-9.]*|kimi|glm|minimax|llama|"
+    r"mistral|magistral|devstral|codestral|ministral|pixtral|voxtral|clipstral|lyria|veo|imagen|sora|"
+    r"codex|composer|mai|nemotron|phi|seedance|seedream|seed|magi|pixverse|vidu|kling|"
+    r"hunyuan|ernie|mimo|step|fable|mythos|astra|muse|swe|sensenova|command|flux|eleven|inkling|sonar"
 )
 _TEXT_MODEL_RE = re.compile(
     rf"(?<![A-Za-z0-9_-])((?:{_TEXT_FAMILY_PREFIX})-(?:[a-z0-9][a-z0-9._-]{{1,48}}|[2-9]))(?![A-Za-z0-9_-])"
 )
-# Official vendor docs that publish mixed-case IDs (e.g. MiniMax-M4-Highspeed, SenseNova-6.9-Flash, DeepSeek-V4.1-Flash-1214).
+# Official vendor docs that publish mixed-case IDs (e.g. MiniMax-M4-Highspeed, SenseNova-6.9-Flash, GLM-5.4, Seedance-2-5).
 _MIXED_CASE_TEXT_MODEL_RE = re.compile(
-    r"(?<![A-Za-z0-9_-])((?:MiniMax-M[345]|SenseNova-[56789]|DeepSeek-(?:V[4-9]|R[2-9]))[A-Za-z0-9._-]{0,36})(?![A-Za-z0-9_-])"
+    r"(?<![A-Za-z0-9_-])((?:MiniMax-M[345]|SenseNova-[56789]|DeepSeek-(?:V[4-9]|R[2-9])|GLM-[567]|Kimi-K[234]|Qwen[345](?:\.[0-9]+)?-|FLUX-[234])[A-Za-z0-9._-]{0,36})(?![A-Za-z0-9_-])"
+    r"|(?<![A-Za-z0-9_])((?:[Ss]eedance|[Ss]eedream)-[0-9][A-Za-z0-9._-]{0,24})(?![A-Za-z0-9_-])"
 )
 _TEXT_FILE_SUFFIX_RE = re.compile(r"\.(?:js|mjs|cjs|ts|tsx|jsx|md|mdx|json|ya?ml|png|jpe?g|svg|webp|gif|html?|css|py|txt|zip|gz)$")
 
@@ -606,7 +610,8 @@ def extract_models_from_text(text: str) -> Set[str]:
     text = _mask_test_contexts(text)
     for pattern, normalize_lower in ((_TEXT_MODEL_RE, False), (_MIXED_CASE_TEXT_MODEL_RE, True)):
         for m in pattern.finditer(text):
-            mid = m.group(1).rstrip(".-_")
+            raw_hit = next((g for g in m.groups() if g), "")
+            mid = raw_hit.rstrip(".-_")
             if normalize_lower:
                 mid = mid.lower()
             if _TEXT_FILE_SUFFIX_RE.search(mid) or (
@@ -618,6 +623,8 @@ def extract_models_from_text(text: str) -> Set[str]:
             if mid in EXCLUDED_EXACT or len(mid) < 5 or is_legacy_model_id(mid):
                 continue
             if _is_glued_model_id(mid):
+                continue
+            if re.match(r"^mai-202\d-", mid) or mid.endswith(("-limits", "-price")):
                 continue
             if mid.startswith("muse-") and re.search(r"(?:free-week|pricing|at-a-glance|first-call|overview|docs)$", mid):
                 continue
@@ -797,7 +804,7 @@ def _infer_provider_uncached(model_id: str) -> Dict[str, str]:
         return {"name": "COHERE", "slug": "cohere", "color": "#39594d"}
     if mid.startswith(("composer-",)):
         return {"name": "CURSOR", "slug": "cursor", "color": "#94a3b8"}
-    if mid.startswith(("qwen", "alibaba/")):
+    if mid.startswith(("qwen", "alibaba/", "wan-", "wan2", "wan3")):
         return {"name": "QWEN · ALIBABA", "slug": "qwen", "color": "#3b82f6"}
     if mid.startswith(("deepseek",)):
         return {"name": "DEEPSEEK", "slug": "deepseek", "color": "#06b6d4"}
@@ -813,8 +820,18 @@ def _infer_provider_uncached(model_id: str) -> Dict[str, str]:
         return {"name": "NVIDIA", "slug": "nvidia", "color": "#84cc16"}
     if mid.startswith(("llama", "meta-llama", "meta/", "muse-")):
         return {"name": "META", "slug": "meta", "color": "#3b82f6"}
-    if mid.startswith(("mistral", "ministral", "codestral", "pixtral", "magistral", "voxtral", "timestral")):
+    if mid.startswith(("mistral", "ministral", "codestral", "pixtral", "magistral", "voxtral", "timestral", "clipstral")):
         return {"name": "MISTRAL AI", "slug": "mistral", "color": "#f59e0b"}
+    if mid.startswith(("flux-", "bfl/")):
+        return {"name": "BLACK FOREST LABS", "slug": "bfl", "color": "#f59e0b"}
+    if mid.startswith(("eleven-", "eleven_")):
+        return {"name": "ELEVENLABS", "slug": "elevenlabs", "color": "#a855f7"}
+    if mid.startswith(("inkling-",)):
+        return {"name": "THINKING MACHINES", "slug": "thinkingmachines", "color": "#38bdf8"}
+    if mid.startswith(("kling-",)):
+        return {"name": "KLING AI", "slug": "kling", "color": "#10b981"}
+    if mid.startswith(("sonar-",)):
+        return {"name": "PERPLEXITY", "slug": "perplexity", "color": "#06b6d4"}
     if mid.startswith(("grok", "x-ai/", "xai/")):
         return {"name": "XAI", "slug": "xai", "color": "#e2e8f0"}
     if mid.startswith(("seedance", "seedream", "seed-", "bytedance/", "doubao")):

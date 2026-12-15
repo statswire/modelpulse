@@ -558,6 +558,62 @@ components:
         self.assertNotEqual(stories[0].get("kind"), "registry")
         self.assertEqual(stories[0].get("provider_slug"), "minimax")
 
+    def test_expanded_official_lab_docs_targets_and_extractors(self) -> None:
+        from tracker.extractor import infer_provider
+        from tracker.scanners import DocsAndGlobalRegistryScanner, _document_model_ids
+
+        doc_map = {t["key"]: t for t in DocsAndGlobalRegistryScanner.DOCS_TARGETS}
+        for key in (
+            "alibaba-model-studio",
+            "bigmodel-glm-docs",
+            "moonshot-api-pricing",
+            "mistral-models-docs",
+            "mistral-release-notes",
+            "cohere-models-docs",
+            "cohere-changelog",
+            "perplexity-models-docs",
+            "bfl-flux-docs",
+            "elevenlabs-models-docs",
+            "bytedance-seed-sitemap",
+            "cerebras-models-docs",
+            "groq-models-docs",
+        ):
+            self.assertIn(key, doc_map)
+
+        sample = (
+            "Alibaba: qwen-audio-3.1-live, wan2.6-video. "
+            "BigModel: [GLM-5.4](https://docs.bigmodel.cn/glm-5.4.md). "
+            "Mistral: mistral-large-4, voxtral-3, mai-2026-002-supply-chain. "
+            "Cohere: command-a-plus-05-2026, command-r-plus. "
+            "BFL: flux-3-max, flux-3.1-image, flux-1.0-dev. "
+            "ElevenLabs: eleven-v4-turbo, eleven-v2-base. "
+            "Seed: https://seed.bytedance.com/en/introducing-seedance-2-5 https://seed.bytedance.com/en/introducing-seedream-5-5. "
+            "Cerebras & Groq: inkling-2-small, gpt-oss-120b, gpt-oss-120b-limits, gpt-oss-120b-price."
+        )
+        extracted = _document_model_ids(sample)
+        for expected in (
+            "qwen-audio-3.1-live",
+            "wan2.6-video",
+            "glm-5.4",
+            "mistral-large-4",
+            "voxtral-3",
+            "command-a-plus-05-2026",
+            "flux-3-max",
+            "flux-3.1-image",
+            "eleven-v4-turbo",
+            "seedance-2-5",
+            "seedream-5-5",
+            "inkling-2-small",
+            "gpt-oss-120b",
+        ):
+            self.assertIn(expected, extracted)
+        for blocked in ("mai-2026-002-supply-chain", "command-r-plus", "flux-1.0-dev", "eleven-v2-base", "gpt-oss-120b-limits", "gpt-oss-120b-price"):
+            self.assertNotIn(blocked, extracted)
+        self.assertEqual(infer_provider("flux-3-max")["slug"], "bfl")
+        self.assertEqual(infer_provider("eleven-v4-turbo")["slug"], "elevenlabs")
+        self.assertEqual(infer_provider("inkling-2-small")["slug"], "thinkingmachines")
+        self.assertEqual(infer_provider("wan2.6-video")["slug"], "qwen")
+
 
 if __name__ == "__main__":
     unittest.main()
