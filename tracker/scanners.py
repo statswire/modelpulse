@@ -2561,9 +2561,73 @@ _GROK_ENV_FLAG_RE = re.compile(rb'(?:GROK|XAI)_[A-Z][A-Z0-9_]{3,48}')
 _GROK_ENV_NOISE_RE = re.compile(
     r"(?:API_KEY|BASE_URL|ENDPOINT|TIMEOUT|DEBUG|TEST|MOCK|LOG|LOGS|LEVEL|PROXY|HOST|PORT|PATH|DIR|FILE|VERSION|TOKEN|SECRET|HEADER|USER_AGENT|HOME|CACHE|CONFIG_PATH|COLOR|NO_COLOR|TERM|CI|ENV|CERT|TLS|SSL|CA_BUNDLE|HTTP|HTTPS)$"
 )
+# Rust .rodata packs non-NUL-terminated string literals back-to-back, so a regex scan
+# can accidentally glue two adjacent env vars (e.g. GROK_SKILLS_BASE_URLGROK_CODE_BACKEND_URLF)
+# or append x86_64/rodata bytes onto a real flag (e.g. GROK_AUTH_PROVIDER_COMMANDV, GROK_AGEH3).
+_GROK_RODATA_CONCAT_RE = re.compile(
+    r"[A-Z0-9](?:GROK|XAI|LC_GROK|RUST_TEST|SIGINT|SIGTERM|RJEM)_"
+)
+_GROK_RODATA_STUB_RE = re.compile(r"[A-Z][HI][0-9][A-Z0-9]*$")
 _GROK_CLI_FLAG_RE = re.compile(
     rb'--(enable|experimental|agent|voice|computer-use|sandbox|mcp|reasoning|effort|think|swarm|subagent|memory|remote|browser|cloud|autonomous|background)[a-z0-9-]{0,32}'
 )
+
+
+def _is_clean_grok_env_token(tok: str) -> bool:
+    if not tok or tok.endswith("_"):
+        return False
+    if _GROK_ENV_NOISE_RE.search(tok):
+        return False
+    if _GROK_RODATA_CONCAT_RE.search(tok):
+        return False
+    if _GROK_RODATA_STUB_RE.search(tok):
+        return False
+    return True
+
+
+def _collapse_grok_rodata_glued_tokens(tokens: Set[str]) -> Set[str]:
+    """Drop Rust .rodata-glued tokens when their clean base env var also appears."""
+    cli_flags = {t for t in tokens if t.startswith("--")}
+    env_tokens = sorted((t for t in tokens if not t.startswith("--")), key=len)
+    kept: List[str] = []
+    for tok in env_tokens:
+        if any(len(base) >= 9 and tok.startswith(base) and tok[len(base)] != "_" for base in kept):
+            continue
+        kept.append(tok)
+    return cli_flags | set(kept)
+
+
+def _filter_fresh_grok_tokens(curr_flags: Set[str], prev_seen: Set[str]) -> List[str]:
+    """Exclude Rust .rodata layout artifacts whose base or sibling already existed in prev_seen."""
+    prev_envs = [t for t in prev_seen if not t.startswith("--") and len(t) >= 9]
+    fresh: List[str] = []
+    for tok in sorted(curr_flags - prev_seen):
+        if tok.startswith("--"):
+            fresh.append(tok)
+            continue
+        if not _is_clean_grok_env_token(tok):
+            continue
+        is_rodata_variant = False
+        for old in prev_envs:
+            if tok.startswith(old) and tok[len(old)] != "_":
+                is_rodata_variant = True
+                break
+            if old.startswith(tok) and old[len(tok)] != "_":
+                is_rodata_variant = True
+                break
+            if (
+                len(tok) >= 14
+                and len(tok) == len(old)
+                and tok[:-1] == old[:-1]
+                and tok[-2].isalpha()
+                and tok[-1].isalpha()
+                and old[-1].isalpha()
+            ):
+                is_rodata_variant = True
+                break
+        if not is_rodata_variant:
+            fresh.append(tok)
+    return fresh
 
 
 def extract_grok_cli_upcoming_features(raw_bytes: bytes) -> Dict[str, List[str]]:
@@ -2579,7 +2643,7 @@ def extract_grok_cli_upcoming_features(raw_bytes: bytes) -> Dict[str, List[str]]
         if e < n and (65 <= raw_bytes[e] <= 90 or 48 <= raw_bytes[e] <= 57 or raw_bytes[e] == 95):
             continue
         tok = m.group(0).decode("ascii", "ignore")
-        if tok and not _GROK_ENV_NOISE_RE.search(tok):
+        if _is_clean_grok_env_token(tok):
             flags.add(tok)
     for m in _GROK_CLI_FLAG_RE.finditer(raw_bytes):
         s, e = m.start(), m.end()
@@ -2590,7 +2654,7 @@ def extract_grok_cli_upcoming_features(raw_bytes: bytes) -> Dict[str, List[str]]
         tok = m.group(0).decode("ascii", "ignore")
         if len(tok) >= 6:
             flags.add(tok)
-    return {"feature_flags": sorted(flags)}
+    return {"feature_flags": sorted(_collapse_grok_rodata_glued_tokens(flags))}
 
 
 _CC_BETA_ANCHOR_RE = re.compile(rb'-202[56789]-\d{2}-\d{2}["\']')
@@ -3167,7 +3231,7 @@ class NpmCliAndSdkScanner:
             feat_state["seeded_at"] = datetime.now(timezone.utc).isoformat()
             return []
 
-        fresh_flags = sorted(curr_flags - prev_seen)
+        fresh_flags = _filter_fresh_grok_tokens(curr_flags, prev_seen)
         feat_state["latest_version"] = target_ver
         feat_state["seen_tokens"] = sorted(prev_seen | curr_flags)
 

@@ -911,7 +911,7 @@ def resolve_card_headline(item: Dict[str, Any]) -> str:
         is_checkpoint=is_ckpt,
         is_feature_rpc=is_feature_rpc,
         is_metadata_diff=bool(item.get("is_metadata_diff")),
-        pulled_from_api=bool(item.get("pulled_from_api")),
+        pulled_from_api=bool(item.get("pulled_from_api") or item.get("is_removal")),
         scanners=scanners,
         title=str(item.get("title") or "").strip(),
     )
@@ -1615,8 +1615,10 @@ def render_alert_card_png(item: Dict[str, Any]) -> Optional[bytes]:
     for note in (item.get("card_notes") or []):
         if str(note).strip() and str(note).strip() not in extra_notes:
             extra_notes.append(str(note).strip())
-    if item.get("pulled_from_api") and not any("pulled" in n.lower() for n in extra_notes):
-        extra_notes.insert(0, "Pulled from account-visible API.")
+    if item.get("pulled_from_api") or item.get("is_removal"):
+        extra_notes = [n for n in extra_notes if n.lower() != "account-visible listing."]
+        if not any("pulled" in n.lower() for n in extra_notes):
+            extra_notes.insert(0, "Pulled from account-visible API.")
     elif item.get("account_visible") and not any("account-visible" in n.lower() for n in extra_notes):
         extra_notes.insert(0, "Account-visible listing.")
     if is_ckpt:

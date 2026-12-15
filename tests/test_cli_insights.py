@@ -413,6 +413,101 @@ class CliInsightsTests(unittest.TestCase):
         self.assertIsNotNone(png2)
         self.assertEqual(Image.open(io.BytesIO(png2)).width, 1200)
 
+    def test_grok_cli_rodata_glued_tokens_filtered(self) -> None:
+        from tracker.scanners import (
+            _filter_fresh_grok_tokens,
+            extract_grok_cli_upcoming_features,
+        )
+
+        # Simulate Rust .rodata packed non-NUL strings from Grok CLI 1.0.114
+        raw = (
+            b"\x00GROK_APPEARANCE\x00"
+            b"GROK_APPEARANCELC_GROK_APPEARANCE\x00"
+            b"GROK_SKILLS_BASE_URLGROK_CODE_BACKEND_URLF\x00"
+            b"GROK_AUTH_PROVIDER_COMMAND\x00"
+            b"GROK_AUTH_PROVIDER_COMMANDV\x00"
+            b"GROK_CURSOR_WORKER_API_BASE\x00"
+            b"GROK_CURSOR_WORKER_API_BASEF\x00"
+            b"GROK_AGEH3\x00GROK_SESI3E\x00GROK_AUTH_PROVIDER_\x00"
+            b"GROK_COMPUTER_USE\x00"
+            b" --computer-use "
+        )
+        feats = extract_grok_cli_upcoming_features(raw)["feature_flags"]
+        self.assertIn("GROK_APPEARANCE", feats)
+        self.assertIn("GROK_AUTH_PROVIDER_COMMAND", feats)
+        self.assertIn("GROK_COMPUTER_USE", feats)
+        self.assertIn("--computer-use", feats)
+        self.assertNotIn("GROK_APPEARANCELC_GROK_APPEARANCE", feats)
+        self.assertNotIn("GROK_SKILLS_BASE_URLGROK_CODE_BACKEND_URLF", feats)
+        self.assertNotIn("GROK_AUTH_PROVIDER_COMMANDV", feats)
+        self.assertNotIn("GROK_CURSOR_WORKER_API_BASEF", feats)
+        self.assertNotIn("GROK_AGEH3", feats)
+        self.assertNotIn("GROK_SESI3E", feats)
+        self.assertNotIn("GROK_AUTH_PROVIDER_", feats)
+
+        # Cross-version diff must suppress Rust .rodata tail shifts while keeping genuinely new flags
+        prev_seen = {
+            "GROK_APPEARANCE",
+            "GROK_AUTH_PROVIDER_COMMANDI",
+            "GROK_CURSOR_WORKER_API_BASE",
+            "GROK_WORKFLOW_MAX_CONCURRENT_AGENTSR",
+            "GROK_DOCK_V1",
+        }
+        curr_flags = {
+            "GROK_APPEARANCE",
+            "GROK_AUTH_PROVIDER_COMMANDV",
+            "GROK_CURSOR_WORKER_API_BASEF",
+            "GROK_WORKFLOW_MAX_CONCURRENT_AGENTS",
+            "GROK_DOCK_V2",
+            "GROK_COMPUTER_USE",
+            "--computer-use",
+        }
+        fresh = _filter_fresh_grok_tokens(curr_flags, prev_seen)
+        self.assertEqual(fresh, ["--computer-use", "GROK_COMPUTER_USE", "GROK_DOCK_V2"])
+
+    def test_merged_pulled_live_api_story_renders_pulled_headline(self) -> None:
+        from tracker.card_renderer import resolve_card_headline
+        from tracker.stories import build_stories
+
+        # Reproduces story-lyria-realtime: older LiteLLM card + newer live-api-diff pull card
+        cards = [
+            {
+                "id": "litellm-lyria-realtime",
+                "scanner": "litellm-intelligence",
+                "provider_slug": "google",
+                "provider_name": "Google",
+                "title": "lyria-realtime-exp",
+                "models": [{"id": "lyria-realtime-exp", "name": "Lyria Realtime Exp"}],
+                "detected_at": "2026-12-08T18:33:05+00:00",
+                "links": [{"label": "LiteLLM", "url": "https://example.com/litellm"}],
+            },
+            {
+                "id": "live-api-pull-gemini-1234",
+                "scanner": "live-api-diff",
+                "provider_slug": "google",
+                "provider_name": "Google",
+                "title": "Pulled GOOGLE Staging Model: lyria-realtime-exp",
+                "models": [{"id": "lyria-realtime-exp", "name": "Lyria Realtime Exp"}],
+                "detected_at": "2026-12-15T17:00:17+00:00",
+                "account_visible": True,
+                "pulled_from_api": True,
+                "is_removal": True,
+                "card_notes": ["Account-visible listing."],
+                "links": [{"label": "Gemini Models Docs", "url": "https://ai.google.dev/gemini-api/docs/models"}],
+            },
+        ]
+        stories = build_stories(cards)
+        self.assertEqual(len(stories), 1)
+        st = stories[0]
+        self.assertTrue(st.get("is_removal"))
+        self.assertTrue(st.get("pulled_from_api"))
+        self.assertFalse(bool(st.get("account_visible")))
+        self.assertEqual(resolve_card_headline(st), "Pulled Google Model")
+        # Also verify fallback when only is_removal=True is set on an older serialized story
+        legacy_story = dict(st)
+        legacy_story.pop("pulled_from_api", None)
+        self.assertEqual(resolve_card_headline(legacy_story), "Pulled Google Model")
+
 
 if __name__ == "__main__":
     unittest.main()

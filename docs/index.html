@@ -1309,7 +1309,7 @@
       }
 
       const noteParts = [];
-      if (s.pulled_from_api) noteParts.push("Pulled / removed from live catalog.");
+      if (s.pulled_from_api || s.is_removal) noteParts.push("Pulled / removed from live catalog.");
       else if (s.account_visible) noteParts.push("Account-visible listing.");
       if (s.context_length) noteParts.push(`Context: ${Number(s.context_length).toLocaleString("en-US")}`);
       const modMap = { text: "✍️ Text", image: "🖼️ Image", video: "🎬 Video", audio: "🎙️ Audio", file: "📄 File" };
@@ -2576,7 +2576,7 @@
         const rowH = twoCols ? 46 : (allIds.length <= 2 ? 62 : (allIds.length === 3 ? 54 : 46));
 
         const notes = [];
-        if (story.pulled_from_api) notes.push("Pulled from account-visible API.");
+        if (story.pulled_from_api || story.is_removal) notes.push("Pulled from account-visible API.");
         else if (story.account_visible) notes.push("Account-visible listing.");
         const specBits = [];
         if (story.context_length) specBits.push(`Context: ${Number(story.context_length).toLocaleString("en-US")}`);

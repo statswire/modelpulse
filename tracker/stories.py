@@ -1147,10 +1147,12 @@ def _make_story(
     context_length = int(updated_at_src.get("context_length") or 0)
     in_mods = updated_at_src.get("input_modalities") or []
     out_mods = updated_at_src.get("output_modalities") or []
-    account_visible = bool(updated_at_src.get("account_visible"))
+    pulled_from_api = bool(updated_at_src.get("pulled_from_api")) or (
+        bool(cards) and all(bool(c.get("pulled_from_api")) for c in cards)
+    )
+    account_visible = bool(updated_at_src.get("account_visible")) and not pulled_from_api
     if len(cards) > 1:
         story_pricing = str(updated_at_src.get("pricing") or "") if updated_at_src.get("scanner") in explicit_pricing_scanners else ""
-    pulled_from_api = bool(cards) and all(bool(c.get("pulled_from_api")) for c in cards)
     lb_card = updated_at_src if updated_at_src.get("leaderboard_top20") else None
     insights_card = updated_at_src if updated_at_src.get("cli_insights") else None
     # Active source = latest non-registry source (same rule observation_headline
