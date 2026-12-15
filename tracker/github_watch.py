@@ -130,6 +130,7 @@ DIR_WATCH_TARGETS: List[Dict[str, Any]] = [
         "tool_slug": "gh-livekit",
         "tool_name": "LiveKit Realtime",
         "provider_slug": "opensource",
+        "icon_slug": "livekit",
         "provider_name": "Realtime AI",
         "accent_color": "#a78bfa",
         "topic": "New Realtime / Voice Plugin",
@@ -146,10 +147,12 @@ COMMIT_WATCH_TARGETS: List[Dict[str, Any]] = [
         "tool_slug": "gh-livekit",
         "tool_name": "LiveKit Realtime",
         "provider_slug": "opensource",
+        "icon_slug": "livekit",
         "provider_name": "Realtime AI",
         "accent_color": "#a78bfa",
         "topic": "Realtime Voice & Avatar Integration",
         "evidence_label": "Merged Realtime Integration Commit",
+        "skip_discord": True,
     },
     {
         "key": "azure_foundry_commits",
@@ -333,7 +336,8 @@ class GitHubWatchScanner:
                 source_text=f"official {cfg['repo']} GitHub repository tree.",
                 links=[{"label": f"{cfg['repo']}/{cfg['path']}", "url": f"https://github.com/{cfg['repo']}/tree/main/{cfg['path']}"}],
                 detected_at=datetime.now(timezone.utc).isoformat(),
-                icon_slug=cfg["provider_slug"],
+                skip_discord=bool(cfg.get("skip_discord")),
+                icon_slug=cfg.get("icon_slug") or cfg["provider_slug"],
                 scanner_name="github-watch",
             )
             tstate["latest_version"] = ver_tag
@@ -382,7 +386,7 @@ class GitHubWatchScanner:
             insights = [
                 {
                     "topic": cfg["topic"],
-                    "text": f"{cfg['evidence_label']}: `{row['msg']}` (`{row['sha'][:7]}`).",
+                    "text": f"{cfg['evidence_label']}: {row['msg']} (`{row['sha'][:7]}`).",
                 }
                 for row in sig[:4]
             ]
@@ -400,7 +404,8 @@ class GitHubWatchScanner:
                 source_text=f"official {cfg['repo']} commit history.",
                 links=[{"label": f"{cfg['repo']} commit", "url": link_url}],
                 detected_at=sig[0]["date"],
-                icon_slug=cfg["provider_slug"],
+                skip_discord=bool(cfg.get("skip_discord")),
+                icon_slug=cfg.get("icon_slug") or cfg["provider_slug"],
                 scanner_name="github-watch",
             )
             tstate["latest_version"] = ver_tag

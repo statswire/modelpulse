@@ -748,6 +748,7 @@
       openrouter: { color: "#a3e635", name: "OpenRouter",  mention: "@OpenRouter" },
       cohere:     { color: "#34d399", name: "Cohere",      mention: "@Cohere" },
       perplexity: { color: "#38bdf8", name: "Perplexity",  mention: "@Perplexity" },
+      livekit:    { color: "#a78bfa", name: "LiveKit",     mention: "@LiveKit" },
       opensource: { color: "#34d399", name: "Open-Weight", mention: "@OpenSource" },
       "black-forest-labs": { color: "#38bdf8", name: "Black Forest Labs", mention: "@BlackForestLabs" },
       thinkingmachines: { color: "#a78bfa", name: "Thinking Machines", mention: "@ThinkingMachines" },
@@ -779,7 +780,16 @@
       azure: `<svg viewBox="0 0 48 48"><rect x="4" y="4" width="19" height="19" fill="#F25022"/><rect x="25" y="4" width="19" height="19" fill="#7FBA00"/><rect x="4" y="25" width="19" height="19" fill="#00A4EF"/><rect x="25" y="25" width="19" height="19" fill="#FFB900"/></svg>`,
       xai: `<svg viewBox="0 0 48 48"><polygon points="8,8 17,8 40,40 31,40" fill="#ffffff"/><polygon points="34,8 41,8 27,25 21,25" fill="#ffffff"/><polygon points="20,26 26,26 14,40 8,40" fill="#cbd5e1"/></svg>`,
       meta: `<svg viewBox="0 0 64 44" fill="none"><path d="M16 34 C7 34 5 24 9 16 C13 9 21 9 28 19 L36 30 C42 38 51 37 55 29 C59 21 57 10 48 10 C41 10 35 17 32 22 C28 28 23 34 16 34 Z" stroke="#3b82f6" stroke-width="6.5" stroke-linecap="round"/></svg>`,
+      livekit: `<svg viewBox="0 0 48 48" fill="none"><rect x="3" y="3" width="42" height="42" rx="10" fill="#161422" stroke="#a78bfa" stroke-width="1.5"/><rect x="11" y="11" width="6" height="6" rx="1" fill="#f8fafc"/><rect x="11" y="18" width="6" height="6" rx="1" fill="#f8fafc"/><rect x="11" y="25" width="6" height="6" rx="1" fill="#f8fafc"/><rect x="11" y="32" width="6" height="6" rx="1" fill="#f8fafc"/><rect x="18" y="32" width="6" height="6" rx="1" fill="#f8fafc"/><rect x="25" y="32" width="6" height="6" rx="1" fill="#f8fafc"/><rect x="32" y="32" width="6" height="6" rx="1" fill="#f8fafc"/><rect x="25" y="18" width="6" height="6" rx="1" fill="#a78bfa"/><rect x="32" y="11" width="6" height="6" rx="1" fill="#a78bfa"/></svg>`,
     };
+    function resolveStoryLogoSlug(s, fallbackSlug) {
+      const hasIns = Array.isArray(s?.cli_insights) && s.cli_insights.length;
+      let icon = (hasIns && s.insights_icon_slug) ? String(s.insights_icon_slug).toLowerCase() : String(fallbackSlug || "opensource").toLowerCase();
+      if (String(s?.insights_tool_slug || "").toLowerCase() === "gh-livekit" && (!icon || icon === "opensource")) {
+        icon = "livekit";
+      }
+      return icon;
+    }
 
     function providerColor(slug, fallback) {
       return PROVIDER_META[canonSlug(slug)]?.color || fallback || "#5865f2";
@@ -1330,7 +1340,7 @@
       if (s.correction) noteParts.push(`Correction: ${s.correction}`);
       const noteHtml = noteParts.length ? `<div class="embed-note">${escapeHtml(noteParts.join(" · "))}</div>` : "";
 
-      const logoSlug = (isInsights && s.insights_icon_slug) ? String(s.insights_icon_slug).toLowerCase() : slug;
+      const logoSlug = resolveStoryLogoSlug(s, slug);
       const logo = logoMarkupForStory(logoSlug, s.provider_name, s.title, models);
       const provFilterName = providerBucket(s).label;
       const extraBadges = s.org_listing_flip ? '<span class="flip-tag" title="Repository existed privately before becoming publicly listed">Private→Public</span>' : "";
@@ -1776,12 +1786,10 @@
         const accent = providerColor(slug, story.accent_color);
         const mention = providerMention(slug, story.provider_name);
         const headline = dropHeadline(story, models, isCkpt);
-        const fallbackUri = slug === "google"
+        const logoSlugForShare = resolveStoryLogoSlug(story, slug);
+        const fallbackUri = logoSlugForShare === "google"
           ? GEMINI_SPARKLE_URI
-          : "data:image/svg+xml;charset=utf-8," + encodeURIComponent(logoSvgForStory(slug, story.provider_name, story.title, models).replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" '));
-        const logoSlugForShare = (Array.isArray(story.cli_insights) && story.cli_insights.length && story.insights_icon_slug)
-          ? String(story.insights_icon_slug).toLowerCase()
-          : slug;
+          : "data:image/svg+xml;charset=utf-8," + encodeURIComponent(logoSvgForStory(logoSlugForShare, story.provider_name, story.title, models).replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" '));
         const providerImgPromise = OFFICIAL_LOGO_SLUGS.has(logoSlugForShare)
           ? loadImg(`./logos/${logoSlugForShare}.png`).catch(() => loadImg(fallbackUri))
           : loadImg(fallbackUri);
@@ -1839,6 +1847,7 @@
               if (!v) return;
               ctx.font = k === "code" ? fontCode : (k === "bold" ? fontBold : fontBody);
               let tw = Math.ceil(ctx.measureText(v).width) + (k === "code" ? 16 : 0);
+              if (k === "code") tw = Math.min(tw, bulletMaxW);
               const gap = cur.length && (k === "code" || cur[cur.length - 1][0] === "code") ? 4 : 0;
               if (cur.length && curW + gap + tw > bulletMaxW) {
                 lines.push(cur);
@@ -2101,6 +2110,7 @@
               if (!v) return;
               ctx.font = k === "code" ? fontCode : (k === "bold" ? fontBold : fontBody);
               let tw = Math.ceil(ctx.measureText(v).width) + (k === "code" ? 16 : 0);
+              if (k === "code") tw = Math.min(tw, bulletMaxW);
               const gap = cur.length && (k === "code" || cur[cur.length - 1][0] === "code") ? 4 : 0;
               if (cur.length && curW + gap + tw > bulletMaxW) {
                 lines.push(cur);
@@ -2225,16 +2235,18 @@
               line.forEach(([k, val, tw]) => {
                 if (prevK && (k === "code" || prevK === "code")) cx += 4;
                 if (k === "code") {
-                  drawPill(ctx, cx, cy - 14, val, {
+                  const drawnW = drawPill(ctx, cx, cy - 14, val, {
                     font: fontCode, color: "#e5e7eb", bg: "#18191c", border: "#3e424b", padX: 8, height: 28, radius: 6,
+                    maxWidth: Math.max(80, rx - cx),
                   });
+                  cx += drawnW;
                 } else {
                   ctx.textBaseline = "middle";
                   ctx.font = k === "bold" ? fontBold : fontBody;
                   ctx.fillStyle = k === "bold" ? "#f5f7fa" : "#d1d5db";
                   ctx.fillText(val, cx, cy);
+                  cx += tw;
                 }
-                cx += tw;
                 prevK = k;
               });
               curY += lineH;
@@ -2814,7 +2826,7 @@
       const isCkpt = models.some(m => m && m.uuid);
       const slug = canonSlug(s.provider_slug || "opensource");
       const headline = dropHeadline(s, models, isCkpt);
-      const logoSlug = (s.cli_insights?.length && s.insights_icon_slug) ? String(s.insights_icon_slug).toLowerCase() : slug;
+      const logoSlug = resolveStoryLogoSlug(s, slug);
       const logo = logoMarkupForStory(logoSlug, s.provider_name, s.title, models);
 
       if (s.group) {

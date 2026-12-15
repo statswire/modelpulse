@@ -73,6 +73,7 @@ PROVIDER_PALETTE: Dict[str, Tuple[Tuple[int, int, int], str]] = {
     "openrouter": ((163, 230, 53), "OR"),
     "cursor": ((148, 163, 184), "CR"),
     "opencode": ((192, 132, 252), "OC"),
+    "livekit": ((167, 139, 250), "LK"),
     "mcp": ((45, 212, 191), "MCP"),
     "opensource": ((52, 211, 153), "OS"),
     "multi": ((129, 140, 248), "AI"),
@@ -100,6 +101,7 @@ PROVIDER_DISPLAY: Dict[str, Tuple[str, str]] = {
     "openrouter": ("OpenRouter", "@OpenRouter"),
     "cursor": ("Cursor", "@Cursor"),
     "opencode": ("OpenCode", "@OpenCode"),
+    "livekit": ("LiveKit", "@LiveKit"),
     "opensource": ("Open-Weight", "@OpenSource"),
     "multi": ("AI", "@Models"),
 }
@@ -595,6 +597,41 @@ def _make_meta_mark(size: int) -> Image.Image:
     return out.resize((size, size), Image.Resampling.LANCZOS)
 
 
+def _make_livekit_mark(size: int) -> Image.Image:
+    """Crisp LiveKit geometric L + broadcast-pixel vector mark (4x supersampled)."""
+    ss = size * 4
+    out = Image.new("RGBA", (ss, ss), (0, 0, 0, 0))
+    d = ImageDraw.Draw(out)
+    # Dark rounded badge backdrop for crisp contrast on dark Discord cards
+    pad = int(ss * 0.06)
+    d.rounded_rectangle(
+        [pad, pad, ss - pad, ss - pad],
+        radius=int(ss * 0.22),
+        fill=(22, 20, 34, 255),
+        outline=(167, 139, 250, 220),
+        width=max(4, int(ss * 0.025)),
+    )
+    # 4x4 geometric LiveKit pixel-L + diagonal broadcast blocks
+    grid_x0 = int(ss * 0.22)
+    grid_y0 = int(ss * 0.22)
+    cell = int(ss * 0.145)
+    gap = int(ss * 0.015)
+    b = cell - gap
+    white = (248, 250, 252, 255)
+    violet = (167, 139, 250, 255)
+    l_cells = [(0, 0), (0, 1), (0, 2), (0, 3), (1, 3), (2, 3), (3, 3)]
+    for gx, gy in l_cells:
+        x0 = grid_x0 + gx * cell
+        y0 = grid_y0 + gy * cell
+        d.rounded_rectangle([x0, y0, x0 + b, y0 + b], radius=max(2, int(b * 0.16)), fill=white)
+    # Upper-right broadcast corner in violet (LiveKit's iconic split-block motif)
+    for gx, gy in [(2, 1), (3, 0)]:
+        x0 = grid_x0 + gx * cell
+        y0 = grid_y0 + gy * cell
+        d.rounded_rectangle([x0, y0, x0 + b, y0 + b], radius=max(2, int(b * 0.16)), fill=violet)
+    return out.resize((size, size), Image.Resampling.LANCZOS)
+
+
 def _make_provider_badge(
     provider_slug: str,
     accent_rgb: Tuple[int, int, int],
@@ -630,6 +667,8 @@ def _make_provider_badge(
         return _make_xai_mark(size)
     if slug == "meta":
         return _make_meta_mark(size)
+    if slug == "livekit":
+        return _make_livekit_mark(size)
 
     # Clean minimalist floating ring emblem for remaining labs (DeepSeek, NVIDIA, Kimi, etc.)
     ss = size * 4
@@ -1070,7 +1109,7 @@ def _layout_rich_lines(
 
     def _tok_width(kind: str, val: str) -> int:
         if kind == "code":
-            return int(draw.textlength(val, font=f_code)) + 16
+            return min(int(draw.textlength(val, font=f_code)) + 16, max_w)
         f = f_bold if kind == "bold" else f_reg
         return int(draw.textlength(val, font=f))
 
@@ -1122,6 +1161,8 @@ def _render_cli_insights_card_png(item: Dict[str, Any]) -> Optional[bytes]:
 
     icon_slug = str(item.get("insights_icon_slug") or item.get("provider_slug") or "google").lower().strip()
     tool_slug = str(item.get("insights_tool_slug") or "").lower().strip()
+    if tool_slug == "gh-livekit" and icon_slug in ("", "opensource"):
+        icon_slug = "livekit"
     accent_rgb = _parse_hex_rgb(str(item.get("accent_color") or "#4285f4"), (66, 133, 244))
     mention_map = {
         "antigravity-cli": "@Antigravity",
@@ -1267,7 +1308,7 @@ def _render_cli_insights_card_png(item: Dict[str, Any]) -> Optional[bytes]:
                 if prev_kind and (kind == "code" or prev_kind == "code"):
                     cx += 4
                 if kind == "code":
-                    _draw_pill(
+                    drawn_w, _ = _draw_pill(
                         draw,
                         cx,
                         cy - 14,
@@ -1279,8 +1320,9 @@ def _render_cli_insights_card_png(item: Dict[str, Any]) -> Optional[bytes]:
                         pad_x=8,
                         radius=6,
                         fixed_h=28,
+                        max_w=max(80, inner_rx - cx),
                     )
-                    cx += tw
+                    cx += drawn_w
                 elif kind == "bold":
                     draw.text((cx, baseline_y), val, font=f_body_bold, fill=(245, 247, 250), anchor="ls")
                     cx += tw

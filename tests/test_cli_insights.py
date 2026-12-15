@@ -364,6 +364,55 @@ class CliInsightsTests(unittest.TestCase):
         self.assertEqual(len(insights), 1)
         self.assertEqual(insights[0]["topic"], "Native Agent Memory")
 
+    def test_livekit_commit_card_is_dashboard_only_with_livekit_icon_and_clean_prose(self) -> None:
+        import json
+        from tracker.github_watch import COMMIT_WATCH_TARGETS, DIR_WATCH_TARGETS, GitHubWatchScanner
+
+        lk_dir = next(t for t in DIR_WATCH_TARGETS if t["key"] == "livekit_plugins")
+        lk_commit = next(t for t in COMMIT_WATCH_TARGETS if t["key"] == "livekit_realtime_commits")
+        self.assertEqual(lk_dir.get("icon_slug"), "livekit")
+        self.assertFalse(bool(lk_dir.get("skip_discord")))
+        self.assertEqual(lk_commit.get("icon_slug"), "livekit")
+        self.assertTrue(bool(lk_commit.get("skip_discord")))
+
+        scanner = GitHubWatchScanner()
+        state = {"livekit_realtime_commits": {"seen_shas": ["03f2f4a945"], "latest_version": "03f2f4a"}}
+        fake_commits = [
+            {
+                "sha": "8f235172d6bfc296f5c81406113e96bf067d5760",
+                "html_url": "https://github.com/livekit/agents/commit/8f23517",
+                "commit": {
+                    "message": "feat(google): support manual endpointing in Gemini STT (#9138)",
+                    "committer": {"date": "2026-12-15T12:51:43Z"},
+                },
+            }
+        ]
+        body = json.dumps(fake_commits).encode("utf-8")
+        with patch("tracker.github_watch._http_get", return_value=(200, body, "etag-2")):
+            card, changed = scanner._scan_commit_target(lk_commit, state)
+        self.assertTrue(changed)
+        self.assertIsNotNone(card)
+        assert card is not None
+        self.assertTrue(card.get("skip_discord"))
+        self.assertEqual(card.get("insights_icon_slug"), "livekit")
+        txt = card["cli_insights"][0]["text"]
+        self.assertNotIn("`feat(google):", txt)
+        self.assertIn("feat(google): support manual endpointing in Gemini STT (#9138) (`8f23517`).", txt)
+
+        # Render both new livekit card and legacy opensource-icon gh-livekit card cleanly
+        png = render_alert_card_png(card)
+        self.assertIsNotNone(png)
+        img = Image.open(io.BytesIO(png))
+        self.assertEqual(img.width, 1200)
+
+        legacy = dict(card, insights_icon_slug="opensource", cli_insights=[{
+            "topic": "Realtime Voice & Avatar Integration",
+            "text": "Merged Realtime Integration Commit: `feat(google): support manual endpointing in Gemini STT (#9138) with an unusually long code span` (`8f23517`).",
+        }])
+        png2 = render_alert_card_png(legacy)
+        self.assertIsNotNone(png2)
+        self.assertEqual(Image.open(io.BytesIO(png2)).width, 1200)
+
 
 if __name__ == "__main__":
     unittest.main()
