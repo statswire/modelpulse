@@ -614,6 +614,41 @@ components:
         self.assertEqual(infer_provider("inkling-2-small")["slug"], "thinkingmachines")
         self.assertEqual(infer_provider("wan2.6-video")["slug"], "qwen")
 
+    def test_cli_insights_filters_codex_alpha_plumbing_and_uses_accurate_topics(self) -> None:
+        from tracker.cli_insights import summarize_cli_insights
+
+        # Pure internal plumbing commits from Codex alpha cuts must be dropped
+        noisy = summarize_cli_insights(
+            tool_name="OpenAI Codex Alpha",
+            old_ver="0.179.0-alpha.2",
+            new_ver="0.179.0-alpha.3",
+            raw_bullets=[
+                "Encode local plugin mentions as links in TUI prompts.",
+                "Report remote plugin archive download failures separately from verification.",
+                "Tag MCP discovery metrics with the session protocol flag and transport.",
+            ],
+            max_items=3,
+            use_llm=False,
+        )
+        self.assertEqual(noisy, [])
+
+        # Real feature commits get crisp, accurate topics (not generic "MCP Hook Metadata")
+        real = summarize_cli_insights(
+            tool_name="OpenAI Codex Alpha",
+            old_ver="0.179.0-alpha.3",
+            new_ver="0.179.0-alpha.4",
+            raw_bullets=[
+                "Added streaming HTTP transport for external MCP servers.",
+                "Added persistent mode with a 24h deadline in Codex CLI.",
+            ],
+            max_items=3,
+            use_llm=False,
+        )
+        topics = [it["topic"] for it in real]
+        self.assertIn("MCP Support", topics)
+        self.assertNotIn("MCP Hook Metadata", topics)
+        self.assertIn("Persistent & Long-Horizon Mode", topics)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -76,15 +76,19 @@ _LOW_SIGNAL_PREFIXES = (
 
 _TOPIC_RULES: List[Tuple[str, Tuple[str, ...]]] = [
     ("Dynamic Reasoning Effort", ("change reasoning effort", "reasoning effort", "--effort", "xhigh", "thinkinglevel", "ultrathink")),
+    ("Persistent & Long-Horizon Mode", ("persistent mode", "persistent reasoning", "hosted clock", "sleeping badge")),
     ("Conversation Maintenance", ("conversations compact", "conversations clean", "conversations list", "compaction", "transcript", "backup")),
     ("Native Agent Memory", ("nativememory", "native_memory", "agent-memory", "agent_memory", "dreaming", "auto_dream", "tengu_memory_")),
     ("Agent Avatars & Personas", ("avatar", "pixelbot", "pixel_bot", "mascot", "swarm_bee")),
     ("Computer Use & Desktop Control", ("enable-agy-hub-cua", "cua-shell", "cua_shell", "computer_use", "ax_menu", "resolve_apps", "triple_click", "middle_click")),
+    ("Guardian & Agent Safety", ("guardian_board", "guardian v3", "guardian review")),
     ("Cloud Chat & Tasks", ("codex --cloud", "cloud chat", "command center", "cloud tasks", "local and cloud")),
     ("Background Skills", ("run in background", "background: false", "background skill")),
-    ("Remote Plugin Auth & Sessions", ("remoteplugin", "remote_plugin", "remote plugin")),
+    ("Remote Plugin Auth & Sessions", ("remoteplugin", "remote_plugin", "remote plugin auth", "remote plugin session", "remote plugin token")),
+    ("Remote Plugins", ("remote plugin",)),
     ("Git Plugin Installs", ("/plugin install", "userplugin")),
-    ("MCP Hook Metadata", ("mcp server details", "built_in", "mcp")),
+    ("MCP Hook Metadata", ("mcp server details", "mcp hook", "mcp_hook", "built_in")),
+    ("MCP Support", ("mcp",)),
     ("Bundled Task Skills", ("bundled skill", "matching codex settings")),
     ("Interactive Terminal Mods", ("picture cards for mods", "mod's pane", "ui.key", "overflowy")),
     ("Sixel Terminal Pets", ("sixel pet", "sixel")),
@@ -100,6 +104,33 @@ _TOPIC_RULES: List[Tuple[str, Tuple[str, ...]]] = [
     ("Auth, Security & Sandbox", ("sandbox", "oauth", "auth", "proxy", "permission", "license", "security", "policy")),
     ("Performance & Latency", ("latency", "startup", "cache", "concurrent", "faster", "memory", "batch")),
 ]
+
+# Internal telemetry, logging, error-reporting, and formatting plumbing prefixes that should not trigger
+# CLI Insights cards just because they mention "plugin", "mcp", or "sandbox".
+_INTERNAL_PLUMBING_PREFIXES = (
+    "tag ",
+    "report ",
+    "warn ",
+    "log ",
+    "encode ",
+    "decode ",
+    "serialize ",
+    "deserialize ",
+    "memoize ",
+    "test ",
+    "tests:",
+    "avoid ",
+    "clarify ",
+    "rename ",
+    "extract ",
+    "split ",
+    "clean up ",
+    "cleanup ",
+)
+_TELEMETRY_NOISE_RE = re.compile(
+    r"\b(?:statsig|telemetry|discovery metrics|metrics exports?|archive download failure|download failures separately)\b",
+    re.I,
+)
 
 
 def extract_markdown_changelog_sections(text: str, max_sections: int = 8) -> Dict[str, List[str]]:
@@ -229,6 +260,8 @@ def _is_high_signal_bullet(bullet: str) -> bool:
     if re.match(r"^#\d+\b", low):
         return False
     if low.startswith(("full changelog", "**full changelog", "new contributors", "what's changed")):
+        return False
+    if _TELEMETRY_NOISE_RE.search(low) or any(low.startswith(p) for p in _INTERNAL_PLUMBING_PREFIXES):
         return False
     if any(low.startswith(p) for p in ("added ", "add ", "improved ", "improve ", "introduced ", "introduce ", "changed ", "new ", "support ", "enabled ", "enable ", "start ", "browse ", "review ", "expose ", "let ", "paste ", "preserve ")):
         return True
