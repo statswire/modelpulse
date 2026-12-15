@@ -3,7 +3,7 @@
   <id>https://statswire.github.io/modelpulse/feed.xml</id>
   <title>Stats Wire Model Tracker</title>
   <subtitle>Live AI model leaks, releases, open-weight drops, removals &amp; spec diffs</subtitle>
-  <updated>2026-12-15T22:23:53.378529+00:00</updated>
+  <updated>2026-12-15T22:24:40.040171+00:00</updated>
   <link rel="self" type="application/atom+xml" href="https://statswire.github.io/modelpulse/feed.xml" />
   <link rel="alternate" type="text/html" href="https://statswire.github.io/modelpulse/" />
   <generator>Stats Wire Model Tracker</generator>
@@ -72,6 +72,52 @@ Diff:
 + pricing: $0.18 / $1.50 per 1M ($0.04 cached)</summary>
   </entry>
   <entry>
+    <id>urn:modelpulse:story:story-gemini-decision-2</id>
+    <title>[New Google Models] Gemini Decision 2</title>
+    <link rel="alternate" type="text/html" href="https://statswire.github.io/modelpulse/#model/gemini-decision-2" />
+    <published>2026-12-15T03:47:31.990579+00:00</published>
+    <updated>2026-12-15T22:22:51.970132+00:00</updated>
+    <author><name>Google</name></author>
+    <category term="release" />
+    <category term="google" />
+    <summary type="text">Source: Vertex AI Quotas registry
+Lead: 18 h before detection on Official Changelog
+Models: m7v4xp9k2q, gemini-decision-2
+Prior absent at: 2026-12-15T17:00:17.591941+00:00
+Diff:
+--- generativelanguage.googleapis.com/v1alpha/models (2026-12-15T17:00:17.591941+00:00)
++++ generativelanguage.googleapis.com/v1alpha/models (2026-12-15T20:00:05.887037+00:00)
++ id: gemini-decision-2</summary>
+  </entry>
+  <entry>
+    <id>urn:modelpulse:story:story-cli-insights-openai-api-schema-2.3.0-2.3.0</id>
+    <title>New OpenAI API Schema Insights</title>
+    <link rel="alternate" type="text/html" href="https://statswire.github.io/modelpulse/#model/cli-insights-openai-api-schema-2.3.0-2.3.0" />
+    <published>2026-12-15T22:22:51.059872+00:00</published>
+    <updated>2026-12-15T22:22:51.059872+00:00</updated>
+    <author><name>OpenAI</name></author>
+    <category term="leak" />
+    <category term="openai" />
+    <summary type="text">Source: API Schema Capability Diff
+Version: 2.3.0
+- New API Endpoints: New API endpoint `/organization/api_key_expiry_policy` **added to live OpenAI API schema**.</summary>
+  </entry>
+  <entry>
+    <id>urn:modelpulse:story:story-cli-insights-codex-0.177.0-0.178.0</id>
+    <title>New OpenAI Codex CLI Insights</title>
+    <link rel="alternate" type="text/html" href="https://statswire.github.io/modelpulse/#model/cli-insights-codex-0.177.0-0.178.0" />
+    <published>2026-12-15T22:13:51+00:00</published>
+    <updated>2026-12-15T22:13:51+00:00</updated>
+    <author><name>OpenAI</name></author>
+    <category term="leak" />
+    <category term="openai" />
+    <summary type="text">Source: OpenAI Codex CLI Insights
+Version: 0.177.0 -&gt; 0.178.0
+- Model &amp; Endpoint Support: New chats default to GPT-6.3 Astra for eligible consumer and business accounts with no model configured. Choose **Try in this thread** to switch without changing your saved default.
+- On-Demand Subagent Models: `codex exec --json` reports previously missing tool calls, hook prompts, and subagent activity. It also labels warnings so scripts can distinguish them from errors.
+- Cloud Chat &amp; Tasks: Windows users can now open Cloud chats through the experimental `/agents` integration. In Cloud chats, type `$` **to choose uploaded skills**, built-in ChatGPT skills, or skills from installed plugins.</summary>
+  </entry>
+  <entry>
     <id>urn:modelpulse:story:story-diff-qwen-3-6</id>
     <title>Qwen3.6 27B</title>
     <link rel="alternate" type="text/html" href="https://statswire.github.io/modelpulse/#model/diff-qwen-3-6" />
@@ -112,26 +158,6 @@ Diff:
 +++ openrouter.ai/api/v1/models (z-ai/glm-4.7) (2026-12-15T22:06:00.501155+00:00)
 - pricing: $0.40 / $1.75 per 1M ($0.08 cached)
 + pricing: $0.60 / $2.20 per 1M ($0.11 cached)</summary>
-  </entry>
-  <entry>
-    <id>urn:modelpulse:story:story-gemini-decision-2</id>
-    <title>[Listed on OpenRouter] Gemini Decision 2</title>
-    <link rel="alternate" type="text/html" href="https://statswire.github.io/modelpulse/#model/gemini-decision-2" />
-    <published>2026-12-15T03:47:31.990579+00:00</published>
-    <updated>2026-12-15T21:50:23.899809+00:00</updated>
-    <author><name>Google</name></author>
-    <category term="release" />
-    <category term="google" />
-    <summary type="text">Source: Vertex AI Quotas registry
-Lead: 18 h before detection on Official Changelog
-Models: google/gemini-decision-2
-Context: 262,144
-Pricing: $0.10 / $0.00 per 1M
-Prior absent at: 2026-12-15T17:00:17.591941+00:00
-Diff:
---- generativelanguage.googleapis.com/v1alpha/models (2026-12-15T17:00:17.591941+00:00)
-+++ generativelanguage.googleapis.com/v1alpha/models (2026-12-15T20:00:05.887037+00:00)
-+ id: gemini-decision-2</summary>
   </entry>
   <entry>
     <id>urn:modelpulse:story:story-google-gemini-decision</id>
@@ -1688,38 +1714,5 @@ Diff:
 +++ openrouter.ai/api/v1/models (qwen/qwen3.7-plus) (2026-12-14T07:43:17.844077+00:00)
 - pricing: $0.22 / $0.88 per 1M ($0.04 cached)
 + pricing: $0.32 / $1.28 per 1M ($0.06 cached)</summary>
-  </entry>
-  <entry>
-    <id>urn:modelpulse:story:story-mai-code-2-1</id>
-    <title>[Listed on LMArena] MAI-Code-2.1</title>
-    <link rel="alternate" type="text/html" href="https://statswire.github.io/modelpulse/#model/mai-code-2-1" />
-    <published>2026-12-14T04:01:49+00:00</published>
-    <updated>2026-12-14T04:01:49+00:00</updated>
-    <author><name>Microsoft</name></author>
-    <category term="leak" />
-    <category term="microsoft" />
-    <summary type="text">Source: LMArena
-Models: MAI-Code-2.1</summary>
-  </entry>
-  <entry>
-    <id>urn:modelpulse:story:story-diff-inkling-2-mini</id>
-    <title>Thinking Machines: Inkling 2 Mini (TEE) Spec Diff</title>
-    <link rel="alternate" type="text/html" href="https://statswire.github.io/modelpulse/#model/diff-inkling-2-mini" />
-    <published>2026-12-11T11:18:04.813217+00:00</published>
-    <updated>2026-12-14T00:05:27.247800+00:00</updated>
-    <author><name>Thinking Machines</name></author>
-    <category term="registry" />
-    <category term="thinkingmachines" />
-    <summary type="text">Source: OpenRouter Spec Diff
-Models: inkling-2-mini
-Context: 1,048,576
-Prior absent at: 2026-12-11T11:08:21.348700+00:00
-Change pricing: $0.02 / $0.10 per 1M ($0.007 cached) -&gt; $0.02 / $0.10 per 1M ($0.01 cached)
-Change pricing: $0.06 / $0.24 per 1M ($0.01 cached) -&gt; $0.07 / $0.30 per 1M ($0.01 cached)
-Diff:
---- openrouter.ai/api/v1/models (thinkingmachines/inkling-2-mini:tee) (2026-12-11T11:08:21.348700+00:00)
-+++ openrouter.ai/api/v1/models (thinkingmachines/inkling-2-mini:tee) (2026-12-11T11:18:04.813217+00:00)
-- pricing: $0.02 / $0.10 per 1M ($0.007 cached)
-+ pricing: $0.02 / $0.10 per 1M ($0.01 cached)</summary>
   </entry>
 </feed>
