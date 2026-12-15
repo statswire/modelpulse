@@ -10,8 +10,141 @@
       "url": "https://x.com/StatsWire"
     }
   ],
-  "_generated_at": "2026-12-15T05:40:34.316103+00:00",
+  "_generated_at": "2026-12-15T05:55:38.157358+00:00",
   "items": [
+    {
+      "id": "story-cohered-spark",
+      "url": "https://statswire.github.io/modelpulse/#model/cohered-spark",
+      "external_url": "https://raw.githubusercontent.com/vllm-project/vllm/main/vllm/model_executor/models/registry.py",
+      "title": "[New model ID in vLLM registry] CohereD Spark",
+      "content_text": "Source: vLLM registry\nModels: CohereD Spark",
+      "date_published": "2026-12-15T05:54:11.252728+00:00",
+      "date_modified": "2026-12-15T05:54:11.252728+00:00",
+      "tags": [
+        "leak",
+        "opensource"
+      ],
+      "authors": [
+        {
+          "name": "Architecture Diff"
+        }
+      ],
+      "_modelpulse": {
+        "group": "cohered-spark",
+        "kind": "leak",
+        "provider_slug": "opensource",
+        "provider_name": "Architecture Diff",
+        "models": [
+          "CohereD Spark"
+        ],
+        "context_length": null,
+        "pricing": "",
+        "prior_absent_at": null,
+        "is_removal": false,
+        "is_metadata_diff": false,
+        "is_benchmark": false,
+        "sources": [
+          {
+            "label": "vLLM registry",
+            "scanner": "vllm-registry",
+            "detected_at": "2026-12-15T05:54:11.252728+00:00",
+            "title": "New Engine Architecture: CohereD Spark",
+            "url": "https://raw.githubusercontent.com/vllm-project/vllm/main/vllm/model_executor/models/registry.py",
+            "backfill": false,
+            "build": "",
+            "evidence_path": ""
+          }
+        ],
+        "metadata_changes": [],
+        "evidence_diffs": []
+      }
+    },
+    {
+      "id": "story-diff-qwen-3-6",
+      "url": "https://statswire.github.io/modelpulse/#model/diff-qwen-3-6",
+      "external_url": "https://openrouter.ai/qwen/qwen3.6-27b:tee",
+      "title": "Qwen3.6 27B",
+      "content_text": "Source: OpenRouter Spec Diff\nModels: qwen3.6-27b\nContext: 262,144\nPrior absent at: 2026-12-09T02:25:17.294003+00:00\nChange pricing: $0.25 / $2.43 per 1M ($0.02 cached) -> $0.25 / $2.43 per 1M ($0.09 cached)\nChange pricing: $0.25 / $2.43 per 1M ($0.09 cached) -> $0.32 / $3.20 per 1M\nChange pricing: $0.12 / $0.88 per 1M ($0.10 cached) -> $0.12 / $0.90 per 1M ($0.11 cached)\nDiff:\n--- openrouter.ai/api/v1/models (qwen/qwen3.6-27b:tee) (2026-12-09T02:25:17.294003+00:00)\n+++ openrouter.ai/api/v1/models (qwen/qwen3.6-27b:tee) (2026-12-09T02:28:10.843971+00:00)\n- pricing: $0.25 / $2.43 per 1M ($0.02 cached)\n+ pricing: $0.25 / $2.43 per 1M ($0.09 cached)",
+      "date_published": "2026-12-09T02:28:10.843971+00:00",
+      "date_modified": "2026-12-15T05:48:27.047245+00:00",
+      "tags": [
+        "registry",
+        "qwen",
+        "spec-diff"
+      ],
+      "authors": [
+        {
+          "name": "Qwen"
+        }
+      ],
+      "_modelpulse": {
+        "group": "diff-qwen-3-6",
+        "kind": "registry",
+        "provider_slug": "qwen",
+        "provider_name": "Qwen",
+        "models": [
+          "qwen3.6-27b"
+        ],
+        "context_length": 262144,
+        "pricing": "",
+        "prior_absent_at": "2026-12-09T02:25:17.294003+00:00",
+        "is_removal": false,
+        "is_metadata_diff": true,
+        "is_benchmark": false,
+        "sources": [
+          {
+            "label": "OpenRouter Spec Diff",
+            "scanner": "openrouter-diff",
+            "detected_at": "2026-12-09T02:28:10.843971+00:00",
+            "title": "Qwen: Qwen3.6 27B (TEE) Spec Diff",
+            "url": "https://openrouter.ai/qwen/qwen3.6-27b:tee",
+            "backfill": false,
+            "build": "",
+            "evidence_path": ""
+          }
+        ],
+        "metadata_changes": [
+          {
+            "field": "pricing",
+            "before": "$0.25 / $2.43 per 1M ($0.02 cached)",
+            "after": "$0.25 / $2.43 per 1M ($0.09 cached)"
+          },
+          {
+            "field": "pricing",
+            "before": "$0.25 / $2.43 per 1M ($0.09 cached)",
+            "after": "$0.32 / $3.20 per 1M"
+          },
+          {
+            "field": "pricing",
+            "before": "$0.12 / $0.88 per 1M ($0.10 cached)",
+            "after": "$0.12 / $0.90 per 1M ($0.11 cached)"
+          }
+        ],
+        "evidence_diffs": [
+          {
+            "source": "OpenRouter Spec Diff",
+            "scanner": "openrouter-diff",
+            "detected_at": "2026-12-09T02:28:10.843971+00:00",
+            "prior_absent_at": "2026-12-09T02:25:17.294003+00:00",
+            "diff": "--- openrouter.ai/api/v1/models (qwen/qwen3.6-27b:tee) (2026-12-09T02:25:17.294003+00:00)\n+++ openrouter.ai/api/v1/models (qwen/qwen3.6-27b:tee) (2026-12-09T02:28:10.843971+00:00)\n- pricing: $0.25 / $2.43 per 1M ($0.02 cached)\n+ pricing: $0.25 / $2.43 per 1M ($0.09 cached)"
+          },
+          {
+            "source": "OpenRouter Spec Diff",
+            "scanner": "openrouter-diff",
+            "detected_at": "2026-12-14T00:05:27.247800+00:00",
+            "prior_absent_at": "2026-12-14T00:03:28.833270+00:00",
+            "diff": "--- openrouter.ai/api/v1/models (qwen/qwen3.6-27b) (2026-12-14T00:03:28.833270+00:00)\n+++ openrouter.ai/api/v1/models (qwen/qwen3.6-27b) (2026-12-14T00:05:27.247800+00:00)\n- pricing: $0.25 / $2.43 per 1M ($0.09 cached)\n+ pricing: $0.32 / $3.20 per 1M"
+          },
+          {
+            "source": "OpenRouter Spec Diff",
+            "scanner": "openrouter-diff",
+            "detected_at": "2026-12-15T05:48:27.047245+00:00",
+            "prior_absent_at": "2026-12-15T05:42:29.742858+00:00",
+            "diff": "--- openrouter.ai/api/v1/models (qwen/qwen3.6-35b-a3b) (2026-12-15T05:42:29.742858+00:00)\n+++ openrouter.ai/api/v1/models (qwen/qwen3.6-35b-a3b) (2026-12-15T05:48:27.047245+00:00)\n- pricing: $0.12 / $0.88 per 1M ($0.10 cached)\n+ pricing: $0.12 / $0.90 per 1M ($0.11 cached)"
+          }
+        ]
+      }
+    },
     {
       "id": "story-diff-deepseek-4",
       "url": "https://statswire.github.io/modelpulse/#model/diff-deepseek-4",
@@ -19,7 +152,7 @@
       "title": "DeepSeek: DeepSeek V4 Pro 0813 Spec Diff",
       "content_text": "Source: OpenRouter Spec Diff\nModels: deepseek-v4-pro\nContext: 1,048,576\nPrior absent at: 2026-12-10T15:40:02.076202+00:00\nChange pricing: $0.12 / $4.40 per 1M ($0.12 cached) -> $0.55 / $2.00 per 1M ($0.30 cached)\nChange pricing: $0.63 / $1.59 per 1M ($0.22 cached) -> $0.63 / $1.51 per 1M ($0.22 cached)\nDiff:\n--- openrouter.ai/api/v1/models (deepseek/deepseek-v4-pro-0813) (2026-12-10T15:40:02.076202+00:00)\n+++ openrouter.ai/api/v1/models (deepseek/deepseek-v4-pro-0813) (2026-12-10T15:49:11.723032+00:00)\n- pricing: $0.12 / $4.40 per 1M ($0.12 cached)\n+ pricing: $0.55 / $2.00 per 1M ($0.30 cached)",
       "date_published": "2026-12-10T15:49:11.723032+00:00",
-      "date_modified": "2026-12-15T05:40:08.326100+00:00",
+      "date_modified": "2026-12-15T05:42:29.742858+00:00",
       "tags": [
         "registry",
         "deepseek",
@@ -79,9 +212,9 @@
           {
             "source": "OpenRouter Spec Diff",
             "scanner": "openrouter-diff",
-            "detected_at": "2026-12-15T05:40:08.326100+00:00",
-            "prior_absent_at": "2026-12-15T05:33:03.913981+00:00",
-            "diff": "--- openrouter.ai/api/v1/models (deepseek/deepseek-v4-pro) (2026-12-15T05:33:03.913981+00:00)\n+++ openrouter.ai/api/v1/models (deepseek/deepseek-v4-pro) (2026-12-15T05:40:08.326100+00:00)\n- pricing: $0.63 / $1.59 per 1M ($0.22 cached)\n+ pricing: $0.63 / $1.51 per 1M ($0.22 cached)"
+            "detected_at": "2026-12-15T05:42:29.742858+00:00",
+            "prior_absent_at": "2026-12-15T05:41:53.136980+00:00",
+            "diff": "--- openrouter.ai/api/v1/models (deepseek/deepseek-v4-pro) (2026-12-15T05:41:53.136980+00:00)\n+++ openrouter.ai/api/v1/models (deepseek/deepseek-v4-pro) (2026-12-15T05:42:29.742858+00:00)\n- pricing: $0.63 / $1.59 per 1M ($0.22 cached)\n+ pricing: $0.63 / $1.51 per 1M ($0.22 cached)"
           }
         ]
       }
@@ -147,92 +280,6 @@
             "detected_at": "2026-12-15T05:40:08.253933+00:00",
             "prior_absent_at": "2026-12-15T05:37:07.931461+00:00",
             "diff": "--- models.dev/fireworks-ai (2026-12-15T05:37:07.931461+00:00)\n+++ models.dev/fireworks-ai (2026-12-15T05:40:08.253933+00:00)\n+ id: fireworks-ai/accounts/fireworks/models/deepseek-v4p1-flash-1214 ($0.15 / $0.60 per 1M ($0.003 cached))\n+ id: fireworks-ai/accounts/fireworks/routers/deepseek-v4p1-flash-1214-ultrafast ($0.38 / $1.50 per 1M ($0.0075 cached))\n+ id: fireworks-ai/accounts/fireworks/routers/deepseek-v4p1-flash-1214-us ($0.19 / $0.75 per 1M ($0.0037 cached))"
-          }
-        ]
-      }
-    },
-    {
-      "id": "story-diff-qwen-3-6",
-      "url": "https://statswire.github.io/modelpulse/#model/diff-qwen-3-6",
-      "external_url": "https://openrouter.ai/qwen/qwen3.6-27b:tee",
-      "title": "Qwen3.6 27B",
-      "content_text": "Source: OpenRouter Spec Diff\nModels: qwen3.6-27b\nContext: 262,144\nPrior absent at: 2026-12-09T02:25:17.294003+00:00\nChange pricing: $0.25 / $2.43 per 1M ($0.02 cached) -> $0.25 / $2.43 per 1M ($0.09 cached)\nChange pricing: $0.25 / $2.43 per 1M ($0.09 cached) -> $0.32 / $3.20 per 1M\nChange pricing: $0.12 / $0.90 per 1M ($0.11 cached) -> $0.12 / $0.88 per 1M ($0.10 cached)\nDiff:\n--- openrouter.ai/api/v1/models (qwen/qwen3.6-27b:tee) (2026-12-09T02:25:17.294003+00:00)\n+++ openrouter.ai/api/v1/models (qwen/qwen3.6-27b:tee) (2026-12-09T02:28:10.843971+00:00)\n- pricing: $0.25 / $2.43 per 1M ($0.02 cached)\n+ pricing: $0.25 / $2.43 per 1M ($0.09 cached)",
-      "date_published": "2026-12-09T02:28:10.843971+00:00",
-      "date_modified": "2026-12-15T05:33:03.913981+00:00",
-      "tags": [
-        "registry",
-        "qwen",
-        "spec-diff"
-      ],
-      "authors": [
-        {
-          "name": "Qwen"
-        }
-      ],
-      "_modelpulse": {
-        "group": "diff-qwen-3-6",
-        "kind": "registry",
-        "provider_slug": "qwen",
-        "provider_name": "Qwen",
-        "models": [
-          "qwen3.6-27b"
-        ],
-        "context_length": 262144,
-        "pricing": "",
-        "prior_absent_at": "2026-12-09T02:25:17.294003+00:00",
-        "is_removal": false,
-        "is_metadata_diff": true,
-        "is_benchmark": false,
-        "sources": [
-          {
-            "label": "OpenRouter Spec Diff",
-            "scanner": "openrouter-diff",
-            "detected_at": "2026-12-09T02:28:10.843971+00:00",
-            "title": "Qwen: Qwen3.6 27B (TEE) Spec Diff",
-            "url": "https://openrouter.ai/qwen/qwen3.6-27b:tee",
-            "backfill": false,
-            "build": "",
-            "evidence_path": ""
-          }
-        ],
-        "metadata_changes": [
-          {
-            "field": "pricing",
-            "before": "$0.25 / $2.43 per 1M ($0.02 cached)",
-            "after": "$0.25 / $2.43 per 1M ($0.09 cached)"
-          },
-          {
-            "field": "pricing",
-            "before": "$0.25 / $2.43 per 1M ($0.09 cached)",
-            "after": "$0.32 / $3.20 per 1M"
-          },
-          {
-            "field": "pricing",
-            "before": "$0.12 / $0.90 per 1M ($0.11 cached)",
-            "after": "$0.12 / $0.88 per 1M ($0.10 cached)"
-          }
-        ],
-        "evidence_diffs": [
-          {
-            "source": "OpenRouter Spec Diff",
-            "scanner": "openrouter-diff",
-            "detected_at": "2026-12-09T02:28:10.843971+00:00",
-            "prior_absent_at": "2026-12-09T02:25:17.294003+00:00",
-            "diff": "--- openrouter.ai/api/v1/models (qwen/qwen3.6-27b:tee) (2026-12-09T02:25:17.294003+00:00)\n+++ openrouter.ai/api/v1/models (qwen/qwen3.6-27b:tee) (2026-12-09T02:28:10.843971+00:00)\n- pricing: $0.25 / $2.43 per 1M ($0.02 cached)\n+ pricing: $0.25 / $2.43 per 1M ($0.09 cached)"
-          },
-          {
-            "source": "OpenRouter Spec Diff",
-            "scanner": "openrouter-diff",
-            "detected_at": "2026-12-14T00:05:27.247800+00:00",
-            "prior_absent_at": "2026-12-14T00:03:28.833270+00:00",
-            "diff": "--- openrouter.ai/api/v1/models (qwen/qwen3.6-27b) (2026-12-14T00:03:28.833270+00:00)\n+++ openrouter.ai/api/v1/models (qwen/qwen3.6-27b) (2026-12-14T00:05:27.247800+00:00)\n- pricing: $0.25 / $2.43 per 1M ($0.09 cached)\n+ pricing: $0.32 / $3.20 per 1M"
-          },
-          {
-            "source": "OpenRouter Spec Diff",
-            "scanner": "openrouter-diff",
-            "detected_at": "2026-12-15T05:33:03.913981+00:00",
-            "prior_absent_at": "2026-12-15T05:27:38.177220+00:00",
-            "diff": "--- openrouter.ai/api/v1/models (qwen/qwen3.6-35b-a3b) (2026-12-15T05:27:38.177220+00:00)\n+++ openrouter.ai/api/v1/models (qwen/qwen3.6-35b-a3b) (2026-12-15T05:33:03.913981+00:00)\n- pricing: $0.12 / $0.90 per 1M ($0.11 cached)\n+ pricing: $0.12 / $0.88 per 1M ($0.10 cached)"
           }
         ]
       }
@@ -6412,53 +6459,6 @@
             "detected_at": "2026-12-11T19:59:16.649622+00:00",
             "title": "New Claude Code Insights",
             "url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
-            "backfill": false,
-            "build": "",
-            "evidence_path": ""
-          }
-        ],
-        "metadata_changes": [],
-        "evidence_diffs": []
-      }
-    },
-    {
-      "id": "story-cli-insights-antigravity-insiders-2.39.0-1.0.20261211182142__Insiders_",
-      "url": "https://statswire.github.io/modelpulse/#model/cli-insights-antigravity-insiders-2.39.0-1.0.20261211182142__Insiders_",
-      "external_url": "https://storage.googleapis.com/antigravity-public/insiders/latest-x64-linux.yml",
-      "title": "New Antigravity Insiders Insights",
-      "content_text": "Source: Antigravity desktop build\nVersion: 2.39.0 -> 1.0.20261211182142 (Insiders)\n- Hooks, Plugins & Skills: Compiled-in RPC / flag additions `DismissMarketplacePluginUpdates`, `GetMarketplacePluginUpdates` **detected in binary diff ahead of public release**.\n- Upcoming Backend RPCs: New compiled-in endpoint/flag `ListAgentArtifacts` **detected in binary diff ahead of public release**.",
-      "date_published": "2026-12-11T18:21:42+00:00",
-      "date_modified": "2026-12-11T18:21:42+00:00",
-      "tags": [
-        "leak",
-        "google"
-      ],
-      "authors": [
-        {
-          "name": "Google"
-        }
-      ],
-      "_modelpulse": {
-        "group": "cli-insights-antigravity-insiders-2.39.0-1.0.20261211182142__Insiders_",
-        "kind": "leak",
-        "provider_slug": "google",
-        "provider_name": "Google",
-        "models": [
-          "antigravity-insiders@1.0.20261211182142 (Insiders)"
-        ],
-        "context_length": null,
-        "pricing": "",
-        "prior_absent_at": null,
-        "is_removal": false,
-        "is_metadata_diff": false,
-        "is_benchmark": false,
-        "sources": [
-          {
-            "label": "Antigravity desktop build",
-            "scanner": "antigravity",
-            "detected_at": "2026-12-11T18:21:42Z",
-            "title": "New Antigravity Insiders Insights",
-            "url": "https://storage.googleapis.com/antigravity-public/insiders/latest-x64-linux.yml",
             "backfill": false,
             "build": "",
             "evidence_path": ""
