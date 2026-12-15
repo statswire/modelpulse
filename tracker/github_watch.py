@@ -54,11 +54,12 @@ _LIVEKIT_SIGNAL_RE = re.compile(
     re.I,
 )
 _FOUNDRY_NOISE_RE = re.compile(
-    r"(?:linter|cspell|typo|emitter|formatting|lint rule|dependabot|bump |revert |merge branch)",
+    r"(?:linter|cspell|typo|emitter|formatting|lint rule|dependabot|bump |revert |merge branch|"
+    r"naming guideline|\.net\b|c#|csharp|client\.tsp|clientname|rename |docstring|readme|suppress)",
     re.I,
 )
 _FOUNDRY_SIGNAL_RE = re.compile(
-    r"(?:release|snap|openai|model|agent|preview|api.?version|responses|realtime|audio|video|image|reasoning|foundry|inference|deployment|capability|tool)",
+    r"(?:release|snap|openai|model|agent|preview|api.?version|responses|realtime|audio|video|image|reasoning|inference|deployment|capability|tool)",
     re.I,
 )
 
@@ -166,6 +167,7 @@ COMMIT_WATCH_TARGETS: List[Dict[str, Any]] = [
         "accent_color": "#0078d4",
         "topic": "Azure AI Foundry Spec Update",
         "evidence_label": "Merged Foundry TypeSpec Commit",
+        "skip_discord": True,
     },
 ]
 

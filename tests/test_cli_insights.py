@@ -508,6 +508,33 @@ class CliInsightsTests(unittest.TestCase):
         legacy_story.pop("pulled_from_api", None)
         self.assertEqual(resolve_card_headline(legacy_story), "Pulled Google Model")
 
+    def test_azure_foundry_commits_dashboard_only_and_filters_sdk_naming_churn(self) -> None:
+        from tracker.github_watch import COMMIT_WATCH_TARGETS, filter_high_signal_commits
+
+        az = next(t for t in COMMIT_WATCH_TARGETS if t["key"] == "azure_foundry_commits")
+        self.assertTrue(bool(az.get("skip_discord")))
+
+        commits = [
+            {
+                "sha": "f91614b00000",
+                "html_url": "https://github.com/Azure/azure-rest-api-specs/commit/f91614b",
+                "commit": {
+                    "message": "Foundry C#: rename newly exposed discriminator enum members to follow .NET naming guidelines (#49022)",
+                    "committer": {"date": "2026-12-15T17:45:00Z"},
+                },
+            },
+            {
+                "sha": "a1b2c3d00000",
+                "html_url": "https://github.com/Azure/azure-rest-api-specs/commit/a1b2c3d",
+                "commit": {
+                    "message": "Add 2026-12-15-preview API version for realtime audio agent responses (#49099)",
+                    "committer": {"date": "2026-12-15T18:00:00Z"},
+                },
+            },
+        ]
+        kept = filter_high_signal_commits(commits, "foundry")
+        self.assertEqual([c["sha"] for c in kept], ["a1b2c3d000"])
+
 
 if __name__ == "__main__":
     unittest.main()
