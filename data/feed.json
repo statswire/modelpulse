@@ -1,42 +1,141 @@
 {
-  "generated_at": "2026-12-15T05:38:08.470616+00:00",
-  "scan_completed_at": "2026-12-15T05:39:59.012494+00:00",
+  "generated_at": "2026-12-15T05:40:08.005085+00:00",
+  "scan_completed_at": "2026-12-15T05:40:34.316103+00:00",
   "github_user": "statswire",
   "stats": {
     "stories": 507,
     "leaks": 111,
-    "releases": 128,
+    "releases": 129,
     "stories_24h": 69,
-    "sources_ok": 26,
+    "sources_ok": 22,
     "total_cards": 742,
     "new_in_this_scan": 1,
-    "scan_mode": "full"
+    "scan_mode": "fast"
   },
   "stories": [
     {
-      "id": "story-deepseek-v-4p-1-flash",
-      "group": "deepseek-v-4p-1-flash",
-      "scanner": "models-dev-api",
+      "id": "story-diff-deepseek-4",
+      "group": "diff-deepseek-4",
+      "scanner": "openrouter-diff",
       "scanners": [
-        "models-dev-api"
+        "openrouter-diff"
       ],
       "kind": "registry",
       "open_weights": false,
-      "title": "DeepSeek V 4P 1 Flash",
+      "title": "DeepSeek: DeepSeek V4 Pro 0813 Spec Diff",
       "provider_slug": "deepseek",
       "provider_name": "DeepSeek",
-      "accent_color": "#0891b2",
-      "detected_at": "2026-12-15T05:38:19.448907+00:00",
-      "updated_at": "2026-12-15T05:38:19.448907+00:00",
-      "first_source": "Registry Update",
+      "accent_color": "#06b6d4",
+      "detected_at": "2026-12-10T15:49:11.723032+00:00",
+      "updated_at": "2026-12-15T05:40:08.326100+00:00",
+      "first_source": "OpenRouter Spec Diff",
       "lead": "",
-      "released_on": "2026-12-14",
+      "released_on": "2026-04-23",
       "pricing": "",
       "codenames": [],
       "models": [
         {
+          "id": "deepseek-v4-pro",
+          "name": "DeepSeek V4 Pro 0423",
+          "released_on": "2026-04-23"
+        }
+      ],
+      "sources": [
+        {
+          "label": "OpenRouter Spec Diff",
+          "scanner": "openrouter-diff",
+          "detected_at": "2026-12-10T15:49:11.723032+00:00",
+          "title": "DeepSeek: DeepSeek V4 Pro 0813 Spec Diff",
+          "url": "https://openrouter.ai/deepseek/deepseek-v4-pro-0813",
+          "backfill": false,
+          "build": "",
+          "evidence_path": ""
+        }
+      ],
+      "active_source": {
+        "scanner": "openrouter-diff",
+        "label": "OpenRouter Spec Diff",
+        "url": "https://openrouter.ai/deepseek/deepseek-v4-pro-0813",
+        "detected_at": "2026-12-10T15:49:11.723032+00:00"
+      },
+      "source_count": 1,
+      "backfill": false,
+      "header": "SPEC DIFF · DEEPSEEK",
+      "card_ids": [
+        "openrouter-diff-deepseek_deepseek-v4-pro-0813-024e9f3a",
+        "openrouter-diff-deepseek_deepseek-v4-pro-4b10e4db"
+      ],
+      "event_label": "",
+      "intelligence_only": false,
+      "candidate_only": false,
+      "registry_evidence": [],
+      "context_length": 1048576,
+      "input_modalities": [
+        "text"
+      ],
+      "output_modalities": [
+        "text"
+      ],
+      "is_metadata_diff": true,
+      "skip_discord": true,
+      "prior_absent_at": "2026-12-10T15:40:02.076202+00:00",
+      "evidence_diffs": [
+        {
+          "source": "OpenRouter Spec Diff",
+          "scanner": "openrouter-diff",
+          "detected_at": "2026-12-10T15:49:11.723032+00:00",
+          "prior_absent_at": "2026-12-10T15:40:02.076202+00:00",
+          "diff": "--- openrouter.ai/api/v1/models (deepseek/deepseek-v4-pro-0813) (2026-12-10T15:40:02.076202+00:00)\n+++ openrouter.ai/api/v1/models (deepseek/deepseek-v4-pro-0813) (2026-12-10T15:49:11.723032+00:00)\n- pricing: $0.12 / $4.40 per 1M ($0.12 cached)\n+ pricing: $0.55 / $2.00 per 1M ($0.30 cached)"
+        },
+        {
+          "source": "OpenRouter Spec Diff",
+          "scanner": "openrouter-diff",
+          "detected_at": "2026-12-15T05:40:08.326100+00:00",
+          "prior_absent_at": "2026-12-15T05:33:03.913981+00:00",
+          "diff": "--- openrouter.ai/api/v1/models (deepseek/deepseek-v4-pro) (2026-12-15T05:33:03.913981+00:00)\n+++ openrouter.ai/api/v1/models (deepseek/deepseek-v4-pro) (2026-12-15T05:40:08.326100+00:00)\n- pricing: $0.63 / $1.59 per 1M ($0.22 cached)\n+ pricing: $0.63 / $1.51 per 1M ($0.22 cached)"
+        }
+      ],
+      "metadata_changes": [
+        {
+          "field": "pricing",
+          "before": "$0.12 / $4.40 per 1M ($0.12 cached)",
+          "after": "$0.55 / $2.00 per 1M ($0.30 cached)"
+        },
+        {
+          "field": "pricing",
+          "before": "$0.63 / $1.59 per 1M ($0.22 cached)",
+          "after": "$0.63 / $1.51 per 1M ($0.22 cached)"
+        }
+      ],
+      "card_headline": "DeepSeek: DeepSeek V4 Pro 0813 Spec Diff",
+      "x_post_text": "DeepSeek: DeepSeek V4 Pro 0813 Spec Diff: DeepSeek: DeepSeek V4 Pro 0813 Spec Diff\n\nFirst detected 10 Dec 15:49 UTC in OpenRouter Spec Diff\n📅 Catalog / identifier date: 2026-04-23\n\nvia @StatsWire"
+    },
+    {
+      "id": "story-deepseek-v-4p-1-flash",
+      "group": "deepseek-v-4p-1-flash",
+      "scanner": "gateway-radar",
+      "scanners": [
+        "gateway-radar",
+        "models-dev-api"
+      ],
+      "kind": "release",
+      "open_weights": false,
+      "title": "DeepSeek V4.1 Flash 1214",
+      "provider_slug": "deepseek",
+      "provider_name": "DeepSeek",
+      "accent_color": "#06b6d4",
+      "detected_at": "2026-12-15T05:38:19.448907+00:00",
+      "updated_at": "2026-12-15T05:40:08.253933+00:00",
+      "first_source": "Registry Update",
+      "lead": "1 min before detection on Fireworks AI",
+      "released_on": "2026-12-14",
+      "pricing": "$0.15 / $0.60 per 1M ($0.003 cached)",
+      "codenames": [],
+      "models": [
+        {
           "id": "deepseek-v4p1-flash-1214",
-          "name": "fireworks-ai/accounts/fireworks/models/deepseek-v4p1-flash-1214",
+          "name": "DeepSeek V4.1 Flash 1214",
+          "pricing": "$0.15 / $0.60 per 1M ($0.003 cached)",
           "released_on": "2026-12-14",
           "knowledge": "2025-05",
           "context_limit": 1048576,
@@ -60,22 +159,33 @@
           "backfill": false,
           "build": "d53d26cf79b3edb0ace594225c121a07b2e6cd68550e16b4beef2bee806939e9",
           "evidence_path": "data/intelligence/evidence/models-dev-api/d53d26cf79b3edb0ace594225c121a07b2e6cd68550e16b4beef2bee806939e9.json.gz"
+        },
+        {
+          "label": "Fireworks AI",
+          "scanner": "gateway-radar",
+          "detected_at": "2026-12-15T05:40:08.253933+00:00",
+          "title": "New Model on Fireworks AI: DeepSeek V4.1 Flash 1214",
+          "url": "https://fireworks.ai/models",
+          "backfill": false,
+          "build": "",
+          "evidence_path": ""
         }
       ],
       "active_source": {
-        "scanner": "models-dev-api",
-        "label": "Registry Update",
-        "url": "https://models.dev/api.json?type=all",
-        "detected_at": "2026-12-15T05:38:19.448907+00:00"
+        "scanner": "gateway-radar",
+        "label": "Fireworks AI",
+        "url": "https://fireworks.ai/models",
+        "detected_at": "2026-12-15T05:40:08.253933+00:00"
       },
-      "source_count": 1,
+      "source_count": 2,
       "backfill": false,
-      "header": "REGISTRY UPDATE · DEEPSEEK",
+      "header": "LISTING · DEEPSEEK",
       "card_ids": [
-        "intel-8fa3c23a58079e26b856"
+        "intel-8fa3c23a58079e26b856",
+        "provider-discovery-fireworks-ai-b7ccbd6f"
       ],
-      "event_label": "Registry update",
-      "intelligence_only": true,
+      "event_label": "Listed",
+      "intelligence_only": false,
       "candidate_only": false,
       "registry_evidence": [
         {
@@ -108,8 +218,33 @@
           "first_seen": "2026-12-15T05:34:19+00:00"
         }
       ],
-      "card_headline": "Registry update in models.dev API",
-      "x_post_text": "Registry Update d53d26cf79b3: deepseek-v4p1-flash-1214\n\nregistry evidence, not a model launch. availability and lab ownership still need verification.\nhttps://models.dev/api.json?type=all"
+      "context_length": 1048576,
+      "observed_models": [
+        {
+          "id": "accounts/fireworks/models/deepseek-v4p1-flash-1214",
+          "name": "DeepSeek V4.1 Flash 1214"
+        }
+      ],
+      "input_modalities": [
+        "text",
+        "image"
+      ],
+      "output_modalities": [
+        "text"
+      ],
+      "prior_absent_at": "2026-12-15T05:37:07.931461+00:00",
+      "evidence_diffs": [
+        {
+          "source": "Fireworks AI",
+          "scanner": "gateway-radar",
+          "detected_at": "2026-12-15T05:40:08.253933+00:00",
+          "prior_absent_at": "2026-12-15T05:37:07.931461+00:00",
+          "diff": "--- models.dev/fireworks-ai (2026-12-15T05:37:07.931461+00:00)\n+++ models.dev/fireworks-ai (2026-12-15T05:40:08.253933+00:00)\n+ id: fireworks-ai/accounts/fireworks/models/deepseek-v4p1-flash-1214 ($0.15 / $0.60 per 1M ($0.003 cached))\n+ id: fireworks-ai/accounts/fireworks/routers/deepseek-v4p1-flash-1214-ultrafast ($0.38 / $1.50 per 1M ($0.0075 cached))\n+ id: fireworks-ai/accounts/fireworks/routers/deepseek-v4p1-flash-1214-us ($0.19 / $0.75 per 1M ($0.0037 cached))"
+        }
+      ],
+      "card_headline": "Listed on Fireworks AI",
+      "x_post_text": "Listed on Fireworks AI: DeepSeek V4.1 Flash 1214\n\nFirst detected 15 Dec 05:38 UTC in Registry Update\n📅 Catalog / identifier date: 2026-12-14\n⏱ 1 min before detection on Fireworks AI\nAlso observed in Fireworks AI\n\nvia @StatsWire",
+      "discord_alerted_at": "2026-12-15T05:40:34.307619+00:00"
     },
     {
       "id": "story-diff-qwen-3-6",
@@ -2691,103 +2826,6 @@
       ],
       "card_headline": "DeepSeek: DeepSeek V4.1 Flash Spec Diff",
       "x_post_text": "DeepSeek: DeepSeek V4.1 Flash Spec Diff: DeepSeek: DeepSeek V4.1 Flash Spec Diff\n\nFirst detected 14 Dec 03:43 UTC in OpenRouter Spec Diff\n📅 Catalog / identifier date: 1970-01-01\n\nvia @StatsWire"
-    },
-    {
-      "id": "story-diff-deepseek-4",
-      "group": "diff-deepseek-4",
-      "scanner": "openrouter-diff",
-      "scanners": [
-        "openrouter-diff"
-      ],
-      "kind": "registry",
-      "open_weights": false,
-      "title": "DeepSeek: DeepSeek V4 Pro 0813 Spec Diff",
-      "provider_slug": "deepseek",
-      "provider_name": "DeepSeek",
-      "accent_color": "#06b6d4",
-      "detected_at": "2026-12-10T15:49:11.723032+00:00",
-      "updated_at": "2026-12-15T02:48:24.538646+00:00",
-      "first_source": "OpenRouter Spec Diff",
-      "lead": "",
-      "released_on": "2026-04-23",
-      "pricing": "",
-      "codenames": [],
-      "models": [
-        {
-          "id": "deepseek-v4-pro",
-          "name": "DeepSeek V4 Pro 0423",
-          "released_on": "2026-04-23"
-        }
-      ],
-      "sources": [
-        {
-          "label": "OpenRouter Spec Diff",
-          "scanner": "openrouter-diff",
-          "detected_at": "2026-12-10T15:49:11.723032+00:00",
-          "title": "DeepSeek: DeepSeek V4 Pro 0813 Spec Diff",
-          "url": "https://openrouter.ai/deepseek/deepseek-v4-pro-0813",
-          "backfill": false,
-          "build": "",
-          "evidence_path": ""
-        }
-      ],
-      "active_source": {
-        "scanner": "openrouter-diff",
-        "label": "OpenRouter Spec Diff",
-        "url": "https://openrouter.ai/deepseek/deepseek-v4-pro-0813",
-        "detected_at": "2026-12-10T15:49:11.723032+00:00"
-      },
-      "source_count": 1,
-      "backfill": false,
-      "header": "SPEC DIFF · DEEPSEEK",
-      "card_ids": [
-        "openrouter-diff-deepseek_deepseek-v4-pro-0813-024e9f3a",
-        "openrouter-diff-deepseek_deepseek-v4-pro-d72083d2"
-      ],
-      "event_label": "",
-      "intelligence_only": false,
-      "candidate_only": false,
-      "registry_evidence": [],
-      "context_length": 1048576,
-      "input_modalities": [
-        "text"
-      ],
-      "output_modalities": [
-        "text"
-      ],
-      "is_metadata_diff": true,
-      "skip_discord": true,
-      "prior_absent_at": "2026-12-10T15:40:02.076202+00:00",
-      "evidence_diffs": [
-        {
-          "source": "OpenRouter Spec Diff",
-          "scanner": "openrouter-diff",
-          "detected_at": "2026-12-10T15:49:11.723032+00:00",
-          "prior_absent_at": "2026-12-10T15:40:02.076202+00:00",
-          "diff": "--- openrouter.ai/api/v1/models (deepseek/deepseek-v4-pro-0813) (2026-12-10T15:40:02.076202+00:00)\n+++ openrouter.ai/api/v1/models (deepseek/deepseek-v4-pro-0813) (2026-12-10T15:49:11.723032+00:00)\n- pricing: $0.12 / $4.40 per 1M ($0.12 cached)\n+ pricing: $0.55 / $2.00 per 1M ($0.30 cached)"
-        },
-        {
-          "source": "OpenRouter Spec Diff",
-          "scanner": "openrouter-diff",
-          "detected_at": "2026-12-15T02:48:24.538646+00:00",
-          "prior_absent_at": "2026-12-15T02:43:42.910598+00:00",
-          "diff": "--- openrouter.ai/api/v1/models (deepseek/deepseek-v4-pro) (2026-12-15T02:43:42.910598+00:00)\n+++ openrouter.ai/api/v1/models (deepseek/deepseek-v4-pro) (2026-12-15T02:48:24.538646+00:00)\n- pricing: $0.69 / $1.52 per 1M ($0.30 cached)\n+ pricing: $0.68 / $1.52 per 1M ($0.21 cached)"
-        }
-      ],
-      "metadata_changes": [
-        {
-          "field": "pricing",
-          "before": "$0.12 / $4.40 per 1M ($0.12 cached)",
-          "after": "$0.55 / $2.00 per 1M ($0.30 cached)"
-        },
-        {
-          "field": "pricing",
-          "before": "$0.69 / $1.52 per 1M ($0.30 cached)",
-          "after": "$0.68 / $1.52 per 1M ($0.21 cached)"
-        }
-      ],
-      "card_headline": "DeepSeek: DeepSeek V4 Pro 0813 Spec Diff",
-      "x_post_text": "DeepSeek: DeepSeek V4 Pro 0813 Spec Diff: DeepSeek: DeepSeek V4 Pro 0813 Spec Diff\n\nFirst detected 10 Dec 15:49 UTC in OpenRouter Spec Diff\n📅 Catalog / identifier date: 2026-04-23\n\nvia @StatsWire"
     },
     {
       "id": "story-scenefields",
@@ -49218,6 +49256,125 @@
   ],
   "cards": [
     {
+      "id": "openrouter-diff-deepseek_deepseek-v4-pro-4b10e4db",
+      "category": "cli-sdk-diff",
+      "scanner": "openrouter-diff",
+      "header": "OPENROUTER SPEC & PRICING DIFF · DEEPSEEK",
+      "title": "DeepSeek: DeepSeek V4 Pro 0423 Spec Diff",
+      "subtitle": "Model specification or pricing changed on OpenRouter (pricing: $0.63 / $1.59 per 1M ($0.22 cached) -> $0.63 / $1.51 per 1M ($0.22 cached))",
+      "build_label": "Metadata Diff",
+      "build_transition": "pricing: $0.63 / $1.59 per 1M ($0.22 cached) -> $0.63 / $1.51 per 1M ($0.22 cached)",
+      "models": [
+        {
+          "id": "deepseek/deepseek-v4-pro",
+          "name": "DeepSeek: DeepSeek V4 Pro 0423",
+          "context_length": 1048576,
+          "input_modalities": [
+            "text"
+          ],
+          "output_modalities": [
+            "text"
+          ]
+        }
+      ],
+      "evidence": "openrouter.ai/api/v1/models?output_modalities=all",
+      "source_text": "official public OpenRouter /api/v1/models JSON registry.",
+      "disclaimer_1": "",
+      "disclaimer_2": "",
+      "provider_name": "DEEPSEEK",
+      "provider_slug": "deepseek",
+      "accent_color": "#06b6d4",
+      "is_metadata_diff": true,
+      "skip_discord": true,
+      "metadata_changes": [
+        {
+          "field": "pricing",
+          "before": "$0.63 / $1.59 per 1M ($0.22 cached)",
+          "after": "$0.63 / $1.51 per 1M ($0.22 cached)"
+        }
+      ],
+      "evidence_diff": "--- openrouter.ai/api/v1/models (deepseek/deepseek-v4-pro) (2026-12-15T05:33:03.913981+00:00)\n+++ openrouter.ai/api/v1/models (deepseek/deepseek-v4-pro) (2026-12-15T05:40:08.326100+00:00)\n- pricing: $0.63 / $1.59 per 1M ($0.22 cached)\n+ pricing: $0.63 / $1.51 per 1M ($0.22 cached)",
+      "prior_absent_at": "2026-12-15T05:33:03.913981+00:00",
+      "links": [
+        {
+          "label": "OpenRouter Model Page",
+          "url": "https://openrouter.ai/deepseek/deepseek-v4-pro"
+        }
+      ],
+      "detected_at": "2026-12-15T05:40:08.326100+00:00",
+      "context_length": 1048576,
+      "input_modalities": [
+        "text"
+      ],
+      "output_modalities": [
+        "text"
+      ],
+      "pricing": null,
+      "tracker_observed_at": "2026-12-15T05:40:09.031565+00:00",
+      "x_post_text": "🚨 OPENROUTER SPEC & PRICING DIFF · DEEPSEEK\nDeepSeek: DeepSeek V4 Pro 0423 Spec Diff spotted in Metadata Diff pricing: $0.63 / $1.59 per 1M ($0.22 cached) -> $0.63 / $1.51 per 1M ($0.22 cached)!\n\n• DeepSeek: DeepSeek V4 Pro 0423 (deepseek/deepseek-v4-pro)\n\nEvidence: openrouter.ai/api/v1/models?output_modalities=all\nSource: official public OpenRouter /api/v1/models JSON registry.\n\nTracked by @StatsWire"
+    },
+    {
+      "id": "provider-discovery-fireworks-ai-b7ccbd6f",
+      "category": "cli-sdk-diff",
+      "scanner": "gateway-radar",
+      "gateway_name": "Fireworks AI",
+      "header": "FIREWORKS AI DISCOVERY · LIVE CATALOG",
+      "title": "New Model on Fireworks AI: DeepSeek V4.1 Flash 1214",
+      "subtitle": "Newly exposed model on Fireworks AI (+3 new)",
+      "build_label": "Fireworks AI Diff",
+      "build_transition": "+3 new model(s)",
+      "models": [
+        {
+          "id": "accounts/fireworks/models/deepseek-v4p1-flash-1214",
+          "name": "DeepSeek V4.1 Flash 1214",
+          "context_length": 1048576,
+          "max_completion_tokens": 384000,
+          "input_modalities": [
+            "text",
+            "image"
+          ],
+          "output_modalities": [
+            "text"
+          ],
+          "pricing": "$0.15 / $0.60 per 1M ($0.003 cached)",
+          "released_on": "2026-12-14"
+        }
+      ],
+      "evidence": "models.dev/api.json (fireworks-ai)",
+      "source_text": "public Fireworks AI model catalog definition.",
+      "disclaimer_1": "",
+      "disclaimer_2": "",
+      "provider_name": "DEEPSEEK",
+      "provider_slug": "deepseek",
+      "accent_color": "#06b6d4",
+      "links": [
+        {
+          "label": "Fireworks AI Catalog",
+          "url": "https://fireworks.ai/models"
+        },
+        {
+          "label": "models.dev API",
+          "url": "https://models.dev/api.json?type=all"
+        }
+      ],
+      "detected_at": "2026-12-15T05:40:08.253933+00:00",
+      "evidence_diff": "--- models.dev/fireworks-ai (2026-12-15T05:37:07.931461+00:00)\n+++ models.dev/fireworks-ai (2026-12-15T05:40:08.253933+00:00)\n+ id: fireworks-ai/accounts/fireworks/models/deepseek-v4p1-flash-1214 ($0.15 / $0.60 per 1M ($0.003 cached))\n+ id: fireworks-ai/accounts/fireworks/routers/deepseek-v4p1-flash-1214-ultrafast ($0.38 / $1.50 per 1M ($0.0075 cached))\n+ id: fireworks-ai/accounts/fireworks/routers/deepseek-v4p1-flash-1214-us ($0.19 / $0.75 per 1M ($0.0037 cached))",
+      "prior_absent_at": "2026-12-15T05:37:07.931461+00:00",
+      "context_length": 1048576,
+      "input_modalities": [
+        "text",
+        "image"
+      ],
+      "output_modalities": [
+        "text"
+      ],
+      "tracker_observed_at": "2026-12-15T05:40:09.435693+00:00",
+      "filtered_released": 2,
+      "pricing": "$0.15 / $0.60 per 1M ($0.003 cached)",
+      "x_post_text": "🚨 FIREWORKS AI DISCOVERY · LIVE CATALOG\nNew Model on Fireworks AI: DeepSeek V4.1 Flash 1214 spotted in Fireworks AI Diff +3 new model(s)!\n\n• DeepSeek V4.1 Flash 1214 (accounts/fireworks/models/deepseek-v4p1-flash-1214)\n\nEvidence: models.dev/api.json (fireworks-ai)\nSource: public Fireworks AI model catalog definition.\n\nTracked by @StatsWire",
+      "discord_alerted_at": "2026-12-15T05:40:34.307619+00:00"
+    },
+    {
       "id": "intel-8fa3c23a58079e26b856",
       "scanner": "models-dev-api",
       "intelligence": true,
@@ -49333,7 +49490,8 @@
         "intel-77c8aa4b163996e6801f"
       ],
       "pricing": null,
-      "x_post_text": "models.dev full catalog d53d26cf79b3: fireworks-ai/accounts/fireworks/models/deepseek-v4p1-flash-1214\n\nregistry evidence, not a model launch. availability and lab ownership still need verification.\nhttps://models.dev/api.json?type=all"
+      "x_post_text": "models.dev full catalog d53d26cf79b3: fireworks-ai/accounts/fireworks/models/deepseek-v4p1-flash-1214\n\nregistry evidence, not a model launch. availability and lab ownership still need verification.\nhttps://models.dev/api.json?type=all",
+      "discord_alerted_at": "2026-12-15T05:40:34.307619+00:00"
     },
     {
       "id": "openrouter-diff-qwen_qwen3.6-35b-a3b-847f0291",
@@ -51215,64 +51373,6 @@
       "pricing": null,
       "tracker_observed_at": "2026-12-15T02:59:17.791109+00:00",
       "x_post_text": "🚨 OPENROUTER SPEC & PRICING DIFF · ~DEEPSEEK\nDeepSeek: DeepSeek Flash Latest Spec Diff spotted in Metadata Diff pricing: $0.10 / $0.40 per 1M ($0.002 cached) -> $0.08 / $0.10 per 1M ($0.006 cached)!\n\n• DeepSeek: DeepSeek Flash Latest (~deepseek/deepseek-flash-latest)\n\nEvidence: openrouter.ai/api/v1/models?output_modalities=all\nSource: official public OpenRouter /api/v1/models JSON registry.\n\nTracked by @StatsWire"
-    },
-    {
-      "id": "openrouter-diff-deepseek_deepseek-v4-pro-d72083d2",
-      "category": "cli-sdk-diff",
-      "scanner": "openrouter-diff",
-      "header": "OPENROUTER SPEC & PRICING DIFF · DEEPSEEK",
-      "title": "DeepSeek: DeepSeek V4 Pro 0423 Spec Diff",
-      "subtitle": "Model specification or pricing changed on OpenRouter (pricing: $0.69 / $1.52 per 1M ($0.30 cached) -> $0.68 / $1.52 per 1M ($0.21 cached))",
-      "build_label": "Metadata Diff",
-      "build_transition": "pricing: $0.69 / $1.52 per 1M ($0.30 cached) -> $0.68 / $1.52 per 1M ($0.21 cached)",
-      "models": [
-        {
-          "id": "deepseek/deepseek-v4-pro",
-          "name": "DeepSeek: DeepSeek V4 Pro 0423",
-          "context_length": 1048576,
-          "input_modalities": [
-            "text"
-          ],
-          "output_modalities": [
-            "text"
-          ]
-        }
-      ],
-      "evidence": "openrouter.ai/api/v1/models?output_modalities=all",
-      "source_text": "official public OpenRouter /api/v1/models JSON registry.",
-      "disclaimer_1": "",
-      "disclaimer_2": "",
-      "provider_name": "DEEPSEEK",
-      "provider_slug": "deepseek",
-      "accent_color": "#06b6d4",
-      "is_metadata_diff": true,
-      "skip_discord": true,
-      "metadata_changes": [
-        {
-          "field": "pricing",
-          "before": "$0.69 / $1.52 per 1M ($0.30 cached)",
-          "after": "$0.68 / $1.52 per 1M ($0.21 cached)"
-        }
-      ],
-      "evidence_diff": "--- openrouter.ai/api/v1/models (deepseek/deepseek-v4-pro) (2026-12-15T02:43:42.910598+00:00)\n+++ openrouter.ai/api/v1/models (deepseek/deepseek-v4-pro) (2026-12-15T02:48:24.538646+00:00)\n- pricing: $0.69 / $1.52 per 1M ($0.30 cached)\n+ pricing: $0.68 / $1.52 per 1M ($0.21 cached)",
-      "prior_absent_at": "2026-12-15T02:43:42.910598+00:00",
-      "links": [
-        {
-          "label": "OpenRouter Model Page",
-          "url": "https://openrouter.ai/deepseek/deepseek-v4-pro"
-        }
-      ],
-      "detected_at": "2026-12-15T02:48:24.538646+00:00",
-      "context_length": 1048576,
-      "input_modalities": [
-        "text"
-      ],
-      "output_modalities": [
-        "text"
-      ],
-      "pricing": null,
-      "tracker_observed_at": "2026-12-15T02:48:26.122854+00:00",
-      "x_post_text": "🚨 OPENROUTER SPEC & PRICING DIFF · DEEPSEEK\nDeepSeek: DeepSeek V4 Pro 0423 Spec Diff spotted in Metadata Diff pricing: $0.69 / $1.52 per 1M ($0.30 cached) -> $0.68 / $1.52 per 1M ($0.21 cached)!\n\n• DeepSeek: DeepSeek V4 Pro 0423 (deepseek/deepseek-v4-pro)\n\nEvidence: openrouter.ai/api/v1/models?output_modalities=all\nSource: official public OpenRouter /api/v1/models JSON registry.\n\nTracked by @StatsWire"
     },
     {
       "id": "hf-nvidia_scenefields",
@@ -108421,52 +108521,6 @@
       "filtered_released": 1,
       "pricing": null,
       "x_post_text": "🚨 ANTIGRAVITY ACP (UNMANIFESTED DROP) · GOOGLE\nSonnet 5.5 High BoN LE (ACP v1.4.2 Discovery Doc) spotted in Discovery Doc Diff v1.4.1 -> v1.4.2 · 1,478,577 -> 1,489,047 bytes (+10,470)!\n\n• Sonnet 5.5 High BoN LE (sonnet-5.5-high-bon-le)\n• Gemini 4 Argon Disabled (gemini-4-argon-disabled)\n• Barium B Concise Final Response DI TF (barium-b-concise-final-response-di-tf)\n• Barium B Final Visibles v7 TF (barium-b-final-visibles-v7-tf)\n• Gemini 4 Argon Cyber Permissive (gemini-4-argon-cyber-permissive)\n\nEvidence: agy_acp_server.par -> google3/google/internal/cloud/code/cloudcode-pa_prod_google_rest_v1internal.json\nSource: official Google Antigravity ACP Server release archives on dl.google.com.\n\nTracked by @StatsWire"
-    },
-    {
-      "id": "gh-python-genai-gemini-4-flash-scrubbed",
-      "category": "cli-sdk-diff",
-      "scanner": "git-forensics",
-      "header": "GOOGLE PYTHON-GENAI SDK GIT FORENSICS · GOOGLE",
-      "title": "Gemini 4 Flash Preview (Added Jun 10 -> Removed Aug 10)",
-      "subtitle": "Historical SDK tokenizer commit scrubbed 2.5 months ago — NOT in current main",
-      "build_label": "Git Commit History",
-      "build_transition": "ca97c580 (2026-06-10 Added) -> 6a4c0b0a (2026-08-10 Removed)",
-      "models": [
-        {
-          "id": "gemini-4-flash-preview",
-          "name": "Added Jun 10, 2026 (Gemma 4 Tokenizer · Commit ca97c580)"
-        },
-        {
-          "id": "-gemini-4-flash-preview",
-          "name": "Removed Aug 10, 2026 (Scrubbed from main · Commit 6a4c0b0a)"
-        },
-        {
-          "id": "gemini-3.8-flash",
-          "name": "Current Active Latest Flash in Google SDK / CLI Today",
-          "released_on": "2026-09-02"
-        }
-      ],
-      "evidence": "googleapis/python-genai -> google/genai/_local_tokenizer_loader.py",
-      "source_text": "official googleapis/python-genai git history (added Jun 10, 2026 in ca97c580; deleted Aug 10, 2026 in 6a4c0b0a — not present in main today).",
-      "disclaimer_1": "Fact-check note: circulating screenshots of gemini-4-flash-preview come from a June 10, 2026 commit removed by Google on August 10, 2026.",
-      "disclaimer_2": "Not a live API rollout; live monitoring is active if Google re-adds gemini-4-flash.",
-      "provider_name": "GOOGLE",
-      "provider_slug": "google",
-      "accent_color": "#38bdf8",
-      "links": [
-        {
-          "label": "Added Commit (Jun 10)",
-          "url": "https://github.com/googleapis/python-genai/commit/ca97c5805666f6386d0148848132c07ce81e2c72"
-        },
-        {
-          "label": "Removed Commit (Aug 10)",
-          "url": "https://github.com/googleapis/python-genai/commit/6a4c0b0a1748bf42ecd78bae9d401592be32eaca"
-        }
-      ],
-      "detected_at": "2026-08-10T16:50:03+00:00",
-      "x_post_text": "🚨 GOOGLE PYTHON-GENAI SDK GIT FORENSICS · GOOGLE\nGemini 4 Flash Preview (Added Jun 10 -> Removed Aug 10) spotted in Git Commit History ca97c580 (2026-06-10 Added) -> 6a4c0b0a (2026-08-10 Removed)!\n\n• Added Jun 10, 2026 (Gemma 4 Tokenizer · Commit ca97c580) (gemini-4-flash-preview)\n• Removed Aug 10, 2026 (Scrubbed from main · Commit 6a4c0b0a) (-gemini-4-flash-preview)\n• Current Active Latest Flash in Google SDK / CLI Today (gemini-3.8-flash)\n\nEvidence: googleapis/python-genai -> google/genai/_local_tokenizer_loader.py\nSource: official googleapis/python-genai git history (added Jun 10, 2026 in ca97c580; deleted Aug 10, 2026 in 6a4c0b0a — not present in main today).\n\nTracked by @StatsWire",
-      "tracker_observed_at": "2026-12-15T05:10:47.034974+00:00",
-      "pricing": null
     }
   ],
   "intelligence_status": {
@@ -108602,72 +108656,72 @@
         },
         "gemini-v1alpha": {
           "status": "ok",
-          "scheduled_at": "2026-12-15T05:38:12.758510+00:00",
-          "checked_at": "2026-12-15T05:38:12.758510+00:00",
-          "last_success": "2026-12-15T05:38:12.758510+00:00",
+          "scheduled_at": "2026-12-15T05:40:08.407260+00:00",
+          "checked_at": "2026-12-15T05:40:08.407260+00:00",
+          "last_success": "2026-12-15T05:40:08.407260+00:00",
           "reason": ""
         },
         "gemini-v1beta": {
           "status": "ok",
-          "scheduled_at": "2026-12-15T05:38:14.961781+00:00",
-          "checked_at": "2026-12-15T05:38:14.961781+00:00",
-          "last_success": "2026-12-15T05:38:14.961781+00:00",
+          "scheduled_at": "2026-12-15T05:40:08.499356+00:00",
+          "checked_at": "2026-12-15T05:40:08.499356+00:00",
+          "last_success": "2026-12-15T05:40:08.499356+00:00",
           "reason": ""
         },
         "live-api-openai": {
           "status": "ok",
-          "scheduled_at": "2026-12-15T05:38:17.049927+00:00",
-          "checked_at": "2026-12-15T05:38:17.049927+00:00",
-          "last_success": "2026-12-15T05:38:17.049927+00:00",
+          "scheduled_at": "2026-12-15T05:40:09.207913+00:00",
+          "checked_at": "2026-12-15T05:40:09.207913+00:00",
+          "last_success": "2026-12-15T05:40:09.207913+00:00",
           "reason": ""
         },
         "live-api-anthropic": {
           "status": "ok",
-          "scheduled_at": "2026-12-15T05:38:17.050047+00:00",
-          "checked_at": "2026-12-15T05:38:17.050047+00:00",
-          "last_success": "2026-12-15T05:38:17.050047+00:00",
+          "scheduled_at": "2026-12-15T05:40:09.208024+00:00",
+          "checked_at": "2026-12-15T05:40:09.208024+00:00",
+          "last_success": "2026-12-15T05:40:09.208024+00:00",
           "reason": ""
         },
         "live-api-zai": {
           "status": "ok",
-          "scheduled_at": "2026-12-15T05:38:17.050149+00:00",
-          "checked_at": "2026-12-15T05:38:17.050149+00:00",
-          "last_success": "2026-12-15T05:38:17.050149+00:00",
+          "scheduled_at": "2026-12-15T05:40:09.208110+00:00",
+          "checked_at": "2026-12-15T05:40:09.208110+00:00",
+          "last_success": "2026-12-15T05:40:09.208110+00:00",
           "reason": ""
         },
         "live-api-deepseek": {
           "status": "ok",
-          "scheduled_at": "2026-12-15T05:38:17.050168+00:00",
-          "checked_at": "2026-12-15T05:38:17.050168+00:00",
-          "last_success": "2026-12-15T05:38:17.050168+00:00",
+          "scheduled_at": "2026-12-15T05:40:09.208128+00:00",
+          "checked_at": "2026-12-15T05:40:09.208128+00:00",
+          "last_success": "2026-12-15T05:40:09.208128+00:00",
           "reason": ""
         },
         "live-api-moonshot": {
           "status": "ok",
-          "scheduled_at": "2026-12-15T05:38:17.050269+00:00",
-          "checked_at": "2026-12-15T05:38:17.050269+00:00",
-          "last_success": "2026-12-15T05:38:17.050269+00:00",
+          "scheduled_at": "2026-12-15T05:40:09.208220+00:00",
+          "checked_at": "2026-12-15T05:40:09.208220+00:00",
+          "last_success": "2026-12-15T05:40:09.208220+00:00",
           "reason": ""
         },
         "live-api-groq": {
           "status": "ok",
-          "scheduled_at": "2026-12-15T05:38:17.050287+00:00",
-          "checked_at": "2026-12-15T05:38:17.050287+00:00",
-          "last_success": "2026-12-15T05:38:17.050287+00:00",
+          "scheduled_at": "2026-12-15T05:40:09.208236+00:00",
+          "checked_at": "2026-12-15T05:40:09.208236+00:00",
+          "last_success": "2026-12-15T05:40:09.208236+00:00",
           "reason": ""
         },
         "live-api-cohere": {
           "status": "skipped",
-          "scheduled_at": "2026-12-15T05:38:14.961899+00:00",
+          "scheduled_at": "2026-12-15T05:40:08.499467+00:00",
           "checked_at": null,
           "last_success": null,
-          "reason": "rate_limit_cooldown"
+          "reason": "cooldown"
         },
         "design-arena": {
           "status": "ok",
-          "scheduled_at": "2026-12-15T05:38:13.654879+00:00",
-          "checked_at": "2026-12-15T05:38:13.654879+00:00",
-          "last_success": "2026-12-15T05:38:13.654879+00:00",
+          "scheduled_at": "2026-12-15T05:40:08.417436+00:00",
+          "checked_at": "2026-12-15T05:40:08.417436+00:00",
+          "last_success": "2026-12-15T05:40:08.417436+00:00",
           "reason": ""
         },
         "artificial-analysis": {
@@ -108678,38 +108732,38 @@
           "reason": "cooldown"
         },
         "keyless-provider-catalogs": {
-          "status": "skipped",
-          "scheduled_at": "2026-12-15T05:38:11.230215+00:00",
-          "checked_at": "2026-12-15T05:27:44.249343+00:00",
-          "last_success": "2026-12-15T05:27:44.249343+00:00",
-          "reason": "cooldown"
+          "status": "ok",
+          "scheduled_at": "2026-12-15T05:40:08.693994+00:00",
+          "checked_at": "2026-12-15T05:40:08.693994+00:00",
+          "last_success": "2026-12-15T05:40:08.693994+00:00",
+          "reason": ""
         },
         "opencode-zen-gateway": {
           "status": "ok",
-          "scheduled_at": "2026-12-15T05:38:15.913826+00:00",
-          "checked_at": "2026-12-15T05:38:15.913826+00:00",
-          "last_success": "2026-12-15T05:38:15.913826+00:00",
+          "scheduled_at": "2026-12-15T05:40:09.389526+00:00",
+          "checked_at": "2026-12-15T05:40:09.389526+00:00",
+          "last_success": "2026-12-15T05:40:09.389526+00:00",
           "reason": ""
         },
         "vercel-ai-gateway": {
           "status": "ok",
-          "scheduled_at": "2026-12-15T05:38:15.914024+00:00",
-          "checked_at": "2026-12-15T05:38:15.914024+00:00",
-          "last_success": "2026-12-15T05:38:15.914024+00:00",
+          "scheduled_at": "2026-12-15T05:40:09.389754+00:00",
+          "checked_at": "2026-12-15T05:40:09.389754+00:00",
+          "last_success": "2026-12-15T05:40:09.389754+00:00",
           "reason": ""
         },
         "deepinfra-gateway": {
           "status": "ok",
-          "scheduled_at": "2026-12-15T05:38:15.915723+00:00",
-          "checked_at": "2026-12-15T05:38:15.915723+00:00",
-          "last_success": "2026-12-15T05:38:15.915723+00:00",
+          "scheduled_at": "2026-12-15T05:40:09.391315+00:00",
+          "checked_at": "2026-12-15T05:40:09.391315+00:00",
+          "last_success": "2026-12-15T05:40:09.391315+00:00",
           "reason": ""
         },
         "chutes-gateway": {
           "status": "ok",
-          "scheduled_at": "2026-12-15T05:38:15.916458+00:00",
-          "checked_at": "2026-12-15T05:38:15.916458+00:00",
-          "last_success": "2026-12-15T05:38:15.916458+00:00",
+          "scheduled_at": "2026-12-15T05:40:09.392059+00:00",
+          "checked_at": "2026-12-15T05:40:09.392059+00:00",
+          "last_success": "2026-12-15T05:40:09.392059+00:00",
           "reason": ""
         },
         "docker-hub-tags": {
@@ -108770,8 +108824,8 @@
         },
         "live-api-xai": {
           "status": "failed",
-          "scheduled_at": "2026-12-15T05:38:17.050240+00:00",
-          "checked_at": "2026-12-15T05:38:17.050240+00:00",
+          "scheduled_at": "2026-12-15T05:40:09.208196+00:00",
+          "checked_at": "2026-12-15T05:40:09.208196+00:00",
           "last_success": null,
           "reason": "HTTPError (HTTP 403:permission-denied)"
         },
@@ -108784,8 +108838,8 @@
         },
         "chatgpt-workspace": {
           "status": "degraded",
-          "scheduled_at": "2026-12-15T05:38:17.072843+00:00",
-          "checked_at": "2026-12-15T05:38:17.072843+00:00",
+          "scheduled_at": "2026-12-15T05:40:09.058904+00:00",
+          "checked_at": "2026-12-15T05:40:09.058904+00:00",
           "last_success": null,
           "reason": "https://chatgpt.com/codex/pricing yielded 0 workspace models"
         },
@@ -108972,131 +109026,131 @@
     "high-alpha-fast": {
       "poll_interval_seconds": 25,
       "stale": false,
-      "last_attempt": "2026-12-15T05:37:47.854618+00:00",
+      "last_attempt": "2026-12-15T05:40:08.005368+00:00",
       "status": "ok",
-      "last_success": "2026-12-15T05:37:48.771834+00:00",
+      "last_success": "2026-12-15T05:40:09.435693+00:00",
       "error_type": null,
       "error_detail": null,
       "consecutive_failures": 0,
-      "duration_seconds": 0.917,
+      "duration_seconds": 1.43,
       "subsources": {
         "gemini-v1alpha": {
           "status": "ok",
-          "scheduled_at": "2026-12-15T05:37:47.998176+00:00",
-          "checked_at": "2026-12-15T05:37:47.998176+00:00",
-          "last_success": "2026-12-15T05:37:47.998176+00:00",
+          "scheduled_at": "2026-12-15T05:40:08.407260+00:00",
+          "checked_at": "2026-12-15T05:40:08.407260+00:00",
+          "last_success": "2026-12-15T05:40:08.407260+00:00",
           "reason": ""
         },
         "design-arena": {
           "status": "ok",
-          "scheduled_at": "2026-12-15T05:37:47.988609+00:00",
-          "checked_at": "2026-12-15T05:37:47.988609+00:00",
-          "last_success": "2026-12-15T05:37:47.988609+00:00",
+          "scheduled_at": "2026-12-15T05:40:08.417436+00:00",
+          "checked_at": "2026-12-15T05:40:08.417436+00:00",
+          "last_success": "2026-12-15T05:40:08.417436+00:00",
           "reason": ""
         },
         "gemini-v1beta": {
           "status": "ok",
-          "scheduled_at": "2026-12-15T05:37:48.070157+00:00",
-          "checked_at": "2026-12-15T05:37:48.070157+00:00",
-          "last_success": "2026-12-15T05:37:48.070157+00:00",
+          "scheduled_at": "2026-12-15T05:40:08.499356+00:00",
+          "checked_at": "2026-12-15T05:40:08.499356+00:00",
+          "last_success": "2026-12-15T05:40:08.499356+00:00",
           "reason": ""
         },
         "live-api-cohere": {
           "status": "skipped",
-          "scheduled_at": "2026-12-15T05:37:48.070268+00:00",
+          "scheduled_at": "2026-12-15T05:40:08.499467+00:00",
           "checked_at": null,
           "last_success": null,
           "reason": "cooldown"
         },
         "chatgpt-workspace": {
           "status": "degraded",
-          "scheduled_at": "2026-12-15T05:37:48.379033+00:00",
-          "checked_at": "2026-12-15T05:37:48.379033+00:00",
+          "scheduled_at": "2026-12-15T05:40:09.058904+00:00",
+          "checked_at": "2026-12-15T05:40:09.058904+00:00",
           "last_success": null,
           "reason": "https://chatgpt.com/codex/pricing yielded 0 workspace models"
         },
         "keyless-provider-catalogs": {
-          "status": "skipped",
-          "scheduled_at": "2026-12-15T05:37:47.921116+00:00",
-          "checked_at": "2026-12-15T05:37:08.116514+00:00",
-          "last_success": "2026-12-15T05:37:08.116514+00:00",
-          "reason": "cooldown"
+          "status": "ok",
+          "scheduled_at": "2026-12-15T05:40:08.693994+00:00",
+          "checked_at": "2026-12-15T05:40:08.693994+00:00",
+          "last_success": "2026-12-15T05:40:08.693994+00:00",
+          "reason": ""
         },
         "opencode-zen-gateway": {
           "status": "ok",
-          "scheduled_at": "2026-12-15T05:37:48.316504+00:00",
-          "checked_at": "2026-12-15T05:37:48.316504+00:00",
-          "last_success": "2026-12-15T05:37:48.316504+00:00",
+          "scheduled_at": "2026-12-15T05:40:09.389526+00:00",
+          "checked_at": "2026-12-15T05:40:09.389526+00:00",
+          "last_success": "2026-12-15T05:40:09.389526+00:00",
           "reason": ""
         },
         "vercel-ai-gateway": {
           "status": "ok",
-          "scheduled_at": "2026-12-15T05:37:48.316757+00:00",
-          "checked_at": "2026-12-15T05:37:48.316757+00:00",
-          "last_success": "2026-12-15T05:37:48.316757+00:00",
+          "scheduled_at": "2026-12-15T05:40:09.389754+00:00",
+          "checked_at": "2026-12-15T05:40:09.389754+00:00",
+          "last_success": "2026-12-15T05:40:09.389754+00:00",
           "reason": ""
         },
         "deepinfra-gateway": {
           "status": "ok",
-          "scheduled_at": "2026-12-15T05:37:48.318491+00:00",
-          "checked_at": "2026-12-15T05:37:48.318491+00:00",
-          "last_success": "2026-12-15T05:37:48.318491+00:00",
+          "scheduled_at": "2026-12-15T05:40:09.391315+00:00",
+          "checked_at": "2026-12-15T05:40:09.391315+00:00",
+          "last_success": "2026-12-15T05:40:09.391315+00:00",
           "reason": ""
         },
         "chutes-gateway": {
           "status": "ok",
-          "scheduled_at": "2026-12-15T05:37:48.319283+00:00",
-          "checked_at": "2026-12-15T05:37:48.319283+00:00",
-          "last_success": "2026-12-15T05:37:48.319283+00:00",
+          "scheduled_at": "2026-12-15T05:40:09.392059+00:00",
+          "checked_at": "2026-12-15T05:40:09.392059+00:00",
+          "last_success": "2026-12-15T05:40:09.392059+00:00",
           "reason": ""
         },
         "live-api-openai": {
           "status": "ok",
-          "scheduled_at": "2026-12-15T05:37:48.731806+00:00",
-          "checked_at": "2026-12-15T05:37:48.731806+00:00",
-          "last_success": "2026-12-15T05:37:48.731806+00:00",
+          "scheduled_at": "2026-12-15T05:40:09.207913+00:00",
+          "checked_at": "2026-12-15T05:40:09.207913+00:00",
+          "last_success": "2026-12-15T05:40:09.207913+00:00",
           "reason": ""
         },
         "live-api-anthropic": {
           "status": "ok",
-          "scheduled_at": "2026-12-15T05:37:48.731931+00:00",
-          "checked_at": "2026-12-15T05:37:48.731931+00:00",
-          "last_success": "2026-12-15T05:37:48.731931+00:00",
+          "scheduled_at": "2026-12-15T05:40:09.208024+00:00",
+          "checked_at": "2026-12-15T05:40:09.208024+00:00",
+          "last_success": "2026-12-15T05:40:09.208024+00:00",
           "reason": ""
         },
         "live-api-zai": {
           "status": "ok",
-          "scheduled_at": "2026-12-15T05:37:48.732027+00:00",
-          "checked_at": "2026-12-15T05:37:48.732027+00:00",
-          "last_success": "2026-12-15T05:37:48.732027+00:00",
+          "scheduled_at": "2026-12-15T05:40:09.208110+00:00",
+          "checked_at": "2026-12-15T05:40:09.208110+00:00",
+          "last_success": "2026-12-15T05:40:09.208110+00:00",
           "reason": ""
         },
         "live-api-deepseek": {
           "status": "ok",
-          "scheduled_at": "2026-12-15T05:37:48.732046+00:00",
-          "checked_at": "2026-12-15T05:37:48.732046+00:00",
-          "last_success": "2026-12-15T05:37:48.732046+00:00",
+          "scheduled_at": "2026-12-15T05:40:09.208128+00:00",
+          "checked_at": "2026-12-15T05:40:09.208128+00:00",
+          "last_success": "2026-12-15T05:40:09.208128+00:00",
           "reason": ""
         },
         "live-api-xai": {
           "status": "failed",
-          "scheduled_at": "2026-12-15T05:37:48.732120+00:00",
-          "checked_at": "2026-12-15T05:37:48.732120+00:00",
+          "scheduled_at": "2026-12-15T05:40:09.208196+00:00",
+          "checked_at": "2026-12-15T05:40:09.208196+00:00",
           "last_success": null,
           "reason": "HTTPError (HTTP 403:permission-denied)"
         },
         "live-api-moonshot": {
           "status": "ok",
-          "scheduled_at": "2026-12-15T05:37:48.732153+00:00",
-          "checked_at": "2026-12-15T05:37:48.732153+00:00",
-          "last_success": "2026-12-15T05:37:48.732153+00:00",
+          "scheduled_at": "2026-12-15T05:40:09.208220+00:00",
+          "checked_at": "2026-12-15T05:40:09.208220+00:00",
+          "last_success": "2026-12-15T05:40:09.208220+00:00",
           "reason": ""
         },
         "live-api-groq": {
           "status": "ok",
-          "scheduled_at": "2026-12-15T05:37:48.732172+00:00",
-          "checked_at": "2026-12-15T05:37:48.732172+00:00",
-          "last_success": "2026-12-15T05:37:48.732172+00:00",
+          "scheduled_at": "2026-12-15T05:40:09.208236+00:00",
+          "checked_at": "2026-12-15T05:40:09.208236+00:00",
+          "last_success": "2026-12-15T05:40:09.208236+00:00",
           "reason": ""
         }
       }
@@ -109104,13 +109158,13 @@
     "openrouter-fast": {
       "poll_interval_seconds": 25,
       "stale": false,
-      "last_attempt": "2026-12-15T05:37:47.854947+00:00",
+      "last_attempt": "2026-12-15T05:40:08.005754+00:00",
       "status": "ok",
-      "last_success": "2026-12-15T05:37:48.439353+00:00",
+      "last_success": "2026-12-15T05:40:09.031565+00:00",
       "error_type": null,
       "error_detail": null,
       "consecutive_failures": 0,
-      "duration_seconds": 0.584
+      "duration_seconds": 1.026
     },
     "antigravity-ide": {
       "poll_interval_seconds": 900,
