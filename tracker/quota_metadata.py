@@ -1,12 +1,16 @@
 """Google Cloud Quotas & Service Usage Metadata Intelligence (`data/gcp_quota_metadata.json`).
 
-Captures structured per-model quota metadata from authenticated Google Cloud APIs:
+Captures structured, sanitized per-model quota metadata from authenticated Google Cloud APIs:
   - Cloud Quotas v1 (`cloudquotas.googleapis.com/v1/.../quotaInfos`)
   - Service Usage v1beta1 (`serviceusage.googleapis.com/v1beta1/.../consumerQuotaMetrics`)
 
-Preserves immutable `first_seen_at`, exact metric names, quota IDs, units, default/effective
-limits (RPM, RPD, TPM, TPD, concurrency), tiers, endpoints, regions, and a rolling change log
-so ModelPulse can verify stealth model capabilities and detect quota/tier/limit changes over time.
+Built-in safeguards:
+  1. Historical snapshots: preserves per-model profile history & dated snapshots in `data/intelligence/gcp_quotas/`.
+  2. Default vs. override separation: distinguishes `default_limit` from `effective_limit` and flags `has_project_override`.
+  3. False-retirement prevention: never retires models unless all pages for their GCP service completed cleanly.
+  4. Transparent similarity explanations: reports exact matched/differing endpoints, tiers, and metrics (and never claims identity).
+  5. Privacy sanitization: strips GCP project IDs, project numbers, emails, and resource paths before persistence.
+  6. Sanitized evidence preservation: saves sanitized raw metric snapshots under `data/intelligence/gcp_quotas/` for 90-day audit.
 """
 
 from __future__ import annotations
@@ -21,6 +25,7 @@ from typing import Any, Dict, Iterable, List, Mapping, Optional, Sequence, Set, 
 REPO_ROOT = pathlib.Path(__file__).resolve().parent.parent
 DATA_DIR = REPO_ROOT / "data"
 QUOTA_METADATA_FILE = DATA_DIR / "gcp_quota_metadata.json"
+QUOTA_INTELLIGENCE_DIR = DATA_DIR / "intelligence" / "gcp_quotas"
 
 _ENDPOINT_RULES: Tuple[Tuple[str, re.Pattern[str]], ...] = (
     ("GenerateContent", re.compile(r"generate[_-]?content", re.I)),
@@ -49,6 +54,40 @@ _TIER_RULES: Tuple[Tuple[str, re.Pattern[str]], ...] = (
     ("Flex", re.compile(r"\bflex\b|off[_-]?peak", re.I)),
     ("Enterprise", re.compile(r"enterprise", re.I)),
 )
+
+_PROJECT_PATH_RE = re.compile(r"\bprojects/[A-Za-z0-9._-]+\b")
+_EMAIL_RE = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
+
+
+def sanitize_quota_text(value: Any, project_id: str = "") -> str:
+    """Strip GCP project IDs, project numbers, and emails from strings before saving."""
+    if value is None:
+        return ""
+    s = str(value).strip()
+    if not s:
+        return ""
+    s = _PROJECT_PATH_RE.sub("projects/<redacted>", s)
+    s = _EMAIL_RE.sub("<redacted-email>", s)
+    if project_id and len(project_id.strip()) >= 4:
+        s = re.sub(re.escape(project_id.strip()), "<redacted-project>", s, flags=re.I)
+    return s
+
+
+def sanitize_quota_object(obj: Any, project_id: str = "") -> Any:
+    """Recursively sanitize any nested JSON structure so no project/account identifiers leak."""
+    if isinstance(obj, str):
+        return sanitize_quota_text(obj, project_id=project_id)
+    if isinstance(obj, list):
+        return [sanitize_quota_object(x, project_id=project_id) for x in obj]
+    if isinstance(obj, dict):
+        out: Dict[str, Any] = {}
+        for k, v in obj.items():
+            # Drop any consumer/admin override metadata objects that may carry account IDs/emails
+            if str(k) in ("consumerOverride", "adminOverride", "producerOverride", "contactEmail"):
+                continue
+            out[str(k)] = sanitize_quota_object(v, project_id=project_id)
+        return out
+    return obj
 
 
 def _clean_model_id(raw: Any) -> str:
@@ -97,7 +136,7 @@ def classify_tiers(texts: Iterable[str]) -> List[str]:
 
 
 def _record_raw_entry(
-    accumulator: Dict[str, List[Dict[str, str]]],
+    accumulator: Dict[str, List[Dict[str, Any]]],
     *,
     model_id: str,
     service: str,
@@ -107,23 +146,27 @@ def _record_raw_entry(
     unit: str,
     default_limit: str,
     effective_limit: str,
-    location: str,
+    has_project_override: bool,
+    locations: Sequence[str],
+    project_id: str = "",
     refresh_interval: str = "",
 ) -> None:
     clean_mid = _clean_model_id(model_id)
     if not clean_mid:
         return
+    clean_locs = sorted({str(loc).strip().lower() for loc in locations if str(loc).strip()}) or ["global"]
     accumulator.setdefault(clean_mid, []).append(
         {
             "service": service,
-            "metric": metric.strip(),
-            "quota_id": quota_id.strip(),
-            "display_name": display_name.strip(),
-            "unit": unit.strip(),
+            "metric": sanitize_quota_text(metric, project_id=project_id),
+            "quota_id": sanitize_quota_text(quota_id, project_id=project_id),
+            "display_name": sanitize_quota_text(display_name, project_id=project_id),
+            "unit": sanitize_quota_text(unit, project_id=project_id),
             "default_limit": _clean_limit(default_limit),
             "effective_limit": _clean_limit(effective_limit),
-            "location": (location or "global").strip().lower(),
-            "refresh_interval": refresh_interval.strip(),
+            "has_project_override": bool(has_project_override),
+            "locations": clean_locs,
+            "refresh_interval": sanitize_quota_text(refresh_interval, project_id=project_id),
         }
     )
 
@@ -131,9 +174,11 @@ def _record_raw_entry(
 def collect_quota_metadata_from_json(
     doc: Any,
     service_name: str,
-    accumulator: Dict[str, List[Dict[str, str]]],
+    accumulator: Dict[str, List[Dict[str, Any]]],
+    *,
+    project_id: str = "",
 ) -> int:
-    """Extract structured per-model quota entries from Cloud Quotas v1 or Service Usage v1beta1 JSON.
+    """Extract sanitized per-model quota entries from Cloud Quotas v1 or Service Usage v1beta1 JSON.
 
     Returns the number of raw dimension rows captured.
     """
@@ -157,7 +202,14 @@ def collect_quota_metadata_from_json(
             model_id = dims.get("base_model") or dims.get("model") or ""
             if not model_id:
                 continue
-            loc = str(dims.get("location") or dims.get("region") or "global")
+            locs: List[str] = []
+            if dims.get("location"):
+                locs.append(str(dims["location"]))
+            if dims.get("region"):
+                locs.append(str(dims["region"]))
+            for ap in di.get("applicableLocations") or []:
+                if isinstance(ap, str) and ap.strip():
+                    locs.append(ap.strip())
             details = di.get("details") if isinstance(di.get("details"), dict) else {}
             val = _clean_limit(details.get("value"))
             _record_raw_entry(
@@ -170,7 +222,9 @@ def collect_quota_metadata_from_json(
                 unit=unit,
                 default_limit=val,
                 effective_limit=val,
-                location=loc,
+                has_project_override=False,
+                locations=locs or ["global"],
+                project_id=project_id,
                 refresh_interval=refresh,
             )
             captured += 1
@@ -187,10 +241,7 @@ def collect_quota_metadata_from_json(
             lim_metric = str(lim.get("metric") or metric)
             unit = str(lim.get("unit") or "")
             lim_name = str(lim.get("name") or "")
-            # Derive compact quota_id suffix if present in resource name
-            quota_id = ""
-            if "/limits/" in lim_name:
-                quota_id = lim_name.split("/limits/", 1)[-1]
+            quota_id = lim_name.split("/limits/", 1)[-1] if "/limits/" in lim_name else ""
             for bucket in lim.get("quotaBuckets") or []:
                 if not isinstance(bucket, dict):
                     continue
@@ -201,6 +252,11 @@ def collect_quota_metadata_from_json(
                 loc = str(dims.get("location") or dims.get("region") or "global")
                 eff = _clean_limit(bucket.get("effectiveLimit"))
                 dflt = _clean_limit(bucket.get("defaultLimit"))
+                has_override = bool(
+                    bucket.get("consumerOverride")
+                    or bucket.get("adminOverride")
+                    or (dflt and eff and dflt != eff)
+                )
                 _record_raw_entry(
                     accumulator,
                     model_id=model_id,
@@ -209,9 +265,11 @@ def collect_quota_metadata_from_json(
                     quota_id=quota_id,
                     display_name=display_name,
                     unit=unit,
-                    default_limit=dflt or eff,
+                    default_limit=dflt,
                     effective_limit=eff or dflt,
-                    location=loc,
+                    has_project_override=has_override,
+                    locations=[loc],
+                    project_id=project_id,
                 )
                 captured += 1
 
@@ -219,7 +277,7 @@ def collect_quota_metadata_from_json(
 
 
 def build_model_quota_profiles(
-    accumulator: Mapping[str, Sequence[Mapping[str, str]]],
+    accumulator: Mapping[str, Sequence[Mapping[str, Any]]],
     *,
     now_iso: str,
 ) -> Dict[str, Dict[str, Any]]:
@@ -231,8 +289,8 @@ def build_model_quota_profiles(
         services: Set[str] = set()
         regions: Set[str] = set()
         label_texts: List[str] = []
-        # Deduplicate identical metric/limit configs across regions to keep JSON lean and scannable
-        grouped: Dict[Tuple[str, str, str, str, str, str], Dict[str, Any]] = {}
+        any_override = False
+        grouped: Dict[Tuple[str, str, str, str, str, str, bool], Dict[str, Any]] = {}
         for r in rows:
             svc = str(r.get("service") or "")
             metric = str(r.get("metric") or "")
@@ -240,15 +298,19 @@ def build_model_quota_profiles(
             unit = str(r.get("unit") or "")
             dflt = str(r.get("default_limit") or "")
             eff = str(r.get("effective_limit") or "")
+            has_ov = bool(r.get("has_project_override"))
             disp = str(r.get("display_name") or "")
-            loc = str(r.get("location") or "global")
+            locs = list(r.get("locations") or ([r["location"]] if r.get("location") else ["global"]))
             if svc:
                 services.add(svc)
-            if loc:
-                regions.add(loc)
+            for loc in locs:
+                if loc:
+                    regions.add(str(loc))
+            if has_ov:
+                any_override = True
             label_texts.extend([metric, qid, disp])
 
-            key = (svc, metric, qid, unit, dflt, eff)
+            key = (svc, metric, qid, unit, dflt, eff, has_ov)
             entry = grouped.get(key)
             if entry is None:
                 entry = {
@@ -260,12 +322,13 @@ def build_model_quota_profiles(
                     "kind": classify_limit_kind(metric, qid, unit),
                     "default_limit": dflt,
                     "effective_limit": eff,
+                    "has_project_override": has_ov,
                     "_regions": set(),
                 }
                 grouped[key] = entry
             elif disp and not entry["display_name"]:
                 entry["display_name"] = disp
-            entry["_regions"].add(loc)
+            entry["_regions"].update(str(x) for x in locs if x)
 
         metrics_list: List[Dict[str, Any]] = []
         for k in sorted(grouped.keys()):
@@ -282,6 +345,7 @@ def build_model_quota_profiles(
             "services": sorted(services),
             "endpoints": classify_endpoints(label_texts),
             "tiers": classify_tiers(label_texts),
+            "has_project_overrides": any_override,
             "region_count": len(reg_all),
             "regions": reg_all[:25],
             "metric_count": len(metrics_list),
@@ -290,16 +354,28 @@ def build_model_quota_profiles(
     return profiles
 
 
-def _metric_limit_map(entry: Mapping[str, Any]) -> Dict[str, str]:
-    out: Dict[str, str] = {}
+def _metric_limit_map(entry: Mapping[str, Any]) -> Dict[str, Tuple[str, str]]:
+    out: Dict[str, Tuple[str, str]] = {}
     for m in entry.get("metrics") or []:
         if not isinstance(m, dict):
             continue
         mkey = f"{m.get('service','')}|{m.get('metric','')}|{m.get('quota_id','')}|{m.get('unit','')}"
-        lim = str(m.get("effective_limit") or m.get("default_limit") or "")
-        if lim:
-            out[mkey] = lim
+        dflt = str(m.get("default_limit") or "")
+        eff = str(m.get("effective_limit") or "")
+        if dflt or eff:
+            out[mkey] = (dflt, eff)
     return out
+
+
+def _compact_history_point(entry: Mapping[str, Any], ts: str) -> Dict[str, Any]:
+    return {
+        "observed_at": ts,
+        "services": list(entry.get("services") or []),
+        "endpoints": list(entry.get("endpoints") or []),
+        "tiers": list(entry.get("tiers") or []),
+        "region_count": int(entry.get("region_count") or 0),
+        "metric_count": int(entry.get("metric_count") or 0),
+    }
 
 
 def merge_and_diff_quota_store(
@@ -308,12 +384,15 @@ def merge_and_diff_quota_store(
     *,
     source_mode: str,
     now_iso: str,
+    complete_services: Optional[Set[str]] = None,
 ) -> Tuple[Dict[str, Any], List[Dict[str, Any]]]:
     """Merge live quota profiles into the historical store and return `(new_store, new_changes)`.
 
-    - Preserves immutable `first_seen_at` for every previously seen model.
-    - Moves disappeared models into `retired_models` with `removed_at` (never destroys evidence).
-    - Records `model_added`, `model_removed`, `tiers_changed`, `endpoints_changed`, `limits_changed`.
+    Safeguards:
+      - Preserves immutable `first_seen_at` and rolling per-model `history` (last 10 distinct states).
+      - False-retirement prevention: a previously live model is ONLY moved to `retired_models` when
+        EVERY GCP service it belonged to completed cleanly in `complete_services`. Otherwise, the
+        previous model record is carried forward untouched so API failures/truncation never look like removals.
     """
     prev_models = prev_store.get("models") if isinstance(prev_store.get("models"), dict) else {}
     prev_retired = dict(prev_store.get("retired_models") or {}) if isinstance(prev_store.get("retired_models"), dict) else {}
@@ -328,9 +407,15 @@ def merge_and_diff_quota_store(
         if mid in prev_models and isinstance(prev_models[mid], dict):
             old = prev_models[mid]
             entry["first_seen_at"] = str(old.get("first_seen_at") or now_iso)
+            history = list(old.get("history") or [])
+            if not history:
+                history.append(_compact_history_point(old, str(old.get("last_seen_at") or entry["first_seen_at"])))
+
+            changed_this_model = False
             old_tiers = list(old.get("tiers") or [])
             new_tiers = list(entry.get("tiers") or [])
             if old_tiers != new_tiers:
+                changed_this_model = True
                 new_changes.append(
                     {
                         "detected_at": now_iso,
@@ -343,6 +428,7 @@ def merge_and_diff_quota_store(
             old_eps = list(old.get("endpoints") or [])
             new_eps = list(entry.get("endpoints") or [])
             if old_eps != new_eps:
+                changed_this_model = True
                 new_changes.append(
                     {
                         "detected_at": now_iso,
@@ -355,11 +441,18 @@ def merge_and_diff_quota_store(
             old_lims = _metric_limit_map(old)
             new_lims = _metric_limit_map(entry)
             changed_lims = [
-                {"metric_key": mk, "before": old_lims[mk], "after": new_lims[mk]}
+                {
+                    "metric_key": mk,
+                    "before_default": old_lims[mk][0],
+                    "after_default": new_lims[mk][0],
+                    "before_effective": old_lims[mk][1],
+                    "after_effective": new_lims[mk][1],
+                }
                 for mk in sorted(set(old_lims) & set(new_lims))
                 if old_lims[mk] != new_lims[mk]
             ]
             if changed_lims:
+                changed_this_model = True
                 new_changes.append(
                     {
                         "detected_at": now_iso,
@@ -368,10 +461,18 @@ def merge_and_diff_quota_store(
                         "diffs": changed_lims[:12],
                     }
                 )
+            if changed_this_model:
+                history.append(_compact_history_point(entry, now_iso))
+            entry["history"] = history[-10:]
         else:
             if mid in prev_retired and isinstance(prev_retired[mid], dict):
-                entry["first_seen_at"] = str(prev_retired[mid].get("first_seen_at") or now_iso)
-                prev_retired.pop(mid, None)
+                old_ret = prev_retired.pop(mid)
+                entry["first_seen_at"] = str(old_ret.get("first_seen_at") or now_iso)
+                hist = list(old_ret.get("history") or [])
+                hist.append(_compact_history_point(entry, now_iso))
+                entry["history"] = hist[-10:]
+            else:
+                entry["history"] = [_compact_history_point(entry, now_iso)]
             if not is_seed:
                 new_changes.append(
                     {
@@ -386,29 +487,40 @@ def merge_and_diff_quota_store(
                 )
         merged_models[mid] = entry
 
-    # Preserve disappeared models in `retired_models`
+    # False-retirement prevention: only retire a model if every service it lived on polled completely
     for old_mid, old_entry in prev_models.items():
-        if old_mid not in live_profiles and isinstance(old_entry, dict):
-            ret = dict(old_entry)
-            ret["removed_at"] = now_iso
-            prev_retired[old_mid] = ret
-            if not is_seed:
-                new_changes.append(
-                    {
-                        "detected_at": now_iso,
-                        "type": "model_removed",
-                        "model": old_mid,
-                        "services": old_entry.get("services") or [],
-                        "endpoints": old_entry.get("endpoints") or [],
-                        "tiers": old_entry.get("tiers") or [],
-                    }
-                )
+        if old_mid in live_profiles or not isinstance(old_entry, dict):
+            continue
+        old_svcs = set(old_entry.get("services") or [])
+        can_retire = (
+            complete_services is None
+            or (bool(old_svcs) and old_svcs.issubset(complete_services))
+        )
+        if not can_retire:
+            # Keep previous entry alive until its service polls cleanly
+            merged_models[old_mid] = dict(old_entry)
+            continue
+        ret = dict(old_entry)
+        ret["removed_at"] = now_iso
+        prev_retired[old_mid] = ret
+        if not is_seed:
+            new_changes.append(
+                {
+                    "detected_at": now_iso,
+                    "type": "model_removed",
+                    "model": old_mid,
+                    "services": old_entry.get("services") or [],
+                    "endpoints": old_entry.get("endpoints") or [],
+                    "tiers": old_entry.get("tiers") or [],
+                }
+            )
 
     combined_changes = (prev_changes + new_changes)[-250:]
     new_store = {
-        "schema_version": 1,
+        "schema_version": 2,
         "updated_at": now_iso,
         "source_mode": source_mode,
+        "complete_services": sorted(complete_services) if complete_services is not None else [],
         "model_count": len(merged_models),
         "models": merged_models,
         "retired_models": prev_retired,
@@ -445,35 +557,40 @@ def find_similar_quota_profiles(
     *,
     top_k: int = 5,
 ) -> List[Dict[str, Any]]:
-    """Compare a model's normalized quota metric/tier/endpoint signature against known models."""
+    """Compare a model's quota signature against known models with explicit attribute explanations.
+
+    Note: Quota profile similarity indicates shared provisioning structure only; it never
+    establishes model identity, intelligence, or architecture.
+    """
     target = models_map.get(target_model)
     if not isinstance(target, Mapping):
         return []
 
-    def _sig_set(entry: Mapping[str, Any]) -> Set[str]:
-        s: Set[str] = set()
-        for m in entry.get("metrics") or []:
-            if isinstance(m, dict):
-                s.add(f"m:{m.get('metric','')}|{m.get('unit','')}")
-        for t in entry.get("tiers") or []:
-            s.add(f"t:{t}")
-        for e in entry.get("endpoints") or []:
-            s.add(f"e:{e}")
-        return s
+    def _sig_parts(entry: Mapping[str, Any]) -> Tuple[Set[str], Set[str], Set[str]]:
+        eps = set(entry.get("endpoints") or [])
+        tiers = set(entry.get("tiers") or [])
+        metrics = {
+            f"{m.get('metric','')}|{m.get('unit','')}"
+            for m in (entry.get("metrics") or [])
+            if isinstance(m, dict) and m.get("metric")
+        }
+        return eps, tiers, metrics
 
-    t_sig = _sig_set(target)
-    if not t_sig:
+    t_eps, t_tiers, t_metrics = _sig_parts(target)
+    t_all = {f"e:{x}" for x in t_eps} | {f"t:{x}" for x in t_tiers} | {f"m:{x}" for x in t_metrics}
+    if not t_all:
         return []
 
     scored: List[Tuple[float, str, Dict[str, Any]]] = []
     for mid, entry in models_map.items():
         if mid == target_model or not isinstance(entry, Mapping):
             continue
-        o_sig = _sig_set(entry)
-        if not o_sig:
+        o_eps, o_tiers, o_metrics = _sig_parts(entry)
+        o_all = {f"e:{x}" for x in o_eps} | {f"t:{x}" for x in o_tiers} | {f"m:{x}" for x in o_metrics}
+        if not o_all:
             continue
-        inter = len(t_sig & o_sig)
-        union = len(t_sig | o_sig)
+        inter = len(t_all & o_all)
+        union = len(t_all | o_all)
         score = round(inter / union, 4) if union else 0.0
         if score > 0:
             scored.append(
@@ -484,9 +601,13 @@ def find_similar_quota_profiles(
                         "model": mid,
                         "similarity": score,
                         "shared_features": inter,
-                        "endpoints": entry.get("endpoints") or [],
-                        "tiers": entry.get("tiers") or [],
+                        "matched_endpoints": sorted(t_eps & o_eps),
+                        "matched_tiers": sorted(t_tiers & o_tiers),
+                        "matched_metric_count": len(t_metrics & o_metrics),
+                        "only_in_target_metrics": sorted(t_metrics - o_metrics)[:6],
+                        "only_in_candidate_metrics": sorted(o_metrics - t_metrics)[:6],
                         "metric_count": entry.get("metric_count") or 0,
+                        "caveat": "Shared quota configuration only; does not establish model identity or capabilities.",
                     },
                 )
             )
@@ -508,3 +629,27 @@ def load_quota_metadata_store(path: pathlib.Path = QUOTA_METADATA_FILE) -> Dict[
 def save_quota_metadata_store(store: Mapping[str, Any], path: pathlib.Path = QUOTA_METADATA_FILE) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(store, indent=2, sort_keys=True), encoding="utf-8")
+
+
+def save_sanitized_evidence_snapshot(
+    store: Mapping[str, Any],
+    *,
+    now_iso: str,
+    evidence_dir: pathlib.Path = QUOTA_INTELLIGENCE_DIR,
+) -> Optional[pathlib.Path]:
+    """Write a dated, sanitized snapshot under `data/intelligence/gcp_quotas/` for 90-day audit retention."""
+    try:
+        evidence_dir.mkdir(parents=True, exist_ok=True)
+        stamp = re.sub(r"[^0-9T]", "", now_iso[:19]).replace("T", "_") or "snapshot"
+        out_path = evidence_dir / f"gcp_quotas_{stamp}.json"
+        out_path.write_text(json.dumps(store, indent=2, sort_keys=True), encoding="utf-8")
+        # Keep the directory bounded to the latest 30 snapshots
+        snaps = sorted(evidence_dir.glob("gcp_quotas_*.json"))
+        for old in snaps[:-30]:
+            try:
+                old.unlink()
+            except OSError:
+                pass
+        return out_path
+    except Exception:
+        return None

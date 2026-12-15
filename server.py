@@ -358,14 +358,17 @@ def run_ci_daemon(
                 continue
             t0 = time.monotonic()
             try:
+                quota_meta_file = ROOT_DIR / "data" / "gcp_quota_metadata.json"
+                quota_mtime_before = quota_meta_file.stat().st_mtime if quota_meta_file.is_file() else 0.0
                 feed = full_engine.run_all_scans(notify_discord=True, fast_only=False)
+                quota_mtime_after = quota_meta_file.stat().st_mtime if quota_meta_file.is_file() else 0.0
                 print(f"[ModelPulse:daemon] Deep scan completed in {time.monotonic() - t0:.1f}s ({feed['stats']['new_in_this_scan']} new)", flush=True)
                 _push_heartbeat(feed)
                 # Baselines mtime alone no longer triggers publishes: every scan
                 # rewrites last_checked timestamps, which caused near-empty
-                # commits every tick. Baselines flush on new-card publishes, the
-                # publish interval, and the final force-publish.
-                if feed["stats"]["new_in_this_scan"] > 0:
+                # commits every tick. Baselines flush on new-card publishes, real
+                # GCP quota metadata deltas, the publish interval, and final force-publish.
+                if feed["stats"]["new_in_this_scan"] > 0 or quota_mtime_after > quota_mtime_before:
                     with state_lock:
                         state["pending_publish"] = True
                 if _publish_if_needed():

@@ -14,7 +14,9 @@ from tracker.quota_metadata import (
     find_similar_quota_profiles,
     load_quota_metadata_store,
     merge_and_diff_quota_store,
+    sanitize_quota_text,
     save_quota_metadata_store,
+    save_sanitized_evidence_snapshot,
     summarize_model_quota_evidence,
 )
 from tracker.scanners import HighAlphaLeakChannelsScanner
@@ -257,6 +259,101 @@ class QuotaMetadataTests(unittest.TestCase):
         self.assertEqual(classify_limit_kind("live_active_sessions_concurrent", "", "1/{project}"), "Concurrency")
         self.assertIn("Decisions", classify_endpoints(["decisions_input_token_count"]))
         self.assertIn("Flex", classify_tiers(["GenerateContent-Flex"]))
+
+    def test_six_safeguards_privacy_overrides_false_retirement_history_and_explanations(self) -> None:
+        # 1. Privacy sanitization strips project IDs & emails
+        cleaned = sanitize_quota_text(
+            "projects/my-secret-proj-999/services/generativelanguage.googleapis.com owner@example.com",
+            project_id="my-secret-proj-999",
+        )
+        self.assertNotIn("my-secret-proj-999", cleaned)
+        self.assertNotIn("owner@example.com", cleaned)
+        self.assertIn("projects/<redacted>", cleaned)
+
+        # 2. applicableLocations + default vs project-override limits
+        acc = {}
+        collect_quota_metadata_from_json(
+            {
+                "quotaInfos": [
+                    {
+                        "metric": "generativelanguage.googleapis.com/generate_content_free_tier_requests",
+                        "quotaId": "FreeRPM",
+                        "metricUnit": "1/min/{project}/{model}",
+                        "dimensionsInfos": [
+                            {
+                                "dimensions": {"model": "m7v4xp9k2q"},
+                                "applicableLocations": ["us-central1", "europe-west4"],
+                                "details": {"value": "15"},
+                            }
+                        ],
+                    }
+                ],
+                "metrics": [
+                    {
+                        "metric": "generativelanguage.googleapis.com/generate_content_paid_tier_requests",
+                        "consumerQuotaLimits": [
+                            {
+                                "unit": "1/min/{project}/{model}",
+                                "name": "projects/my-secret-proj-999/limits/PaidRPM",
+                                "quotaBuckets": [
+                                    {
+                                        "defaultLimit": "1000",
+                                        "effectiveLimit": "5000",
+                                        "consumerOverride": {"name": "projects/my-secret-proj-999/override"},
+                                        "dimensions": {"model": "m7v4xp9k2q", "location": "global"},
+                                    }
+                                ],
+                            }
+                        ],
+                    }
+                ],
+            },
+            "generativelanguage.googleapis.com",
+            acc,
+            project_id="my-secret-proj-999",
+        )
+        profs = build_model_quota_profiles(acc, now_iso="2026-12-15T13:50:00+00:00")
+        m7 = profs["m7v4xp9k2q"]
+        self.assertTrue(m7["has_project_overrides"])
+        self.assertEqual(m7["regions"], ["europe-west4", "global", "us-central1"])
+        paid_row = next(r for r in m7["metrics"] if r["quota_id"] == "PaidRPM")
+        self.assertEqual(paid_row["default_limit"], "1000")
+        self.assertEqual(paid_row["effective_limit"], "5000")
+        self.assertTrue(paid_row["has_project_override"])
+
+        # 3. False-retirement prevention when service did NOT complete cleanly
+        store1, _ = merge_and_diff_quota_store(
+            {},
+            profs,
+            source_mode="serviceusage-quotas-api",
+            now_iso="2026-12-15T13:50:00+00:00",
+            complete_services={"generativelanguage.googleapis.com"},
+        )
+        # Next poll fails for generativelanguage.googleapis.com (complete_services excludes it)
+        store2, ch2 = merge_and_diff_quota_store(
+            store1,
+            {},
+            source_mode="serviceusage-quotas-api",
+            now_iso="2026-12-15T13:55:00+00:00",
+            complete_services={"aiplatform.googleapis.com"},
+        )
+        self.assertIn("m7v4xp9k2q", store2["models"])
+        self.assertNotIn("m7v4xp9k2q", store2["retired_models"])
+        self.assertEqual(ch2, [])
+
+        # 4. Similarity explanations & caveat
+        profs["gemini-4-hydrogen"] = dict(m7)
+        sims = find_similar_quota_profiles("m7v4xp9k2q", profs)
+        self.assertEqual(sims[0]["matched_endpoints"], ["GenerateContent"])
+        self.assertEqual(sims[0]["matched_tiers"], ["Free", "Paid"])
+        self.assertIn("does not establish model identity", sims[0]["caveat"])
+
+        # 5. Evidence snapshot writer
+        with tempfile.TemporaryDirectory() as tmp:
+            snap = save_sanitized_evidence_snapshot(store1, now_iso="2026-12-15T13:50:00+00:00", evidence_dir=pathlib.Path(tmp))
+            self.assertIsNotNone(snap)
+            assert snap is not None
+            self.assertTrue(snap.is_file())
 
 
 if __name__ == "__main__":

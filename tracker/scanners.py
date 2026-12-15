@@ -11612,7 +11612,8 @@ class HighAlphaLeakChannelsScanner:
             "aiplatform.googleapis.com": set(),
             "generativelanguage.googleapis.com": set(),
         }
-        raw_quota_meta: Dict[str, List[Dict[str, str]]] = {}
+        raw_quota_meta: Dict[str, List[Dict[str, Any]]] = {}
+        complete_quota_services: Set[str] = set()
         newly_seeded_service = False
         source_mode = "public-docs"
 
@@ -11625,11 +11626,14 @@ class HighAlphaLeakChannelsScanner:
                 load_quota_metadata_store,
                 merge_and_diff_quota_store,
                 save_quota_metadata_store,
+                save_sanitized_evidence_snapshot,
             )
 
             hdrs = {"Authorization": f"Bearer {token}", "Accept": "application/json"}
             for quota_svc in ("aiplatform.googleapis.com", "generativelanguage.googleapis.com"):
                 svc_bucket = svc_found[quota_svc]
+                cq_ok = False
+                su_ok = False
                 # 1a. Cloud Quotas API v1
                 next_tok = ""
                 for _ in range(10):
@@ -11642,10 +11646,11 @@ class HighAlphaLeakChannelsScanner:
                     try:
                         doc = _http_get_json(q_url, timeout=20, extra_headers=hdrs)
                         self._collect_base_models_from_json(doc, svc_bucket)
-                        collect_quota_metadata_from_json(doc, quota_svc, raw_quota_meta)
+                        collect_quota_metadata_from_json(doc, quota_svc, raw_quota_meta, project_id=proj_id)
                         next_tok = str(doc.get("nextPageToken") or "").strip() if isinstance(doc, dict) else ""
                         source_mode = "cloudquotas-api"
                         if not next_tok:
+                            cq_ok = True
                             break
                     except Exception as exc:
                         print(f"[HighAlphaScanner] CloudQuotas API note ({quota_svc}): {exc}")
@@ -11663,15 +11668,18 @@ class HighAlphaLeakChannelsScanner:
                     try:
                         doc = _http_get_json(su_url, timeout=25, extra_headers=hdrs)
                         self._collect_base_models_from_json(doc, svc_bucket)
-                        collect_quota_metadata_from_json(doc, quota_svc, raw_quota_meta)
+                        collect_quota_metadata_from_json(doc, quota_svc, raw_quota_meta, project_id=proj_id)
                         next_tok = str(doc.get("nextPageToken") or "").strip() if isinstance(doc, dict) else ""
                         source_mode = "serviceusage-quotas-api"
                         if not next_tok:
+                            su_ok = True
                             break
                     except Exception as exc:
                         print(f"[HighAlphaScanner] ServiceUsage Quotas API note ({quota_svc}): {exc}")
                         break
 
+                if (cq_ok or su_ok) and svc_bucket:
+                    complete_quota_services.add(quota_svc)
                 if svc_bucket:
                     live_found |= svc_bucket
                     if quota_svc not in seeded_services:
@@ -11691,6 +11699,7 @@ class HighAlphaLeakChannelsScanner:
                     live_quota_profiles,
                     source_mode=source_mode,
                     now_iso=now_meta_iso,
+                    complete_services=complete_quota_services,
                 )
                 # Persist only on initial seed or meaningful quota/tier/endpoint/limit/region delta
                 def _structural_sig(st: Dict[str, Any]) -> Dict[str, Any]:
@@ -11708,6 +11717,7 @@ class HighAlphaLeakChannelsScanner:
 
                 if was_empty or quota_changes or _structural_sig(prev_store) != _structural_sig(new_store):
                     save_quota_metadata_store(new_store)
+                    save_sanitized_evidence_snapshot(new_store, now_iso=now_meta_iso)
             except Exception as exc:
                 print(f"[HighAlphaScanner] Quota metadata persistence note: {exc}")
 
