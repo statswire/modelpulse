@@ -11612,12 +11612,21 @@ class HighAlphaLeakChannelsScanner:
             "aiplatform.googleapis.com": set(),
             "generativelanguage.googleapis.com": set(),
         }
+        raw_quota_meta: Dict[str, List[Dict[str, str]]] = {}
         newly_seeded_service = False
         source_mode = "public-docs"
 
         # 1. Authenticated Google Cloud Quotas / Service Usage API poll (both Vertex `base_model:` & Gemini API `model:`)
         token, proj_id = self._mint_gcp_bearer_token()
         if token and proj_id:
+            from tracker.quota_metadata import (
+                build_model_quota_profiles,
+                collect_quota_metadata_from_json,
+                load_quota_metadata_store,
+                merge_and_diff_quota_store,
+                save_quota_metadata_store,
+            )
+
             hdrs = {"Authorization": f"Bearer {token}", "Accept": "application/json"}
             for quota_svc in ("aiplatform.googleapis.com", "generativelanguage.googleapis.com"):
                 svc_bucket = svc_found[quota_svc]
@@ -11633,6 +11642,7 @@ class HighAlphaLeakChannelsScanner:
                     try:
                         doc = _http_get_json(q_url, timeout=20, extra_headers=hdrs)
                         self._collect_base_models_from_json(doc, svc_bucket)
+                        collect_quota_metadata_from_json(doc, quota_svc, raw_quota_meta)
                         next_tok = str(doc.get("nextPageToken") or "").strip() if isinstance(doc, dict) else ""
                         source_mode = "cloudquotas-api"
                         if not next_tok:
@@ -11653,6 +11663,7 @@ class HighAlphaLeakChannelsScanner:
                     try:
                         doc = _http_get_json(su_url, timeout=25, extra_headers=hdrs)
                         self._collect_base_models_from_json(doc, svc_bucket)
+                        collect_quota_metadata_from_json(doc, quota_svc, raw_quota_meta)
                         next_tok = str(doc.get("nextPageToken") or "").strip() if isinstance(doc, dict) else ""
                         source_mode = "serviceusage-quotas-api"
                         if not next_tok:
@@ -11667,6 +11678,38 @@ class HighAlphaLeakChannelsScanner:
                         seen_all |= svc_bucket
                         seeded_services.add(quota_svc)
                         newly_seeded_service = True
+
+        live_quota_profiles: Dict[str, Dict[str, Any]] = {}
+        if raw_quota_meta:
+            now_meta_iso = datetime.now(timezone.utc).isoformat()
+            live_quota_profiles = build_model_quota_profiles(raw_quota_meta, now_iso=now_meta_iso)
+            try:
+                prev_store = load_quota_metadata_store()
+                was_empty = not bool(prev_store.get("models"))
+                new_store, quota_changes = merge_and_diff_quota_store(
+                    prev_store,
+                    live_quota_profiles,
+                    source_mode=source_mode,
+                    now_iso=now_meta_iso,
+                )
+                # Persist only on initial seed or meaningful quota/tier/endpoint/limit/region delta
+                def _structural_sig(st: Dict[str, Any]) -> Dict[str, Any]:
+                    return {
+                        k: {
+                            "services": v.get("services"),
+                            "endpoints": v.get("endpoints"),
+                            "tiers": v.get("tiers"),
+                            "regions": v.get("regions"),
+                            "metrics": v.get("metrics"),
+                        }
+                        for k, v in (st.get("models") or {}).items()
+                        if isinstance(v, dict)
+                    }
+
+                if was_empty or quota_changes or _structural_sig(prev_store) != _structural_sig(new_store):
+                    save_quota_metadata_store(new_store)
+            except Exception as exc:
+                print(f"[HighAlphaScanner] Quota metadata persistence note: {exc}")
 
         # 2. Public Vertex AI Quotas & Partner Model Docs index (always runs, zero credentials required)
         for doc_url in (
@@ -11732,31 +11775,51 @@ class HighAlphaLeakChannelsScanner:
                 svc_label = "generativelanguage.googleapis.com" if from_gemini_api else "aiplatform.googleapis.com"
                 surface_title = "Google Gemini API" if from_gemini_api else "Google Cloud Vertex AI"
                 sig = hashlib.sha256(f"vertex-quota:{p_slug}:{','.join(p_models)}".encode("utf-8")).hexdigest()[:8]
-                cards.append(
-                    {
-                        "id": f"vertex-quota-{p_slug}-{sig}",
-                        "category": "cli-sdk-diff",
-                        "scanner": "vertex-ai-quotas",
-                        "header": f"GOOGLE CLOUD QUOTA REGISTRY · {p_info['name']}",
-                        "title": f"New {p_info['name']} Model(s) on {surface_title}: {', '.join(p_models[:2])}",
-                        "subtitle": f"Detected in `{svc_label}` quota dimensions ({len(p_models)} new; not confirmation of public rollout)",
-                        "build_label": "Gemini API Quotas" if from_gemini_api else "Vertex AI Quotas",
-                        "build_transition": f"{svc_label} (+{len(p_models)} model quota)",
-                        "models": [{"id": m, "name": f"base_model:{m}"} for m in p_models[:25]],
-                        "evidence": f"console.cloud.google.com/iam-admin/quotas ({svc_label})",
-                        "source_text": f"{surface_title} `{svc_label}` quota dimension registry.",
-                        "disclaimer_1": "",
-                        "disclaimer_2": "",
-                        "provider_name": p_info["name"],
-                        "provider_slug": p_info["slug"],
-                        "accent_color": p_info["color"],
-                        "links": [
-                            {"label": "GCP Quotas", "url": "https://console.cloud.google.com/iam-admin/quotas"},
-                            {"label": "Vertex AI Models", "url": "https://cloud.google.com/vertex-ai/generative-ai/docs/learn/models"},
-                        ],
-                        "detected_at": datetime.now(timezone.utc).isoformat(),
-                    }
-                )
+                card_quota_meta: Dict[str, Any] = {}
+                diff_lines: List[str] = []
+                if live_quota_profiles:
+                    from tracker.quota_metadata import summarize_model_quota_evidence as _fmt_q_ev
+                    for mid in p_models[:25]:
+                        prof = live_quota_profiles.get(mid)
+                        if prof:
+                            card_quota_meta[mid] = {
+                                "services": prof.get("services") or [],
+                                "endpoints": prof.get("endpoints") or [],
+                                "tiers": prof.get("tiers") or [],
+                                "region_count": prof.get("region_count") or 0,
+                                "metric_count": prof.get("metric_count") or 0,
+                            }
+                            diff_lines.append(_fmt_q_ev(mid, prof))
+                        else:
+                            diff_lines.append(f"+ base_model:{mid}")
+                card_obj: Dict[str, Any] = {
+                    "id": f"vertex-quota-{p_slug}-{sig}",
+                    "category": "cli-sdk-diff",
+                    "scanner": "vertex-ai-quotas",
+                    "header": f"GOOGLE CLOUD QUOTA REGISTRY · {p_info['name']}",
+                    "title": f"New {p_info['name']} Model(s) on {surface_title}: {', '.join(p_models[:2])}",
+                    "subtitle": f"Detected in `{svc_label}` quota dimensions ({len(p_models)} new; not confirmation of public rollout)",
+                    "build_label": "Gemini API Quotas" if from_gemini_api else "Vertex AI Quotas",
+                    "build_transition": f"{svc_label} (+{len(p_models)} model quota)",
+                    "models": [{"id": m, "name": f"base_model:{m}"} for m in p_models[:25]],
+                    "evidence": f"console.cloud.google.com/iam-admin/quotas ({svc_label})",
+                    "source_text": f"{surface_title} `{svc_label}` quota dimension registry.",
+                    "disclaimer_1": "",
+                    "disclaimer_2": "",
+                    "provider_name": p_info["name"],
+                    "provider_slug": p_info["slug"],
+                    "accent_color": p_info["color"],
+                    "links": [
+                        {"label": "GCP Quotas", "url": "https://console.cloud.google.com/iam-admin/quotas"},
+                        {"label": "Vertex AI Models", "url": "https://cloud.google.com/vertex-ai/generative-ai/docs/learn/models"},
+                    ],
+                    "detected_at": datetime.now(timezone.utc).isoformat(),
+                }
+                if card_quota_meta:
+                    card_obj["quota_metadata"] = card_quota_meta
+                if diff_lines:
+                    card_obj["evidence_diff"] = "\n".join(diff_lines)
+                cards.append(card_obj)
 
         new_seen = sorted(seen_all | live_found)
         if newly_seeded_service or set(new_seen) != seen_all or set(live_found) != prev_live or set(vq_state.get("seeded_services", [])) != seeded_services:
