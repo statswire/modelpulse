@@ -10,8 +10,81 @@
       "url": "https://x.com/StatsWire"
     }
   ],
-  "_generated_at": "2026-12-16T18:58:32.328132+00:00",
+  "_generated_at": "2026-12-16T19:00:18.015444+00:00",
   "items": [
+    {
+      "id": "story-gemini-live-1",
+      "url": "https://statswire.github.io/modelpulse/#model/gemini-live-1",
+      "external_url": "https://console.cloud.google.com/iam-admin/quotas",
+      "title": "[New Google Models] Gemini Live 1",
+      "content_text": "Source: Vertex AI Quotas registry\nModels: gemini-live-1, gemini-live-duplex-1\nContext: 131,072\nPrior absent at: 2026-12-15T20:00:05.887037+00:00\nDiff:\n+ base_model:gemini-live-1 [generativelanguage.googleapis.com | endpoints: GenerateContent | tiers: Free, Paid, Priority | 18 metric(s)]\n+ base_model:gemini-live-duplex-1 [generativelanguage.googleapis.com | endpoints: GenerateContent | tiers: Free, Paid, Priority | 18 metric(s)]",
+      "date_published": "2026-12-16T18:46:43.486807+00:00",
+      "date_modified": "2026-12-16T19:00:14.985479+00:00",
+      "tags": [
+        "leak",
+        "google"
+      ],
+      "authors": [
+        {
+          "name": "Google"
+        }
+      ],
+      "_modelpulse": {
+        "group": "gemini-live-1",
+        "kind": "leak",
+        "provider_slug": "google",
+        "provider_name": "Google",
+        "models": [
+          "gemini-live-1",
+          "gemini-live-duplex-1"
+        ],
+        "context_length": 131072,
+        "pricing": "",
+        "prior_absent_at": "2026-12-15T20:00:05.887037+00:00",
+        "is_removal": false,
+        "is_metadata_diff": false,
+        "is_benchmark": false,
+        "sources": [
+          {
+            "label": "Vertex AI Quotas registry",
+            "scanner": "vertex-ai-quotas",
+            "detected_at": "2026-12-16T18:46:43.486807+00:00",
+            "title": "New GOOGLE Model(s) on Google Gemini API: gemini-live-1, gemini-live-duplex-1",
+            "url": "https://console.cloud.google.com/iam-admin/quotas",
+            "backfill": false,
+            "build": "",
+            "evidence_path": ""
+          },
+          {
+            "label": "Live Provider API",
+            "scanner": "live-api-diff",
+            "detected_at": "2026-12-16T19:00:14.985479+00:00",
+            "title": "New Gemini API Model: gemini-live-1",
+            "url": "https://ai.google.dev/gemini-api/docs/models",
+            "backfill": false,
+            "build": "",
+            "evidence_path": ""
+          }
+        ],
+        "metadata_changes": [],
+        "evidence_diffs": [
+          {
+            "source": "Vertex AI Quotas registry",
+            "scanner": "vertex-ai-quotas",
+            "detected_at": "2026-12-16T18:46:43.486807+00:00",
+            "prior_absent_at": "",
+            "diff": "+ base_model:gemini-live-1 [generativelanguage.googleapis.com | endpoints: GenerateContent | tiers: Free, Paid, Priority | 18 metric(s)]\n+ base_model:gemini-live-duplex-1 [generativelanguage.googleapis.com | endpoints: GenerateContent | tiers: Free, Paid, Priority | 18 metric(s)]"
+          },
+          {
+            "source": "Live Provider API",
+            "scanner": "live-api-diff",
+            "detected_at": "2026-12-16T19:00:14.985479+00:00",
+            "prior_absent_at": "2026-12-15T20:00:05.887037+00:00",
+            "diff": "--- generativelanguage.googleapis.com/v1alpha/models (2026-12-15T20:00:05.887037+00:00)\n+++ generativelanguage.googleapis.com/v1alpha/models (2026-12-16T19:00:14.985479+00:00)\n+ id: gemini-live-1\n+ id: gemini-live-duplex-1"
+          }
+        ]
+      }
+    },
     {
       "id": "story-cli-insights-gh-sglang-main-2026.12.16",
       "url": "https://statswire.github.io/modelpulse/#model/cli-insights-gh-sglang-main-2026.12.16",
@@ -347,62 +420,6 @@
             "detected_at": "2026-12-16T18:51:40.140292+00:00",
             "prior_absent_at": "2026-12-16T18:45:55.600871+00:00",
             "diff": "--- openrouter.ai/api/v1/models (juice/juice-1) (2026-12-16T18:45:55.600871+00:00)\n+++ openrouter.ai/api/v1/models (juice/juice-1) (2026-12-16T18:51:40.140292+00:00)\n- pricing: $4.00 / $22.00 per 1M\n+ pricing: $3.20 / $17.60 per 1M"
-          }
-        ]
-      }
-    },
-    {
-      "id": "story-gemini-live-1",
-      "url": "https://statswire.github.io/modelpulse/#model/gemini-live-1",
-      "external_url": "https://console.cloud.google.com/iam-admin/quotas",
-      "title": "[New Google models in cloud quotas] Gemini Live 1",
-      "content_text": "Source: Vertex AI Quotas registry\nModels: gemini-live-1, gemini-live-duplex-1\nDiff:\n+ base_model:gemini-live-1 [generativelanguage.googleapis.com | endpoints: GenerateContent | tiers: Free, Paid, Priority | 18 metric(s)]\n+ base_model:gemini-live-duplex-1 [generativelanguage.googleapis.com | endpoints: GenerateContent | tiers: Free, Paid, Priority | 18 metric(s)]",
-      "date_published": "2026-12-16T18:46:43.486807+00:00",
-      "date_modified": "2026-12-16T18:46:43.486807+00:00",
-      "tags": [
-        "leak",
-        "google"
-      ],
-      "authors": [
-        {
-          "name": "Google"
-        }
-      ],
-      "_modelpulse": {
-        "group": "gemini-live-1",
-        "kind": "leak",
-        "provider_slug": "google",
-        "provider_name": "Google",
-        "models": [
-          "gemini-live-1",
-          "gemini-live-duplex-1"
-        ],
-        "context_length": null,
-        "pricing": "",
-        "prior_absent_at": null,
-        "is_removal": false,
-        "is_metadata_diff": false,
-        "is_benchmark": false,
-        "sources": [
-          {
-            "label": "Vertex AI Quotas registry",
-            "scanner": "vertex-ai-quotas",
-            "detected_at": "2026-12-16T18:46:43.486807+00:00",
-            "title": "New GOOGLE Model(s) on Google Gemini API: gemini-live-1, gemini-live-duplex-1",
-            "url": "https://console.cloud.google.com/iam-admin/quotas",
-            "backfill": false,
-            "build": "",
-            "evidence_path": ""
-          }
-        ],
-        "metadata_changes": [],
-        "evidence_diffs": [
-          {
-            "source": "Vertex AI Quotas registry",
-            "scanner": "vertex-ai-quotas",
-            "detected_at": "2026-12-16T18:46:43.486807+00:00",
-            "prior_absent_at": "",
-            "diff": "+ base_model:gemini-live-1 [generativelanguage.googleapis.com | endpoints: GenerateContent | tiers: Free, Paid, Priority | 18 metric(s)]\n+ base_model:gemini-live-duplex-1 [generativelanguage.googleapis.com | endpoints: GenerateContent | tiers: Free, Paid, Priority | 18 metric(s)]"
           }
         ]
       }
@@ -3347,14 +3364,14 @@
     {
       "id": "story-s-3",
       "url": "https://statswire.github.io/modelpulse/#model/s-3",
-      "external_url": "https://codeload.github.com/anomalyco/models.dev/zip/571cf26e5743de04fadd2eff807f173174d44ed5",
+      "external_url": "https://openrouter.ai/fish-audio/s3-pro",
       "title": "[Listed on OpenRouter] S3 Pro",
-      "content_text": "Source: Registry Update\nLead: 12 days before detection on OpenRouter\nModels: fish-audio/s3-pro\nPricing: $15.00 / $0.00 per 1M\nPrior absent at: 2026-12-15T18:19:01.043110+00:00\nDiff:\n--- openrouter.ai/api/v1/models (2026-12-15T18:19:01.043110+00:00)\n+++ openrouter.ai/api/v1/models (2026-12-15T18:29:06.895926+00:00)\n+ id: fish-audio/s3-pro\n+ pricing: $15.00 / $0.00 per 1M\n+ modalities: text -> speech",
-      "date_published": "2026-12-02T18:46:34.855473+00:00",
+      "content_text": "Source: OpenRouter\nModels: fish-audio/s3-pro\nPricing: $15.00 / $0.00 per 1M\nPrior absent at: 2026-12-15T18:19:01.043110+00:00\nDiff:\n--- openrouter.ai/api/v1/models (2026-12-15T18:19:01.043110+00:00)\n+++ openrouter.ai/api/v1/models (2026-12-15T18:29:06.895926+00:00)\n+ id: fish-audio/s3-pro\n+ pricing: $15.00 / $0.00 per 1M\n+ modalities: text -> speech",
+      "date_published": "2026-12-15T18:29:06.895926+00:00",
       "date_modified": "2026-12-15T18:29:06.895926+00:00",
       "tags": [
         "release",
-        "unknown"
+        "openrouter"
       ],
       "authors": [
         {
@@ -3364,7 +3381,7 @@
       "_modelpulse": {
         "group": "s-3",
         "kind": "release",
-        "provider_slug": "unknown",
+        "provider_slug": "openrouter",
         "provider_name": "Fish-audio",
         "models": [
           "s3-pro"
@@ -3376,16 +3393,6 @@
         "is_metadata_diff": false,
         "is_benchmark": false,
         "sources": [
-          {
-            "label": "Registry Update",
-            "scanner": "models-dev-git",
-            "detected_at": "2026-12-02T18:46:34.855473+00:00",
-            "title": "s3-pro",
-            "url": "https://codeload.github.com/anomalyco/models.dev/zip/571cf26e5743de04fadd2eff807f173174d44ed5",
-            "backfill": false,
-            "build": "571cf26e5743de04fadd2eff807f173174d44ed5",
-            "evidence_path": "data/intelligence/evidence/models-dev-git/ff5a0c5b89b94e228d1da3c45946d64054e3a7af72bf5413221286437431d4d8.json.gz"
-          },
           {
             "label": "OpenRouter",
             "scanner": "openrouter",
