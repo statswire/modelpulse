@@ -241,6 +241,7 @@ def clean_go_model_id(raw: str, allow_unknown_tail: bool = False) -> str:
                 "gemini-cli",
                 "gemini-extension",
                 "gemini-api",
+                "gemini-dir",
                 "gemini-credentials",
                 "claude-credentials",
                 "openai-credentials",
@@ -270,6 +271,8 @@ def clean_go_model_id(raw: str, allow_unknown_tail: bool = False) -> str:
         "gemini", "grok", "qwen", "llama", "lyria", "veo", "imagen", "gemma",
         "kimi", "glm", "minimax", "seedance", "seedream", "magi", "pixverse", "vidu",
     }:
+        if prefix == "gemini" and second[:1].isdigit() and not re.fullmatch(r"[0-9]+(?:\.[0-9]+)?", second):
+            return ""
         if not (re.fullmatch(r"[0-9a-z]+(?:\.[0-9a-z]+)?", second) or second in VALID_MODEL_TOKENS):
             return ""
     elif prefix == "claude":

@@ -228,11 +228,15 @@ class CliInsightsTests(unittest.TestCase):
         self.assertTrue(_is_retired_card({"id": "cli-insights-codex-alpha-0.179.0-alpha.4-0.179.0-alpha.5"}))
         self.assertTrue(_is_retired_card({"id": "cli-insights-codex-features-2026.12.15-2026.12.16", "scanner": "codex-features-insights"}))
         self.assertTrue(_is_retired_card({"id": "ag-ide-1", "models": [{"id": "gemini-credentials.jsonunsupported"}]}))
+        self.assertTrue(_is_retired_card({"id": "ag-cli-1", "models": [{"id": "gemini-4f"}]}))
+        self.assertTrue(_is_retired_card({"id": "ag-cli-2", "models": [{"id": "gemini-dirlocations"}]}))
         self.assertFalse(_is_retired_card({"id": "cli-insights-codex-0.178.0-0.179.0", "insights_tool_slug": "codex"}))
 
-        # Extractor must block Go .rodata filename/credentials artifacts while keeping real models
+        # Extractor must block Go .rodata filename/credentials & x86_64 NOP-byte artifacts while keeping real models
         self.assertEqual(clean_go_model_id("gemini-credentials.jsonunsupported", allow_unknown_tail=True), "")
         self.assertEqual(clean_go_model_id("gemini-config.yaml", allow_unknown_tail=True), "")
+        self.assertEqual(clean_go_model_id("gemini-4f", allow_unknown_tail=True), "")
+        self.assertEqual(clean_go_model_id("gemini-dirlocations", allow_unknown_tail=True), "")
         self.assertEqual(clean_go_model_id("gemini-4-neon", allow_unknown_tail=True), "gemini-4-neon")
         self.assertEqual(clean_go_model_id("gemini-3.8-flash", allow_unknown_tail=True), "gemini-3.8-flash")
 

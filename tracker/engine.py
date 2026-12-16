@@ -250,10 +250,11 @@ def _is_retired_card(card: Dict[str, Any]) -> bool:
         or scanner == "codex-features-insights"
         or cid.startswith(("cli-insights-codex-alpha-", "cli-insights-codex-features-"))
         or card.get("insights_tool_slug") in ("codex-alpha", "codex-features")
-        # Go .rodata filename gluing false positives (e.g. gemini-credentials.jsonunsupported...)
+        # Go .rodata filename gluing & x86_64 NOP-byte (0x66='f') false positives
         or any(
             ".json" in str(model.get("id") or "").lower()
             or "credentials" in str(model.get("id") or "").lower()
+            or str(model.get("id") or "").strip().lower() in {"gemini-4f", "gemini-dirlocations"}
             for model in card.get("models") or []
             if isinstance(model, dict)
         )
