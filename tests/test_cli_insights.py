@@ -203,48 +203,38 @@ class CliInsightsTests(unittest.TestCase):
         self.assertEqual(len(kept), 1)
         self.assertEqual(kept[0]["id"], card["id"])
 
-    def test_codex_alpha_deduplicates_unchanged_cumulative_bullets(self) -> None:
+    def test_codex_alpha_and_features_disabled_and_retired(self) -> None:
+        from tracker.engine import _is_retired_card
+        from tracker.extractor import clean_go_model_id
+
         scanner = CliInsightsScanner()
-        shared_bullets = [
-            "Add on-demand lookup for subagent model choices",
-            "Support launcher-provided MCP named pipes on Windows",
-        ]
-        fetches = [
-            ("0.174.0", "0.176.0-alpha.41", list(shared_bullets), "2026-12-08T12:00:00Z", "https://example/41"),
-            ("0.174.0", "0.176.0-alpha.42", list(shared_bullets), "2026-12-08T14:00:00Z", "https://example/42"),
-            (
-                "0.174.0",
-                "0.176.0-alpha.43",
-                ["Add voice push-to-talk mode for interactive sessions"] + list(shared_bullets),
-                "2026-12-08T16:00:00Z",
-                "https://example/43",
-            ),
-        ]
         with tempfile.TemporaryDirectory() as tmp:
             bl_file = pathlib.Path(tmp) / "baselines.json"
             with (
                 patch("tracker.scanners.BASELINES_FILE", bl_file),
                 patch.object(scanner, "_fetch_claude_code_latest", return_value=None),
                 patch.object(scanner, "_fetch_github_releases_latest", return_value=None),
-                patch.object(scanner, "_fetch_codex_alpha_upcoming", side_effect=fetches),
-                patch.object(scanner, "_scan_codex_feature_flags", return_value=(None, False)),
+                patch.object(scanner, "_fetch_codex_alpha_upcoming") as mock_alpha,
+                patch.object(scanner, "_scan_codex_feature_flags") as mock_feats,
                 patch.object(scanner, "_scan_cursor_changelog_insights", return_value=(None, False)),
-                patch("tracker.cli_insights._llm_polish_insights", return_value=None),
             ):
-                c1 = scanner.scan()
-                c2 = scanner.scan()
-                c3 = scanner.scan()
+                cards = scanner.scan()
 
-        self.assertEqual(len(c1), 1)
-        self.assertEqual(len(c2), 1)
-        # alpha.42 had identical cumulative bullets -> MUST keep alpha.41 card ID (no duplicate Discord ping!)
-        self.assertEqual(c2[0]["id"], c1[0]["id"])
-        # alpha.43 added a genuinely new bullet -> MUST emit a fresh card with ONLY the new feature!
-        self.assertEqual(len(c3), 1)
-        self.assertNotEqual(c3[0]["id"], c1[0]["id"])
-        self.assertIn("alpha.43", c3[0]["id"])
-        self.assertTrue(any("voice" in it["text"].lower() for it in c3[0]["cli_insights"]))
-        self.assertFalse(any("named pipes" in it["text"].lower() for it in c3[0]["cli_insights"]))
+        self.assertEqual(cards, [])
+        mock_alpha.assert_not_called()
+        mock_feats.assert_not_called()
+
+        # Existing codex-alpha, codex-features, and gemini-credentials.json cards must be retired
+        self.assertTrue(_is_retired_card({"id": "cli-insights-codex-alpha-0.179.0-alpha.4-0.179.0-alpha.5"}))
+        self.assertTrue(_is_retired_card({"id": "cli-insights-codex-features-2026.12.15-2026.12.16", "scanner": "codex-features-insights"}))
+        self.assertTrue(_is_retired_card({"id": "ag-ide-1", "models": [{"id": "gemini-credentials.jsonunsupported"}]}))
+        self.assertFalse(_is_retired_card({"id": "cli-insights-codex-0.178.0-0.179.0", "insights_tool_slug": "codex"}))
+
+        # Extractor must block Go .rodata filename/credentials artifacts while keeping real models
+        self.assertEqual(clean_go_model_id("gemini-credentials.jsonunsupported", allow_unknown_tail=True), "")
+        self.assertEqual(clean_go_model_id("gemini-config.yaml", allow_unknown_tail=True), "")
+        self.assertEqual(clean_go_model_id("gemini-4-neon", allow_unknown_tail=True), "gemini-4-neon")
+        self.assertEqual(clean_go_model_id("gemini-3.8-flash", allow_unknown_tail=True), "gemini-3.8-flash")
 
     def test_extract_claude_code_upcoming_features_filters_noise(self) -> None:
         sample_bin = (

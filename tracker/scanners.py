@@ -2156,17 +2156,6 @@ class CliInsightsScanner:
                 "fetcher": lambda: self._fetch_github_releases_latest("openai/codex"),
             },
             {
-                "tool_slug": "codex-alpha",
-                "tool_name": "OpenAI Codex Alpha",
-                "provider_slug": "openai",
-                "provider_name": "OpenAI",
-                "accent_color": "#10b981",
-                "icon_slug": "openai",
-                "evidence": "openai/codex alpha compare (unreleased main commits)",
-                "source_text": "official OpenAI Codex alpha commit diff.",
-                "fetcher": self._fetch_codex_alpha_upcoming,
-            },
-            {
                 "tool_slug": "gemini-cli",
                 "tool_name": "Gemini CLI",
                 "provider_slug": "google",
@@ -2289,14 +2278,7 @@ class CliInsightsScanner:
             except Exception as exc:
                 print(f"[CliInsightsScanner] Error scanning {slug}: {exc}")
 
-        try:
-            codex_feat_card, cf_changed = self._scan_codex_feature_flags(baselines)
-            if cf_changed:
-                changed = True
-            if codex_feat_card:
-                cards.append(codex_feat_card)
-        except Exception as exc:
-            print(f"[CliInsightsScanner] Error scanning codex-features: {exc}")
+        # codex-alpha and codex-features Insights cards intentionally disabled (high-churn internal refactors/flags).
 
         try:
             cursor_card, cur_changed = self._scan_cursor_changelog_insights(baselines)

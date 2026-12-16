@@ -241,12 +241,22 @@ def clean_go_model_id(raw: str, allow_unknown_tail: bool = False) -> str:
                 "gemini-cli",
                 "gemini-extension",
                 "gemini-api",
+                "gemini-credentials",
+                "claude-credentials",
+                "openai-credentials",
+                "grok-credentials",
             )
         )
         or re.search(
             r"(?:-wtu(?:[-_]|$)|-5h$|-weekly$|-(?:standard|premium|business|enterprise)-tier(?:$|[-_]))",
             raw_l,
         )
+        or re.search(
+            r"\.(?:json|yaml|yml|toml|xml|env|ini|cfg|conf|txt|md|log|csv|sql|db|sqlite|"
+            r"js|mjs|cjs|ts|tsx|jsx|py|go|rs|sh|exe|dll|so|dylib|png|jpg|jpeg|svg|webp|ico|css|html|wasm|lock|proto|tsp)",
+            raw_l,
+        )
+        or re.search(r"[a-z]\.[a-z]", raw_l)
     ):
         return ""
     parts = raw.split("-")

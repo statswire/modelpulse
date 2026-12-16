@@ -246,6 +246,17 @@ def _is_retired_card(card: Dict[str, Any]) -> bool:
         or cid.endswith("-gemini-pluginits")
         # Go .rodata string-gluing artifact on existing ClaimBankedQuotaReset RPC ("Temporary..." adjacent literal)
         or cid == "ag-rpc-claimbankedquotaresettemporary"
+        # Noisy internal OpenAI Codex alpha commit & UnderDevelopment feature-flag cards disabled
+        or scanner == "codex-features-insights"
+        or cid.startswith(("cli-insights-codex-alpha-", "cli-insights-codex-features-"))
+        or card.get("insights_tool_slug") in ("codex-alpha", "codex-features")
+        # Go .rodata filename gluing false positives (e.g. gemini-credentials.jsonunsupported...)
+        or any(
+            ".json" in str(model.get("id") or "").lower()
+            or "credentials" in str(model.get("id") or "").lower()
+            for model in card.get("models") or []
+            if isinstance(model, dict)
+        )
         # Withhold the whole card: its title, evidence or rendered image can still repeat the claim.
         or any(
             str(model.get("id") or "").strip().lower().rsplit("/", 1)[-1] in _RETRACTED_MODEL_IDS
