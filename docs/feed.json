@@ -10,7 +10,7 @@
       "url": "https://x.com/StatsWire"
     }
   ],
-  "_generated_at": "2026-12-16T07:29:19.853440+00:00",
+  "_generated_at": "2026-12-16T07:32:46.617565+00:00",
   "items": [
     {
       "id": "story-diff-deepseek-deepseek",
@@ -877,6 +877,53 @@
             "diff": "--- models.dev/togetherai (2026-12-16T04:11:41.976916+00:00)\n+++ models.dev/togetherai (2026-12-16T04:14:47.789848+00:00)\n+ id: togetherai/deepseek-ai/DeepSeek-V4.1-Flash-1214 ($0.24 / $0.96 per 1M ($0.0048 cached))"
           }
         ]
+      }
+    },
+    {
+      "id": "story-cli-insights-antigravity-cli-1.5.31-1.5.32",
+      "url": "https://statswire.github.io/modelpulse/#model/cli-insights-antigravity-cli-1.5.31-1.5.32",
+      "external_url": "https://antigravity-cli-auto-updater-974169037036.us-central1.run.app/releases",
+      "title": "New Antigravity CLI Insights",
+      "content_text": "Source: Antigravity CLI build\nVersion: 1.5.31 -> 1.5.32\n- Agent & Swarm Orchestration: Added `/usage` command support to `agy acp` (advertised in `available_commands_update`), returning live session context usage, cumulative token counts (including resumed and forked history), and refreshed account quota without making a model call.\n- Remote & Voice Control: Improved terminal-output and browser-launch security by stripping ANSI escape sequences, control characters, and Unicode format characters from headless text reports (`agy models`, `agy usage`, and `-p` commands such as `-p \"/usage\"`, `-p \"/model\"`, and `-p \"/credits\"`), enforcing valid `https://` upgrade links in `-p.\n- Model & Endpoint Support: Improved multimodal request handling across consumer, Gemini Enterprise, and Google Cloud pay-as-you-go or Application Default Credentials sessions by enforcing per-model media format and size limits, replacing unsupported or unavailable media attachments (such as BMP, TIFF, or HEIC images on Claude models) with.",
+      "date_published": "2026-12-16T03:49:53+00:00",
+      "date_modified": "2026-12-16T03:49:53+00:00",
+      "tags": [
+        "leak",
+        "google"
+      ],
+      "authors": [
+        {
+          "name": "Google"
+        }
+      ],
+      "_modelpulse": {
+        "group": "cli-insights-antigravity-cli-1.5.31-1.5.32",
+        "kind": "leak",
+        "provider_slug": "google",
+        "provider_name": "Google",
+        "models": [
+          "antigravity-cli@1.5.32"
+        ],
+        "context_length": null,
+        "pricing": "",
+        "prior_absent_at": null,
+        "is_removal": false,
+        "is_metadata_diff": false,
+        "is_benchmark": false,
+        "sources": [
+          {
+            "label": "Antigravity CLI build",
+            "scanner": "antigravity-cli",
+            "detected_at": "2026-12-16T03:49:53+00:00",
+            "title": "New Antigravity CLI Insights",
+            "url": "https://antigravity-cli-auto-updater-974169037036.us-central1.run.app/releases",
+            "backfill": false,
+            "build": "",
+            "evidence_path": ""
+          }
+        ],
+        "metadata_changes": [],
+        "evidence_diffs": []
       }
     },
     {
@@ -2448,12 +2495,12 @@
           {
             "label": "Registry Update",
             "scanner": "models-dev-api",
-            "detected_at": "2026-12-16T04:02:31.790986+00:00",
+            "detected_at": "2026-12-16T07:29:16.443244+00:00",
             "title": "d1.3",
             "url": "https://models.dev/api.json?type=all",
             "backfill": false,
-            "build": "72f20537fda8c66c3c780a9854aa8f30dd2f05e9b82d78fee223baf3138a8918",
-            "evidence_path": "data/intelligence/evidence/models-dev-api/72f20537fda8c66c3c780a9854aa8f30dd2f05e9b82d78fee223baf3138a8918.json.gz"
+            "build": "c93a1c7ff412f9baad0de7bcb87c6db06b554008215af7aec25389ab376668f4",
+            "evidence_path": "data/intelligence/evidence/models-dev-api/c93a1c7ff412f9baad0de7bcb87c6db06b554008215af7aec25389ab376668f4.json.gz"
           }
         ],
         "metadata_changes": [],
@@ -6487,68 +6534,6 @@
         ],
         "metadata_changes": [],
         "evidence_diffs": []
-      }
-    },
-    {
-      "id": "story-diff-kimi-k-3-1",
-      "url": "https://statswire.github.io/modelpulse/#model/diff-kimi-k-3-1",
-      "external_url": "https://openrouter.ai/moonshotai/kimi-k3.1-pro",
-      "title": "MoonshotAI: Kimi K3.1 Pro Spec Diff",
-      "content_text": "Source: OpenRouter Spec Diff\nModels: kimi-k3.1-pro\nContext: 1,048,576\nPrior absent at: 2026-12-14T07:43:17.844077+00:00\nChange pricing: $0.23 / $8.10 per 1M ($0.18 cached) -> $0.21 / $8.10 per 1M ($0.18 cached)\nDiff:\n--- openrouter.ai/api/v1/models (moonshotai/kimi-k3.1-pro) (2026-12-14T07:43:17.844077+00:00)\n+++ openrouter.ai/api/v1/models (moonshotai/kimi-k3.1-pro) (2026-12-14T07:48:34.542533+00:00)\n- pricing: $0.23 / $8.10 per 1M ($0.18 cached)\n+ pricing: $0.21 / $8.10 per 1M ($0.18 cached)",
-      "date_published": "2026-12-14T07:48:34.542533+00:00",
-      "date_modified": "2026-12-14T07:48:34.542533+00:00",
-      "tags": [
-        "registry",
-        "kimi",
-        "spec-diff"
-      ],
-      "authors": [
-        {
-          "name": "Moonshot"
-        }
-      ],
-      "_modelpulse": {
-        "group": "diff-kimi-k-3-1",
-        "kind": "registry",
-        "provider_slug": "kimi",
-        "provider_name": "Moonshot",
-        "models": [
-          "kimi-k3.1-pro"
-        ],
-        "context_length": 1048576,
-        "pricing": "",
-        "prior_absent_at": "2026-12-14T07:43:17.844077+00:00",
-        "is_removal": false,
-        "is_metadata_diff": true,
-        "is_benchmark": false,
-        "sources": [
-          {
-            "label": "OpenRouter Spec Diff",
-            "scanner": "openrouter-diff",
-            "detected_at": "2026-12-14T07:48:34.542533+00:00",
-            "title": "MoonshotAI: Kimi K3.1 Pro Spec Diff",
-            "url": "https://openrouter.ai/moonshotai/kimi-k3.1-pro",
-            "backfill": false,
-            "build": "",
-            "evidence_path": ""
-          }
-        ],
-        "metadata_changes": [
-          {
-            "field": "pricing",
-            "before": "$0.23 / $8.10 per 1M ($0.18 cached)",
-            "after": "$0.21 / $8.10 per 1M ($0.18 cached)"
-          }
-        ],
-        "evidence_diffs": [
-          {
-            "source": "OpenRouter Spec Diff",
-            "scanner": "openrouter-diff",
-            "detected_at": "2026-12-14T07:48:34.542533+00:00",
-            "prior_absent_at": "2026-12-14T07:43:17.844077+00:00",
-            "diff": "--- openrouter.ai/api/v1/models (moonshotai/kimi-k3.1-pro) (2026-12-14T07:43:17.844077+00:00)\n+++ openrouter.ai/api/v1/models (moonshotai/kimi-k3.1-pro) (2026-12-14T07:48:34.542533+00:00)\n- pricing: $0.23 / $8.10 per 1M ($0.18 cached)\n+ pricing: $0.21 / $8.10 per 1M ($0.18 cached)"
-          }
-        ]
       }
     }
   ]

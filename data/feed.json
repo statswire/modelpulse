@@ -1,15 +1,15 @@
 {
-  "generated_at": "2026-12-16T07:29:08.426647+00:00",
-  "scan_completed_at": "2026-12-16T07:29:19.853440+00:00",
+  "generated_at": "2026-12-16T07:29:08.425095+00:00",
+  "scan_completed_at": "2026-12-16T07:33:25.355416+00:00",
   "github_user": "statswire",
   "stats": {
-    "stories": 509,
-    "leaks": 104,
+    "stories": 511,
+    "leaks": 105,
     "releases": 142,
-    "stories_24h": 68,
-    "sources_ok": 22,
-    "total_cards": 776,
-    "new_in_this_scan": 1,
+    "stories_24h": 69,
+    "sources_ok": 31,
+    "total_cards": 779,
+    "new_in_this_scan": 0,
     "scan_mode": "fast"
   },
   "stories": [
@@ -2034,6 +2034,85 @@
       "x_post_text": "registry evidence, not a launch: voice-agent-byol\nhttps://raw.githubusercontent.com/BerriAI/litellm/d872220c16f0ffcbfce694767e8666aca069f7b9/model_prices_and_context_window.json"
     },
     {
+      "id": "story-cli-insights-antigravity-cli-1.5.31-1.5.32",
+      "group": "cli-insights-antigravity-cli-1.5.31-1.5.32",
+      "scanner": "antigravity-cli",
+      "scanners": [
+        "antigravity-cli"
+      ],
+      "kind": "leak",
+      "open_weights": false,
+      "title": "New Antigravity CLI Insights",
+      "provider_slug": "google",
+      "provider_name": "Google",
+      "accent_color": "#4285F4",
+      "detected_at": "2026-12-16T03:49:53+00:00",
+      "updated_at": "2026-12-16T03:49:53+00:00",
+      "first_source": "Antigravity CLI build",
+      "lead": "",
+      "released_on": "",
+      "pricing": "",
+      "codenames": [],
+      "models": [
+        {
+          "id": "antigravity-cli@1.5.32",
+          "name": "Antigravity CLI 1.5.31 -> 1.5.32"
+        }
+      ],
+      "sources": [
+        {
+          "label": "Antigravity CLI build",
+          "scanner": "antigravity-cli",
+          "detected_at": "2026-12-16T03:49:53+00:00",
+          "title": "New Antigravity CLI Insights",
+          "url": "https://antigravity-cli-auto-updater-974169037036.us-central1.run.app/releases",
+          "backfill": false,
+          "build": "",
+          "evidence_path": ""
+        }
+      ],
+      "active_source": {
+        "scanner": "antigravity-cli",
+        "label": "Antigravity CLI build",
+        "url": "https://antigravity-cli-auto-updater-974169037036.us-central1.run.app/releases",
+        "detected_at": "2026-12-16T03:49:53+00:00"
+      },
+      "source_count": 1,
+      "backfill": false,
+      "header": "CLI INSIGHTS · ANTIGRAVITY CLI",
+      "card_ids": [
+        "cli-insights-antigravity-cli-1.5.31-1.5.32"
+      ],
+      "event_label": "",
+      "intelligence_only": false,
+      "candidate_only": false,
+      "registry_evidence": [],
+      "cli_insights": [
+        {
+          "topic": "Agent & Swarm Orchestration",
+          "text": "Added `/usage` command support to `agy acp` (advertised in `available_commands_update`), returning live session context usage, cumulative token counts (including resumed and forked history), and refreshed account quota without making a model call."
+        },
+        {
+          "topic": "Remote & Voice Control",
+          "text": "Improved terminal-output and browser-launch security by stripping ANSI escape sequences, control characters, and Unicode format characters from headless text reports (`agy models`, `agy usage`, and `-p` commands such as `-p \"/usage\"`, `-p \"/model\"`, and `-p \"/credits\"`), enforcing valid `https://` upgrade links in `-p."
+        },
+        {
+          "topic": "Model & Endpoint Support",
+          "text": "Improved multimodal request handling across consumer, Gemini Enterprise, and Google Cloud pay-as-you-go or Application Default Credentials sessions by enforcing per-model media format and size limits, replacing unsupported or unavailable media attachments (such as BMP, TIFF, or HEIC images on Claude models) with."
+        }
+      ],
+      "is_cli_insights": true,
+      "insights_title": "New Antigravity CLI Insights",
+      "insights_tool": "Antigravity CLI",
+      "insights_tool_slug": "antigravity-cli",
+      "insights_icon_slug": "antigravity",
+      "build_transition": "1.5.31 -> 1.5.32",
+      "old_version": "1.5.31",
+      "new_version": "1.5.32",
+      "x_post_text": "🔎 New Antigravity CLI Insights (1.5.31 -> 1.5.32)\n\n• Agent & Swarm Orchestration: Added `/usage` command support to `agy acp` (advertised in `available_commands_update`), returning live session context usage, cumulative token counts (including resumed and forked history), and...",
+      "discord_alerted_at": "2026-12-16T07:32:46.607666+00:00"
+    },
+    {
       "id": "story-diff-deepseek-4-1-flash",
       "group": "diff-deepseek-4-1-flash",
       "scanner": "openrouter-diff",
@@ -2241,7 +2320,7 @@
           "method": "structured catalog definition",
           "build": "c93a1c7ff412f9baad0de7bcb87c6db06b554008215af7aec25389ab376668f4",
           "source_url": "https://models.dev/api.json?type=all",
-          "first_seen": "2026-12-16T06:44:29.734664+00:00"
+          "first_seen": "2026-12-16T07:29:15.634195+00:00"
         },
         {
           "id": "openrouter/nvidia/nemotron-3.5-decision-8b:free",
@@ -2255,7 +2334,7 @@
           "method": "structured catalog definition",
           "build": "c93a1c7ff412f9baad0de7bcb87c6db06b554008215af7aec25389ab376668f4",
           "source_url": "https://models.dev/api.json?type=all",
-          "first_seen": "2026-12-16T06:44:29.734664+00:00"
+          "first_seen": "2026-12-16T07:29:15.634195+00:00"
         },
         {
           "id": "nvidia/nemotron-3.5-decision-8b",
@@ -2267,10 +2346,10 @@
           "provider": "nvidia",
           "provider_evidence": "Explicit canonical catalog mapping",
           "method": "structured catalog definition",
-          "definition_url": "https://github.com/anomalyco/models.dev/blob/3551b74dc89c259b410ce741258084a0b0c4ea91/models/nvidia/nemotron-3.5-decision-8b.toml",
-          "build": "3551b74dc89c259b410ce741258084a0b0c4ea91",
-          "source_url": "https://codeload.github.com/anomalyco/models.dev/zip/3551b74dc89c259b410ce741258084a0b0c4ea91",
-          "first_seen": "2026-12-16T04:17:18+00:00"
+          "definition_url": "https://github.com/anomalyco/models.dev/blob/7677174f501e9d2cc4aba6b435fc14f3f61e3972/models/nvidia/nemotron-3.5-decision-8b.toml",
+          "build": "7677174f501e9d2cc4aba6b435fc14f3f61e3972",
+          "source_url": "https://codeload.github.com/anomalyco/models.dev/zip/7677174f501e9d2cc4aba6b435fc14f3f61e3972",
+          "first_seen": "2026-12-16T06:39:27+00:00"
         },
         {
           "id": "nvidia/nvidia/nemotron-3.5-decision-8b",
@@ -2282,10 +2361,10 @@
           "provider": "nvidia",
           "provider_evidence": "Explicit canonical catalog mapping",
           "method": "structured catalog definition",
-          "definition_url": "https://github.com/anomalyco/models.dev/blob/3551b74dc89c259b410ce741258084a0b0c4ea91/providers/nvidia/models/nvidia/nemotron-3.5-decision-8b.toml",
-          "build": "3551b74dc89c259b410ce741258084a0b0c4ea91",
-          "source_url": "https://codeload.github.com/anomalyco/models.dev/zip/3551b74dc89c259b410ce741258084a0b0c4ea91",
-          "first_seen": "2026-12-16T04:17:18+00:00"
+          "definition_url": "https://github.com/anomalyco/models.dev/blob/7677174f501e9d2cc4aba6b435fc14f3f61e3972/providers/nvidia/models/nvidia/nemotron-3.5-decision-8b.toml",
+          "build": "7677174f501e9d2cc4aba6b435fc14f3f61e3972",
+          "source_url": "https://codeload.github.com/anomalyco/models.dev/zip/7677174f501e9d2cc4aba6b435fc14f3f61e3972",
+          "first_seen": "2026-12-16T06:39:27+00:00"
         },
         {
           "id": "openrouter/nvidia/nemotron-3.5-decision-8b",
@@ -2316,6 +2395,36 @@
           "build": "7677174f501e9d2cc4aba6b435fc14f3f61e3972",
           "source_url": "https://codeload.github.com/anomalyco/models.dev/zip/7677174f501e9d2cc4aba6b435fc14f3f61e3972",
           "first_seen": "2026-12-16T06:39:27+00:00"
+        },
+        {
+          "id": "nvidia/nemotron-3.5-decision-8b",
+          "family": "nemotron-3.5-decision-8b",
+          "file_path": "models/nvidia/nemotron-3.5-decision-8b.toml",
+          "file_sha256": "091bebd21a25a931e20cf06d226e43ed1810f8551aa22e9b5369e0cd4c92581f",
+          "excerpt": "{\"nvidia/nemotron-3.5-decision-8b\": {\"schema\": 2, \"v2_only\": true, \"type\": \"decision\", \"name\": \"Nemotron 3.5 Decision 8B\", \"description\": \"Compact open decision model that returns choices, yes/no probabilities and rubric scores for routing, triage and agent gating\", \"family\": \"nemotron-decision\", \"open_weights\": true, \"release_date\": \"2026-12-15\", \"license\": \"OpenMDW-1.1\", \"modalities\": {\"input\": [\"text\"], \"output\": [\"decision\"]}, \"capabilities\": {\"tools\": {\"supported\": false}, \"reasoning\": {\"supported\": false}, \"temperature\": false, \"top_p\": false, \"top_k\": false}, \"limit\": {\"context\": 131072, \"output\": 0}, \"weights\": [{\"label\": \"Hugging Face (BF16)\", \"url\": \"https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Decision-8B-BF16\"}, {\"label\": \"Hugging Face (NVFP4)\", \"url\": \"https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Decision-8B-NVFP4\"}]}}",
+          "canonical_id": "nvidia/nemotron-3.5-decision-8b",
+          "provider": "nvidia",
+          "provider_evidence": "Explicit canonical catalog mapping",
+          "method": "structured catalog definition",
+          "definition_url": "https://github.com/anomalyco/models.dev/blob/3551b74dc89c259b410ce741258084a0b0c4ea91/models/nvidia/nemotron-3.5-decision-8b.toml",
+          "build": "3551b74dc89c259b410ce741258084a0b0c4ea91",
+          "source_url": "https://codeload.github.com/anomalyco/models.dev/zip/3551b74dc89c259b410ce741258084a0b0c4ea91",
+          "first_seen": "2026-12-16T04:17:18+00:00"
+        },
+        {
+          "id": "nvidia/nvidia/nemotron-3.5-decision-8b",
+          "family": "nemotron-3.5-decision-8b",
+          "file_path": "providers/nvidia/models/nvidia/nemotron-3.5-decision-8b.toml",
+          "file_sha256": "6c25e7e5b57d5250247c520dc8ce0fdbb14393fad2e6a28fc04428a6a52c632f",
+          "excerpt": "{\"nvidia/nvidia/nemotron-3.5-decision-8b\": {\"schema\": 2, \"v2_only\": true, \"base_model\": \"nvidia/nemotron-3.5-decision-8b\", \"status\": \"beta\", \"api\": {\"systemone\": {\"base_url\": \"https://integrate.api.nvidia.com/v1\", \"sdk\": {\"aisdk\": \"@ai-sdk/typesafe-ai\", \"opencodeai\": \"@opencode/ai/providers/typesafe-ai/decisions\"}}}, \"cost\": {\"text\": {\"input\": {\"price\": 0}, \"output\": {\"price\": 0}}}}}",
+          "canonical_id": "nvidia/nemotron-3.5-decision-8b",
+          "provider": "nvidia",
+          "provider_evidence": "Explicit canonical catalog mapping",
+          "method": "structured catalog definition",
+          "definition_url": "https://github.com/anomalyco/models.dev/blob/3551b74dc89c259b410ce741258084a0b0c4ea91/providers/nvidia/models/nvidia/nemotron-3.5-decision-8b.toml",
+          "build": "3551b74dc89c259b410ce741258084a0b0c4ea91",
+          "source_url": "https://codeload.github.com/anomalyco/models.dev/zip/3551b74dc89c259b410ce741258084a0b0c4ea91",
+          "first_seen": "2026-12-16T04:17:18+00:00"
         }
       ],
       "context_length": 131072,
@@ -2587,20 +2696,6 @@
       "candidate_only": false,
       "registry_evidence": [
         {
-          "id": "openrouter/google/lyria-4",
-          "family": "lyria-4",
-          "file_path": "api.json?type=all",
-          "file_sha256": "72f20537fda8c66c3c780a9854aa8f30dd2f05e9b82d78fee223baf3138a8918",
-          "excerpt": "{\"openrouter/google/lyria-4\": {\"id\": \"google/lyria-4\", \"name\": \"Lyria 4\", \"description\": \"Speech generation model for controllable voice, narration, and audio delivery\", \"family\": \"lyria\", \"attachment\": true, \"reasoning\": false, \"tool_call\": false, \"structured_output\": false, \"temperature\": true, \"release_date\": \"2026-12-15\", \"last_updated\": \"2026-12-15\", \"modalities\": {\"input\": [\"text\", \"audio\"], \"output\": [\"text\", \"audio\"]}, \"open_weights\": false, \"limit\": {\"context\": 1048576, \"output\": 65536}, \"cost\": {\"input\": 0, \"output\": 0}}}",
-          "canonical_id": "",
-          "provider": "unknown",
-          "provider_evidence": "Hosting route does not establish creator",
-          "method": "structured catalog definition",
-          "build": "72f20537fda8c66c3c780a9854aa8f30dd2f05e9b82d78fee223baf3138a8918",
-          "source_url": "https://models.dev/api.json?type=all",
-          "first_seen": "2026-12-16T04:02:30.555198+00:00"
-        },
-        {
           "id": "kilo/google/lyria-4",
           "family": "lyria-4",
           "file_path": "api.json?type=all",
@@ -2612,7 +2707,21 @@
           "method": "structured catalog definition",
           "build": "c93a1c7ff412f9baad0de7bcb87c6db06b554008215af7aec25389ab376668f4",
           "source_url": "https://models.dev/api.json?type=all",
-          "first_seen": "2026-12-16T06:44:29.734664+00:00"
+          "first_seen": "2026-12-16T07:29:15.634195+00:00"
+        },
+        {
+          "id": "openrouter/google/lyria-4",
+          "family": "lyria-4",
+          "file_path": "api.json?type=all",
+          "file_sha256": "c93a1c7ff412f9baad0de7bcb87c6db06b554008215af7aec25389ab376668f4",
+          "excerpt": "{\"openrouter/google/lyria-4\": {\"id\": \"google/lyria-4\", \"name\": \"Lyria 4\", \"description\": \"Speech generation model for controllable voice, narration, and audio delivery\", \"family\": \"lyria\", \"attachment\": true, \"reasoning\": false, \"tool_call\": false, \"structured_output\": false, \"temperature\": true, \"release_date\": \"2026-12-15\", \"last_updated\": \"2026-12-15\", \"modalities\": {\"input\": [\"text\", \"audio\"], \"output\": [\"text\", \"audio\"]}, \"open_weights\": false, \"limit\": {\"context\": 1048576, \"output\": 65536}, \"cost\": {\"input\": 0, \"output\": 0}}}",
+          "canonical_id": "",
+          "provider": "unknown",
+          "provider_evidence": "Hosting route does not establish creator",
+          "method": "structured catalog definition",
+          "build": "c93a1c7ff412f9baad0de7bcb87c6db06b554008215af7aec25389ab376668f4",
+          "source_url": "https://models.dev/api.json?type=all",
+          "first_seen": "2026-12-16T07:29:15.634195+00:00"
         },
         {
           "id": "gemini/lyria-4",
@@ -2628,21 +2737,6 @@
           "first_seen": "2026-12-15T20:02:06+00:00"
         },
         {
-          "id": "openrouter/google/lyria-4",
-          "family": "lyria-4",
-          "file_path": "providers/openrouter/models/google/lyria-4.toml",
-          "file_sha256": "db03fa01d798880fe1c107e2acb9c4ed035017a8f8e1b96bc842f6e953f234d2",
-          "excerpt": "{\"openrouter/google/lyria-4\": {\"schema\": 2, \"name\": \"Lyria 4\", \"description\": \"Speech generation model for controllable voice, narration, and audio delivery\", \"family\": \"lyria\", \"open_weights\": false, \"release_date\": \"2026-12-15\", \"modalities\": {\"input\": [\"text\", \"audio\"], \"output\": [\"text\", \"audio\"]}, \"capabilities\": {\"tools\": {\"supported\": false}, \"reasoning\": {\"supported\": false}, \"structured_output\": false, \"temperature\": true}, \"limit\": {\"context\": 1048576, \"output\": 65536}, \"cost\": {\"text\": {\"input\": {\"price\": 0}, \"output\": {\"price\": 0}}}}}",
-          "canonical_id": "",
-          "provider": "unknown",
-          "provider_evidence": "Hosting route does not establish creator",
-          "method": "structured catalog definition",
-          "definition_url": "https://github.com/anomalyco/models.dev/blob/50d8e659a21d70e332261c77da9ecc9aeb3a3b6a/providers/openrouter/models/google/lyria-4.toml",
-          "build": "50d8e659a21d70e332261c77da9ecc9aeb3a3b6a",
-          "source_url": "https://codeload.github.com/anomalyco/models.dev/zip/50d8e659a21d70e332261c77da9ecc9aeb3a3b6a",
-          "first_seen": "2026-12-16T03:45:44+00:00"
-        },
-        {
           "id": "kilo/google/lyria-4",
           "family": "lyria-4",
           "file_path": "providers/kilo/models/google/lyria-4.toml",
@@ -2653,6 +2747,21 @@
           "provider_evidence": "Hosting route does not establish creator",
           "method": "structured catalog definition",
           "definition_url": "https://github.com/anomalyco/models.dev/blob/7677174f501e9d2cc4aba6b435fc14f3f61e3972/providers/kilo/models/google/lyria-4.toml",
+          "build": "7677174f501e9d2cc4aba6b435fc14f3f61e3972",
+          "source_url": "https://codeload.github.com/anomalyco/models.dev/zip/7677174f501e9d2cc4aba6b435fc14f3f61e3972",
+          "first_seen": "2026-12-16T06:39:27+00:00"
+        },
+        {
+          "id": "openrouter/google/lyria-4",
+          "family": "lyria-4",
+          "file_path": "providers/openrouter/models/google/lyria-4.toml",
+          "file_sha256": "db03fa01d798880fe1c107e2acb9c4ed035017a8f8e1b96bc842f6e953f234d2",
+          "excerpt": "{\"openrouter/google/lyria-4\": {\"schema\": 2, \"name\": \"Lyria 4\", \"description\": \"Speech generation model for controllable voice, narration, and audio delivery\", \"family\": \"lyria\", \"open_weights\": false, \"release_date\": \"2026-12-15\", \"modalities\": {\"input\": [\"text\", \"audio\"], \"output\": [\"text\", \"audio\"]}, \"capabilities\": {\"tools\": {\"supported\": false}, \"reasoning\": {\"supported\": false}, \"structured_output\": false, \"temperature\": true}, \"limit\": {\"context\": 1048576, \"output\": 65536}, \"cost\": {\"text\": {\"input\": {\"price\": 0}, \"output\": {\"price\": 0}}}}}",
+          "canonical_id": "",
+          "provider": "unknown",
+          "provider_evidence": "Hosting route does not establish creator",
+          "method": "structured catalog definition",
+          "definition_url": "https://github.com/anomalyco/models.dev/blob/7677174f501e9d2cc4aba6b435fc14f3f61e3972/providers/openrouter/models/google/lyria-4.toml",
           "build": "7677174f501e9d2cc4aba6b435fc14f3f61e3972",
           "source_url": "https://codeload.github.com/anomalyco/models.dev/zip/7677174f501e9d2cc4aba6b435fc14f3f61e3972",
           "first_seen": "2026-12-16T06:39:27+00:00"
@@ -3502,29 +3611,29 @@
           "id": "openrouter/google/gemini-decision-2",
           "family": "gemini-decision-2",
           "file_path": "api.json?type=all",
-          "file_sha256": "72f20537fda8c66c3c780a9854aa8f30dd2f05e9b82d78fee223baf3138a8918",
+          "file_sha256": "c93a1c7ff412f9baad0de7bcb87c6db06b554008215af7aec25389ab376668f4",
           "excerpt": "{\"openrouter/google/gemini-decision-2\": {\"id\": \"google/gemini-decision-2\", \"type\": \"decision\", \"name\": \"Gemini Decision 2\", \"description\": \"Decision model for typed evaluation of shared state\", \"family\": \"gemini-decision\", \"attachment\": true, \"reasoning\": false, \"tool_call\": false, \"structured_output\": false, \"temperature\": false, \"release_date\": \"2026-12-15\", \"last_updated\": \"2026-12-15\", \"modalities\": {\"input\": [\"text\", \"image\", \"audio\", \"video\", \"pdf\"], \"output\": [\"text\"]}, \"open_weights\": false, \"limit\": {\"context\": 262144, \"output\": 0}, \"provider\": {\"npm\": \"@ai-sdk/typesafe-ai\"}, \"cost\": {\"input\": 0.1, \"output\": 0}}}",
           "canonical_id": "",
           "provider": "unknown",
           "provider_evidence": "Hosting route does not establish creator",
           "method": "structured catalog definition",
-          "build": "72f20537fda8c66c3c780a9854aa8f30dd2f05e9b82d78fee223baf3138a8918",
+          "build": "c93a1c7ff412f9baad0de7bcb87c6db06b554008215af7aec25389ab376668f4",
           "source_url": "https://models.dev/api.json?type=all",
-          "first_seen": "2026-12-16T04:02:30.555198+00:00"
+          "first_seen": "2026-12-16T07:29:15.634195+00:00"
         },
         {
           "id": "vercel/google/gemini-decision-2",
           "family": "gemini-decision-2",
           "file_path": "api.json?type=all",
-          "file_sha256": "72f20537fda8c66c3c780a9854aa8f30dd2f05e9b82d78fee223baf3138a8918",
+          "file_sha256": "c93a1c7ff412f9baad0de7bcb87c6db06b554008215af7aec25389ab376668f4",
           "excerpt": "{\"vercel/google/gemini-decision-2\": {\"id\": \"google/gemini-decision-2\", \"type\": \"decision\", \"name\": \"Gemini Decision 2\", \"description\": \"Gemini Decision 2 is Google's next-generation evaluation model for classification, routing, and scoring, delivering higher accuracy and lower latency than Gemini Decision 1. It answers up to 1,000 structured Boolean, Choice, and Score questions per call with calibrated probabilities and confidence values across text, images, video, audio, and PDFs (with configurable visual resolution) up to a 262,144-token context window.\", \"family\": \"gemini-decision\", \"attachment\": true, \"reasoning\": false, \"tool_call\": false, \"release_date\": \"2026-12-15\", \"last_updated\": \"2026-12-15\", \"modalities\": {\"input\": [\"text\", \"image\", \"pdf\"], \"output\": [\"text\"]}, \"open_weights\": false, \"limit\": {\"context\": 262144, \"output\": 0}, \"provider\": {\"npm\": \"@ai-sdk/openai\", \"api\": \"https://ai-gateway.vercel.sh/v1\"}, \"cost\": {\"input\": 0.1, \"output\": 0}}}",
           "canonical_id": "",
           "provider": "unknown",
           "provider_evidence": "Hosting route does not establish creator",
           "method": "structured catalog definition",
-          "build": "72f20537fda8c66c3c780a9854aa8f30dd2f05e9b82d78fee223baf3138a8918",
+          "build": "c93a1c7ff412f9baad0de7bcb87c6db06b554008215af7aec25389ab376668f4",
           "source_url": "https://models.dev/api.json?type=all",
-          "first_seen": "2026-12-16T04:02:30.555198+00:00"
+          "first_seen": "2026-12-16T07:29:15.634195+00:00"
         },
         {
           "id": "vertex_ai/gemini-decision-2",
@@ -3562,10 +3671,10 @@
           "provider": "unknown",
           "provider_evidence": "Hosting route does not establish creator",
           "method": "structured catalog definition",
-          "definition_url": "https://github.com/anomalyco/models.dev/blob/50d8e659a21d70e332261c77da9ecc9aeb3a3b6a/providers/openrouter/models/google/gemini-decision-2.toml",
-          "build": "50d8e659a21d70e332261c77da9ecc9aeb3a3b6a",
-          "source_url": "https://codeload.github.com/anomalyco/models.dev/zip/50d8e659a21d70e332261c77da9ecc9aeb3a3b6a",
-          "first_seen": "2026-12-16T03:45:44+00:00"
+          "definition_url": "https://github.com/anomalyco/models.dev/blob/7677174f501e9d2cc4aba6b435fc14f3f61e3972/providers/openrouter/models/google/gemini-decision-2.toml",
+          "build": "7677174f501e9d2cc4aba6b435fc14f3f61e3972",
+          "source_url": "https://codeload.github.com/anomalyco/models.dev/zip/7677174f501e9d2cc4aba6b435fc14f3f61e3972",
+          "first_seen": "2026-12-16T06:39:27+00:00"
         },
         {
           "id": "vercel/google/gemini-decision-2",
@@ -3577,10 +3686,10 @@
           "provider": "unknown",
           "provider_evidence": "Hosting route does not establish creator",
           "method": "structured catalog definition",
-          "definition_url": "https://github.com/anomalyco/models.dev/blob/50d8e659a21d70e332261c77da9ecc9aeb3a3b6a/providers/vercel/models/google/gemini-decision-2.toml",
-          "build": "50d8e659a21d70e332261c77da9ecc9aeb3a3b6a",
-          "source_url": "https://codeload.github.com/anomalyco/models.dev/zip/50d8e659a21d70e332261c77da9ecc9aeb3a3b6a",
-          "first_seen": "2026-12-16T03:45:44+00:00"
+          "definition_url": "https://github.com/anomalyco/models.dev/blob/7677174f501e9d2cc4aba6b435fc14f3f61e3972/providers/vercel/models/google/gemini-decision-2.toml",
+          "build": "7677174f501e9d2cc4aba6b435fc14f3f61e3972",
+          "source_url": "https://codeload.github.com/anomalyco/models.dev/zip/7677174f501e9d2cc4aba6b435fc14f3f61e3972",
+          "first_seen": "2026-12-16T06:39:27+00:00"
         }
       ],
       "prior_absent_at": "2026-12-15T17:00:17.591941+00:00",
@@ -4791,12 +4900,12 @@
         {
           "label": "Registry Update",
           "scanner": "models-dev-api",
-          "detected_at": "2026-12-16T04:02:31.790986+00:00",
+          "detected_at": "2026-12-16T07:29:16.443244+00:00",
           "title": "d1.3",
           "url": "https://models.dev/api.json?type=all",
           "backfill": false,
-          "build": "72f20537fda8c66c3c780a9854aa8f30dd2f05e9b82d78fee223baf3138a8918",
-          "evidence_path": "data/intelligence/evidence/models-dev-api/72f20537fda8c66c3c780a9854aa8f30dd2f05e9b82d78fee223baf3138a8918.json.gz"
+          "build": "c93a1c7ff412f9baad0de7bcb87c6db06b554008215af7aec25389ab376668f4",
+          "evidence_path": "data/intelligence/evidence/models-dev-api/c93a1c7ff412f9baad0de7bcb87c6db06b554008215af7aec25389ab376668f4.json.gz"
         }
       ],
       "active_source": {
@@ -4810,7 +4919,7 @@
       "header": "LISTING · LIQUID",
       "card_ids": [
         "openrouter-model-liquid_d1.3",
-        "intel-d95d94a35fe0dfde3b69"
+        "intel-6f1d5655929312543760"
       ],
       "event_label": "Listed",
       "intelligence_only": false,
@@ -4820,15 +4929,15 @@
           "id": "openrouter/liquid/d1.3",
           "family": "d1.3",
           "file_path": "api.json?type=all",
-          "file_sha256": "72f20537fda8c66c3c780a9854aa8f30dd2f05e9b82d78fee223baf3138a8918",
+          "file_sha256": "c93a1c7ff412f9baad0de7bcb87c6db06b554008215af7aec25389ab376668f4",
           "excerpt": "{\"openrouter/liquid/d1.3\": {\"id\": \"liquid/d1.3\", \"type\": \"decision\", \"name\": \"d1.3\", \"description\": \"Decision model for typed evaluation of shared state\", \"family\": \"liquid\", \"attachment\": true, \"reasoning\": false, \"tool_call\": false, \"structured_output\": false, \"temperature\": false, \"release_date\": \"2026-12-15\", \"last_updated\": \"2026-12-15\", \"modalities\": {\"input\": [\"text\", \"image\"], \"output\": [\"text\"]}, \"open_weights\": false, \"limit\": {\"context\": 65536, \"output\": 0}, \"provider\": {\"npm\": \"@ai-sdk/typesafe-ai\"}, \"cost\": {\"input\": 0.02, \"output\": 0}}}",
           "canonical_id": "",
           "provider": "unknown",
           "provider_evidence": "Hosting route does not establish creator",
           "method": "structured catalog definition",
-          "build": "72f20537fda8c66c3c780a9854aa8f30dd2f05e9b82d78fee223baf3138a8918",
+          "build": "c93a1c7ff412f9baad0de7bcb87c6db06b554008215af7aec25389ab376668f4",
           "source_url": "https://models.dev/api.json?type=all",
-          "first_seen": "2026-12-16T04:02:30.555198+00:00"
+          "first_seen": "2026-12-16T07:29:15.634195+00:00"
         },
         {
           "id": "openrouter/liquid/d1.3",
@@ -4840,10 +4949,10 @@
           "provider": "unknown",
           "provider_evidence": "Hosting route does not establish creator",
           "method": "structured catalog definition",
-          "definition_url": "https://github.com/anomalyco/models.dev/blob/50d8e659a21d70e332261c77da9ecc9aeb3a3b6a/providers/openrouter/models/liquid/d1.3.toml",
-          "build": "50d8e659a21d70e332261c77da9ecc9aeb3a3b6a",
-          "source_url": "https://codeload.github.com/anomalyco/models.dev/zip/50d8e659a21d70e332261c77da9ecc9aeb3a3b6a",
-          "first_seen": "2026-12-16T03:45:44+00:00"
+          "definition_url": "https://github.com/anomalyco/models.dev/blob/7677174f501e9d2cc4aba6b435fc14f3f61e3972/providers/openrouter/models/liquid/d1.3.toml",
+          "build": "7677174f501e9d2cc4aba6b435fc14f3f61e3972",
+          "source_url": "https://codeload.github.com/anomalyco/models.dev/zip/7677174f501e9d2cc4aba6b435fc14f3f61e3972",
+          "first_seen": "2026-12-16T06:39:27+00:00"
         }
       ],
       "context_length": 65536,
@@ -5067,20 +5176,6 @@
           "first_seen": "2026-12-07T15:51:16.082571+00:00"
         },
         {
-          "id": "openrouter/scaledown/toolcall-fast:free",
-          "family": "toolcall-fast:free",
-          "file_path": "api.json?type=all",
-          "file_sha256": "72f20537fda8c66c3c780a9854aa8f30dd2f05e9b82d78fee223baf3138a8918",
-          "excerpt": "{\"openrouter/scaledown/toolcall-fast:free\": {\"id\": \"scaledown/toolcall-fast:free\", \"name\": \"Toolcall Fast (free)\", \"description\": \"Efficient model for low-latency assistance, extraction, and routine automation\", \"attachment\": false, \"reasoning\": false, \"tool_call\": true, \"structured_output\": false, \"temperature\": false, \"release_date\": \"2026-12-15\", \"last_updated\": \"2026-12-15\", \"modalities\": {\"input\": [\"text\"], \"output\": [\"text\"]}, \"open_weights\": false, \"limit\": {\"context\": 100000, \"output\": 90000}, \"cost\": {\"input\": 0, \"output\": 0}}}",
-          "canonical_id": "",
-          "provider": "unknown",
-          "provider_evidence": "Hosting route does not establish creator",
-          "method": "structured catalog definition",
-          "build": "72f20537fda8c66c3c780a9854aa8f30dd2f05e9b82d78fee223baf3138a8918",
-          "source_url": "https://models.dev/api.json?type=all",
-          "first_seen": "2026-12-16T04:02:30.555198+00:00"
-        },
-        {
           "id": "kilo/scaledown/toolcall-fast:free",
           "family": "toolcall-fast:free",
           "file_path": "api.json?type=all",
@@ -5092,7 +5187,21 @@
           "method": "structured catalog definition",
           "build": "c93a1c7ff412f9baad0de7bcb87c6db06b554008215af7aec25389ab376668f4",
           "source_url": "https://models.dev/api.json?type=all",
-          "first_seen": "2026-12-16T06:44:29.734664+00:00"
+          "first_seen": "2026-12-16T07:29:15.634195+00:00"
+        },
+        {
+          "id": "openrouter/scaledown/toolcall-fast:free",
+          "family": "toolcall-fast:free",
+          "file_path": "api.json?type=all",
+          "file_sha256": "c93a1c7ff412f9baad0de7bcb87c6db06b554008215af7aec25389ab376668f4",
+          "excerpt": "{\"openrouter/scaledown/toolcall-fast:free\": {\"id\": \"scaledown/toolcall-fast:free\", \"name\": \"Toolcall Fast (free)\", \"description\": \"Efficient model for low-latency assistance, extraction, and routine automation\", \"attachment\": false, \"reasoning\": false, \"tool_call\": true, \"structured_output\": false, \"temperature\": false, \"release_date\": \"2026-12-15\", \"last_updated\": \"2026-12-15\", \"modalities\": {\"input\": [\"text\"], \"output\": [\"text\"]}, \"open_weights\": false, \"limit\": {\"context\": 100000, \"output\": 90000}, \"cost\": {\"input\": 0, \"output\": 0}}}",
+          "canonical_id": "",
+          "provider": "unknown",
+          "provider_evidence": "Hosting route does not establish creator",
+          "method": "structured catalog definition",
+          "build": "c93a1c7ff412f9baad0de7bcb87c6db06b554008215af7aec25389ab376668f4",
+          "source_url": "https://models.dev/api.json?type=all",
+          "first_seen": "2026-12-16T07:29:15.634195+00:00"
         },
         {
           "id": "nano-gpt/scaledown/toolcall",
@@ -5110,21 +5219,6 @@
           "first_seen": "2026-12-07T15:16:20+00:00"
         },
         {
-          "id": "openrouter/scaledown/toolcall-fast:free",
-          "family": "toolcall-fast:free",
-          "file_path": "providers/openrouter/models/scaledown/toolcall-fast:free.toml",
-          "file_sha256": "bc30fe522979780ac2be2428681a821e4075953929eefec96409ebd44d033719",
-          "excerpt": "{\"openrouter/scaledown/toolcall-fast:free\": {\"schema\": 2, \"name\": \"Toolcall Fast (free)\", \"description\": \"Efficient model for low-latency assistance, extraction, and routine automation\", \"open_weights\": false, \"release_date\": \"2026-12-15\", \"modalities\": {\"input\": [\"text\"], \"output\": [\"text\"]}, \"capabilities\": {\"tools\": {\"supported\": true, \"choice\": [\"auto\", \"none\", \"required\", \"tool\"]}, \"reasoning\": {\"supported\": false}, \"structured_output\": false, \"temperature\": false}, \"limit\": {\"context\": 100000, \"output\": 90000}, \"api\": {\"chat-completions\": {}, \"responses\": {\"sdk\": {\"aisdk\": \"@ai-sdk/openai\", \"opencodeai\": \"@opencode/ai/providers/openai-compatible/responses\"}}, \"messages\": {\"sdk\": {\"aisdk\": \"@ai-sdk/anthropic\", \"opencodeai\": \"@opencode/ai/providers/anthropic-compatible\"}}}, \"cost\": {\"text\": {\"input\": {\"price\": 0}, \"output\": {\"price\": 0}}}}}",
-          "canonical_id": "",
-          "provider": "unknown",
-          "provider_evidence": "Hosting route does not establish creator",
-          "method": "structured catalog definition",
-          "definition_url": "https://github.com/anomalyco/models.dev/blob/50d8e659a21d70e332261c77da9ecc9aeb3a3b6a/providers/openrouter/models/scaledown/toolcall-fast:free.toml",
-          "build": "50d8e659a21d70e332261c77da9ecc9aeb3a3b6a",
-          "source_url": "https://codeload.github.com/anomalyco/models.dev/zip/50d8e659a21d70e332261c77da9ecc9aeb3a3b6a",
-          "first_seen": "2026-12-16T03:45:44+00:00"
-        },
-        {
           "id": "kilo/scaledown/toolcall-fast:free",
           "family": "toolcall-fast:free",
           "file_path": "providers/kilo/models/scaledown/toolcall-fast:free.toml",
@@ -5135,6 +5229,21 @@
           "provider_evidence": "Hosting route does not establish creator",
           "method": "structured catalog definition",
           "definition_url": "https://github.com/anomalyco/models.dev/blob/7677174f501e9d2cc4aba6b435fc14f3f61e3972/providers/kilo/models/scaledown/toolcall-fast:free.toml",
+          "build": "7677174f501e9d2cc4aba6b435fc14f3f61e3972",
+          "source_url": "https://codeload.github.com/anomalyco/models.dev/zip/7677174f501e9d2cc4aba6b435fc14f3f61e3972",
+          "first_seen": "2026-12-16T06:39:27+00:00"
+        },
+        {
+          "id": "openrouter/scaledown/toolcall-fast:free",
+          "family": "toolcall-fast:free",
+          "file_path": "providers/openrouter/models/scaledown/toolcall-fast:free.toml",
+          "file_sha256": "bc30fe522979780ac2be2428681a821e4075953929eefec96409ebd44d033719",
+          "excerpt": "{\"openrouter/scaledown/toolcall-fast:free\": {\"schema\": 2, \"name\": \"Toolcall Fast (free)\", \"description\": \"Efficient model for low-latency assistance, extraction, and routine automation\", \"open_weights\": false, \"release_date\": \"2026-12-15\", \"modalities\": {\"input\": [\"text\"], \"output\": [\"text\"]}, \"capabilities\": {\"tools\": {\"supported\": true, \"choice\": [\"auto\", \"none\", \"required\", \"tool\"]}, \"reasoning\": {\"supported\": false}, \"structured_output\": false, \"temperature\": false}, \"limit\": {\"context\": 100000, \"output\": 90000}, \"api\": {\"chat-completions\": {}, \"responses\": {\"sdk\": {\"aisdk\": \"@ai-sdk/openai\", \"opencodeai\": \"@opencode/ai/providers/openai-compatible/responses\"}}, \"messages\": {\"sdk\": {\"aisdk\": \"@ai-sdk/anthropic\", \"opencodeai\": \"@opencode/ai/providers/anthropic-compatible\"}}}, \"cost\": {\"text\": {\"input\": {\"price\": 0}, \"output\": {\"price\": 0}}}}}",
+          "canonical_id": "",
+          "provider": "unknown",
+          "provider_evidence": "Hosting route does not establish creator",
+          "method": "structured catalog definition",
+          "definition_url": "https://github.com/anomalyco/models.dev/blob/7677174f501e9d2cc4aba6b435fc14f3f61e3972/providers/openrouter/models/scaledown/toolcall-fast:free.toml",
           "build": "7677174f501e9d2cc4aba6b435fc14f3f61e3972",
           "source_url": "https://codeload.github.com/anomalyco/models.dev/zip/7677174f501e9d2cc4aba6b435fc14f3f61e3972",
           "first_seen": "2026-12-16T06:39:27+00:00"
@@ -10409,10 +10518,10 @@
           "provider": "unknown",
           "provider_evidence": "Hosting route does not establish creator",
           "method": "structured catalog definition",
-          "definition_url": "https://github.com/anomalyco/models.dev/blob/18f17f97e498600b6bf0abc2a16a3f0b7bf49383/providers/cloudflare-ai-gateway/models/klingai/kling-v4-5-preview.toml",
-          "build": "18f17f97e498600b6bf0abc2a16a3f0b7bf49383",
-          "source_url": "https://codeload.github.com/anomalyco/models.dev/zip/18f17f97e498600b6bf0abc2a16a3f0b7bf49383",
-          "first_seen": "2026-12-16T04:17:29+00:00"
+          "definition_url": "https://github.com/anomalyco/models.dev/blob/7677174f501e9d2cc4aba6b435fc14f3f61e3972/providers/cloudflare-ai-gateway/models/klingai/kling-v4-5-preview.toml",
+          "build": "7677174f501e9d2cc4aba6b435fc14f3f61e3972",
+          "source_url": "https://codeload.github.com/anomalyco/models.dev/zip/7677174f501e9d2cc4aba6b435fc14f3f61e3972",
+          "first_seen": "2026-12-16T06:39:27+00:00"
         },
         {
           "id": "kuaishou/kling-v4.5-preview",
@@ -10424,10 +10533,10 @@
           "provider": "unknown",
           "provider_evidence": "Hosting route does not establish creator",
           "method": "structured catalog definition",
-          "definition_url": "https://github.com/anomalyco/models.dev/blob/18f17f97e498600b6bf0abc2a16a3f0b7bf49383/models/kuaishou/kling-v4.5-preview.toml",
-          "build": "18f17f97e498600b6bf0abc2a16a3f0b7bf49383",
-          "source_url": "https://codeload.github.com/anomalyco/models.dev/zip/18f17f97e498600b6bf0abc2a16a3f0b7bf49383",
-          "first_seen": "2026-12-16T04:17:29+00:00"
+          "definition_url": "https://github.com/anomalyco/models.dev/blob/7677174f501e9d2cc4aba6b435fc14f3f61e3972/models/kuaishou/kling-v4.5-preview.toml",
+          "build": "7677174f501e9d2cc4aba6b435fc14f3f61e3972",
+          "source_url": "https://codeload.github.com/anomalyco/models.dev/zip/7677174f501e9d2cc4aba6b435fc14f3f61e3972",
+          "first_seen": "2026-12-16T06:39:27+00:00"
         }
       ],
       "is_benchmark": true,
@@ -10626,15 +10735,15 @@
           "id": "concentrate/minimax-m4-highspeed",
           "family": "minimax-m4-highspeed",
           "file_path": "api.json?type=all",
-          "file_sha256": "951731ea3f13c3c43c42546016e58330167b9f941722d7f617ca4e46941a68c6",
+          "file_sha256": "c93a1c7ff412f9baad0de7bcb87c6db06b554008215af7aec25389ab376668f4",
           "excerpt": "{\"concentrate/minimax-m4-highspeed\": {\"id\": \"minimax-m4-highspeed\", \"name\": \"MiniMax-M4-Highspeed\", \"description\": \"High-speed MiniMax-M4 with the same performance and about 2-3x output speed\", \"family\": \"minimax-m\", \"attachment\": true, \"reasoning\": true, \"reasoning_options\": [{\"type\": \"effort\", \"values\": [\"low\", \"medium\", \"high\", \"xhigh\", \"max\"]}], \"tool_call\": true, \"temperature\": false, \"release_date\": \"2026-12-14\", \"last_updated\": \"2026-12-14\", \"modalities\": {\"input\": [\"text\", \"image\", \"pdf\"], \"output\": [\"text\"]}, \"open_weights\": false, \"limit\": {\"context\": 1000000, \"output\": 262144}, \"cost\": {\"input\": 1.6, \"output\": 6.2, \"cache_read\": 0.1}, \"canonical_model_id\": \"minimax/MiniMax-M4-Highspeed\"}}",
           "canonical_id": "minimax/MiniMax-M4-Highspeed",
           "provider": "minimax",
           "provider_evidence": "Explicit canonical catalog mapping",
           "method": "structured catalog definition",
-          "build": "951731ea3f13c3c43c42546016e58330167b9f941722d7f617ca4e46941a68c6",
+          "build": "c93a1c7ff412f9baad0de7bcb87c6db06b554008215af7aec25389ab376668f4",
           "source_url": "https://models.dev/api.json?type=all",
-          "first_seen": "2026-12-16T04:12:50.485092+00:00"
+          "first_seen": "2026-12-16T07:29:15.634195+00:00"
         },
         {
           "id": "empiriolabs/minimax-m4-highspeed",
@@ -10794,10 +10903,10 @@
           "provider": "minimax",
           "provider_evidence": "Explicit canonical catalog mapping",
           "method": "structured catalog definition",
-          "definition_url": "https://github.com/anomalyco/models.dev/blob/1637932168833e6764844cda1f99d26c84f52bf7/providers/concentrate/models/minimax-m4-highspeed.toml",
-          "build": "1637932168833e6764844cda1f99d26c84f52bf7",
-          "source_url": "https://codeload.github.com/anomalyco/models.dev/zip/1637932168833e6764844cda1f99d26c84f52bf7",
-          "first_seen": "2026-12-16T04:09:19+00:00"
+          "definition_url": "https://github.com/anomalyco/models.dev/blob/7677174f501e9d2cc4aba6b435fc14f3f61e3972/providers/concentrate/models/minimax-m4-highspeed.toml",
+          "build": "7677174f501e9d2cc4aba6b435fc14f3f61e3972",
+          "source_url": "https://codeload.github.com/anomalyco/models.dev/zip/7677174f501e9d2cc4aba6b435fc14f3f61e3972",
+          "first_seen": "2026-12-16T06:39:27+00:00"
         }
       ],
       "input_modalities": [
@@ -18458,15 +18567,15 @@
           "id": "concentrate/clef-2",
           "family": "clef-2",
           "file_path": "api.json?type=all",
-          "file_sha256": "951731ea3f13c3c43c42546016e58330167b9f941722d7f617ca4e46941a68c6",
+          "file_sha256": "c93a1c7ff412f9baad0de7bcb87c6db06b554008215af7aec25389ab376668f4",
           "excerpt": "{\"concentrate/clef-2\": {\"id\": \"clef-2\", \"type\": \"decision\", \"name\": \"Clef 2\", \"description\": \"Cloudflare's second-generation open-weight decision model that returns probabilities for typed choice, score and yes/no questions about text or images\", \"family\": \"clef\", \"attachment\": false, \"reasoning\": false, \"tool_call\": false, \"structured_output\": true, \"temperature\": false, \"release_date\": \"2026-12-11\", \"last_updated\": \"2026-12-11\", \"modalities\": {\"input\": [\"text\"], \"output\": [\"text\"]}, \"open_weights\": true, \"limit\": {\"context\": 65536, \"output\": 0}, \"provider\": {\"npm\": \"@ai-sdk/typesafe-ai\"}, \"cost\": {\"input\": 0.24, \"output\": 0}, \"canonical_model_id\": \"cloudflare/clef-2\"}}",
           "canonical_id": "cloudflare/clef-2",
           "provider": "unknown",
           "provider_evidence": "Hosting route does not establish creator",
           "method": "structured catalog definition",
-          "build": "951731ea3f13c3c43c42546016e58330167b9f941722d7f617ca4e46941a68c6",
+          "build": "c93a1c7ff412f9baad0de7bcb87c6db06b554008215af7aec25389ab376668f4",
           "source_url": "https://models.dev/api.json?type=all",
-          "first_seen": "2026-12-16T04:12:50.485092+00:00"
+          "first_seen": "2026-12-16T07:29:15.634195+00:00"
         },
         {
           "id": "openrouter/cloudflare/clef-2",
@@ -18508,10 +18617,10 @@
           "provider": "unknown",
           "provider_evidence": "Hosting route does not establish creator",
           "method": "structured catalog definition",
-          "definition_url": "https://github.com/anomalyco/models.dev/blob/1637932168833e6764844cda1f99d26c84f52bf7/providers/concentrate/models/clef-2.toml",
-          "build": "1637932168833e6764844cda1f99d26c84f52bf7",
-          "source_url": "https://codeload.github.com/anomalyco/models.dev/zip/1637932168833e6764844cda1f99d26c84f52bf7",
-          "first_seen": "2026-12-16T04:09:19+00:00"
+          "definition_url": "https://github.com/anomalyco/models.dev/blob/7677174f501e9d2cc4aba6b435fc14f3f61e3972/providers/concentrate/models/clef-2.toml",
+          "build": "7677174f501e9d2cc4aba6b435fc14f3f61e3972",
+          "source_url": "https://codeload.github.com/anomalyco/models.dev/zip/7677174f501e9d2cc4aba6b435fc14f3f61e3972",
+          "first_seen": "2026-12-16T06:39:27+00:00"
         }
       ],
       "context_length": 65536,
@@ -49873,6 +49982,80 @@
       "x_post_text": "New model ID in vLLM registry: Modern Bert Decoder\n\nFirst detected 02 Dec 13:55 UTC in vLLM registry\n\nvia @StatsWire"
     },
     {
+      "id": "story-azure-llm-speech",
+      "group": "azure-llm-speech",
+      "scanner": "models-dev-git",
+      "scanners": [
+        "models-dev-git"
+      ],
+      "kind": "registry",
+      "open_weights": false,
+      "title": "Azure Llm Speech",
+      "provider_slug": "unknown",
+      "provider_name": "Unattributed",
+      "accent_color": "#0891b2",
+      "detected_at": "2026-12-02T09:45:37.153728+00:00",
+      "updated_at": "2026-12-02T09:45:37.153728+00:00",
+      "first_source": "Registry Update",
+      "lead": "",
+      "released_on": "2026-12-02",
+      "pricing": "",
+      "codenames": [],
+      "models": [
+        {
+          "id": "azure-llm-speech",
+          "name": "openrouter/microsoft/azure-llm-speech",
+          "released_on": "2026-12-02"
+        }
+      ],
+      "sources": [
+        {
+          "label": "Registry Update",
+          "scanner": "models-dev-git",
+          "detected_at": "2026-12-02T09:45:37.153728+00:00",
+          "title": "azure-llm-speech",
+          "url": "https://codeload.github.com/anomalyco/models.dev/zip/471e2088adcf6415d833856794e6a774569a9b6f",
+          "backfill": false,
+          "build": "471e2088adcf6415d833856794e6a774569a9b6f",
+          "evidence_path": "data/intelligence/evidence/models-dev-git/65c5b7b1302f4c6ca7a0b9dec51a7d9dcf7406950a6dcedbeeeb66cc3c8d03c2.json.gz"
+        }
+      ],
+      "active_source": {
+        "scanner": "models-dev-git",
+        "label": "Registry Update",
+        "url": "https://codeload.github.com/anomalyco/models.dev/zip/471e2088adcf6415d833856794e6a774569a9b6f",
+        "detected_at": "2026-12-02T09:45:37.153728+00:00"
+      },
+      "source_count": 1,
+      "backfill": false,
+      "header": "REGISTRY UPDATE · UNATTRIBUTED",
+      "card_ids": [
+        "intel-1fb9c7e46fee2e5263de"
+      ],
+      "event_label": "Registry update",
+      "intelligence_only": true,
+      "candidate_only": false,
+      "registry_evidence": [
+        {
+          "id": "openrouter/microsoft/azure-llm-speech",
+          "family": "azure-llm-speech",
+          "file_path": "providers/openrouter/models/microsoft/azure-llm-speech.toml",
+          "file_sha256": "7e7caf031c481f73705b9565b9ee45308f6ce11150f6c4bca6705fa6e44daf53",
+          "excerpt": "{\"openrouter/microsoft/azure-llm-speech\": {\"schema\": 2, \"v2_only\": true, \"type\": \"transcription\", \"name\": \"Azure LLM Speech\", \"description\": \"Speech-to-text model\", \"open_weights\": false, \"release_date\": \"2026-12-02\", \"modalities\": {\"input\": [\"audio/wav\", \"audio/mpeg\", \"audio/flac\", \"audio/mp4\", \"audio/ogg\", \"audio/webm\", \"audio/aac\"], \"output\": [\"text\"]}, \"capabilities\": {\"tools\": {\"supported\": false}, \"reasoning\": {\"supported\": false}}, \"limit\": {\"context\": 0, \"output\": 0}, \"api\": {\"transcriptions\": {\"base_url\": \"https://openrouter.ai/api/v1\", \"sdk\": {\"aisdk\": \"@ai-sdk/openai\", \"opencodeai\": \"@opencode/ai/protocols/openai-transcription\"}}}, \"cost\": {\"audio\": {\"input\": {\"unit\": \"second\", \"price\": 0.36}}}}}",
+          "canonical_id": "",
+          "provider": "unknown",
+          "provider_evidence": "Hosting route does not establish creator",
+          "method": "structured catalog definition",
+          "definition_url": "https://github.com/anomalyco/models.dev/blob/471e2088adcf6415d833856794e6a774569a9b6f/providers/openrouter/models/microsoft/azure-llm-speech.toml",
+          "build": "471e2088adcf6415d833856794e6a774569a9b6f",
+          "source_url": "https://codeload.github.com/anomalyco/models.dev/zip/471e2088adcf6415d833856794e6a774569a9b6f",
+          "first_seen": "2026-12-02T06:48:29+00:00"
+        }
+      ],
+      "card_headline": "Registry update in models.dev registry",
+      "x_post_text": "Registry Update 471e2088adcf: azure-llm-speech\n\nregistry evidence, not a model launch. availability and lab ownership still need verification.\nhttps://codeload.github.com/anomalyco/models.dev/zip/471e2088adcf6415d833856794e6a774569a9b6f"
+    },
+    {
       "id": "story-vtla-model",
       "group": "vtla-model",
       "scanner": "huggingface",
@@ -50013,6 +50196,119 @@
     }
   ],
   "cards": [
+    {
+      "id": "intel-6f1d5655929312543760",
+      "scanner": "models-dev-api",
+      "intelligence": true,
+      "header": "REGISTRY UPDATE · MULTI-PROVIDER",
+      "title": "d1.3",
+      "event_label": "Registry update",
+      "registry_update": true,
+      "subtitle": "1 identifier(s) observed in models.dev full catalog; not a model release claim.",
+      "confidence": {
+        "existence": {
+          "level": "high",
+          "basis": "Identifier present in retained static evidence; not proof of a serving model"
+        },
+        "attribution": {
+          "level": "unknown",
+          "basis": "Explicit source metadata only; not independently verified lab ownership"
+        },
+        "availability": {
+          "level": "unknown",
+          "basis": "No authenticated inference or official launch verification performed"
+        },
+        "novelty": {
+          "level": "registry update",
+          "basis": "Never-forget source baseline; registry changes are not launches"
+        }
+      },
+      "candidate_only": false,
+      "timestamp_source": "Tracker observation; catalog publication time unavailable",
+      "family": "d1.3",
+      "provider_slug": "unknown",
+      "provider_name": "Unattributed",
+      "provider_evidence": "No lab attribution established",
+      "models": [
+        {
+          "id": "openrouter/liquid/d1.3",
+          "name": "openrouter/liquid/d1.3",
+          "registry_update": true,
+          "released_on": "2026-12-15",
+          "model_type": "decision",
+          "attachment": true,
+          "context_limit": 65536,
+          "cost_input": 0.02,
+          "cost_output": 0
+        }
+      ],
+      "detected_at": "2026-12-16T07:29:16.443244+00:00",
+      "first_seen": "2026-12-16T06:39:27+00:00",
+      "observed_at": "2026-12-16T07:31:29.706612+00:00",
+      "backfill": false,
+      "build_label": "models.dev full catalog",
+      "build_transition": "03d6be41b4be77ff4c1e2c2ce046ac27cb3ee7e7710369b3f17693b071664f4d -> c93a1c7ff412f9baad0de7bcb87c6db06b554008215af7aec25389ab376668f4",
+      "build": "c93a1c7ff412f9baad0de7bcb87c6db06b554008215af7aec25389ab376668f4",
+      "source_text": "https://models.dev/api.json?type=all",
+      "artifact_sha256": "c93a1c7ff412f9baad0de7bcb87c6db06b554008215af7aec25389ab376668f4",
+      "verification": "Published full catalog; local SHA-256 retained",
+      "evidence": "data/intelligence/evidence/models-dev-api/c93a1c7ff412f9baad0de7bcb87c6db06b554008215af7aec25389ab376668f4.json.gz",
+      "evidence_path": "data/intelligence/evidence/models-dev-api/c93a1c7ff412f9baad0de7bcb87c6db06b554008215af7aec25389ab376668f4.json.gz",
+      "evidence_retained": true,
+      "registry_evidence": [
+        {
+          "id": "openrouter/liquid/d1.3",
+          "family": "d1.3",
+          "file_path": "api.json?type=all",
+          "file_sha256": "c93a1c7ff412f9baad0de7bcb87c6db06b554008215af7aec25389ab376668f4",
+          "excerpt": "{\"openrouter/liquid/d1.3\": {\"id\": \"liquid/d1.3\", \"type\": \"decision\", \"name\": \"d1.3\", \"description\": \"Decision model for typed evaluation of shared state\", \"family\": \"liquid\", \"attachment\": true, \"reasoning\": false, \"tool_call\": false, \"structured_output\": false, \"temperature\": false, \"release_date\": \"2026-12-15\", \"last_updated\": \"2026-12-15\", \"modalities\": {\"input\": [\"text\", \"image\"], \"output\": [\"text\"]}, \"open_weights\": false, \"limit\": {\"context\": 65536, \"output\": 0}, \"provider\": {\"npm\": \"@ai-sdk/typesafe-ai\"}, \"cost\": {\"input\": 0.02, \"output\": 0}}}",
+          "canonical_id": "",
+          "provider": "unknown",
+          "provider_evidence": "Hosting route does not establish creator",
+          "method": "structured catalog definition",
+          "build": "c93a1c7ff412f9baad0de7bcb87c6db06b554008215af7aec25389ab376668f4",
+          "source_url": "https://models.dev/api.json?type=all",
+          "first_seen": "2026-12-16T07:29:15.634195+00:00"
+        },
+        {
+          "id": "openrouter/liquid/d1.3",
+          "family": "d1.3",
+          "file_path": "providers/openrouter/models/liquid/d1.3.toml",
+          "file_sha256": "073b2721a593393d733a3ce93e87a3d3e62270587309c588f47a46694158c43b",
+          "excerpt": "{\"openrouter/liquid/d1.3\": {\"schema\": 2, \"type\": \"decision\", \"name\": \"d1.3\", \"description\": \"Decision model for typed evaluation of shared state\", \"family\": \"liquid\", \"open_weights\": false, \"release_date\": \"2026-12-15\", \"modalities\": {\"input\": [\"text\", \"image\"], \"output\": [\"text\"]}, \"capabilities\": {\"tools\": {\"supported\": false}, \"reasoning\": {\"supported\": false}, \"structured_output\": false, \"temperature\": false}, \"limit\": {\"context\": 65536, \"output\": 0}, \"api\": {\"systemone\": {\"sdk\": {\"aisdk\": \"@ai-sdk/typesafe-ai\", \"opencodeai\": \"@opencode/ai/providers/openrouter/decisions\"}, \"compatibility\": {\"media_input\": \"state\"}}}, \"cost\": {\"text\": {\"input\": {\"price\": 0.02}, \"output\": {\"price\": 0}}}}}",
+          "canonical_id": "",
+          "provider": "unknown",
+          "provider_evidence": "Hosting route does not establish creator",
+          "method": "structured catalog definition",
+          "definition_url": "https://github.com/anomalyco/models.dev/blob/7677174f501e9d2cc4aba6b435fc14f3f61e3972/providers/openrouter/models/liquid/d1.3.toml",
+          "build": "7677174f501e9d2cc4aba6b435fc14f3f61e3972",
+          "source_url": "https://codeload.github.com/anomalyco/models.dev/zip/7677174f501e9d2cc4aba6b435fc14f3f61e3972",
+          "first_seen": "2026-12-16T06:39:27+00:00"
+        }
+      ],
+      "sightings": [],
+      "accent_color": "#0891b2",
+      "links": [
+        {
+          "label": "models.dev full catalog",
+          "url": "https://models.dev/api.json?type=all"
+        },
+        {
+          "label": "Release metadata",
+          "url": "https://models.dev/api.json?type=all"
+        }
+      ],
+      "tracker_observed_at": "2026-12-16T07:29:34.060321+00:00",
+      "source_scanners": [
+        "models-dev-api",
+        "models-dev-git"
+      ],
+      "merged_card_ids": [
+        "intel-3becef00e108a3471313"
+      ],
+      "pricing": null,
+      "x_post_text": "models.dev full catalog c93a1c7ff412: openrouter/liquid/d1.3\n\nregistry evidence, not a model launch. availability and lab ownership still need verification.\nhttps://models.dev/api.json?type=all"
+    },
     {
       "id": "openrouter-diff-_deepseek_deepseek-pro-latest-cbdb1fa9",
       "category": "cli-sdk-diff",
@@ -50595,7 +50891,7 @@
       ],
       "detected_at": "2026-12-16T04:28:06.867622+00:00",
       "first_seen": "2026-12-16T04:17:18+00:00",
-      "observed_at": "2026-12-16T06:45:17.216784+00:00",
+      "observed_at": "2026-12-16T07:31:29.706612+00:00",
       "backfill": false,
       "build_label": "models.dev source definitions",
       "build_transition": "d6753d20d3d98f2d10c1529c3e31dfac6082b9b6 -> 3551b74dc89c259b410ce741258084a0b0c4ea91",
@@ -50619,7 +50915,7 @@
           "method": "structured catalog definition",
           "build": "c93a1c7ff412f9baad0de7bcb87c6db06b554008215af7aec25389ab376668f4",
           "source_url": "https://models.dev/api.json?type=all",
-          "first_seen": "2026-12-16T06:44:29.734664+00:00"
+          "first_seen": "2026-12-16T07:29:15.634195+00:00"
         },
         {
           "id": "openrouter/nvidia/nemotron-3.5-decision-8b:free",
@@ -50633,7 +50929,7 @@
           "method": "structured catalog definition",
           "build": "c93a1c7ff412f9baad0de7bcb87c6db06b554008215af7aec25389ab376668f4",
           "source_url": "https://models.dev/api.json?type=all",
-          "first_seen": "2026-12-16T06:44:29.734664+00:00"
+          "first_seen": "2026-12-16T07:29:15.634195+00:00"
         },
         {
           "id": "nvidia/nemotron-3.5-decision-8b",
@@ -50645,10 +50941,10 @@
           "provider": "nvidia",
           "provider_evidence": "Explicit canonical catalog mapping",
           "method": "structured catalog definition",
-          "definition_url": "https://github.com/anomalyco/models.dev/blob/3551b74dc89c259b410ce741258084a0b0c4ea91/models/nvidia/nemotron-3.5-decision-8b.toml",
-          "build": "3551b74dc89c259b410ce741258084a0b0c4ea91",
-          "source_url": "https://codeload.github.com/anomalyco/models.dev/zip/3551b74dc89c259b410ce741258084a0b0c4ea91",
-          "first_seen": "2026-12-16T04:17:18+00:00"
+          "definition_url": "https://github.com/anomalyco/models.dev/blob/7677174f501e9d2cc4aba6b435fc14f3f61e3972/models/nvidia/nemotron-3.5-decision-8b.toml",
+          "build": "7677174f501e9d2cc4aba6b435fc14f3f61e3972",
+          "source_url": "https://codeload.github.com/anomalyco/models.dev/zip/7677174f501e9d2cc4aba6b435fc14f3f61e3972",
+          "first_seen": "2026-12-16T06:39:27+00:00"
         },
         {
           "id": "nvidia/nvidia/nemotron-3.5-decision-8b",
@@ -50660,10 +50956,10 @@
           "provider": "nvidia",
           "provider_evidence": "Explicit canonical catalog mapping",
           "method": "structured catalog definition",
-          "definition_url": "https://github.com/anomalyco/models.dev/blob/3551b74dc89c259b410ce741258084a0b0c4ea91/providers/nvidia/models/nvidia/nemotron-3.5-decision-8b.toml",
-          "build": "3551b74dc89c259b410ce741258084a0b0c4ea91",
-          "source_url": "https://codeload.github.com/anomalyco/models.dev/zip/3551b74dc89c259b410ce741258084a0b0c4ea91",
-          "first_seen": "2026-12-16T04:17:18+00:00"
+          "definition_url": "https://github.com/anomalyco/models.dev/blob/7677174f501e9d2cc4aba6b435fc14f3f61e3972/providers/nvidia/models/nvidia/nemotron-3.5-decision-8b.toml",
+          "build": "7677174f501e9d2cc4aba6b435fc14f3f61e3972",
+          "source_url": "https://codeload.github.com/anomalyco/models.dev/zip/7677174f501e9d2cc4aba6b435fc14f3f61e3972",
+          "first_seen": "2026-12-16T06:39:27+00:00"
         },
         {
           "id": "openrouter/nvidia/nemotron-3.5-decision-8b",
@@ -50694,6 +50990,36 @@
           "build": "7677174f501e9d2cc4aba6b435fc14f3f61e3972",
           "source_url": "https://codeload.github.com/anomalyco/models.dev/zip/7677174f501e9d2cc4aba6b435fc14f3f61e3972",
           "first_seen": "2026-12-16T06:39:27+00:00"
+        },
+        {
+          "id": "nvidia/nemotron-3.5-decision-8b",
+          "family": "nemotron-3.5-decision-8b",
+          "file_path": "models/nvidia/nemotron-3.5-decision-8b.toml",
+          "file_sha256": "091bebd21a25a931e20cf06d226e43ed1810f8551aa22e9b5369e0cd4c92581f",
+          "excerpt": "{\"nvidia/nemotron-3.5-decision-8b\": {\"schema\": 2, \"v2_only\": true, \"type\": \"decision\", \"name\": \"Nemotron 3.5 Decision 8B\", \"description\": \"Compact open decision model that returns choices, yes/no probabilities and rubric scores for routing, triage and agent gating\", \"family\": \"nemotron-decision\", \"open_weights\": true, \"release_date\": \"2026-12-15\", \"license\": \"OpenMDW-1.1\", \"modalities\": {\"input\": [\"text\"], \"output\": [\"decision\"]}, \"capabilities\": {\"tools\": {\"supported\": false}, \"reasoning\": {\"supported\": false}, \"temperature\": false, \"top_p\": false, \"top_k\": false}, \"limit\": {\"context\": 131072, \"output\": 0}, \"weights\": [{\"label\": \"Hugging Face (BF16)\", \"url\": \"https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Decision-8B-BF16\"}, {\"label\": \"Hugging Face (NVFP4)\", \"url\": \"https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Decision-8B-NVFP4\"}]}}",
+          "canonical_id": "nvidia/nemotron-3.5-decision-8b",
+          "provider": "nvidia",
+          "provider_evidence": "Explicit canonical catalog mapping",
+          "method": "structured catalog definition",
+          "definition_url": "https://github.com/anomalyco/models.dev/blob/3551b74dc89c259b410ce741258084a0b0c4ea91/models/nvidia/nemotron-3.5-decision-8b.toml",
+          "build": "3551b74dc89c259b410ce741258084a0b0c4ea91",
+          "source_url": "https://codeload.github.com/anomalyco/models.dev/zip/3551b74dc89c259b410ce741258084a0b0c4ea91",
+          "first_seen": "2026-12-16T04:17:18+00:00"
+        },
+        {
+          "id": "nvidia/nvidia/nemotron-3.5-decision-8b",
+          "family": "nemotron-3.5-decision-8b",
+          "file_path": "providers/nvidia/models/nvidia/nemotron-3.5-decision-8b.toml",
+          "file_sha256": "6c25e7e5b57d5250247c520dc8ce0fdbb14393fad2e6a28fc04428a6a52c632f",
+          "excerpt": "{\"nvidia/nvidia/nemotron-3.5-decision-8b\": {\"schema\": 2, \"v2_only\": true, \"base_model\": \"nvidia/nemotron-3.5-decision-8b\", \"status\": \"beta\", \"api\": {\"systemone\": {\"base_url\": \"https://integrate.api.nvidia.com/v1\", \"sdk\": {\"aisdk\": \"@ai-sdk/typesafe-ai\", \"opencodeai\": \"@opencode/ai/providers/typesafe-ai/decisions\"}}}, \"cost\": {\"text\": {\"input\": {\"price\": 0}, \"output\": {\"price\": 0}}}}}",
+          "canonical_id": "nvidia/nemotron-3.5-decision-8b",
+          "provider": "nvidia",
+          "provider_evidence": "Explicit canonical catalog mapping",
+          "method": "structured catalog definition",
+          "definition_url": "https://github.com/anomalyco/models.dev/blob/3551b74dc89c259b410ce741258084a0b0c4ea91/providers/nvidia/models/nvidia/nemotron-3.5-decision-8b.toml",
+          "build": "3551b74dc89c259b410ce741258084a0b0c4ea91",
+          "source_url": "https://codeload.github.com/anomalyco/models.dev/zip/3551b74dc89c259b410ce741258084a0b0c4ea91",
+          "first_seen": "2026-12-16T04:17:18+00:00"
         }
       ],
       "sightings": [],
@@ -50826,7 +51152,7 @@
       ],
       "detected_at": "2026-12-16T04:02:34.681307+00:00",
       "first_seen": "2026-12-16T02:16:28+00:00",
-      "observed_at": "2026-12-16T04:02:34.681307+00:00",
+      "observed_at": "2026-12-16T07:29:15.812604+00:00",
       "backfill": false,
       "build_label": "LiteLLM model registry",
       "build_transition": "5aabfce462669f4f36083e80cee2a5e7b092822d -> d872220c16f0ffcbfce694767e8666aca069f7b9",
@@ -50923,7 +51249,7 @@
       ],
       "detected_at": "2026-12-16T04:02:34.681307+00:00",
       "first_seen": "2026-12-16T02:16:28+00:00",
-      "observed_at": "2026-12-16T04:28:18.306572+00:00",
+      "observed_at": "2026-12-16T07:31:29.706612+00:00",
       "backfill": false,
       "build_label": "LiteLLM model registry",
       "build_transition": "5aabfce462669f4f36083e80cee2a5e7b092822d -> d872220c16f0ffcbfce694767e8666aca069f7b9",
@@ -50958,10 +51284,10 @@
           "provider": "unknown",
           "provider_evidence": "Hosting route does not establish creator",
           "method": "structured catalog definition",
-          "definition_url": "https://github.com/anomalyco/models.dev/blob/18f17f97e498600b6bf0abc2a16a3f0b7bf49383/providers/cloudflare-ai-gateway/models/klingai/kling-v4-5-preview.toml",
-          "build": "18f17f97e498600b6bf0abc2a16a3f0b7bf49383",
-          "source_url": "https://codeload.github.com/anomalyco/models.dev/zip/18f17f97e498600b6bf0abc2a16a3f0b7bf49383",
-          "first_seen": "2026-12-16T04:17:29+00:00"
+          "definition_url": "https://github.com/anomalyco/models.dev/blob/7677174f501e9d2cc4aba6b435fc14f3f61e3972/providers/cloudflare-ai-gateway/models/klingai/kling-v4-5-preview.toml",
+          "build": "7677174f501e9d2cc4aba6b435fc14f3f61e3972",
+          "source_url": "https://codeload.github.com/anomalyco/models.dev/zip/7677174f501e9d2cc4aba6b435fc14f3f61e3972",
+          "first_seen": "2026-12-16T06:39:27+00:00"
         },
         {
           "id": "kuaishou/kling-v4.5-preview",
@@ -50973,10 +51299,10 @@
           "provider": "unknown",
           "provider_evidence": "Hosting route does not establish creator",
           "method": "structured catalog definition",
-          "definition_url": "https://github.com/anomalyco/models.dev/blob/18f17f97e498600b6bf0abc2a16a3f0b7bf49383/models/kuaishou/kling-v4.5-preview.toml",
-          "build": "18f17f97e498600b6bf0abc2a16a3f0b7bf49383",
-          "source_url": "https://codeload.github.com/anomalyco/models.dev/zip/18f17f97e498600b6bf0abc2a16a3f0b7bf49383",
-          "first_seen": "2026-12-16T04:17:29+00:00"
+          "definition_url": "https://github.com/anomalyco/models.dev/blob/7677174f501e9d2cc4aba6b435fc14f3f61e3972/models/kuaishou/kling-v4.5-preview.toml",
+          "build": "7677174f501e9d2cc4aba6b435fc14f3f61e3972",
+          "source_url": "https://codeload.github.com/anomalyco/models.dev/zip/7677174f501e9d2cc4aba6b435fc14f3f61e3972",
+          "first_seen": "2026-12-16T06:39:27+00:00"
         }
       ],
       "sightings": [
@@ -51005,8 +51331,8 @@
         "models-dev-git"
       ],
       "merged_card_ids": [
-        "intel-ac94c230154f1cb22c02",
-        "intel-078f61747f7cd2a94ac1"
+        "intel-d2f68d8aeecd6e1bdbe9",
+        "intel-312f901302ec56d6d73c"
       ],
       "pricing": null,
       "x_post_text": "registry evidence, not a launch: replicate/kwaivgi/kling-v4.5-preview\nhttps://raw.githubusercontent.com/BerriAI/litellm/d872220c16f0ffcbfce694767e8666aca069f7b9/model_prices_and_context_window.json"
@@ -51053,7 +51379,7 @@
       ],
       "detected_at": "2026-12-16T04:02:34.681307+00:00",
       "first_seen": "2026-12-16T02:16:28+00:00",
-      "observed_at": "2026-12-16T04:02:34.681307+00:00",
+      "observed_at": "2026-12-16T07:29:15.812604+00:00",
       "backfill": false,
       "build_label": "LiteLLM model registry",
       "build_transition": "5aabfce462669f4f36083e80cee2a5e7b092822d -> d872220c16f0ffcbfce694767e8666aca069f7b9",
@@ -51137,7 +51463,7 @@
       ],
       "detected_at": "2026-12-16T04:02:34.681307+00:00",
       "first_seen": "2026-12-16T02:16:28+00:00",
-      "observed_at": "2026-12-16T04:02:34.681307+00:00",
+      "observed_at": "2026-12-16T07:29:15.812604+00:00",
       "backfill": false,
       "build_label": "LiteLLM model registry",
       "build_transition": "5aabfce462669f4f36083e80cee2a5e7b092822d -> d872220c16f0ffcbfce694767e8666aca069f7b9",
@@ -51180,118 +51506,63 @@
       "x_post_text": "registry evidence, not a launch: zoom_ai/voice-agent-byol\nhttps://raw.githubusercontent.com/BerriAI/litellm/d872220c16f0ffcbfce694767e8666aca069f7b9/model_prices_and_context_window.json"
     },
     {
-      "id": "intel-d95d94a35fe0dfde3b69",
-      "scanner": "models-dev-api",
-      "intelligence": true,
-      "header": "REGISTRY UPDATE · MULTI-PROVIDER",
-      "title": "d1.3",
-      "event_label": "Registry update",
-      "registry_update": true,
-      "subtitle": "1 identifier(s) observed in models.dev full catalog; not a model release claim.",
-      "confidence": {
-        "existence": {
-          "level": "high",
-          "basis": "Identifier present in retained static evidence; not proof of a serving model"
+      "id": "cli-insights-antigravity-cli-1.5.31-1.5.32",
+      "category": "cli-insights",
+      "scanner": "antigravity-cli",
+      "header": "CLI INSIGHTS · ANTIGRAVITY CLI",
+      "title": "New Antigravity CLI Insights",
+      "insights_title": "New Antigravity CLI Insights",
+      "insights_tool": "Antigravity CLI",
+      "insights_tool_slug": "antigravity-cli",
+      "insights_icon_slug": "antigravity",
+      "subtitle": "Version 1.5.31 -> 1.5.32 (embedded v1.5.31 notes)",
+      "build_label": "Version",
+      "build_transition": "1.5.31 -> 1.5.32",
+      "old_version": "1.5.31",
+      "new_version": "1.5.32",
+      "cli_insights": [
+        {
+          "topic": "Agent & Swarm Orchestration",
+          "text": "Added `/usage` command support to `agy acp` (advertised in `available_commands_update`), returning live session context usage, cumulative token counts (including resumed and forked history), and refreshed account quota without making a model call."
         },
-        "attribution": {
-          "level": "unknown",
-          "basis": "Explicit source metadata only; not independently verified lab ownership"
+        {
+          "topic": "Remote & Voice Control",
+          "text": "Improved terminal-output and browser-launch security by stripping ANSI escape sequences, control characters, and Unicode format characters from headless text reports (`agy models`, `agy usage`, and `-p` commands such as `-p \"/usage\"`, `-p \"/model\"`, and `-p \"/credits\"`), enforcing valid `https://` upgrade links in `-p."
         },
-        "availability": {
-          "level": "unknown",
-          "basis": "No authenticated inference or official launch verification performed"
-        },
-        "novelty": {
-          "level": "registry update",
-          "basis": "Never-forget source baseline; registry changes are not launches"
+        {
+          "topic": "Model & Endpoint Support",
+          "text": "Improved multimodal request handling across consumer, Gemini Enterprise, and Google Cloud pay-as-you-go or Application Default Credentials sessions by enforcing per-model media format and size limits, replacing unsupported or unavailable media attachments (such as BMP, TIFF, or HEIC images on Claude models) with."
         }
-      },
-      "candidate_only": false,
-      "timestamp_source": "Tracker observation; catalog publication time unavailable",
-      "family": "d1.3",
-      "provider_slug": "unknown",
-      "provider_name": "Unattributed",
-      "provider_evidence": "No lab attribution established",
+      ],
+      "is_cli_insights": true,
       "models": [
         {
-          "id": "openrouter/liquid/d1.3",
-          "name": "openrouter/liquid/d1.3",
-          "registry_update": true,
-          "released_on": "2026-12-15",
-          "model_type": "decision",
-          "attachment": true,
-          "context_limit": 65536,
-          "cost_input": 0.02,
-          "cost_output": 0
+          "id": "antigravity-cli@1.5.32",
+          "name": "Antigravity CLI 1.5.31 -> 1.5.32"
         }
       ],
-      "detected_at": "2026-12-16T04:02:31.790986+00:00",
-      "first_seen": "2026-12-16T03:45:44+00:00",
-      "observed_at": "2026-12-16T04:03:35.700733+00:00",
-      "backfill": false,
-      "build_label": "models.dev full catalog",
-      "build_transition": "03d6be41b4be77ff4c1e2c2ce046ac27cb3ee7e7710369b3f17693b071664f4d -> 72f20537fda8c66c3c780a9854aa8f30dd2f05e9b82d78fee223baf3138a8918",
-      "build": "72f20537fda8c66c3c780a9854aa8f30dd2f05e9b82d78fee223baf3138a8918",
-      "source_text": "https://models.dev/api.json?type=all",
-      "artifact_sha256": "72f20537fda8c66c3c780a9854aa8f30dd2f05e9b82d78fee223baf3138a8918",
-      "verification": "Published full catalog; local SHA-256 retained",
-      "evidence": "data/intelligence/evidence/models-dev-api/72f20537fda8c66c3c780a9854aa8f30dd2f05e9b82d78fee223baf3138a8918.json.gz",
-      "evidence_path": "data/intelligence/evidence/models-dev-api/72f20537fda8c66c3c780a9854aa8f30dd2f05e9b82d78fee223baf3138a8918.json.gz",
-      "evidence_retained": true,
-      "registry_evidence": [
-        {
-          "id": "openrouter/liquid/d1.3",
-          "family": "d1.3",
-          "file_path": "api.json?type=all",
-          "file_sha256": "72f20537fda8c66c3c780a9854aa8f30dd2f05e9b82d78fee223baf3138a8918",
-          "excerpt": "{\"openrouter/liquid/d1.3\": {\"id\": \"liquid/d1.3\", \"type\": \"decision\", \"name\": \"d1.3\", \"description\": \"Decision model for typed evaluation of shared state\", \"family\": \"liquid\", \"attachment\": true, \"reasoning\": false, \"tool_call\": false, \"structured_output\": false, \"temperature\": false, \"release_date\": \"2026-12-15\", \"last_updated\": \"2026-12-15\", \"modalities\": {\"input\": [\"text\", \"image\"], \"output\": [\"text\"]}, \"open_weights\": false, \"limit\": {\"context\": 65536, \"output\": 0}, \"provider\": {\"npm\": \"@ai-sdk/typesafe-ai\"}, \"cost\": {\"input\": 0.02, \"output\": 0}}}",
-          "canonical_id": "",
-          "provider": "unknown",
-          "provider_evidence": "Hosting route does not establish creator",
-          "method": "structured catalog definition",
-          "build": "72f20537fda8c66c3c780a9854aa8f30dd2f05e9b82d78fee223baf3138a8918",
-          "source_url": "https://models.dev/api.json?type=all",
-          "first_seen": "2026-12-16T04:02:30.555198+00:00"
-        },
-        {
-          "id": "openrouter/liquid/d1.3",
-          "family": "d1.3",
-          "file_path": "providers/openrouter/models/liquid/d1.3.toml",
-          "file_sha256": "073b2721a593393d733a3ce93e87a3d3e62270587309c588f47a46694158c43b",
-          "excerpt": "{\"openrouter/liquid/d1.3\": {\"schema\": 2, \"type\": \"decision\", \"name\": \"d1.3\", \"description\": \"Decision model for typed evaluation of shared state\", \"family\": \"liquid\", \"open_weights\": false, \"release_date\": \"2026-12-15\", \"modalities\": {\"input\": [\"text\", \"image\"], \"output\": [\"text\"]}, \"capabilities\": {\"tools\": {\"supported\": false}, \"reasoning\": {\"supported\": false}, \"structured_output\": false, \"temperature\": false}, \"limit\": {\"context\": 65536, \"output\": 0}, \"api\": {\"systemone\": {\"sdk\": {\"aisdk\": \"@ai-sdk/typesafe-ai\", \"opencodeai\": \"@opencode/ai/providers/openrouter/decisions\"}, \"compatibility\": {\"media_input\": \"state\"}}}, \"cost\": {\"text\": {\"input\": {\"price\": 0.02}, \"output\": {\"price\": 0}}}}}",
-          "canonical_id": "",
-          "provider": "unknown",
-          "provider_evidence": "Hosting route does not establish creator",
-          "method": "structured catalog definition",
-          "definition_url": "https://github.com/anomalyco/models.dev/blob/50d8e659a21d70e332261c77da9ecc9aeb3a3b6a/providers/openrouter/models/liquid/d1.3.toml",
-          "build": "50d8e659a21d70e332261c77da9ecc9aeb3a3b6a",
-          "source_url": "https://codeload.github.com/anomalyco/models.dev/zip/50d8e659a21d70e332261c77da9ecc9aeb3a3b6a",
-          "first_seen": "2026-12-16T03:45:44+00:00"
-        }
-      ],
-      "sightings": [],
-      "accent_color": "#0891b2",
+      "evidence": "cli_linux_x64.tar.gz (agy binary + embedded changelog)",
+      "source_text": "official public Antigravity CLI releases.",
+      "disclaimer_1": "Verified feature diff between official Antigravity CLI releases (1.5.31 -> 1.5.32).",
+      "disclaimer_2": "Summarized directly from official release notes and compiled CLI artifacts.",
+      "provider_name": "Google",
+      "provider_slug": "google",
+      "accent_color": "#4285F4",
       "links": [
         {
-          "label": "models.dev full catalog",
-          "url": "https://models.dev/api.json?type=all"
+          "label": "CLI release feed",
+          "url": "https://antigravity-cli-auto-updater-974169037036.us-central1.run.app/releases"
         },
         {
-          "label": "Release metadata",
-          "url": "https://models.dev/api.json?type=all"
+          "label": "Official CLI archive",
+          "url": "https://storage.googleapis.com/antigravity-public/antigravity-cli/1.5.32-6473668667244544/linux-x64/cli_linux_x64.tar.gz"
         }
       ],
-      "tracker_observed_at": "2026-12-16T04:02:50.615658+00:00",
-      "discord_alerted_at": "2026-12-15T19:44:05.268753+00:00",
-      "source_scanners": [
-        "models-dev-api",
-        "models-dev-git"
-      ],
-      "merged_card_ids": [
-        "intel-7f7e0c3326da0006a01c"
-      ],
+      "detected_at": "2026-12-16T03:49:53+00:00",
+      "tracker_observed_at": "2026-12-16T07:32:22.275976+00:00",
       "pricing": null,
-      "x_post_text": "models.dev full catalog 72f20537fda8: openrouter/liquid/d1.3\n\nregistry evidence, not a model launch. availability and lab ownership still need verification.\nhttps://models.dev/api.json?type=all"
+      "x_post_text": "🚨 CLI INSIGHTS · ANTIGRAVITY CLI\nNew Antigravity CLI Insights spotted in Version 1.5.31 -> 1.5.32!\n\n• Antigravity CLI 1.5.31 -> 1.5.32 (antigravity-cli@1.5.32)\n\nEvidence: cli_linux_x64.tar.gz (agy binary + embedded changelog)\nSource: official public Antigravity CLI releases.\n\nTracked by @StatsWire",
+      "discord_alerted_at": "2026-12-16T07:32:46.607666+00:00"
     },
     {
       "id": "openrouter-diff-deepseek_deepseek-v4.1-flash-1017-991a0a50",
@@ -52099,7 +52370,7 @@
       ],
       "detected_at": "2026-12-15T22:39:13.881404+00:00",
       "first_seen": "2026-12-15T22:36:30+00:00",
-      "observed_at": "2026-12-16T04:03:35.700733+00:00",
+      "observed_at": "2026-12-16T07:31:29.706612+00:00",
       "backfill": false,
       "build_label": "LiteLLM model registry",
       "build_transition": "85dd0753feaac218ff56f861cabc97a740a06660 -> d8bf8f2c92335677d4393f7ea5569a0186f28820",
@@ -52115,29 +52386,29 @@
           "id": "openrouter/google/gemini-decision-2",
           "family": "gemini-decision-2",
           "file_path": "api.json?type=all",
-          "file_sha256": "72f20537fda8c66c3c780a9854aa8f30dd2f05e9b82d78fee223baf3138a8918",
+          "file_sha256": "c93a1c7ff412f9baad0de7bcb87c6db06b554008215af7aec25389ab376668f4",
           "excerpt": "{\"openrouter/google/gemini-decision-2\": {\"id\": \"google/gemini-decision-2\", \"type\": \"decision\", \"name\": \"Gemini Decision 2\", \"description\": \"Decision model for typed evaluation of shared state\", \"family\": \"gemini-decision\", \"attachment\": true, \"reasoning\": false, \"tool_call\": false, \"structured_output\": false, \"temperature\": false, \"release_date\": \"2026-12-15\", \"last_updated\": \"2026-12-15\", \"modalities\": {\"input\": [\"text\", \"image\", \"audio\", \"video\", \"pdf\"], \"output\": [\"text\"]}, \"open_weights\": false, \"limit\": {\"context\": 262144, \"output\": 0}, \"provider\": {\"npm\": \"@ai-sdk/typesafe-ai\"}, \"cost\": {\"input\": 0.1, \"output\": 0}}}",
           "canonical_id": "",
           "provider": "unknown",
           "provider_evidence": "Hosting route does not establish creator",
           "method": "structured catalog definition",
-          "build": "72f20537fda8c66c3c780a9854aa8f30dd2f05e9b82d78fee223baf3138a8918",
+          "build": "c93a1c7ff412f9baad0de7bcb87c6db06b554008215af7aec25389ab376668f4",
           "source_url": "https://models.dev/api.json?type=all",
-          "first_seen": "2026-12-16T04:02:30.555198+00:00"
+          "first_seen": "2026-12-16T07:29:15.634195+00:00"
         },
         {
           "id": "vercel/google/gemini-decision-2",
           "family": "gemini-decision-2",
           "file_path": "api.json?type=all",
-          "file_sha256": "72f20537fda8c66c3c780a9854aa8f30dd2f05e9b82d78fee223baf3138a8918",
+          "file_sha256": "c93a1c7ff412f9baad0de7bcb87c6db06b554008215af7aec25389ab376668f4",
           "excerpt": "{\"vercel/google/gemini-decision-2\": {\"id\": \"google/gemini-decision-2\", \"type\": \"decision\", \"name\": \"Gemini Decision 2\", \"description\": \"Gemini Decision 2 is Google's next-generation evaluation model for classification, routing, and scoring, delivering higher accuracy and lower latency than Gemini Decision 1. It answers up to 1,000 structured Boolean, Choice, and Score questions per call with calibrated probabilities and confidence values across text, images, video, audio, and PDFs (with configurable visual resolution) up to a 262,144-token context window.\", \"family\": \"gemini-decision\", \"attachment\": true, \"reasoning\": false, \"tool_call\": false, \"release_date\": \"2026-12-15\", \"last_updated\": \"2026-12-15\", \"modalities\": {\"input\": [\"text\", \"image\", \"pdf\"], \"output\": [\"text\"]}, \"open_weights\": false, \"limit\": {\"context\": 262144, \"output\": 0}, \"provider\": {\"npm\": \"@ai-sdk/openai\", \"api\": \"https://ai-gateway.vercel.sh/v1\"}, \"cost\": {\"input\": 0.1, \"output\": 0}}}",
           "canonical_id": "",
           "provider": "unknown",
           "provider_evidence": "Hosting route does not establish creator",
           "method": "structured catalog definition",
-          "build": "72f20537fda8c66c3c780a9854aa8f30dd2f05e9b82d78fee223baf3138a8918",
+          "build": "c93a1c7ff412f9baad0de7bcb87c6db06b554008215af7aec25389ab376668f4",
           "source_url": "https://models.dev/api.json?type=all",
-          "first_seen": "2026-12-16T04:02:30.555198+00:00"
+          "first_seen": "2026-12-16T07:29:15.634195+00:00"
         },
         {
           "id": "vertex_ai/gemini-decision-2",
@@ -52175,10 +52446,10 @@
           "provider": "unknown",
           "provider_evidence": "Hosting route does not establish creator",
           "method": "structured catalog definition",
-          "definition_url": "https://github.com/anomalyco/models.dev/blob/50d8e659a21d70e332261c77da9ecc9aeb3a3b6a/providers/openrouter/models/google/gemini-decision-2.toml",
-          "build": "50d8e659a21d70e332261c77da9ecc9aeb3a3b6a",
-          "source_url": "https://codeload.github.com/anomalyco/models.dev/zip/50d8e659a21d70e332261c77da9ecc9aeb3a3b6a",
-          "first_seen": "2026-12-16T03:45:44+00:00"
+          "definition_url": "https://github.com/anomalyco/models.dev/blob/7677174f501e9d2cc4aba6b435fc14f3f61e3972/providers/openrouter/models/google/gemini-decision-2.toml",
+          "build": "7677174f501e9d2cc4aba6b435fc14f3f61e3972",
+          "source_url": "https://codeload.github.com/anomalyco/models.dev/zip/7677174f501e9d2cc4aba6b435fc14f3f61e3972",
+          "first_seen": "2026-12-16T06:39:27+00:00"
         },
         {
           "id": "vercel/google/gemini-decision-2",
@@ -52190,10 +52461,10 @@
           "provider": "unknown",
           "provider_evidence": "Hosting route does not establish creator",
           "method": "structured catalog definition",
-          "definition_url": "https://github.com/anomalyco/models.dev/blob/50d8e659a21d70e332261c77da9ecc9aeb3a3b6a/providers/vercel/models/google/gemini-decision-2.toml",
-          "build": "50d8e659a21d70e332261c77da9ecc9aeb3a3b6a",
-          "source_url": "https://codeload.github.com/anomalyco/models.dev/zip/50d8e659a21d70e332261c77da9ecc9aeb3a3b6a",
-          "first_seen": "2026-12-16T03:45:44+00:00"
+          "definition_url": "https://github.com/anomalyco/models.dev/blob/7677174f501e9d2cc4aba6b435fc14f3f61e3972/providers/vercel/models/google/gemini-decision-2.toml",
+          "build": "7677174f501e9d2cc4aba6b435fc14f3f61e3972",
+          "source_url": "https://codeload.github.com/anomalyco/models.dev/zip/7677174f501e9d2cc4aba6b435fc14f3f61e3972",
+          "first_seen": "2026-12-16T06:39:27+00:00"
         }
       ],
       "sightings": [
@@ -52223,9 +52494,9 @@
         "models-dev-git"
       ],
       "merged_card_ids": [
-        "intel-0bad8220eee6b7d65e15",
+        "intel-8c80d8bef2141412cc3e",
         "intel-0e648b80b65e330b3326",
-        "intel-1759263df5725b81c273"
+        "intel-a5299f40e7b263b93d2e"
       ],
       "pricing": null,
       "x_post_text": "registry evidence, not a launch: vertex_ai/gemini-decision-2\nhttps://raw.githubusercontent.com/BerriAI/litellm/d8bf8f2c92335677d4393f7ea5569a0186f28820/model_prices_and_context_window.json"
@@ -53735,8 +54006,8 @@
           "registry_update": true
         },
         {
-          "id": "openrouter/google/lyria-4",
-          "name": "openrouter/google/lyria-4",
+          "id": "kilo/google/lyria-4",
+          "name": "kilo/google/lyria-4",
           "registry_update": true,
           "released_on": "2026-12-15",
           "attachment": true,
@@ -53746,8 +54017,8 @@
           "cost_output": 0
         },
         {
-          "id": "kilo/google/lyria-4",
-          "name": "kilo/google/lyria-4",
+          "id": "openrouter/google/lyria-4",
+          "name": "openrouter/google/lyria-4",
           "registry_update": true,
           "released_on": "2026-12-15",
           "attachment": true,
@@ -53759,7 +54030,7 @@
       ],
       "detected_at": "2026-12-15T20:06:18.785089+00:00",
       "first_seen": "2026-12-15T20:02:06+00:00",
-      "observed_at": "2026-12-16T06:45:17.216784+00:00",
+      "observed_at": "2026-12-16T07:31:29.706612+00:00",
       "backfill": false,
       "build_label": "LiteLLM model registry",
       "build_transition": "02a15cf6e17e1319bd56f61b8b86af20f9cb6364 -> f6a04efac1368640fc5c0f3deff704fff62beb94",
@@ -53772,20 +54043,6 @@
       "evidence_retained": true,
       "registry_evidence": [
         {
-          "id": "openrouter/google/lyria-4",
-          "family": "lyria-4",
-          "file_path": "api.json?type=all",
-          "file_sha256": "72f20537fda8c66c3c780a9854aa8f30dd2f05e9b82d78fee223baf3138a8918",
-          "excerpt": "{\"openrouter/google/lyria-4\": {\"id\": \"google/lyria-4\", \"name\": \"Lyria 4\", \"description\": \"Speech generation model for controllable voice, narration, and audio delivery\", \"family\": \"lyria\", \"attachment\": true, \"reasoning\": false, \"tool_call\": false, \"structured_output\": false, \"temperature\": true, \"release_date\": \"2026-12-15\", \"last_updated\": \"2026-12-15\", \"modalities\": {\"input\": [\"text\", \"audio\"], \"output\": [\"text\", \"audio\"]}, \"open_weights\": false, \"limit\": {\"context\": 1048576, \"output\": 65536}, \"cost\": {\"input\": 0, \"output\": 0}}}",
-          "canonical_id": "",
-          "provider": "unknown",
-          "provider_evidence": "Hosting route does not establish creator",
-          "method": "structured catalog definition",
-          "build": "72f20537fda8c66c3c780a9854aa8f30dd2f05e9b82d78fee223baf3138a8918",
-          "source_url": "https://models.dev/api.json?type=all",
-          "first_seen": "2026-12-16T04:02:30.555198+00:00"
-        },
-        {
           "id": "kilo/google/lyria-4",
           "family": "lyria-4",
           "file_path": "api.json?type=all",
@@ -53797,7 +54054,21 @@
           "method": "structured catalog definition",
           "build": "c93a1c7ff412f9baad0de7bcb87c6db06b554008215af7aec25389ab376668f4",
           "source_url": "https://models.dev/api.json?type=all",
-          "first_seen": "2026-12-16T06:44:29.734664+00:00"
+          "first_seen": "2026-12-16T07:29:15.634195+00:00"
+        },
+        {
+          "id": "openrouter/google/lyria-4",
+          "family": "lyria-4",
+          "file_path": "api.json?type=all",
+          "file_sha256": "c93a1c7ff412f9baad0de7bcb87c6db06b554008215af7aec25389ab376668f4",
+          "excerpt": "{\"openrouter/google/lyria-4\": {\"id\": \"google/lyria-4\", \"name\": \"Lyria 4\", \"description\": \"Speech generation model for controllable voice, narration, and audio delivery\", \"family\": \"lyria\", \"attachment\": true, \"reasoning\": false, \"tool_call\": false, \"structured_output\": false, \"temperature\": true, \"release_date\": \"2026-12-15\", \"last_updated\": \"2026-12-15\", \"modalities\": {\"input\": [\"text\", \"audio\"], \"output\": [\"text\", \"audio\"]}, \"open_weights\": false, \"limit\": {\"context\": 1048576, \"output\": 65536}, \"cost\": {\"input\": 0, \"output\": 0}}}",
+          "canonical_id": "",
+          "provider": "unknown",
+          "provider_evidence": "Hosting route does not establish creator",
+          "method": "structured catalog definition",
+          "build": "c93a1c7ff412f9baad0de7bcb87c6db06b554008215af7aec25389ab376668f4",
+          "source_url": "https://models.dev/api.json?type=all",
+          "first_seen": "2026-12-16T07:29:15.634195+00:00"
         },
         {
           "id": "gemini/lyria-4",
@@ -53813,21 +54084,6 @@
           "first_seen": "2026-12-15T20:02:06+00:00"
         },
         {
-          "id": "openrouter/google/lyria-4",
-          "family": "lyria-4",
-          "file_path": "providers/openrouter/models/google/lyria-4.toml",
-          "file_sha256": "db03fa01d798880fe1c107e2acb9c4ed035017a8f8e1b96bc842f6e953f234d2",
-          "excerpt": "{\"openrouter/google/lyria-4\": {\"schema\": 2, \"name\": \"Lyria 4\", \"description\": \"Speech generation model for controllable voice, narration, and audio delivery\", \"family\": \"lyria\", \"open_weights\": false, \"release_date\": \"2026-12-15\", \"modalities\": {\"input\": [\"text\", \"audio\"], \"output\": [\"text\", \"audio\"]}, \"capabilities\": {\"tools\": {\"supported\": false}, \"reasoning\": {\"supported\": false}, \"structured_output\": false, \"temperature\": true}, \"limit\": {\"context\": 1048576, \"output\": 65536}, \"cost\": {\"text\": {\"input\": {\"price\": 0}, \"output\": {\"price\": 0}}}}}",
-          "canonical_id": "",
-          "provider": "unknown",
-          "provider_evidence": "Hosting route does not establish creator",
-          "method": "structured catalog definition",
-          "definition_url": "https://github.com/anomalyco/models.dev/blob/50d8e659a21d70e332261c77da9ecc9aeb3a3b6a/providers/openrouter/models/google/lyria-4.toml",
-          "build": "50d8e659a21d70e332261c77da9ecc9aeb3a3b6a",
-          "source_url": "https://codeload.github.com/anomalyco/models.dev/zip/50d8e659a21d70e332261c77da9ecc9aeb3a3b6a",
-          "first_seen": "2026-12-16T03:45:44+00:00"
-        },
-        {
           "id": "kilo/google/lyria-4",
           "family": "lyria-4",
           "file_path": "providers/kilo/models/google/lyria-4.toml",
@@ -53838,6 +54094,21 @@
           "provider_evidence": "Hosting route does not establish creator",
           "method": "structured catalog definition",
           "definition_url": "https://github.com/anomalyco/models.dev/blob/7677174f501e9d2cc4aba6b435fc14f3f61e3972/providers/kilo/models/google/lyria-4.toml",
+          "build": "7677174f501e9d2cc4aba6b435fc14f3f61e3972",
+          "source_url": "https://codeload.github.com/anomalyco/models.dev/zip/7677174f501e9d2cc4aba6b435fc14f3f61e3972",
+          "first_seen": "2026-12-16T06:39:27+00:00"
+        },
+        {
+          "id": "openrouter/google/lyria-4",
+          "family": "lyria-4",
+          "file_path": "providers/openrouter/models/google/lyria-4.toml",
+          "file_sha256": "db03fa01d798880fe1c107e2acb9c4ed035017a8f8e1b96bc842f6e953f234d2",
+          "excerpt": "{\"openrouter/google/lyria-4\": {\"schema\": 2, \"name\": \"Lyria 4\", \"description\": \"Speech generation model for controllable voice, narration, and audio delivery\", \"family\": \"lyria\", \"open_weights\": false, \"release_date\": \"2026-12-15\", \"modalities\": {\"input\": [\"text\", \"audio\"], \"output\": [\"text\", \"audio\"]}, \"capabilities\": {\"tools\": {\"supported\": false}, \"reasoning\": {\"supported\": false}, \"structured_output\": false, \"temperature\": true}, \"limit\": {\"context\": 1048576, \"output\": 65536}, \"cost\": {\"text\": {\"input\": {\"price\": 0}, \"output\": {\"price\": 0}}}}}",
+          "canonical_id": "",
+          "provider": "unknown",
+          "provider_evidence": "Hosting route does not establish creator",
+          "method": "structured catalog definition",
+          "definition_url": "https://github.com/anomalyco/models.dev/blob/7677174f501e9d2cc4aba6b435fc14f3f61e3972/providers/openrouter/models/google/lyria-4.toml",
           "build": "7677174f501e9d2cc4aba6b435fc14f3f61e3972",
           "source_url": "https://codeload.github.com/anomalyco/models.dev/zip/7677174f501e9d2cc4aba6b435fc14f3f61e3972",
           "first_seen": "2026-12-16T06:39:27+00:00"
@@ -53870,9 +54141,7 @@
         "models-dev-git"
       ],
       "merged_card_ids": [
-        "intel-8315ba9c2dbfd847da42",
         "intel-c3c0e6bf944f0ee0d8d3",
-        "intel-c6f61ad5d96d72aba500",
         "intel-f80efecffeb7c2796f41"
       ],
       "pricing": null,
@@ -60724,7 +60993,7 @@
       ],
       "detected_at": "2026-12-14T16:31:51.912046+00:00",
       "first_seen": "2026-12-14T16:19:04+00:00",
-      "observed_at": "2026-12-16T04:13:35.579199+00:00",
+      "observed_at": "2026-12-16T07:31:29.706612+00:00",
       "backfill": false,
       "build_label": "models.dev full catalog",
       "build_transition": "a461ad98cbf838f6688d3f7a118d1b2301c4e6b1cdae18a93f85147b398c983a -> 58d9987eaacb78861d3dbde545823fdbd9a32d6c5dd7681dd4e53dc99b45c2c6",
@@ -60838,15 +61107,15 @@
           "id": "concentrate/minimax-m4-highspeed",
           "family": "minimax-m4-highspeed",
           "file_path": "api.json?type=all",
-          "file_sha256": "951731ea3f13c3c43c42546016e58330167b9f941722d7f617ca4e46941a68c6",
+          "file_sha256": "c93a1c7ff412f9baad0de7bcb87c6db06b554008215af7aec25389ab376668f4",
           "excerpt": "{\"concentrate/minimax-m4-highspeed\": {\"id\": \"minimax-m4-highspeed\", \"name\": \"MiniMax-M4-Highspeed\", \"description\": \"High-speed MiniMax-M4 with the same performance and about 2-3x output speed\", \"family\": \"minimax-m\", \"attachment\": true, \"reasoning\": true, \"reasoning_options\": [{\"type\": \"effort\", \"values\": [\"low\", \"medium\", \"high\", \"xhigh\", \"max\"]}], \"tool_call\": true, \"temperature\": false, \"release_date\": \"2026-12-14\", \"last_updated\": \"2026-12-14\", \"modalities\": {\"input\": [\"text\", \"image\", \"pdf\"], \"output\": [\"text\"]}, \"open_weights\": false, \"limit\": {\"context\": 1000000, \"output\": 262144}, \"cost\": {\"input\": 1.6, \"output\": 6.2, \"cache_read\": 0.1}, \"canonical_model_id\": \"minimax/MiniMax-M4-Highspeed\"}}",
           "canonical_id": "minimax/MiniMax-M4-Highspeed",
           "provider": "minimax",
           "provider_evidence": "Explicit canonical catalog mapping",
           "method": "structured catalog definition",
-          "build": "951731ea3f13c3c43c42546016e58330167b9f941722d7f617ca4e46941a68c6",
+          "build": "c93a1c7ff412f9baad0de7bcb87c6db06b554008215af7aec25389ab376668f4",
           "source_url": "https://models.dev/api.json?type=all",
-          "first_seen": "2026-12-16T04:12:50.485092+00:00"
+          "first_seen": "2026-12-16T07:29:15.634195+00:00"
         },
         {
           "id": "empiriolabs/minimax-m4-highspeed",
@@ -61006,10 +61275,10 @@
           "provider": "minimax",
           "provider_evidence": "Explicit canonical catalog mapping",
           "method": "structured catalog definition",
-          "definition_url": "https://github.com/anomalyco/models.dev/blob/1637932168833e6764844cda1f99d26c84f52bf7/providers/concentrate/models/minimax-m4-highspeed.toml",
-          "build": "1637932168833e6764844cda1f99d26c84f52bf7",
-          "source_url": "https://codeload.github.com/anomalyco/models.dev/zip/1637932168833e6764844cda1f99d26c84f52bf7",
-          "first_seen": "2026-12-16T04:09:19+00:00"
+          "definition_url": "https://github.com/anomalyco/models.dev/blob/7677174f501e9d2cc4aba6b435fc14f3f61e3972/providers/concentrate/models/minimax-m4-highspeed.toml",
+          "build": "7677174f501e9d2cc4aba6b435fc14f3f61e3972",
+          "source_url": "https://codeload.github.com/anomalyco/models.dev/zip/7677174f501e9d2cc4aba6b435fc14f3f61e3972",
+          "first_seen": "2026-12-16T06:39:27+00:00"
         }
       ],
       "sightings": [
@@ -61017,7 +61286,7 @@
           "source": "litellm-intelligence",
           "identifier": "empiriolabs/minimax-m4-highspeed",
           "first_seen": "2026-12-15T20:02:42+00:00",
-          "evidence_path": "data/intelligence/evidence/litellm-intelligence/2551c3da2a994582ff0b81acd65f9eaeed47e7c0f239a1e134a08af25d2c3633.json.gz"
+          "evidence_path": "data/intelligence/evidence/litellm-intelligence/03e7742d61a0a0e0eb21d50381fb2b3930fa53454d05dcec4323c22bd2044a15.json.gz"
         },
         {
           "source": "models-dev-api",
@@ -61056,7 +61325,7 @@
         "intel-ddcfbd4bb042f8a86303",
         "intel-b1b5858f77c5bea960b9",
         "intel-d54060b290b698b7c14a",
-        "intel-6443a6aebf418c8449c5",
+        "intel-80f23a34efc05301cdb5",
         "intel-a4cb400247b637dc40e8",
         "intel-c3bf5d6c3dc19c777d0d",
         "intel-4242f3d1b034256e1fed",
@@ -61064,7 +61333,7 @@
         "intel-7c986324426cf730d4b8",
         "intel-393e80215307aac131d5",
         "intel-22c195585f4071e103db",
-        "intel-0eb15674c02e947ff725"
+        "intel-5db1edbc5f395fd5bd61"
       ],
       "pricing": null,
       "x_post_text": "models.dev full catalog 58d9987eaacb: nano-gpt/minimax/minimax-m4-highspeed, minimax-cn/MiniMax-M4-Highspeed, minimax/MiniMax-M4-Highspeed\n\nregistry evidence, not a model launch. availability and lab ownership still need verification.\nhttps://models.dev/api.json?type=all"
@@ -62014,7 +62283,7 @@
       ],
       "detected_at": "2026-12-14T12:42:54.635128+00:00",
       "first_seen": "2026-12-14T12:38:40+00:00",
-      "observed_at": "2026-12-16T06:45:17.216784+00:00",
+      "observed_at": "2026-12-16T07:31:29.706612+00:00",
       "backfill": false,
       "build_label": "models.dev full catalog",
       "build_transition": "a461ad98cbf838f6688d3f7a118d1b2301c4e6b1cdae18a93f85147b398c983a -> 2ecf8f584019b538d79906edc4dbc7fda0a8a51bf7953f48b44aee1d2ba7c1d0",
@@ -62669,10 +62938,6 @@
         "intel-1d854628a4337433f1d4",
         "intel-8be83bc8c84467076a9b",
         "intel-0bdbc1dce843978fbbc5",
-        "intel-6714f1679753d347432d",
-        "intel-5c7400479f7a31e06afe",
-        "intel-6cb422beafc87666d7a5",
-        "intel-7a175ec740d60a78196e",
         "intel-422645db2adaf51c47a0",
         "intel-ce66bf703aeeeb4349b1",
         "intel-6480df4d32b8193433cc",
@@ -62693,9 +62958,6 @@
         "intel-13f7e592a26f4949714d",
         "intel-b3af4f259985691a46db",
         "intel-405a3c3c24c820483b9f",
-        "intel-e39c97cc7fbff63da022",
-        "intel-6a46cd784d55e6c2720d",
-        "intel-b6e1b2bf77d9a18fb34e",
         "intel-6a5cf0021fb5ae6d3b8a"
       ],
       "pricing": null,
@@ -69386,7 +69648,7 @@
       ],
       "detected_at": "2026-12-11T23:45:16.776112+00:00",
       "first_seen": "2026-12-11T23:42:33+00:00",
-      "observed_at": "2026-12-16T04:13:35.579199+00:00",
+      "observed_at": "2026-12-16T07:31:29.706612+00:00",
       "backfill": false,
       "build_label": "models.dev full catalog",
       "build_transition": "ed4ee6252b789964138d89d201529d307633a50b0ce83033cd902af64af1f0f7 -> 764c71670ec476f5794427d15bf996f5959fdd210dd2c5accad079fdb5af0f62",
@@ -69416,15 +69678,15 @@
           "id": "concentrate/clef-2",
           "family": "clef-2",
           "file_path": "api.json?type=all",
-          "file_sha256": "951731ea3f13c3c43c42546016e58330167b9f941722d7f617ca4e46941a68c6",
+          "file_sha256": "c93a1c7ff412f9baad0de7bcb87c6db06b554008215af7aec25389ab376668f4",
           "excerpt": "{\"concentrate/clef-2\": {\"id\": \"clef-2\", \"type\": \"decision\", \"name\": \"Clef 2\", \"description\": \"Cloudflare's second-generation open-weight decision model that returns probabilities for typed choice, score and yes/no questions about text or images\", \"family\": \"clef\", \"attachment\": false, \"reasoning\": false, \"tool_call\": false, \"structured_output\": true, \"temperature\": false, \"release_date\": \"2026-12-11\", \"last_updated\": \"2026-12-11\", \"modalities\": {\"input\": [\"text\"], \"output\": [\"text\"]}, \"open_weights\": true, \"limit\": {\"context\": 65536, \"output\": 0}, \"provider\": {\"npm\": \"@ai-sdk/typesafe-ai\"}, \"cost\": {\"input\": 0.24, \"output\": 0}, \"canonical_model_id\": \"cloudflare/clef-2\"}}",
           "canonical_id": "cloudflare/clef-2",
           "provider": "unknown",
           "provider_evidence": "Hosting route does not establish creator",
           "method": "structured catalog definition",
-          "build": "951731ea3f13c3c43c42546016e58330167b9f941722d7f617ca4e46941a68c6",
+          "build": "c93a1c7ff412f9baad0de7bcb87c6db06b554008215af7aec25389ab376668f4",
           "source_url": "https://models.dev/api.json?type=all",
-          "first_seen": "2026-12-16T04:12:50.485092+00:00"
+          "first_seen": "2026-12-16T07:29:15.634195+00:00"
         },
         {
           "id": "openrouter/cloudflare/clef-2",
@@ -69466,10 +69728,10 @@
           "provider": "unknown",
           "provider_evidence": "Hosting route does not establish creator",
           "method": "structured catalog definition",
-          "definition_url": "https://github.com/anomalyco/models.dev/blob/1637932168833e6764844cda1f99d26c84f52bf7/providers/concentrate/models/clef-2.toml",
-          "build": "1637932168833e6764844cda1f99d26c84f52bf7",
-          "source_url": "https://codeload.github.com/anomalyco/models.dev/zip/1637932168833e6764844cda1f99d26c84f52bf7",
-          "first_seen": "2026-12-16T04:09:19+00:00"
+          "definition_url": "https://github.com/anomalyco/models.dev/blob/7677174f501e9d2cc4aba6b435fc14f3f61e3972/providers/concentrate/models/clef-2.toml",
+          "build": "7677174f501e9d2cc4aba6b435fc14f3f61e3972",
+          "source_url": "https://codeload.github.com/anomalyco/models.dev/zip/7677174f501e9d2cc4aba6b435fc14f3f61e3972",
+          "first_seen": "2026-12-16T06:39:27+00:00"
         }
       ],
       "sightings": [],
@@ -69491,10 +69753,10 @@
         "models-dev-git"
       ],
       "merged_card_ids": [
-        "intel-b9803d84ca7ee82befb1",
+        "intel-b59b71b5ed9888a99c1b",
         "intel-a0a57832e6eb82ad88c3",
         "intel-74614960db40c8ff1deb",
-        "intel-62e07213fe42932e8883"
+        "intel-3f4d2b450665e70f3f2c"
       ],
       "pricing": null,
       "x_post_text": "models.dev full catalog 764c71670ec4: openrouter/cloudflare/clef-2, cloudflare/clef-2, concentrate/clef-2\n\nregistry evidence, not a model launch. availability and lab ownership still need verification.\nhttps://models.dev/api.json?type=all"
@@ -70952,7 +71214,7 @@
       ],
       "detected_at": "2026-12-11T19:20:24.509076+00:00",
       "first_seen": "2026-12-11T19:16:04+00:00",
-      "observed_at": "2026-12-16T04:02:47.531813+00:00",
+      "observed_at": "2026-12-16T07:29:28.654737+00:00",
       "backfill": false,
       "build_label": "models.dev full catalog",
       "build_transition": "566fb150ad0f1b41a46311846aeac005a1ba476108b5fabb71b40835560de31c -> aca446b3d8dfbad7320d29507fe520d94bb99b23e06d24f7d0ca9366526d937b",
@@ -90011,7 +90273,7 @@
       ],
       "detected_at": "2026-12-07T16:26:06.703615+00:00",
       "first_seen": "2026-12-07T16:24:50+00:00",
-      "observed_at": "2026-12-16T04:02:34.681307+00:00",
+      "observed_at": "2026-12-16T07:29:15.812604+00:00",
       "backfill": false,
       "build_label": "LiteLLM model registry",
       "build_transition": "9ab2a1fce374eb20faf7ed5532df27e671e244d9 -> dd2fdfc0ee0bf46acdf2024f6d70a6c23a7e4821",
@@ -90356,7 +90618,7 @@
       ],
       "detected_at": "2026-12-07T16:26:06.703615+00:00",
       "first_seen": "2026-12-07T16:24:50+00:00",
-      "observed_at": "2026-12-16T04:02:34.681307+00:00",
+      "observed_at": "2026-12-16T07:29:15.812604+00:00",
       "backfill": false,
       "build_label": "LiteLLM model registry",
       "build_transition": "9ab2a1fce374eb20faf7ed5532df27e671e244d9 -> dd2fdfc0ee0bf46acdf2024f6d70a6c23a7e4821",
@@ -90620,8 +90882,8 @@
           "released_on": "2026-12-01"
         },
         {
-          "id": "openrouter/scaledown/toolcall-fast:free",
-          "name": "openrouter/scaledown/toolcall-fast:free",
+          "id": "kilo/scaledown/toolcall-fast:free",
+          "name": "kilo/scaledown/toolcall-fast:free",
           "registry_update": true,
           "released_on": "2026-12-15",
           "tool_call": true,
@@ -90631,8 +90893,8 @@
           "cost_output": 0
         },
         {
-          "id": "kilo/scaledown/toolcall-fast:free",
-          "name": "kilo/scaledown/toolcall-fast:free",
+          "id": "openrouter/scaledown/toolcall-fast:free",
+          "name": "openrouter/scaledown/toolcall-fast:free",
           "registry_update": true,
           "released_on": "2026-12-15",
           "tool_call": true,
@@ -90644,7 +90906,7 @@
       ],
       "detected_at": "2026-12-07T15:51:16.381456+00:00",
       "first_seen": "2026-12-07T15:16:20+00:00",
-      "observed_at": "2026-12-16T06:45:17.216784+00:00",
+      "observed_at": "2026-12-16T07:31:29.706612+00:00",
       "backfill": false,
       "build_label": "models.dev full catalog",
       "build_transition": "7524c72588a7c142ef3fbdf4f73244419c6f2a39d1a3af822236e560ea9ae391 -> 71c737707e82ebc47a8f67b6c83624240971eba0e0681d429270e20be9b9720b",
@@ -90671,20 +90933,6 @@
           "first_seen": "2026-12-07T15:51:16.082571+00:00"
         },
         {
-          "id": "openrouter/scaledown/toolcall-fast:free",
-          "family": "toolcall-fast:free",
-          "file_path": "api.json?type=all",
-          "file_sha256": "72f20537fda8c66c3c780a9854aa8f30dd2f05e9b82d78fee223baf3138a8918",
-          "excerpt": "{\"openrouter/scaledown/toolcall-fast:free\": {\"id\": \"scaledown/toolcall-fast:free\", \"name\": \"Toolcall Fast (free)\", \"description\": \"Efficient model for low-latency assistance, extraction, and routine automation\", \"attachment\": false, \"reasoning\": false, \"tool_call\": true, \"structured_output\": false, \"temperature\": false, \"release_date\": \"2026-12-15\", \"last_updated\": \"2026-12-15\", \"modalities\": {\"input\": [\"text\"], \"output\": [\"text\"]}, \"open_weights\": false, \"limit\": {\"context\": 100000, \"output\": 90000}, \"cost\": {\"input\": 0, \"output\": 0}}}",
-          "canonical_id": "",
-          "provider": "unknown",
-          "provider_evidence": "Hosting route does not establish creator",
-          "method": "structured catalog definition",
-          "build": "72f20537fda8c66c3c780a9854aa8f30dd2f05e9b82d78fee223baf3138a8918",
-          "source_url": "https://models.dev/api.json?type=all",
-          "first_seen": "2026-12-16T04:02:30.555198+00:00"
-        },
-        {
           "id": "kilo/scaledown/toolcall-fast:free",
           "family": "toolcall-fast:free",
           "file_path": "api.json?type=all",
@@ -90696,7 +90944,21 @@
           "method": "structured catalog definition",
           "build": "c93a1c7ff412f9baad0de7bcb87c6db06b554008215af7aec25389ab376668f4",
           "source_url": "https://models.dev/api.json?type=all",
-          "first_seen": "2026-12-16T06:44:29.734664+00:00"
+          "first_seen": "2026-12-16T07:29:15.634195+00:00"
+        },
+        {
+          "id": "openrouter/scaledown/toolcall-fast:free",
+          "family": "toolcall-fast:free",
+          "file_path": "api.json?type=all",
+          "file_sha256": "c93a1c7ff412f9baad0de7bcb87c6db06b554008215af7aec25389ab376668f4",
+          "excerpt": "{\"openrouter/scaledown/toolcall-fast:free\": {\"id\": \"scaledown/toolcall-fast:free\", \"name\": \"Toolcall Fast (free)\", \"description\": \"Efficient model for low-latency assistance, extraction, and routine automation\", \"attachment\": false, \"reasoning\": false, \"tool_call\": true, \"structured_output\": false, \"temperature\": false, \"release_date\": \"2026-12-15\", \"last_updated\": \"2026-12-15\", \"modalities\": {\"input\": [\"text\"], \"output\": [\"text\"]}, \"open_weights\": false, \"limit\": {\"context\": 100000, \"output\": 90000}, \"cost\": {\"input\": 0, \"output\": 0}}}",
+          "canonical_id": "",
+          "provider": "unknown",
+          "provider_evidence": "Hosting route does not establish creator",
+          "method": "structured catalog definition",
+          "build": "c93a1c7ff412f9baad0de7bcb87c6db06b554008215af7aec25389ab376668f4",
+          "source_url": "https://models.dev/api.json?type=all",
+          "first_seen": "2026-12-16T07:29:15.634195+00:00"
         },
         {
           "id": "nano-gpt/scaledown/toolcall",
@@ -90714,21 +90976,6 @@
           "first_seen": "2026-12-07T15:16:20+00:00"
         },
         {
-          "id": "openrouter/scaledown/toolcall-fast:free",
-          "family": "toolcall-fast:free",
-          "file_path": "providers/openrouter/models/scaledown/toolcall-fast:free.toml",
-          "file_sha256": "bc30fe522979780ac2be2428681a821e4075953929eefec96409ebd44d033719",
-          "excerpt": "{\"openrouter/scaledown/toolcall-fast:free\": {\"schema\": 2, \"name\": \"Toolcall Fast (free)\", \"description\": \"Efficient model for low-latency assistance, extraction, and routine automation\", \"open_weights\": false, \"release_date\": \"2026-12-15\", \"modalities\": {\"input\": [\"text\"], \"output\": [\"text\"]}, \"capabilities\": {\"tools\": {\"supported\": true, \"choice\": [\"auto\", \"none\", \"required\", \"tool\"]}, \"reasoning\": {\"supported\": false}, \"structured_output\": false, \"temperature\": false}, \"limit\": {\"context\": 100000, \"output\": 90000}, \"api\": {\"chat-completions\": {}, \"responses\": {\"sdk\": {\"aisdk\": \"@ai-sdk/openai\", \"opencodeai\": \"@opencode/ai/providers/openai-compatible/responses\"}}, \"messages\": {\"sdk\": {\"aisdk\": \"@ai-sdk/anthropic\", \"opencodeai\": \"@opencode/ai/providers/anthropic-compatible\"}}}, \"cost\": {\"text\": {\"input\": {\"price\": 0}, \"output\": {\"price\": 0}}}}}",
-          "canonical_id": "",
-          "provider": "unknown",
-          "provider_evidence": "Hosting route does not establish creator",
-          "method": "structured catalog definition",
-          "definition_url": "https://github.com/anomalyco/models.dev/blob/50d8e659a21d70e332261c77da9ecc9aeb3a3b6a/providers/openrouter/models/scaledown/toolcall-fast:free.toml",
-          "build": "50d8e659a21d70e332261c77da9ecc9aeb3a3b6a",
-          "source_url": "https://codeload.github.com/anomalyco/models.dev/zip/50d8e659a21d70e332261c77da9ecc9aeb3a3b6a",
-          "first_seen": "2026-12-16T03:45:44+00:00"
-        },
-        {
           "id": "kilo/scaledown/toolcall-fast:free",
           "family": "toolcall-fast:free",
           "file_path": "providers/kilo/models/scaledown/toolcall-fast:free.toml",
@@ -90739,6 +90986,21 @@
           "provider_evidence": "Hosting route does not establish creator",
           "method": "structured catalog definition",
           "definition_url": "https://github.com/anomalyco/models.dev/blob/7677174f501e9d2cc4aba6b435fc14f3f61e3972/providers/kilo/models/scaledown/toolcall-fast:free.toml",
+          "build": "7677174f501e9d2cc4aba6b435fc14f3f61e3972",
+          "source_url": "https://codeload.github.com/anomalyco/models.dev/zip/7677174f501e9d2cc4aba6b435fc14f3f61e3972",
+          "first_seen": "2026-12-16T06:39:27+00:00"
+        },
+        {
+          "id": "openrouter/scaledown/toolcall-fast:free",
+          "family": "toolcall-fast:free",
+          "file_path": "providers/openrouter/models/scaledown/toolcall-fast:free.toml",
+          "file_sha256": "bc30fe522979780ac2be2428681a821e4075953929eefec96409ebd44d033719",
+          "excerpt": "{\"openrouter/scaledown/toolcall-fast:free\": {\"schema\": 2, \"name\": \"Toolcall Fast (free)\", \"description\": \"Efficient model for low-latency assistance, extraction, and routine automation\", \"open_weights\": false, \"release_date\": \"2026-12-15\", \"modalities\": {\"input\": [\"text\"], \"output\": [\"text\"]}, \"capabilities\": {\"tools\": {\"supported\": true, \"choice\": [\"auto\", \"none\", \"required\", \"tool\"]}, \"reasoning\": {\"supported\": false}, \"structured_output\": false, \"temperature\": false}, \"limit\": {\"context\": 100000, \"output\": 90000}, \"api\": {\"chat-completions\": {}, \"responses\": {\"sdk\": {\"aisdk\": \"@ai-sdk/openai\", \"opencodeai\": \"@opencode/ai/providers/openai-compatible/responses\"}}, \"messages\": {\"sdk\": {\"aisdk\": \"@ai-sdk/anthropic\", \"opencodeai\": \"@opencode/ai/providers/anthropic-compatible\"}}}, \"cost\": {\"text\": {\"input\": {\"price\": 0}, \"output\": {\"price\": 0}}}}}",
+          "canonical_id": "",
+          "provider": "unknown",
+          "provider_evidence": "Hosting route does not establish creator",
+          "method": "structured catalog definition",
+          "definition_url": "https://github.com/anomalyco/models.dev/blob/7677174f501e9d2cc4aba6b435fc14f3f61e3972/providers/openrouter/models/scaledown/toolcall-fast:free.toml",
           "build": "7677174f501e9d2cc4aba6b435fc14f3f61e3972",
           "source_url": "https://codeload.github.com/anomalyco/models.dev/zip/7677174f501e9d2cc4aba6b435fc14f3f61e3972",
           "first_seen": "2026-12-16T06:39:27+00:00"
@@ -90763,14 +91025,12 @@
         "models-dev-git"
       ],
       "merged_card_ids": [
-        "intel-c484d5318104b5ffed66",
         "intel-6e492ec4c58753ccabca",
         "intel-439c519f453d26019546",
-        "intel-baa8802a65fad389a8b5",
         "intel-2f885716d647bce3933d"
       ],
       "pricing": null,
-      "x_post_text": "models.dev full catalog 71c737707e82: nano-gpt/scaledown/toolcall, openrouter/scaledown/toolcall-fast:free, kilo/scaledown/toolcall-fast:free\n\nregistry evidence, not a model launch. availability and lab ownership still need verification.\nhttps://models.dev/api.json?type=all"
+      "x_post_text": "models.dev full catalog 71c737707e82: nano-gpt/scaledown/toolcall, kilo/scaledown/toolcall-fast:free, openrouter/scaledown/toolcall-fast:free\n\nregistry evidence, not a model launch. availability and lab ownership still need verification.\nhttps://models.dev/api.json?type=all"
     },
     {
       "id": "hf-kyutai_DSWM",
@@ -112198,6 +112458,93 @@
       "x_post_text": "models.dev full catalog 8e9de31dbe8e: kilo/amazon/ergo-1.0, engy/ergo-1.0, orcarouter/amazon/ergo-1.0, nano-gpt/amazon/ergo-1.0\n\nregistry evidence, not a model launch. availability and lab ownership still need verification.\nhttps://models.dev/api.json?type=all"
     },
     {
+      "id": "intel-1fb9c7e46fee2e5263de",
+      "scanner": "models-dev-git",
+      "intelligence": true,
+      "header": "REGISTRY UPDATE · MULTI-PROVIDER",
+      "title": "azure-llm-speech",
+      "event_label": "Registry update",
+      "registry_update": true,
+      "subtitle": "1 identifier(s) observed in models.dev source definitions; not a model release claim.",
+      "confidence": {
+        "existence": {
+          "level": "high",
+          "basis": "Identifier present in retained static evidence; not proof of a serving model"
+        },
+        "attribution": {
+          "level": "unknown",
+          "basis": "Explicit source metadata only; not independently verified lab ownership"
+        },
+        "availability": {
+          "level": "unknown",
+          "basis": "No authenticated inference or official launch verification performed"
+        },
+        "novelty": {
+          "level": "registry update",
+          "basis": "Never-forget source baseline; registry changes are not launches"
+        }
+      },
+      "candidate_only": false,
+      "timestamp_source": "Upstream release/commit timestamp; first inspected presence is an upper bound",
+      "family": "azure-llm-speech",
+      "provider_slug": "unknown",
+      "provider_name": "Unattributed",
+      "provider_evidence": "No lab attribution established",
+      "models": [
+        {
+          "id": "openrouter/microsoft/azure-llm-speech",
+          "name": "openrouter/microsoft/azure-llm-speech",
+          "registry_update": true,
+          "released_on": "2026-12-02"
+        }
+      ],
+      "detected_at": "2026-12-02T09:45:37.153728+00:00",
+      "first_seen": "2026-12-02T06:48:29+00:00",
+      "observed_at": "2026-12-02T09:45:37.153728+00:00",
+      "backfill": false,
+      "build_label": "models.dev source definitions",
+      "build_transition": "dc581adb51bd0af3812950c763db4b2a7198e29a -> 471e2088adcf6415d833856794e6a774569a9b6f",
+      "build": "471e2088adcf6415d833856794e6a774569a9b6f",
+      "source_text": "https://codeload.github.com/anomalyco/models.dev/zip/471e2088adcf6415d833856794e6a774569a9b6f",
+      "artifact_sha256": "65c5b7b1302f4c6ca7a0b9dec51a7d9dcf7406950a6dcedbeeeb66cc3c8d03c2",
+      "verification": "Commit-pinned source definitions; local SHA-256 retained",
+      "evidence": "data/intelligence/evidence/models-dev-git/65c5b7b1302f4c6ca7a0b9dec51a7d9dcf7406950a6dcedbeeeb66cc3c8d03c2.json.gz",
+      "evidence_path": "data/intelligence/evidence/models-dev-git/65c5b7b1302f4c6ca7a0b9dec51a7d9dcf7406950a6dcedbeeeb66cc3c8d03c2.json.gz",
+      "evidence_retained": true,
+      "registry_evidence": [
+        {
+          "id": "openrouter/microsoft/azure-llm-speech",
+          "family": "azure-llm-speech",
+          "file_path": "providers/openrouter/models/microsoft/azure-llm-speech.toml",
+          "file_sha256": "7e7caf031c481f73705b9565b9ee45308f6ce11150f6c4bca6705fa6e44daf53",
+          "excerpt": "{\"openrouter/microsoft/azure-llm-speech\": {\"schema\": 2, \"v2_only\": true, \"type\": \"transcription\", \"name\": \"Azure LLM Speech\", \"description\": \"Speech-to-text model\", \"open_weights\": false, \"release_date\": \"2026-12-02\", \"modalities\": {\"input\": [\"audio/wav\", \"audio/mpeg\", \"audio/flac\", \"audio/mp4\", \"audio/ogg\", \"audio/webm\", \"audio/aac\"], \"output\": [\"text\"]}, \"capabilities\": {\"tools\": {\"supported\": false}, \"reasoning\": {\"supported\": false}}, \"limit\": {\"context\": 0, \"output\": 0}, \"api\": {\"transcriptions\": {\"base_url\": \"https://openrouter.ai/api/v1\", \"sdk\": {\"aisdk\": \"@ai-sdk/openai\", \"opencodeai\": \"@opencode/ai/protocols/openai-transcription\"}}}, \"cost\": {\"audio\": {\"input\": {\"unit\": \"second\", \"price\": 0.36}}}}}",
+          "canonical_id": "",
+          "provider": "unknown",
+          "provider_evidence": "Hosting route does not establish creator",
+          "method": "structured catalog definition",
+          "definition_url": "https://github.com/anomalyco/models.dev/blob/471e2088adcf6415d833856794e6a774569a9b6f/providers/openrouter/models/microsoft/azure-llm-speech.toml",
+          "build": "471e2088adcf6415d833856794e6a774569a9b6f",
+          "source_url": "https://codeload.github.com/anomalyco/models.dev/zip/471e2088adcf6415d833856794e6a774569a9b6f",
+          "first_seen": "2026-12-02T06:48:29+00:00"
+        }
+      ],
+      "sightings": [],
+      "accent_color": "#0891b2",
+      "links": [
+        {
+          "label": "models.dev source definitions",
+          "url": "https://codeload.github.com/anomalyco/models.dev/zip/471e2088adcf6415d833856794e6a774569a9b6f"
+        },
+        {
+          "label": "Release metadata",
+          "url": "https://github.com/anomalyco/models.dev/commit/471e2088adcf6415d833856794e6a774569a9b6f"
+        }
+      ],
+      "tracker_observed_at": "2026-12-16T07:32:33.973334+00:00",
+      "pricing": null,
+      "x_post_text": "models.dev source definitions 471e2088adcf: openrouter/microsoft/azure-llm-speech\n\nregistry evidence, not a model launch. availability and lab ownership still need verification.\nhttps://codeload.github.com/anomalyco/models.dev/zip/471e2088adcf6415d833856794e6a774569a9b6f"
+    },
+    {
       "id": "hf-BAAI_VTLA_model",
       "category": "open-source",
       "scanner": "huggingface",
@@ -112524,61 +112871,107 @@
       "filtered_released": 1,
       "pricing": null,
       "x_post_text": "🚨 ANTIGRAVITY ACP (UNMANIFESTED DROP) · GOOGLE\nSonnet 5.5 High BoN LE (ACP v1.4.2 Discovery Doc) spotted in Discovery Doc Diff v1.4.1 -> v1.4.2 · 1,478,577 -> 1,489,047 bytes (+10,470)!\n\n• Sonnet 5.5 High BoN LE (sonnet-5.5-high-bon-le)\n• Gemini 4 Argon Disabled (gemini-4-argon-disabled)\n• Barium B Concise Final Response DI TF (barium-b-concise-final-response-di-tf)\n• Barium B Final Visibles v7 TF (barium-b-final-visibles-v7-tf)\n• Gemini 4 Argon Cyber Permissive (gemini-4-argon-cyber-permissive)\n\nEvidence: agy_acp_server.par -> google3/google/internal/cloud/code/cloudcode-pa_prod_google_rest_v1internal.json\nSource: official Google Antigravity ACP Server release archives on dl.google.com.\n\nTracked by @StatsWire"
+    },
+    {
+      "id": "gh-python-genai-gemini-4-flash-scrubbed",
+      "category": "cli-sdk-diff",
+      "scanner": "git-forensics",
+      "header": "GOOGLE PYTHON-GENAI SDK GIT FORENSICS · GOOGLE",
+      "title": "Gemini 4 Flash Preview (Added Jun 10 -> Removed Aug 10)",
+      "subtitle": "Historical SDK tokenizer commit scrubbed 2.5 months ago — NOT in current main",
+      "build_label": "Git Commit History",
+      "build_transition": "ca97c580 (2026-06-10 Added) -> 6a4c0b0a (2026-08-10 Removed)",
+      "models": [
+        {
+          "id": "gemini-4-flash-preview",
+          "name": "Added Jun 10, 2026 (Gemma 4 Tokenizer · Commit ca97c580)"
+        },
+        {
+          "id": "-gemini-4-flash-preview",
+          "name": "Removed Aug 10, 2026 (Scrubbed from main · Commit 6a4c0b0a)"
+        },
+        {
+          "id": "gemini-3.8-flash",
+          "name": "Current Active Latest Flash in Google SDK / CLI Today",
+          "released_on": "2026-09-02"
+        }
+      ],
+      "evidence": "googleapis/python-genai -> google/genai/_local_tokenizer_loader.py",
+      "source_text": "official googleapis/python-genai git history (added Jun 10, 2026 in ca97c580; deleted Aug 10, 2026 in 6a4c0b0a — not present in main today).",
+      "disclaimer_1": "Fact-check note: circulating screenshots of gemini-4-flash-preview come from a June 10, 2026 commit removed by Google on August 10, 2026.",
+      "disclaimer_2": "Not a live API rollout; live monitoring is active if Google re-adds gemini-4-flash.",
+      "provider_name": "GOOGLE",
+      "provider_slug": "google",
+      "accent_color": "#38bdf8",
+      "links": [
+        {
+          "label": "Added Commit (Jun 10)",
+          "url": "https://github.com/googleapis/python-genai/commit/ca97c5805666f6386d0148848132c07ce81e2c72"
+        },
+        {
+          "label": "Removed Commit (Aug 10)",
+          "url": "https://github.com/googleapis/python-genai/commit/6a4c0b0a1748bf42ecd78bae9d401592be32eaca"
+        }
+      ],
+      "detected_at": "2026-08-10T16:50:03+00:00",
+      "x_post_text": "🚨 GOOGLE PYTHON-GENAI SDK GIT FORENSICS · GOOGLE\nGemini 4 Flash Preview (Added Jun 10 -> Removed Aug 10) spotted in Git Commit History ca97c580 (2026-06-10 Added) -> 6a4c0b0a (2026-08-10 Removed)!\n\n• Added Jun 10, 2026 (Gemma 4 Tokenizer · Commit ca97c580) (gemini-4-flash-preview)\n• Removed Aug 10, 2026 (Scrubbed from main · Commit 6a4c0b0a) (-gemini-4-flash-preview)\n• Current Active Latest Flash in Google SDK / CLI Today (gemini-3.8-flash)\n\nEvidence: googleapis/python-genai -> google/genai/_local_tokenizer_loader.py\nSource: official googleapis/python-genai git history (added Jun 10, 2026 in ca97c580; deleted Aug 10, 2026 in 6a4c0b0a — not present in main today).\n\nTracked by @StatsWire",
+      "tracker_observed_at": "2026-12-16T07:30:29.088612+00:00",
+      "pricing": null
     }
   ],
   "intelligence_status": {
     "models-dev-api": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-15T23:37:33.175883+00:00",
+      "last_attempt": "2026-12-16T07:29:08.427569+00:00",
       "status": "ok",
-      "last_success": "2026-12-15T23:37:35.136573+00:00",
+      "last_success": "2026-12-16T07:29:34.060321+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 2.555,
-      "latest_build": "03d6be41b4be77ff4c1e2c2ce046ac27cb3ee7e7710369b3f17693b071664f4d",
-      "builds_retained": 606,
-      "identifiers": 11362,
+      "duration_seconds": 25.639,
+      "latest_build": "c93a1c7ff412f9baad0de7bcb87c6db06b554008215af7aec25389ab376668f4",
+      "builds_retained": 607,
+      "identifiers": 11384,
       "error_detail": null
     },
     "litellm-intelligence": {
       "poll_interval_seconds": 180,
       "stale": false,
-      "last_attempt": "2026-12-15T23:37:33.176807+00:00",
+      "last_attempt": "2026-12-16T07:29:08.427908+00:00",
       "status": "ok",
-      "last_success": "2026-12-15T23:37:34.147030+00:00",
+      "last_success": "2026-12-16T07:29:41.982504+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 0.971,
-      "latest_build": "5aabfce462669f4f36083e80cee2a5e7b092822d",
-      "builds_retained": 238,
-      "identifiers": 7460,
+      "duration_seconds": 33.566,
+      "latest_build": "237c22d149462f74a028868085c7af04a55f668c",
+      "builds_retained": 240,
+      "identifiers": 7470,
       "error_detail": null
     },
     "models-dev-git": {
       "poll_interval_seconds": 600,
       "stale": false,
-      "last_attempt": "2026-12-15T23:32:19.204399+00:00",
+      "last_attempt": "2026-12-16T07:29:08.428418+00:00",
       "status": "ok",
-      "last_success": "2026-12-15T23:32:20.264877+00:00",
+      "last_success": "2026-12-16T07:32:33.973334+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 1.061,
-      "latest_build": "aa491694125e1054a671b123f3aafb4a295d88ec",
-      "builds_retained": 660,
-      "identifiers": 13077,
+      "duration_seconds": 205.545,
+      "latest_build": "740aa69ddc7111f5f3db95abc68c1424bb7b384b",
+      "builds_retained": 662,
+      "identifiers": 13103,
       "error_detail": null
     },
     "devin-cli": {
       "poll_interval_seconds": 300,
       "stale": false,
-      "last_attempt": "2026-12-15T23:37:47.423696+00:00",
+      "last_attempt": "2026-12-16T07:30:52.079451+00:00",
       "status": "ok",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 0.496,
+      "duration_seconds": 0.631,
       "error_detail": null,
-      "last_success": "2026-12-15T23:37:47.919963+00:00",
+      "last_success": "2026-12-16T07:30:52.710426+00:00",
       "latest_build": "3000.17.20",
       "builds_retained": 4,
       "identifiers": 0,
@@ -112587,12 +112980,12 @@
     "devin-desktop": {
       "poll_interval_seconds": 900,
       "stale": false,
-      "last_attempt": "2026-12-15T23:27:22.745952+00:00",
+      "last_attempt": "2026-12-16T07:30:52.710435+00:00",
       "status": "ok",
-      "last_success": "2026-12-15T23:27:23.587405+00:00",
+      "last_success": "2026-12-16T07:30:53.876320+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 0.841,
+      "duration_seconds": 1.166,
       "latest_build": "3.17.21",
       "builds_retained": 11,
       "identifiers": 3505,
@@ -112603,246 +112996,246 @@
     "npm": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-15T23:37:33.166819+00:00",
+      "last_attempt": "2026-12-16T07:29:08.426754+00:00",
       "status": "ok",
-      "last_success": "2026-12-15T23:37:47.012262+00:00",
+      "last_success": "2026-12-16T07:32:34.289173+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 13.845,
+      "duration_seconds": 205.862,
       "error_detail": null
     },
     "antigravity-acp": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-15T23:37:33.167005+00:00",
+      "last_attempt": "2026-12-16T07:29:08.426943+00:00",
       "status": "ok",
-      "last_success": "2026-12-15T23:38:50.296787+00:00",
+      "last_success": "2026-12-16T07:30:52.079422+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 77.13,
+      "duration_seconds": 103.652,
       "error_detail": null
     },
     "docs-registries": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-15T23:37:33.167226+00:00",
+      "last_attempt": "2026-12-16T07:29:08.427183+00:00",
       "status": "ok",
-      "last_success": "2026-12-15T23:38:24.952318+00:00",
+      "last_success": "2026-12-16T07:30:29.088612+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 51.796,
+      "duration_seconds": 80.667,
       "error_detail": null
     },
     "high-alpha": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-15T23:37:33.168955+00:00",
+      "last_attempt": "2026-12-16T07:29:08.427390+00:00",
       "status": "ok",
-      "last_success": "2026-12-15T23:39:02.805333+00:00",
+      "last_success": "2026-12-16T07:32:45.510696+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 89.636,
+      "duration_seconds": 217.083,
       "subsources": {
         "cloud-billing": {
           "status": "ok",
-          "scheduled_at": "2026-12-15T23:38:03.835100+00:00",
-          "checked_at": "2026-12-15T23:38:03.835100+00:00",
-          "last_success": "2026-12-15T23:38:03.835100+00:00",
+          "scheduled_at": "2026-12-16T07:29:37.628961+00:00",
+          "checked_at": "2026-12-16T07:29:37.628961+00:00",
+          "last_success": "2026-12-16T07:29:37.628961+00:00",
           "reason": "fallback via public SKU catalog (HTTP 403)"
         },
         "cloud-billing-public": {
           "status": "ok",
-          "scheduled_at": "2026-12-15T23:38:03.835075+00:00",
-          "checked_at": "2026-12-15T23:38:03.835075+00:00",
-          "last_success": "2026-12-15T23:38:03.835075+00:00",
+          "scheduled_at": "2026-12-16T07:29:37.628942+00:00",
+          "checked_at": "2026-12-16T07:29:37.628942+00:00",
+          "last_success": "2026-12-16T07:29:37.628942+00:00",
           "reason": ""
         },
         "gemini-v1alpha": {
           "status": "ok",
-          "scheduled_at": "2026-12-16T07:29:11.318258+00:00",
-          "checked_at": "2026-12-16T07:29:11.318258+00:00",
-          "last_success": "2026-12-16T07:29:11.318258+00:00",
+          "scheduled_at": "2026-12-16T07:32:55.474120+00:00",
+          "checked_at": "2026-12-16T07:32:55.474120+00:00",
+          "last_success": "2026-12-16T07:32:55.474120+00:00",
           "reason": ""
         },
         "gemini-v1beta": {
           "status": "ok",
-          "scheduled_at": "2026-12-16T07:29:13.368056+00:00",
-          "checked_at": "2026-12-16T07:29:13.368056+00:00",
-          "last_success": "2026-12-16T07:29:13.368056+00:00",
+          "scheduled_at": "2026-12-16T07:32:56.038924+00:00",
+          "checked_at": "2026-12-16T07:32:56.038924+00:00",
+          "last_success": "2026-12-16T07:32:56.038924+00:00",
           "reason": ""
         },
         "live-api-openai": {
           "status": "ok",
-          "scheduled_at": "2026-12-16T07:29:17.262784+00:00",
-          "checked_at": "2026-12-16T07:29:17.262784+00:00",
-          "last_success": "2026-12-16T07:29:17.262784+00:00",
+          "scheduled_at": "2026-12-16T07:32:56.621836+00:00",
+          "checked_at": "2026-12-16T07:32:56.621836+00:00",
+          "last_success": "2026-12-16T07:32:56.621836+00:00",
           "reason": ""
         },
         "live-api-anthropic": {
           "status": "ok",
-          "scheduled_at": "2026-12-16T07:29:17.262879+00:00",
-          "checked_at": "2026-12-16T07:29:17.262879+00:00",
-          "last_success": "2026-12-16T07:29:17.262879+00:00",
+          "scheduled_at": "2026-12-16T07:32:56.621952+00:00",
+          "checked_at": "2026-12-16T07:32:56.621952+00:00",
+          "last_success": "2026-12-16T07:32:56.621952+00:00",
           "reason": ""
         },
         "live-api-zai": {
           "status": "ok",
-          "scheduled_at": "2026-12-16T07:29:17.262999+00:00",
-          "checked_at": "2026-12-16T07:29:17.262999+00:00",
-          "last_success": "2026-12-16T07:29:17.262999+00:00",
+          "scheduled_at": "2026-12-16T07:32:56.622096+00:00",
+          "checked_at": "2026-12-16T07:32:56.622096+00:00",
+          "last_success": "2026-12-16T07:32:56.622096+00:00",
           "reason": ""
         },
         "live-api-deepseek": {
           "status": "ok",
-          "scheduled_at": "2026-12-16T07:29:17.263019+00:00",
-          "checked_at": "2026-12-16T07:29:17.263019+00:00",
-          "last_success": "2026-12-16T07:29:17.263019+00:00",
+          "scheduled_at": "2026-12-16T07:32:56.622119+00:00",
+          "checked_at": "2026-12-16T07:32:56.622119+00:00",
+          "last_success": "2026-12-16T07:32:56.622119+00:00",
           "reason": ""
         },
         "live-api-moonshot": {
           "status": "ok",
-          "scheduled_at": "2026-12-16T07:29:17.263146+00:00",
-          "checked_at": "2026-12-16T07:29:17.263146+00:00",
-          "last_success": "2026-12-16T07:29:17.263146+00:00",
+          "scheduled_at": "2026-12-16T07:32:56.622219+00:00",
+          "checked_at": "2026-12-16T07:32:56.622219+00:00",
+          "last_success": "2026-12-16T07:32:56.622219+00:00",
           "reason": ""
         },
         "live-api-groq": {
           "status": "ok",
-          "scheduled_at": "2026-12-16T07:29:17.263166+00:00",
-          "checked_at": "2026-12-16T07:29:17.263166+00:00",
-          "last_success": "2026-12-16T07:29:17.263166+00:00",
+          "scheduled_at": "2026-12-16T07:32:56.622239+00:00",
+          "checked_at": "2026-12-16T07:32:56.622239+00:00",
+          "last_success": "2026-12-16T07:32:56.622239+00:00",
           "reason": ""
         },
         "live-api-cohere": {
           "status": "skipped",
-          "scheduled_at": "2026-12-16T07:29:13.368180+00:00",
+          "scheduled_at": "2026-12-16T07:32:56.039068+00:00",
           "checked_at": null,
           "last_success": null,
           "reason": "cooldown"
         },
         "design-arena": {
           "status": "ok",
-          "scheduled_at": "2026-12-16T07:29:13.166877+00:00",
-          "checked_at": "2026-12-16T07:29:13.166877+00:00",
-          "last_success": "2026-12-16T07:29:13.166877+00:00",
+          "scheduled_at": "2026-12-16T07:32:55.485979+00:00",
+          "checked_at": "2026-12-16T07:32:55.485979+00:00",
+          "last_success": "2026-12-16T07:32:55.485979+00:00",
           "reason": ""
         },
         "artificial-analysis": {
-          "status": "skipped",
-          "scheduled_at": "2026-12-15T23:37:34.277652+00:00",
-          "checked_at": "2026-12-15T23:27:10.578932+00:00",
+          "status": "failed",
+          "scheduled_at": "2026-12-16T07:29:17.492388+00:00",
+          "checked_at": "2026-12-16T07:29:17.492388+00:00",
           "last_success": null,
-          "reason": "cooldown"
+          "reason": "HTTPError (HTTP 403)"
         },
         "keyless-provider-catalogs": {
           "status": "ok",
-          "scheduled_at": "2026-12-16T07:29:16.061657+00:00",
-          "checked_at": "2026-12-16T07:29:16.061657+00:00",
-          "last_success": "2026-12-16T07:29:16.061657+00:00",
+          "scheduled_at": "2026-12-16T07:32:55.901837+00:00",
+          "checked_at": "2026-12-16T07:32:55.901837+00:00",
+          "last_success": "2026-12-16T07:32:55.901837+00:00",
           "reason": ""
         },
         "opencode-zen-gateway": {
           "status": "ok",
-          "scheduled_at": "2026-12-16T07:29:17.243565+00:00",
-          "checked_at": "2026-12-16T07:29:17.243565+00:00",
-          "last_success": "2026-12-16T07:29:17.243565+00:00",
+          "scheduled_at": "2026-12-16T07:32:56.448080+00:00",
+          "checked_at": "2026-12-16T07:32:56.448080+00:00",
+          "last_success": "2026-12-16T07:32:56.448080+00:00",
           "reason": ""
         },
         "vercel-ai-gateway": {
           "status": "ok",
-          "scheduled_at": "2026-12-16T07:29:17.243764+00:00",
-          "checked_at": "2026-12-16T07:29:17.243764+00:00",
-          "last_success": "2026-12-16T07:29:17.243764+00:00",
+          "scheduled_at": "2026-12-16T07:32:56.448272+00:00",
+          "checked_at": "2026-12-16T07:32:56.448272+00:00",
+          "last_success": "2026-12-16T07:32:56.448272+00:00",
           "reason": ""
         },
         "deepinfra-gateway": {
           "status": "ok",
-          "scheduled_at": "2026-12-16T07:29:17.245802+00:00",
-          "checked_at": "2026-12-16T07:29:17.245802+00:00",
-          "last_success": "2026-12-16T07:29:17.245802+00:00",
+          "scheduled_at": "2026-12-16T07:32:56.450254+00:00",
+          "checked_at": "2026-12-16T07:32:56.450254+00:00",
+          "last_success": "2026-12-16T07:32:56.450254+00:00",
           "reason": ""
         },
         "chutes-gateway": {
           "status": "ok",
-          "scheduled_at": "2026-12-16T07:29:17.246792+00:00",
-          "checked_at": "2026-12-16T07:29:17.246792+00:00",
-          "last_success": "2026-12-16T07:29:17.246792+00:00",
+          "scheduled_at": "2026-12-16T07:32:56.451137+00:00",
+          "checked_at": "2026-12-16T07:32:56.451137+00:00",
+          "last_success": "2026-12-16T07:32:56.451137+00:00",
           "reason": ""
         },
         "docker-hub-tags": {
-          "status": "skipped",
-          "scheduled_at": "2026-12-15T23:37:43.882952+00:00",
-          "checked_at": "2026-12-15T23:27:14.791554+00:00",
-          "last_success": "2026-12-15T23:27:14.791554+00:00",
-          "reason": "cooldown"
+          "status": "ok",
+          "scheduled_at": "2026-12-16T07:29:17.810544+00:00",
+          "checked_at": "2026-12-16T07:29:17.810544+00:00",
+          "last_success": "2026-12-16T07:29:17.810544+00:00",
+          "reason": ""
         },
         "cloud-catalog-azure": {
-          "status": "skipped",
-          "scheduled_at": "2026-12-15T23:37:43.883114+00:00",
-          "checked_at": "2026-12-15T23:27:16.249352+00:00",
-          "last_success": "2026-12-15T23:27:16.249352+00:00",
-          "reason": "cooldown"
+          "status": "ok",
+          "scheduled_at": "2026-12-16T07:29:18.658323+00:00",
+          "checked_at": "2026-12-16T07:29:18.658323+00:00",
+          "last_success": "2026-12-16T07:29:18.658323+00:00",
+          "reason": ""
         },
         "cloud-catalog-bedrock": {
           "status": "ok",
-          "scheduled_at": "2026-12-15T23:37:44.532839+00:00",
-          "checked_at": "2026-12-15T23:37:44.532839+00:00",
-          "last_success": "2026-12-15T23:37:44.532839+00:00",
+          "scheduled_at": "2026-12-16T07:29:19.556651+00:00",
+          "checked_at": "2026-12-16T07:29:19.556651+00:00",
+          "last_success": "2026-12-16T07:29:19.556651+00:00",
           "reason": ""
         },
         "media-labs-radar": {
           "status": "ok",
-          "scheduled_at": "2026-12-15T23:37:47.087042+00:00",
-          "checked_at": "2026-12-15T23:37:47.087042+00:00",
-          "last_success": "2026-12-15T23:37:47.087042+00:00",
+          "scheduled_at": "2026-12-16T07:29:21.796226+00:00",
+          "checked_at": "2026-12-16T07:29:21.796226+00:00",
+          "last_success": "2026-12-16T07:29:21.796226+00:00",
           "reason": ""
         },
         "benchmark-radar": {
           "status": "ok",
-          "scheduled_at": "2026-12-15T23:37:47.531542+00:00",
-          "checked_at": "2026-12-15T23:37:47.531542+00:00",
-          "last_success": "2026-12-15T23:37:47.531542+00:00",
+          "scheduled_at": "2026-12-16T07:29:22.244922+00:00",
+          "checked_at": "2026-12-16T07:29:22.244922+00:00",
+          "last_success": "2026-12-16T07:29:22.244922+00:00",
           "reason": ""
         },
         "lab-newsrooms-rss": {
-          "status": "skipped",
-          "scheduled_at": "2026-12-15T23:37:44.931983+00:00",
-          "checked_at": "2026-12-15T23:27:18.288063+00:00",
-          "last_success": "2026-12-15T23:27:18.288063+00:00",
-          "reason": "cooldown"
+          "status": "ok",
+          "scheduled_at": "2026-12-16T07:29:23.439092+00:00",
+          "checked_at": "2026-12-16T07:29:23.439092+00:00",
+          "last_success": "2026-12-16T07:29:23.439092+00:00",
+          "reason": ""
         },
         "modelscope-hub": {
           "status": "skipped",
-          "scheduled_at": "2026-12-15T23:37:49.857995+00:00",
+          "scheduled_at": "2026-12-16T07:29:29.887999+00:00",
           "checked_at": null,
           "last_success": null,
           "reason": "waf_egress (HTTPError)"
         },
         "google-discovery-schemas": {
-          "status": "skipped",
-          "scheduled_at": "2026-12-15T23:37:43.882929+00:00",
-          "checked_at": "2026-12-15T23:27:18.062877+00:00",
-          "last_success": "2026-12-15T23:27:18.062877+00:00",
-          "reason": "cooldown"
+          "status": "ok",
+          "scheduled_at": "2026-12-16T07:29:25.621536+00:00",
+          "checked_at": "2026-12-16T07:29:25.621536+00:00",
+          "last_success": "2026-12-16T07:29:25.621536+00:00",
+          "reason": ""
         },
         "live-api-xai": {
           "status": "failed",
-          "scheduled_at": "2026-12-16T07:29:17.263111+00:00",
-          "checked_at": "2026-12-16T07:29:17.263111+00:00",
+          "scheduled_at": "2026-12-16T07:32:56.622186+00:00",
+          "checked_at": "2026-12-16T07:32:56.622186+00:00",
           "last_success": null,
           "reason": "HTTPError (HTTP 403:permission-denied)"
         },
         "eval-leaderboards": {
           "status": "ok",
-          "scheduled_at": "2026-12-15T23:37:43.691288+00:00",
-          "checked_at": "2026-12-15T23:37:43.691288+00:00",
-          "last_success": "2026-12-15T23:37:43.691288+00:00",
+          "scheduled_at": "2026-12-16T07:29:15.582615+00:00",
+          "checked_at": "2026-12-16T07:29:15.582615+00:00",
+          "last_success": "2026-12-16T07:29:15.582615+00:00",
           "reason": "3/3 boards"
         },
         "chatgpt-workspace": {
           "status": "degraded",
-          "scheduled_at": "2026-12-16T07:29:15.917983+00:00",
-          "checked_at": "2026-12-16T07:29:15.917983+00:00",
+          "scheduled_at": "2026-12-16T07:32:56.368139+00:00",
+          "checked_at": "2026-12-16T07:32:56.368139+00:00",
           "last_success": null,
           "reason": "https://chatgpt.com/codex/pricing yielded 0 workspace models"
         },
@@ -112852,37 +113245,37 @@
           "reason": "6/6 repos"
         },
         "official-changelogs": {
-          "status": "skipped",
-          "scheduled_at": "2026-12-15T23:37:44.932005+00:00",
-          "checked_at": "2026-12-15T23:27:24.056533+00:00",
-          "last_success": "2026-12-15T23:27:24.056533+00:00",
-          "reason": "cooldown"
+          "status": "ok",
+          "scheduled_at": "2026-12-16T07:29:32.645893+00:00",
+          "checked_at": "2026-12-16T07:29:32.645893+00:00",
+          "last_success": "2026-12-16T07:29:32.645893+00:00",
+          "reason": ""
         },
         "zai-docs": {
           "status": "ok",
-          "scheduled_at": "2026-12-15T23:37:44.119915+00:00",
-          "checked_at": "2026-12-15T23:37:44.119915+00:00",
-          "last_success": "2026-12-15T23:37:44.119915+00:00",
+          "scheduled_at": "2026-12-16T07:29:17.555784+00:00",
+          "checked_at": "2026-12-16T07:29:17.555784+00:00",
+          "last_success": "2026-12-16T07:29:17.555784+00:00",
           "reason": ""
         },
         "bigmodel-docs": {
           "status": "ok",
-          "scheduled_at": "2026-12-15T23:37:44.785970+00:00",
-          "checked_at": "2026-12-15T23:37:44.785970+00:00",
-          "last_success": "2026-12-15T23:37:44.785970+00:00",
+          "scheduled_at": "2026-12-16T07:29:18.320661+00:00",
+          "checked_at": "2026-12-16T07:29:18.320661+00:00",
+          "last_success": "2026-12-16T07:29:18.320661+00:00",
           "reason": ""
         },
         "minimax-docs-cn": {
           "status": "failed",
-          "scheduled_at": "2026-12-15T23:37:47.630429+00:00",
-          "checked_at": "2026-12-15T23:37:47.630429+00:00",
+          "scheduled_at": "2026-12-16T07:29:22.817070+00:00",
+          "checked_at": "2026-12-16T07:29:22.817070+00:00",
           "last_success": null,
           "reason": "ValueError"
         },
         "minimax-docs": {
           "status": "blind",
-          "scheduled_at": "2026-12-15T23:37:48.080015+00:00",
-          "checked_at": "2026-12-15T23:37:48.080015+00:00",
+          "scheduled_at": "2026-12-16T07:29:23.212914+00:00",
+          "checked_at": "2026-12-16T07:29:23.212914+00:00",
           "last_success": null,
           "reason": "no_structured_model_links"
         }
@@ -112892,55 +113285,55 @@
     "models-dev-api": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-15T23:37:33.175883+00:00",
+      "last_attempt": "2026-12-16T07:29:08.427569+00:00",
       "status": "ok",
-      "last_success": "2026-12-15T23:37:35.136573+00:00",
+      "last_success": "2026-12-16T07:29:34.060321+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 2.555,
-      "latest_build": "03d6be41b4be77ff4c1e2c2ce046ac27cb3ee7e7710369b3f17693b071664f4d",
-      "builds_retained": 606,
-      "identifiers": 11362,
+      "duration_seconds": 25.639,
+      "latest_build": "c93a1c7ff412f9baad0de7bcb87c6db06b554008215af7aec25389ab376668f4",
+      "builds_retained": 607,
+      "identifiers": 11384,
       "error_detail": null
     },
     "litellm-intelligence": {
       "poll_interval_seconds": 180,
       "stale": false,
-      "last_attempt": "2026-12-15T23:37:33.176807+00:00",
+      "last_attempt": "2026-12-16T07:29:08.427908+00:00",
       "status": "ok",
-      "last_success": "2026-12-15T23:37:34.147030+00:00",
+      "last_success": "2026-12-16T07:29:41.982504+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 0.971,
-      "latest_build": "5aabfce462669f4f36083e80cee2a5e7b092822d",
-      "builds_retained": 238,
-      "identifiers": 7460,
+      "duration_seconds": 33.566,
+      "latest_build": "237c22d149462f74a028868085c7af04a55f668c",
+      "builds_retained": 240,
+      "identifiers": 7470,
       "error_detail": null
     },
     "models-dev-git": {
       "poll_interval_seconds": 600,
       "stale": false,
-      "last_attempt": "2026-12-15T23:32:19.204399+00:00",
+      "last_attempt": "2026-12-16T07:29:08.428418+00:00",
       "status": "ok",
-      "last_success": "2026-12-15T23:32:20.264877+00:00",
+      "last_success": "2026-12-16T07:32:33.973334+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 1.061,
-      "latest_build": "aa491694125e1054a671b123f3aafb4a295d88ec",
-      "builds_retained": 660,
-      "identifiers": 13077,
+      "duration_seconds": 205.545,
+      "latest_build": "740aa69ddc7111f5f3db95abc68c1424bb7b384b",
+      "builds_retained": 662,
+      "identifiers": 13103,
       "error_detail": null
     },
     "devin-cli": {
       "poll_interval_seconds": 300,
       "stale": false,
-      "last_attempt": "2026-12-15T23:37:47.423696+00:00",
+      "last_attempt": "2026-12-16T07:30:52.079451+00:00",
       "status": "ok",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 0.496,
+      "duration_seconds": 0.631,
       "error_detail": null,
-      "last_success": "2026-12-15T23:37:47.919963+00:00",
+      "last_success": "2026-12-16T07:30:52.710426+00:00",
       "latest_build": "3000.17.20",
       "builds_retained": 4,
       "identifiers": 0,
@@ -112949,12 +113342,12 @@
     "devin-desktop": {
       "poll_interval_seconds": 900,
       "stale": false,
-      "last_attempt": "2026-12-15T23:27:22.745952+00:00",
+      "last_attempt": "2026-12-16T07:30:52.710435+00:00",
       "status": "ok",
-      "last_success": "2026-12-15T23:27:23.587405+00:00",
+      "last_success": "2026-12-16T07:30:53.876320+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 0.841,
+      "duration_seconds": 1.166,
       "latest_build": "3.17.21",
       "builds_retained": 11,
       "identifiers": 3505,
@@ -112963,252 +113356,252 @@
     "antigravity": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-15T23:37:33.177553+00:00",
+      "last_attempt": "2026-12-16T07:29:08.451273+00:00",
       "status": "ok",
-      "last_success": "2026-12-15T23:38:49.236784+00:00",
+      "last_success": "2026-12-16T07:31:07.681554+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 76.059,
+      "duration_seconds": 119.23,
       "error_detail": null
     },
     "antigravity-ide": {
       "poll_interval_seconds": 900,
       "stale": false,
-      "last_attempt": "2026-12-15T23:27:02.373213+00:00",
+      "last_attempt": "2026-12-16T07:29:34.066691+00:00",
       "status": "ok",
-      "last_success": "2026-12-15T23:27:05.510761+00:00",
+      "last_success": "2026-12-16T07:29:34.748700+00:00",
       "error_type": null,
       "error_detail": null,
       "consecutive_failures": 0,
-      "duration_seconds": 3.138
+      "duration_seconds": 0.682
     },
     "antigravity-cli": {
       "poll_interval_seconds": 300,
       "stale": false,
-      "last_attempt": "2026-12-15T23:37:33.178043+00:00",
+      "last_attempt": "2026-12-16T07:29:34.748732+00:00",
       "status": "ok",
-      "last_success": "2026-12-15T23:37:37.375333+00:00",
+      "last_success": "2026-12-16T07:32:22.275976+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 4.197,
+      "duration_seconds": 167.527,
       "error_detail": null
     },
     "cli-insights": {
       "poll_interval_seconds": 600,
       "stale": false,
-      "last_attempt": "2026-12-15T23:37:34.147540+00:00",
+      "last_attempt": "2026-12-16T07:29:41.994265+00:00",
       "status": "ok",
-      "last_success": "2026-12-15T23:38:27.441528+00:00",
+      "last_success": "2026-12-16T07:30:14.500261+00:00",
       "error_type": null,
       "error_detail": null,
       "consecutive_failures": 0,
-      "duration_seconds": 53.294
+      "duration_seconds": 32.506
     },
     "kimi-vllm-openrouter": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-15T23:37:35.730530+00:00",
+      "last_attempt": "2026-12-16T07:30:14.500295+00:00",
       "status": "ok",
-      "last_success": "2026-12-15T23:37:46.577868+00:00",
+      "last_success": "2026-12-16T07:30:20.079430+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 10.847,
+      "duration_seconds": 5.579,
       "error_detail": null
     },
     "code-references": {
       "poll_interval_seconds": 900,
       "stale": false,
-      "last_attempt": "2026-12-15T23:27:10.581964+00:00",
+      "last_attempt": "2026-12-16T07:30:20.079462+00:00",
       "status": "ok",
-      "last_success": "2026-12-15T23:27:12.157420+00:00",
+      "last_success": "2026-12-16T07:30:20.317457+00:00",
       "error_type": null,
       "error_detail": null,
       "consecutive_failures": 0,
-      "duration_seconds": 1.575
+      "duration_seconds": 0.238
     },
     "arena": {
       "poll_interval_seconds": 180,
       "stale": false,
-      "last_attempt": "2026-12-15T23:37:37.375375+00:00",
+      "last_attempt": "2026-12-16T07:30:20.317487+00:00",
       "status": "ok",
-      "last_success": "2026-12-15T23:38:28.088605+00:00",
+      "last_success": "2026-12-16T07:31:20.351674+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 50.713,
+      "duration_seconds": 60.034,
       "error_detail": null
     },
     "huggingface": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-15T23:37:46.577902+00:00",
+      "last_attempt": "2026-12-16T07:30:29.094656+00:00",
       "status": "ok",
-      "last_success": "2026-12-15T23:37:53.162573+00:00",
+      "last_success": "2026-12-16T07:30:39.111979+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 6.585,
+      "duration_seconds": 10.025,
       "error_detail": null
     },
     "openai-spec": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-15T23:37:47.012309+00:00",
+      "last_attempt": "2026-12-16T07:30:39.119368+00:00",
       "status": "ok",
-      "last_success": "2026-12-15T23:37:47.423646+00:00",
+      "last_success": "2026-12-16T07:30:39.543528+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 0.411,
+      "duration_seconds": 0.424,
       "error_detail": null
     },
     "api-schema-diff": {
       "poll_interval_seconds": 900,
       "stale": false,
-      "last_attempt": "2026-12-15T23:27:16.999788+00:00",
+      "last_attempt": "2026-12-16T07:30:39.543567+00:00",
       "status": "ok",
-      "last_success": "2026-12-15T23:27:21.208382+00:00",
+      "last_success": "2026-12-16T07:30:43.664868+00:00",
       "error_type": null,
       "error_detail": null,
       "consecutive_failures": 0,
-      "duration_seconds": 4.209
+      "duration_seconds": 4.121
     },
     "github-watch": {
       "poll_interval_seconds": 900,
       "stale": false,
-      "last_attempt": "2026-12-15T23:27:21.208412+00:00",
+      "last_attempt": "2026-12-16T07:30:43.664904+00:00",
       "status": "ok",
-      "last_success": "2026-12-15T23:27:25.868496+00:00",
+      "last_success": "2026-12-16T07:30:55.542508+00:00",
       "error_type": null,
       "error_detail": null,
       "consecutive_failures": 0,
-      "duration_seconds": 4.66
+      "duration_seconds": 11.878
     },
     "high-alpha-fast": {
       "poll_interval_seconds": 25,
       "stale": false,
-      "last_attempt": "2026-12-16T07:29:08.924494+00:00",
+      "last_attempt": "2026-12-16T07:32:55.058460+00:00",
       "status": "ok",
-      "last_success": "2026-12-16T07:29:17.357684+00:00",
+      "last_success": "2026-12-16T07:32:56.668157+00:00",
       "error_type": null,
       "error_detail": null,
       "consecutive_failures": 0,
-      "duration_seconds": 8.433,
+      "duration_seconds": 1.61,
       "subsources": {
         "gemini-v1alpha": {
           "status": "ok",
-          "scheduled_at": "2026-12-16T07:29:11.318258+00:00",
-          "checked_at": "2026-12-16T07:29:11.318258+00:00",
-          "last_success": "2026-12-16T07:29:11.318258+00:00",
+          "scheduled_at": "2026-12-16T07:32:55.474120+00:00",
+          "checked_at": "2026-12-16T07:32:55.474120+00:00",
+          "last_success": "2026-12-16T07:32:55.474120+00:00",
           "reason": ""
         },
         "design-arena": {
           "status": "ok",
-          "scheduled_at": "2026-12-16T07:29:13.166877+00:00",
-          "checked_at": "2026-12-16T07:29:13.166877+00:00",
-          "last_success": "2026-12-16T07:29:13.166877+00:00",
+          "scheduled_at": "2026-12-16T07:32:55.485979+00:00",
+          "checked_at": "2026-12-16T07:32:55.485979+00:00",
+          "last_success": "2026-12-16T07:32:55.485979+00:00",
           "reason": ""
         },
         "gemini-v1beta": {
           "status": "ok",
-          "scheduled_at": "2026-12-16T07:29:13.368056+00:00",
-          "checked_at": "2026-12-16T07:29:13.368056+00:00",
-          "last_success": "2026-12-16T07:29:13.368056+00:00",
+          "scheduled_at": "2026-12-16T07:32:56.038924+00:00",
+          "checked_at": "2026-12-16T07:32:56.038924+00:00",
+          "last_success": "2026-12-16T07:32:56.038924+00:00",
           "reason": ""
         },
         "live-api-cohere": {
           "status": "skipped",
-          "scheduled_at": "2026-12-16T07:29:13.368180+00:00",
+          "scheduled_at": "2026-12-16T07:32:56.039068+00:00",
           "checked_at": null,
           "last_success": null,
           "reason": "cooldown"
         },
         "chatgpt-workspace": {
           "status": "degraded",
-          "scheduled_at": "2026-12-16T07:29:15.917983+00:00",
-          "checked_at": "2026-12-16T07:29:15.917983+00:00",
+          "scheduled_at": "2026-12-16T07:32:56.368139+00:00",
+          "checked_at": "2026-12-16T07:32:56.368139+00:00",
           "last_success": null,
           "reason": "https://chatgpt.com/codex/pricing yielded 0 workspace models"
         },
         "keyless-provider-catalogs": {
           "status": "ok",
-          "scheduled_at": "2026-12-16T07:29:16.061657+00:00",
-          "checked_at": "2026-12-16T07:29:16.061657+00:00",
-          "last_success": "2026-12-16T07:29:16.061657+00:00",
+          "scheduled_at": "2026-12-16T07:32:55.901837+00:00",
+          "checked_at": "2026-12-16T07:32:55.901837+00:00",
+          "last_success": "2026-12-16T07:32:55.901837+00:00",
           "reason": ""
         },
         "opencode-zen-gateway": {
           "status": "ok",
-          "scheduled_at": "2026-12-16T07:29:17.243565+00:00",
-          "checked_at": "2026-12-16T07:29:17.243565+00:00",
-          "last_success": "2026-12-16T07:29:17.243565+00:00",
+          "scheduled_at": "2026-12-16T07:32:56.448080+00:00",
+          "checked_at": "2026-12-16T07:32:56.448080+00:00",
+          "last_success": "2026-12-16T07:32:56.448080+00:00",
           "reason": ""
         },
         "vercel-ai-gateway": {
           "status": "ok",
-          "scheduled_at": "2026-12-16T07:29:17.243764+00:00",
-          "checked_at": "2026-12-16T07:29:17.243764+00:00",
-          "last_success": "2026-12-16T07:29:17.243764+00:00",
+          "scheduled_at": "2026-12-16T07:32:56.448272+00:00",
+          "checked_at": "2026-12-16T07:32:56.448272+00:00",
+          "last_success": "2026-12-16T07:32:56.448272+00:00",
           "reason": ""
         },
         "deepinfra-gateway": {
           "status": "ok",
-          "scheduled_at": "2026-12-16T07:29:17.245802+00:00",
-          "checked_at": "2026-12-16T07:29:17.245802+00:00",
-          "last_success": "2026-12-16T07:29:17.245802+00:00",
+          "scheduled_at": "2026-12-16T07:32:56.450254+00:00",
+          "checked_at": "2026-12-16T07:32:56.450254+00:00",
+          "last_success": "2026-12-16T07:32:56.450254+00:00",
           "reason": ""
         },
         "chutes-gateway": {
           "status": "ok",
-          "scheduled_at": "2026-12-16T07:29:17.246792+00:00",
-          "checked_at": "2026-12-16T07:29:17.246792+00:00",
-          "last_success": "2026-12-16T07:29:17.246792+00:00",
+          "scheduled_at": "2026-12-16T07:32:56.451137+00:00",
+          "checked_at": "2026-12-16T07:32:56.451137+00:00",
+          "last_success": "2026-12-16T07:32:56.451137+00:00",
           "reason": ""
         },
         "live-api-openai": {
           "status": "ok",
-          "scheduled_at": "2026-12-16T07:29:17.262784+00:00",
-          "checked_at": "2026-12-16T07:29:17.262784+00:00",
-          "last_success": "2026-12-16T07:29:17.262784+00:00",
+          "scheduled_at": "2026-12-16T07:32:56.621836+00:00",
+          "checked_at": "2026-12-16T07:32:56.621836+00:00",
+          "last_success": "2026-12-16T07:32:56.621836+00:00",
           "reason": ""
         },
         "live-api-anthropic": {
           "status": "ok",
-          "scheduled_at": "2026-12-16T07:29:17.262879+00:00",
-          "checked_at": "2026-12-16T07:29:17.262879+00:00",
-          "last_success": "2026-12-16T07:29:17.262879+00:00",
+          "scheduled_at": "2026-12-16T07:32:56.621952+00:00",
+          "checked_at": "2026-12-16T07:32:56.621952+00:00",
+          "last_success": "2026-12-16T07:32:56.621952+00:00",
           "reason": ""
         },
         "live-api-zai": {
           "status": "ok",
-          "scheduled_at": "2026-12-16T07:29:17.262999+00:00",
-          "checked_at": "2026-12-16T07:29:17.262999+00:00",
-          "last_success": "2026-12-16T07:29:17.262999+00:00",
+          "scheduled_at": "2026-12-16T07:32:56.622096+00:00",
+          "checked_at": "2026-12-16T07:32:56.622096+00:00",
+          "last_success": "2026-12-16T07:32:56.622096+00:00",
           "reason": ""
         },
         "live-api-deepseek": {
           "status": "ok",
-          "scheduled_at": "2026-12-16T07:29:17.263019+00:00",
-          "checked_at": "2026-12-16T07:29:17.263019+00:00",
-          "last_success": "2026-12-16T07:29:17.263019+00:00",
+          "scheduled_at": "2026-12-16T07:32:56.622119+00:00",
+          "checked_at": "2026-12-16T07:32:56.622119+00:00",
+          "last_success": "2026-12-16T07:32:56.622119+00:00",
           "reason": ""
         },
         "live-api-xai": {
           "status": "failed",
-          "scheduled_at": "2026-12-16T07:29:17.263111+00:00",
-          "checked_at": "2026-12-16T07:29:17.263111+00:00",
+          "scheduled_at": "2026-12-16T07:32:56.622186+00:00",
+          "checked_at": "2026-12-16T07:32:56.622186+00:00",
           "last_success": null,
           "reason": "HTTPError (HTTP 403:permission-denied)"
         },
         "live-api-moonshot": {
           "status": "ok",
-          "scheduled_at": "2026-12-16T07:29:17.263146+00:00",
-          "checked_at": "2026-12-16T07:29:17.263146+00:00",
-          "last_success": "2026-12-16T07:29:17.263146+00:00",
+          "scheduled_at": "2026-12-16T07:32:56.622219+00:00",
+          "checked_at": "2026-12-16T07:32:56.622219+00:00",
+          "last_success": "2026-12-16T07:32:56.622219+00:00",
           "reason": ""
         },
         "live-api-groq": {
           "status": "ok",
-          "scheduled_at": "2026-12-16T07:29:17.263166+00:00",
-          "checked_at": "2026-12-16T07:29:17.263166+00:00",
-          "last_success": "2026-12-16T07:29:17.263166+00:00",
+          "scheduled_at": "2026-12-16T07:32:56.622239+00:00",
+          "checked_at": "2026-12-16T07:32:56.622239+00:00",
+          "last_success": "2026-12-16T07:32:56.622239+00:00",
           "reason": ""
         }
       }
@@ -113216,25 +113609,25 @@
     "openrouter-fast": {
       "poll_interval_seconds": 25,
       "stale": false,
-      "last_attempt": "2026-12-16T07:29:08.929345+00:00",
+      "last_attempt": "2026-12-16T07:32:55.058624+00:00",
       "status": "ok",
-      "last_success": "2026-12-16T07:29:15.525800+00:00",
+      "last_success": "2026-12-16T07:32:56.183714+00:00",
       "error_type": null,
       "error_detail": null,
       "consecutive_failures": 0,
-      "duration_seconds": 6.596
+      "duration_seconds": 1.125
     }
   },
   "identities": {
-    "identifiers": 35404,
-    "declared_aliases": 22093,
+    "identifiers": 35462,
+    "declared_aliases": 22127,
     "pending_candidates": 24
   },
   "intelligence_metrics": {
     "window": "Retained non-backfill cards; not an all-time performance claim",
     "detection_lag": {
-      "samples": 249,
-      "seconds_mean": 75211.89994056225,
+      "samples": 250,
+      "seconds_mean": 75317.629123952,
       "basis": "Observation minus first inspected build timestamp; upper-bound publication lag, not exact introduction time"
     },
     "missed_discoveries": {
@@ -113248,9 +113641,9 @@
       "rate": null
     },
     "evidence_completeness": {
-      "complete": 279,
-      "events": 288,
-      "rate": 0.96875
+      "complete": 285,
+      "events": 289,
+      "rate": 0.986159169550173
     },
     "source_health": {
       "sources": 22,
