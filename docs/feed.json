@@ -10,8 +10,189 @@
       "url": "https://x.com/StatsWire"
     }
   ],
-  "_generated_at": "2026-12-16T19:33:13.128576+00:00",
+  "_generated_at": "2026-12-16T19:51:06.263535+00:00",
   "items": [
+    {
+      "id": "story-gemini-live-1",
+      "url": "https://statswire.github.io/modelpulse/#model/gemini-live-1",
+      "external_url": "https://console.cloud.google.com/iam-admin/quotas",
+      "title": "[New model ID in Gemini API Changelog] Gemini Live 1",
+      "content_text": "Source: Vertex AI Quotas registry\nModels: gemini-live-1, gemini-live-duplex-1\nPrior absent at: 2026-12-15T20:00:05.887037+00:00\nDiff:\n+ base_model:gemini-live-1 [generativelanguage.googleapis.com | endpoints: GenerateContent | tiers: Free, Paid, Priority | 18 metric(s)]\n+ base_model:gemini-live-duplex-1 [generativelanguage.googleapis.com | endpoints: GenerateContent | tiers: Free, Paid, Priority | 18 metric(s)]",
+      "date_published": "2026-12-16T18:46:43.486807+00:00",
+      "date_modified": "2026-12-16T19:49:17.525808+00:00",
+      "tags": [
+        "leak",
+        "google"
+      ],
+      "authors": [
+        {
+          "name": "Google"
+        }
+      ],
+      "_modelpulse": {
+        "group": "gemini-live-1",
+        "kind": "leak",
+        "provider_slug": "google",
+        "provider_name": "Google",
+        "models": [
+          "gemini-live-1",
+          "gemini-live-duplex-1"
+        ],
+        "context_length": null,
+        "pricing": "",
+        "prior_absent_at": "2026-12-15T20:00:05.887037+00:00",
+        "is_removal": false,
+        "is_metadata_diff": false,
+        "is_benchmark": false,
+        "sources": [
+          {
+            "label": "Vertex AI Quotas registry",
+            "scanner": "vertex-ai-quotas",
+            "detected_at": "2026-12-16T18:46:43.486807+00:00",
+            "title": "New GOOGLE Model(s) on Google Gemini API: gemini-live-1, gemini-live-duplex-1",
+            "url": "https://console.cloud.google.com/iam-admin/quotas",
+            "backfill": false,
+            "build": "",
+            "evidence_path": ""
+          },
+          {
+            "label": "Live Provider API",
+            "scanner": "live-api-diff",
+            "detected_at": "2026-12-16T19:00:14.985479+00:00",
+            "title": "New Gemini API Model: gemini-live-1",
+            "url": "https://ai.google.dev/gemini-api/docs/models",
+            "backfill": false,
+            "build": "",
+            "evidence_path": ""
+          },
+          {
+            "label": "Gemini API Changelog",
+            "scanner": "docs-radar",
+            "detected_at": "2026-12-16T19:49:17.525808+00:00",
+            "title": "New Model Spotted in Google AI Studio Gemini API Changelog",
+            "url": "https://aistudio.google.com/docs/changelog",
+            "backfill": false,
+            "build": "",
+            "evidence_path": ""
+          }
+        ],
+        "metadata_changes": [],
+        "evidence_diffs": [
+          {
+            "source": "Vertex AI Quotas registry",
+            "scanner": "vertex-ai-quotas",
+            "detected_at": "2026-12-16T18:46:43.486807+00:00",
+            "prior_absent_at": "",
+            "diff": "+ base_model:gemini-live-1 [generativelanguage.googleapis.com | endpoints: GenerateContent | tiers: Free, Paid, Priority | 18 metric(s)]\n+ base_model:gemini-live-duplex-1 [generativelanguage.googleapis.com | endpoints: GenerateContent | tiers: Free, Paid, Priority | 18 metric(s)]"
+          },
+          {
+            "source": "Live Provider API",
+            "scanner": "live-api-diff",
+            "detected_at": "2026-12-16T19:00:14.985479+00:00",
+            "prior_absent_at": "2026-12-15T20:00:05.887037+00:00",
+            "diff": "--- generativelanguage.googleapis.com/v1alpha/models (2026-12-15T20:00:05.887037+00:00)\n+++ generativelanguage.googleapis.com/v1alpha/models (2026-12-16T19:00:14.985479+00:00)\n+ id: gemini-live-1\n+ id: gemini-live-duplex-1"
+          }
+        ]
+      }
+    },
+    {
+      "id": "story-diff-qwen-3-5",
+      "url": "https://statswire.github.io/modelpulse/#model/diff-qwen-3-5",
+      "external_url": "https://openrouter.ai/qwen/qwen3.5-27b:tee",
+      "title": "Qwen3.5 9B",
+      "content_text": "Source: OpenRouter Spec Diff\nModels: qwen3.5-9b\nContext: 262,144\nPrior absent at: 2026-12-11T11:08:21.348700+00:00\nChange pricing: $0.18 / $1.50 per 1M ($0.02 cached) -> $0.18 / $1.50 per 1M ($0.04 cached)\nChange pricing: $0.45 / $3.00 per 1M ($0.22 cached) -> $0.60 / $3.60 per 1M ($0.12 cached)\nChange pricing: $0.15 / $1.00 per 1M ($0.05 cached) -> $0.07 / $0.75 per 1M ($0.03 cached)\nChange pricing: $0.07 / $0.10 per 1M ($0.06 cached) -> $0.09 / $0.12 per 1M ($0.08 cached)\nDiff:\n--- openrouter.ai/api/v1/models (qwen/qwen3.5-27b:tee) (2026-12-11T11:08:21.348700+00:00)\n+++ openrouter.ai/api/v1/models (qwen/qwen3.5-27b:tee) (2026-12-11T11:18:04.813217+00:00)\n- pricing: $0.18 / $1.50 per 1M ($0.02 cached)\n+ pricing: $0.18 / $1.50 per 1M ($0.04 cached)",
+      "date_published": "2026-12-11T11:18:04.813217+00:00",
+      "date_modified": "2026-12-16T19:49:04.252129+00:00",
+      "tags": [
+        "registry",
+        "qwen",
+        "spec-diff"
+      ],
+      "authors": [
+        {
+          "name": "Qwen"
+        }
+      ],
+      "_modelpulse": {
+        "group": "diff-qwen-3-5",
+        "kind": "registry",
+        "provider_slug": "qwen",
+        "provider_name": "Qwen",
+        "models": [
+          "qwen3.5-9b"
+        ],
+        "context_length": 262144,
+        "pricing": "",
+        "prior_absent_at": "2026-12-11T11:08:21.348700+00:00",
+        "is_removal": false,
+        "is_metadata_diff": true,
+        "is_benchmark": false,
+        "sources": [
+          {
+            "label": "OpenRouter Spec Diff",
+            "scanner": "openrouter-diff",
+            "detected_at": "2026-12-11T11:18:04.813217+00:00",
+            "title": "Qwen: Qwen3.5-27B (TEE) Spec Diff",
+            "url": "https://openrouter.ai/qwen/qwen3.5-27b:tee",
+            "backfill": false,
+            "build": "",
+            "evidence_path": ""
+          }
+        ],
+        "metadata_changes": [
+          {
+            "field": "pricing",
+            "before": "$0.18 / $1.50 per 1M ($0.02 cached)",
+            "after": "$0.18 / $1.50 per 1M ($0.04 cached)"
+          },
+          {
+            "field": "pricing",
+            "before": "$0.45 / $3.00 per 1M ($0.22 cached)",
+            "after": "$0.60 / $3.60 per 1M ($0.12 cached)"
+          },
+          {
+            "field": "pricing",
+            "before": "$0.15 / $1.00 per 1M ($0.05 cached)",
+            "after": "$0.07 / $0.75 per 1M ($0.03 cached)"
+          },
+          {
+            "field": "pricing",
+            "before": "$0.07 / $0.10 per 1M ($0.06 cached)",
+            "after": "$0.09 / $0.12 per 1M ($0.08 cached)"
+          }
+        ],
+        "evidence_diffs": [
+          {
+            "source": "OpenRouter Spec Diff",
+            "scanner": "openrouter-diff",
+            "detected_at": "2026-12-11T11:18:04.813217+00:00",
+            "prior_absent_at": "2026-12-11T11:08:21.348700+00:00",
+            "diff": "--- openrouter.ai/api/v1/models (qwen/qwen3.5-27b:tee) (2026-12-11T11:08:21.348700+00:00)\n+++ openrouter.ai/api/v1/models (qwen/qwen3.5-27b:tee) (2026-12-11T11:18:04.813217+00:00)\n- pricing: $0.18 / $1.50 per 1M ($0.02 cached)\n+ pricing: $0.18 / $1.50 per 1M ($0.04 cached)"
+          },
+          {
+            "source": "OpenRouter Spec Diff",
+            "scanner": "openrouter-diff",
+            "detected_at": "2026-12-13T14:01:09.834503+00:00",
+            "prior_absent_at": "2026-12-13T13:53:36.958013+00:00",
+            "diff": "--- openrouter.ai/api/v1/models (qwen/qwen3.5-397b-a17b) (2026-12-13T13:53:36.958013+00:00)\n+++ openrouter.ai/api/v1/models (qwen/qwen3.5-397b-a17b) (2026-12-13T14:01:09.834503+00:00)\n- pricing: $0.45 / $3.00 per 1M ($0.22 cached)\n+ pricing: $0.60 / $3.60 per 1M ($0.12 cached)"
+          },
+          {
+            "source": "OpenRouter Spec Diff",
+            "scanner": "openrouter-diff",
+            "detected_at": "2026-12-16T11:04:37.957487+00:00",
+            "prior_absent_at": "2026-12-16T10:58:08.313966+00:00",
+            "diff": "--- openrouter.ai/api/v1/models (qwen/qwen3.5-35b-a3b) (2026-12-16T10:58:08.313966+00:00)\n+++ openrouter.ai/api/v1/models (qwen/qwen3.5-35b-a3b) (2026-12-16T11:04:37.957487+00:00)\n- pricing: $0.15 / $1.00 per 1M ($0.05 cached)\n+ pricing: $0.07 / $0.75 per 1M ($0.03 cached)"
+          },
+          {
+            "source": "OpenRouter Spec Diff",
+            "scanner": "openrouter-diff",
+            "detected_at": "2026-12-16T19:49:04.252129+00:00",
+            "prior_absent_at": "2026-12-16T19:43:19.454832+00:00",
+            "diff": "--- openrouter.ai/api/v1/models (qwen/qwen3.5-9b) (2026-12-16T19:43:19.454832+00:00)\n+++ openrouter.ai/api/v1/models (qwen/qwen3.5-9b) (2026-12-16T19:49:11.418866+00:00)\n- pricing: $0.07 / $0.10 per 1M ($0.06 cached)\n+ pricing: $0.09 / $0.12 per 1M ($0.08 cached)"
+          }
+        ]
+      }
+    },
     {
       "id": "story-guardian-1-decider",
       "url": "https://statswire.github.io/modelpulse/#model/guardian-1-decider",
@@ -137,104 +318,6 @@
       }
     },
     {
-      "id": "story-diff-qwen-3-5",
-      "url": "https://statswire.github.io/modelpulse/#model/diff-qwen-3-5",
-      "external_url": "https://openrouter.ai/qwen/qwen3.5-27b:tee",
-      "title": "Qwen3.5 9B",
-      "content_text": "Source: OpenRouter Spec Diff\nModels: qwen3.5-9b\nContext: 262,144\nPrior absent at: 2026-12-11T11:08:21.348700+00:00\nChange pricing: $0.18 / $1.50 per 1M ($0.02 cached) -> $0.18 / $1.50 per 1M ($0.04 cached)\nChange pricing: $0.45 / $3.00 per 1M ($0.22 cached) -> $0.60 / $3.60 per 1M ($0.12 cached)\nChange pricing: $0.15 / $1.00 per 1M ($0.05 cached) -> $0.07 / $0.75 per 1M ($0.03 cached)\nChange pricing: $0.07 / $0.10 per 1M ($0.06 cached) -> $0.09 / $0.12 per 1M ($0.08 cached)\nDiff:\n--- openrouter.ai/api/v1/models (qwen/qwen3.5-27b:tee) (2026-12-11T11:08:21.348700+00:00)\n+++ openrouter.ai/api/v1/models (qwen/qwen3.5-27b:tee) (2026-12-11T11:18:04.813217+00:00)\n- pricing: $0.18 / $1.50 per 1M ($0.02 cached)\n+ pricing: $0.18 / $1.50 per 1M ($0.04 cached)",
-      "date_published": "2026-12-11T11:18:04.813217+00:00",
-      "date_modified": "2026-12-16T19:13:44.374244+00:00",
-      "tags": [
-        "registry",
-        "qwen",
-        "spec-diff"
-      ],
-      "authors": [
-        {
-          "name": "Qwen"
-        }
-      ],
-      "_modelpulse": {
-        "group": "diff-qwen-3-5",
-        "kind": "registry",
-        "provider_slug": "qwen",
-        "provider_name": "Qwen",
-        "models": [
-          "qwen3.5-9b"
-        ],
-        "context_length": 262144,
-        "pricing": "",
-        "prior_absent_at": "2026-12-11T11:08:21.348700+00:00",
-        "is_removal": false,
-        "is_metadata_diff": true,
-        "is_benchmark": false,
-        "sources": [
-          {
-            "label": "OpenRouter Spec Diff",
-            "scanner": "openrouter-diff",
-            "detected_at": "2026-12-11T11:18:04.813217+00:00",
-            "title": "Qwen: Qwen3.5-27B (TEE) Spec Diff",
-            "url": "https://openrouter.ai/qwen/qwen3.5-27b:tee",
-            "backfill": false,
-            "build": "",
-            "evidence_path": ""
-          }
-        ],
-        "metadata_changes": [
-          {
-            "field": "pricing",
-            "before": "$0.18 / $1.50 per 1M ($0.02 cached)",
-            "after": "$0.18 / $1.50 per 1M ($0.04 cached)"
-          },
-          {
-            "field": "pricing",
-            "before": "$0.45 / $3.00 per 1M ($0.22 cached)",
-            "after": "$0.60 / $3.60 per 1M ($0.12 cached)"
-          },
-          {
-            "field": "pricing",
-            "before": "$0.15 / $1.00 per 1M ($0.05 cached)",
-            "after": "$0.07 / $0.75 per 1M ($0.03 cached)"
-          },
-          {
-            "field": "pricing",
-            "before": "$0.07 / $0.10 per 1M ($0.06 cached)",
-            "after": "$0.09 / $0.12 per 1M ($0.08 cached)"
-          }
-        ],
-        "evidence_diffs": [
-          {
-            "source": "OpenRouter Spec Diff",
-            "scanner": "openrouter-diff",
-            "detected_at": "2026-12-11T11:18:04.813217+00:00",
-            "prior_absent_at": "2026-12-11T11:08:21.348700+00:00",
-            "diff": "--- openrouter.ai/api/v1/models (qwen/qwen3.5-27b:tee) (2026-12-11T11:08:21.348700+00:00)\n+++ openrouter.ai/api/v1/models (qwen/qwen3.5-27b:tee) (2026-12-11T11:18:04.813217+00:00)\n- pricing: $0.18 / $1.50 per 1M ($0.02 cached)\n+ pricing: $0.18 / $1.50 per 1M ($0.04 cached)"
-          },
-          {
-            "source": "OpenRouter Spec Diff",
-            "scanner": "openrouter-diff",
-            "detected_at": "2026-12-13T14:01:09.834503+00:00",
-            "prior_absent_at": "2026-12-13T13:53:36.958013+00:00",
-            "diff": "--- openrouter.ai/api/v1/models (qwen/qwen3.5-397b-a17b) (2026-12-13T13:53:36.958013+00:00)\n+++ openrouter.ai/api/v1/models (qwen/qwen3.5-397b-a17b) (2026-12-13T14:01:09.834503+00:00)\n- pricing: $0.45 / $3.00 per 1M ($0.22 cached)\n+ pricing: $0.60 / $3.60 per 1M ($0.12 cached)"
-          },
-          {
-            "source": "OpenRouter Spec Diff",
-            "scanner": "openrouter-diff",
-            "detected_at": "2026-12-16T11:04:37.957487+00:00",
-            "prior_absent_at": "2026-12-16T10:58:08.313966+00:00",
-            "diff": "--- openrouter.ai/api/v1/models (qwen/qwen3.5-35b-a3b) (2026-12-16T10:58:08.313966+00:00)\n+++ openrouter.ai/api/v1/models (qwen/qwen3.5-35b-a3b) (2026-12-16T11:04:37.957487+00:00)\n- pricing: $0.15 / $1.00 per 1M ($0.05 cached)\n+ pricing: $0.07 / $0.75 per 1M ($0.03 cached)"
-          },
-          {
-            "source": "OpenRouter Spec Diff",
-            "scanner": "openrouter-diff",
-            "detected_at": "2026-12-16T19:13:44.374244+00:00",
-            "prior_absent_at": "2026-12-16T19:10:39.446584+00:00",
-            "diff": "--- openrouter.ai/api/v1/models (qwen/qwen3.5-9b) (2026-12-16T19:10:39.446584+00:00)\n+++ openrouter.ai/api/v1/models (qwen/qwen3.5-9b) (2026-12-16T19:13:44.374244+00:00)\n- pricing: $0.07 / $0.10 per 1M ($0.06 cached)\n+ pricing: $0.09 / $0.12 per 1M ($0.08 cached)"
-          }
-        ]
-      }
-    },
-    {
       "id": "story-diff-gemma-4",
       "url": "https://statswire.github.io/modelpulse/#model/diff-gemma-4",
       "external_url": "https://openrouter.ai/google/gemma-4-31b-it",
@@ -328,79 +411,6 @@
             "detected_at": "2026-12-16T19:10:39.446584+00:00",
             "prior_absent_at": "2026-12-16T19:08:59.925543+00:00",
             "diff": "--- openrouter.ai/api/v1/models (google/gemma-4-26b-a4b-it) (2026-12-16T19:08:59.925543+00:00)\n+++ openrouter.ai/api/v1/models (google/gemma-4-26b-a4b-it) (2026-12-16T19:10:39.446584+00:00)\n- pricing: $0.09 / $0.27 per 1M ($0.04 cached)\n+ pricing: $0.08 / $0.23 per 1M ($0.04 cached)"
-          }
-        ]
-      }
-    },
-    {
-      "id": "story-gemini-live-1",
-      "url": "https://statswire.github.io/modelpulse/#model/gemini-live-1",
-      "external_url": "https://console.cloud.google.com/iam-admin/quotas",
-      "title": "[New Google Models] Gemini Live 1",
-      "content_text": "Source: Vertex AI Quotas registry\nModels: gemini-live-1, gemini-live-duplex-1\nContext: 131,072\nPrior absent at: 2026-12-15T20:00:05.887037+00:00\nDiff:\n+ base_model:gemini-live-1 [generativelanguage.googleapis.com | endpoints: GenerateContent | tiers: Free, Paid, Priority | 18 metric(s)]\n+ base_model:gemini-live-duplex-1 [generativelanguage.googleapis.com | endpoints: GenerateContent | tiers: Free, Paid, Priority | 18 metric(s)]",
-      "date_published": "2026-12-16T18:46:43.486807+00:00",
-      "date_modified": "2026-12-16T19:00:14.985479+00:00",
-      "tags": [
-        "leak",
-        "google"
-      ],
-      "authors": [
-        {
-          "name": "Google"
-        }
-      ],
-      "_modelpulse": {
-        "group": "gemini-live-1",
-        "kind": "leak",
-        "provider_slug": "google",
-        "provider_name": "Google",
-        "models": [
-          "gemini-live-1",
-          "gemini-live-duplex-1"
-        ],
-        "context_length": 131072,
-        "pricing": "",
-        "prior_absent_at": "2026-12-15T20:00:05.887037+00:00",
-        "is_removal": false,
-        "is_metadata_diff": false,
-        "is_benchmark": false,
-        "sources": [
-          {
-            "label": "Vertex AI Quotas registry",
-            "scanner": "vertex-ai-quotas",
-            "detected_at": "2026-12-16T18:46:43.486807+00:00",
-            "title": "New GOOGLE Model(s) on Google Gemini API: gemini-live-1, gemini-live-duplex-1",
-            "url": "https://console.cloud.google.com/iam-admin/quotas",
-            "backfill": false,
-            "build": "",
-            "evidence_path": ""
-          },
-          {
-            "label": "Live Provider API",
-            "scanner": "live-api-diff",
-            "detected_at": "2026-12-16T19:00:14.985479+00:00",
-            "title": "New Gemini API Model: gemini-live-1",
-            "url": "https://ai.google.dev/gemini-api/docs/models",
-            "backfill": false,
-            "build": "",
-            "evidence_path": ""
-          }
-        ],
-        "metadata_changes": [],
-        "evidence_diffs": [
-          {
-            "source": "Vertex AI Quotas registry",
-            "scanner": "vertex-ai-quotas",
-            "detected_at": "2026-12-16T18:46:43.486807+00:00",
-            "prior_absent_at": "",
-            "diff": "+ base_model:gemini-live-1 [generativelanguage.googleapis.com | endpoints: GenerateContent | tiers: Free, Paid, Priority | 18 metric(s)]\n+ base_model:gemini-live-duplex-1 [generativelanguage.googleapis.com | endpoints: GenerateContent | tiers: Free, Paid, Priority | 18 metric(s)]"
-          },
-          {
-            "source": "Live Provider API",
-            "scanner": "live-api-diff",
-            "detected_at": "2026-12-16T19:00:14.985479+00:00",
-            "prior_absent_at": "2026-12-15T20:00:05.887037+00:00",
-            "diff": "--- generativelanguage.googleapis.com/v1alpha/models (2026-12-15T20:00:05.887037+00:00)\n+++ generativelanguage.googleapis.com/v1alpha/models (2026-12-16T19:00:14.985479+00:00)\n+ id: gemini-live-1\n+ id: gemini-live-duplex-1"
           }
         ]
       }
