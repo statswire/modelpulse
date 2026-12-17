@@ -1603,113 +1603,227 @@ def render_alert_card_png(item: Dict[str, Any]) -> Optional[bytes]:
     ts_full = _fmt_utc_compact(iso_ts)
     ts_short = _fmt_hhmm_utc(iso_ts)
 
-    # Collect model IDs + detect Arena checkpoint metadata. PNG bullets use
-    # humanized display labels for clean IDs; raw IDs stay in Discord text.
+    # Collect exact dashboard-matching raw model IDs + detect Arena checkpoint metadata.
     from tracker.stories import displayed_models
     raw_models = displayed_models(item)
     ckpt_items = [m for m in raw_models if isinstance(m, dict) and m.get("uuid")]
     is_ckpt = bool(ckpt_items)
 
+    def _dashboard_raw_id(m: Dict[str, Any]) -> str:
+        raw_id = str(m.get("id") or "").strip()
+        if not raw_id:
+            return str(m.get("name") or "").strip()
+        if raw_id.startswith("org:") or " · " in raw_id:
+            return str(m.get("name") or raw_id).strip()
+        disp = re.sub(
+            r"^(?:chatgpt|openai|anthropic|google|vertex_ai|bedrock|azure|dashscope)/",
+            "",
+            raw_id.lstrip("~"),
+            flags=re.I,
+        ).strip()
+        return disp
+
     seen_m = set()
-    model_ids: List[str] = []
+    all_raw_ids: List[str] = []
     for m in raw_models:
         if not isinstance(m, dict):
             continue
-        mid = str(m.get("id") or m.get("name") or "").strip()
-        if mid and mid.lower() not in seen_m:
-            seen_m.add(mid.lower())
-            model_ids.append(
-                _display_model_id(mid, str(m.get("name") or ""), item=item, is_checkpoint=is_ckpt)
-            )
+        disp = _dashboard_raw_id(m)
+        if disp and disp.lower() not in seen_m:
+            seen_m.add(disp.lower())
+            all_raw_ids.append(disp)
+    model_ids = all_raw_ids[:8]
+    extra_model_count = max(0, len(all_raw_ids) - len(model_ids))
     if not model_ids:
         model_ids = [title or "new-model"]
-
-    # Extra terse bullet notes (Account-visible, Context, Input/Output Modalities, Pricing, Arena UUIDs)
-    extra_notes: List[str] = []
-    for note in (item.get("card_notes") or []):
-        if str(note).strip() and str(note).strip() not in extra_notes:
-            extra_notes.append(str(note).strip())
-    if item.get("pulled_from_api") or item.get("is_removal"):
-        extra_notes = [n for n in extra_notes if n.lower() != "account-visible listing."]
-        if not any("pulled" in n.lower() for n in extra_notes):
-            extra_notes.insert(0, "Pulled from account-visible API.")
-    elif item.get("account_visible") and not any("account-visible" in n.lower() for n in extra_notes):
-        extra_notes.insert(0, "Account-visible listing.")
-    if is_ckpt:
-        first_ck = ckpt_items[0]
-        if first_ck.get("uuid"):
-            extra_notes.append(f"UUID: {first_ck['uuid']}")
-        if first_ck.get("minted_at"):
-            extra_notes.append(f"Minted: {first_ck['minted_at']}")
-        if first_ck.get("prev_uuid"):
-            extra_notes.append(f"Prev UUID: {first_ck['prev_uuid']}")
-    else:
-        ctx_len = int(item.get("context_length") or 0)
-        in_mods = [str(x).title() for x in (item.get("input_modalities") or []) if str(x).strip()]
-        out_mods = [str(x).title() for x in (item.get("output_modalities") or []) if str(x).strip()]
-        spec_parts: List[str] = []
-        if ctx_len > 0 and not any("context:" in n.lower() for n in extra_notes):
-            spec_parts.append(f"Context: {ctx_len:,}")
-        if pricing and not any("pricing:" in n.lower() for n in extra_notes):
-            spec_parts.append(f"Pricing: {pricing.split(',')[0].strip()}")
-        if spec_parts:
-            extra_notes.append("  ·  ".join(spec_parts))
-        if in_mods or out_mods:
-            mod_parts: List[str] = []
-            if in_mods:
-                mod_parts.append(f"Input: {', '.join(in_mods)}")
-            if out_mods:
-                mod_parts.append(f"Output: {', '.join(out_mods)}")
-            extra_notes.append("  ·  ".join(mod_parts))
 
     headline = resolve_card_headline(item)
     use_gemini_spark = slug == "google"
 
-    # Retina-scaled fonts for 1200x630 (bold & crisp on mobile X feeds & Discord embeds)
+    # Build dashboard-matching single context/note line (Title · Codename · specs)
+    note_parts: List[str] = []
+    for note in (item.get("card_notes") or []):
+        s_note = str(note).strip()
+        if s_note and s_note not in note_parts:
+            note_parts.append(s_note)
+    if item.get("pulled_from_api") or item.get("is_removal"):
+        note_parts = [n for n in note_parts if n.lower() != "account-visible listing."]
+        if not any("pulled" in n.lower() for n in note_parts):
+            note_parts.insert(0, "Pulled / removed from live catalog.")
+    elif item.get("account_visible") and not any("account-visible" in n.lower() for n in note_parts):
+        note_parts.insert(0, "Account-visible listing.")
+    if is_ckpt:
+        first_ck = ckpt_items[0]
+        if first_ck.get("uuid"):
+            note_parts.append(f"UUID: {first_ck['uuid']}")
+        if first_ck.get("minted_at"):
+            note_parts.append(f"Minted: {first_ck['minted_at']}")
+        if first_ck.get("prev_uuid"):
+            note_parts.append(f"Prev UUID: {first_ck['prev_uuid']}")
+    else:
+        ctx_len = int(item.get("context_length") or 0)
+        if ctx_len > 0 and not any("context:" in n.lower() for n in note_parts):
+            note_parts.append(f"Context: {ctx_len:,}")
+        in_mods = [str(x).title() for x in (item.get("input_modalities") or []) if str(x).strip()]
+        out_mods = [str(x).title() for x in (item.get("output_modalities") or []) if str(x).strip()]
+        if in_mods:
+            note_parts.append(f"Input: {', '.join(in_mods)}")
+        if out_mods:
+            note_parts.append(f"Output: {', '.join(out_mods)}")
+        if (
+            title
+            and not any(m.lower() == title.lower() for m in all_raw_ids)
+            and title.lower() not in headline.lower()
+            and title not in note_parts
+        ):
+            note_parts.append(title)
+        if pricing and not any("pricing:" in n.lower() for n in note_parts):
+            note_parts.append(f"Pricing: {pricing.split(',')[0].strip()}")
+        bullet_blob = " ".join(all_raw_ids).lower()
+        clean_cns = []
+        for cn in (item.get("codenames") or []):
+            t = str(cn or "").strip().lower()
+            if not t or t in {
+                "unlabelled", "unlabeled", "vllm", "cloud", "internal", "service", "nonprod",
+                "google", "anthropic", "openai", "promptopus", "bundle", "filetrans", "docling",
+                "jetskiservice", "predictionservice", "level", "thinking",
+            }:
+                continue
+            if re.fullmatch(r"[0-9a-f]{5,}", t) and t in bullet_blob:
+                continue
+            if t not in clean_cns:
+                clean_cns.append(t)
+        if clean_cns:
+            note_parts.append(f"Codename: {', '.join(clean_cns)}")
+        if extra_model_count > 0:
+            note_parts.append(f"+{extra_model_count} more model IDs")
+
+    # Stage badge matching dashboard .kind-tag.*
+    stage_key = kind
+    if item.get("is_removal") or item.get("pulled_from_api"):
+        stage_key = "removed"
+    elif item.get("is_metadata_diff"):
+        stage_key = "diff"
+    elif item.get("open_weights") or slug == "opensource" or str(item.get("scanner") or "") == "huggingface":
+        if kind != "leak":
+            stage_key = "open_weights"
+    extra_stage_styles = {
+        "removed": ("REMOVED", (252, 165, 165), (46, 20, 22), (120, 48, 52)),
+        "diff": ("SPEC DIFF", (165, 180, 252), (26, 28, 52), (76, 84, 148)),
+    }
+    stage_lbl, stage_fg, stage_bg, stage_bd = (
+        extra_stage_styles.get(stage_key)
+        or STAGE_PILL_STYLE.get(stage_key)
+        or STAGE_PILL_STYLE["unverified"]
+    )
+    if stage_key == "open_weights":
+        stage_lbl = "HUB LISTING"
+
+    # Retina-scaled fonts mirroring dashboard card 1:1
     f_bot = _load_font(_SANS_BOLD_FONTS, 30)
     f_app = _load_font(_SANS_BOLD_FONTS, 18)
     f_time = _load_font(_SANS_REG_FONTS, 23)
     f_mention = _load_font(_SANS_BOLD_FONTS, 25)
     f_ping_sub = _load_font(_SANS_REG_FONTS, 25)
-    f_head = _load_font(_SANS_BOLD_FONTS, 58)
-    f_disc_b = _load_font(_SANS_BOLD_FONTS, 24)
-    f_disc_pill = _load_font(_SANS_REG_FONTS, 22)
+    f_head_1 = _load_font(_SANS_BOLD_FONTS, 52)
+    f_head_2 = _load_font(_SANS_BOLD_FONTS, 48)
+    f_disc_b = _load_font(_SANS_BOLD_FONTS, 22)
+    f_disc_pill = _load_font(_SANS_REG_FONTS, 19)
+    f_stage_pill = _load_font(_SANS_BOLD_FONTS, 15)
     if len(model_ids) <= 2:
-        m_size = 42
+        m_size = 40
     elif len(model_ids) == 3:
-        m_size = 36
+        m_size = 34
     elif len(model_ids) == 4:
-        m_size = 31
+        m_size = 30
     else:
-        m_size = 26
+        m_size = 25
     f_model = _load_font(_SANS_BOLD_FONTS, m_size)
-    f_note = _load_font(_SANS_REG_FONTS, 24)
+    f_note = _load_font(_SANS_REG_FONTS, 22)
     f_foot = _load_font(_SANS_BOLD_FONTS, 26)
 
-    # Layout geometry for 1200x630 (1.90:1)
+    # Layout geometry for 1200x630+ (1.90:1 min)
     outer_pad_x = 40
     outer_pad_y = 34
     avatar_sz = 72
     embed_x0 = outer_pad_x + avatar_sz + 20
     embed_x1 = W - outer_pad_x
-    embed_y0 = outer_pad_y + 100  # clean Discord spacing below bot name + @mention row
-    inner_lx = embed_x0 + 40      # after 9px left stripe + 31px pad
+    embed_y0 = outer_pad_y + 100
+    inner_lx = embed_x0 + 40
     logo_sz = 200
     logo_x = embed_x1 - 40 - logo_sz
     left_col_w = (logo_x - 32) - inner_lx
+    full_w = (embed_x1 - 40) - inner_lx
+
+    probe_draw = ImageDraw.Draw(Image.new("RGB", (10, 10), (26, 27, 30)))
+
+    def _wrap_lines(txt: str, fnt: Any, max_w: int, max_lines: int) -> List[str]:
+        words = str(txt or "").strip().split()
+        if not words:
+            return [""]
+        lines: List[str] = []
+        cur = words[0]
+        for wi in range(1, len(words)):
+            nxt = f"{cur} {words[wi]}"
+            if probe_draw.textlength(nxt, font=fnt) <= max_w:
+                cur = nxt
+            else:
+                lines.append(cur)
+                cur = words[wi]
+                if len(lines) == max_lines - 1:
+                    rest = " ".join([cur] + words[wi + 1:])
+                    lines.append(_truncate(rest, fnt, max_w, probe_draw))
+                    return lines
+        lines.append(cur)
+        return lines
+
+    # Wrap headline to 2 lines instead of truncating with "..."
+    if probe_draw.textlength(headline, font=f_head_1) <= left_col_w:
+        f_head = f_head_1
+        head_lines = [headline]
+        head_line_h = 60
+    else:
+        f_head = f_head_2
+        head_lines = _wrap_lines(headline, f_head, left_col_w, 2)
+        head_line_h = 56
+    head_h = len(head_lines) * head_line_h
+
+    # Pre-layout Discovered pills (ts + full source + stage badge; wraps cleanly to 2nd row if needed)
+    show_disc_row = bool(ts_full or first_source)
+    pill_rows: List[List[Tuple[str, str, int, int]]] = [[]]
+    if show_disc_row:
+        disc_lbl_w = int(probe_draw.textlength("Discovered:", font=f_disc_b)) + 12
+        cur_x = disc_lbl_w
+        if ts_full:
+            ts_w = int(probe_draw.textlength(ts_full, font=f_disc_pill)) + 24
+            pill_rows[0].append(("ts", ts_full, cur_x, ts_w))
+            cur_x += ts_w + 10
+        if first_source:
+            src_w = min(int(probe_draw.textlength(first_source, font=f_disc_pill)) + 24, left_col_w)
+            if cur_x + src_w > left_col_w and cur_x > disc_lbl_w:
+                pill_rows.append([])
+                cur_x = 0
+            pill_rows[-1].append(("src", first_source, cur_x, src_w))
+            cur_x += src_w + 10
+        st_w = int(probe_draw.textlength(stage_lbl, font=f_stage_pill)) + 20
+        if cur_x + st_w > left_col_w and cur_x > 0:
+            pill_rows.append([])
+            cur_x = 0
+        pill_rows[-1].append(("stage", stage_lbl, cur_x, st_w))
+
+    disc_block_h = (52 if len(pill_rows) == 1 else 94) if show_disc_row else 14
+
+    note_str = " · ".join(note_parts)
+    extra_notes = _wrap_lines(note_str, f_note, left_col_w, 2) if note_str else []
 
     use_two_cols = len(model_ids) >= 5
     cols = 2 if use_two_cols else 1
     num_rows = max(1, (len(model_ids) + cols - 1) // cols)
-    model_row_h = 46 if use_two_cols else (62 if len(model_ids) <= 2 else (54 if len(model_ids) == 3 else 46))
+    model_row_h = 44 if use_two_cols else (56 if len(model_ids) <= 2 else (50 if len(model_ids) == 3 else 44))
 
-    # Measure natural height of main content block inside the embed
-    show_disc_row = bool(ts_full or first_source)
-    head_h = 68
-    disc_block_h = 58 if show_disc_row else 14
     models_block_h = num_rows * model_row_h
-    notes_block_h = (16 + len(extra_notes[:3]) * 36) if extra_notes else 0
-    content_h = head_h + disc_block_h + models_block_h + notes_block_h
+    notes_block_h = (14 + len(extra_notes) * 32) if extra_notes else 0
+    content_h = head_h + 14 + disc_block_h + 8 + models_block_h + notes_block_h
 
     footer_h = 74
     min_embed_y1 = MIN_H - outer_pad_y
@@ -1720,10 +1834,10 @@ def render_alert_card_png(item: Dict[str, Any]) -> Optional[bytes]:
 
     # Vertically center content block inside the embed body above the footer
     body_h = y_footer - embed_y0
-    y_head = embed_y0 + max(32, (body_h - content_h) // 2 - 4)
-    y_disc = y_head + head_h + 8
-    y_models = y_disc + (58 if show_disc_row else 10)
-    y_notes = y_models + models_block_h + 14
+    y_head = embed_y0 + max(30, (body_h - content_h) // 2 - 4)
+    y_disc = y_head + head_h + 14
+    y_models = y_disc + disc_block_h + 8
+    y_notes = y_models + models_block_h + 10
 
     # Colors (Authentic Discord dark mode)
     BG_OUTER = (26, 27, 30)       # #1A1B1E Discord chat bg
@@ -1751,7 +1865,7 @@ def render_alert_card_png(item: Dict[str, Any]) -> Optional[bytes]:
     hx += w_app + 14
     _draw_vcenter_text(draw, hx, hy, ts_short, f_time, (148, 155, 164))
 
-    # Second header line: @Provider mention pill — New <Provider> Model
+    # Second header line: @Provider mention pill — Headline
     mx = embed_x0
     my = outer_pad_y + 49
     m_bg, m_fg = _mention_colors(accent_rgb)
@@ -1761,7 +1875,8 @@ def render_alert_card_png(item: Dict[str, Any]) -> Optional[bytes]:
         pad_x=12, radius=7, fixed_h=36
     )
     mx += w_m + 14
-    _draw_vcenter_text(draw, mx, my + 18, f"—  {headline}", f_ping_sub, (219, 222, 225))
+    ping_txt = _truncate(f"—  {headline}", f_ping_sub, max(120, embed_x1 - mx), draw)
+    _draw_vcenter_text(draw, mx, my + 18, ping_txt, f_ping_sub, (219, 222, 225))
 
     # 2. Main Embed Card with bold 9px left colored stripe
     draw.rounded_rectangle(
@@ -1786,33 +1901,37 @@ def render_alert_card_png(item: Dict[str, Any]) -> Optional[bytes]:
     logo_y = embed_y0 + max(28, (body_h - logo_sz) // 2)
     base.paste(logo_img, (logo_x, logo_y), logo_img)
 
-    # 4. Bold Drop Alert Headline
-    head_txt = _truncate(headline, f_head, left_col_w, draw)
-    draw.text((inner_lx, y_head), head_txt, font=f_head, fill=(255, 255, 255))
+    # 4. Bold Drop Alert Headline (1-2 clean wrapped lines, zero truncation)
+    for hi, hline in enumerate(head_lines):
+        draw.text((inner_lx, y_head + hi * head_line_h), hline, font=f_head, fill=(255, 255, 255))
 
-    # 5. Discovered timestamp pill + crisp source badge
+    # 5. Discovered timestamp pill + full source badge + stage pill
     if show_disc_row:
-        dx = inner_lx
-        cy_d = y_disc + 20
-        dx += _draw_vcenter_text(draw, dx, cy_d, "Discovered:", f_disc_b, (219, 222, 225)) + 12
-        w_ts, _ = _draw_pill(
-            draw, dx, y_disc + 1, ts_full, f_disc_pill,
-            text_fill=(219, 222, 225), bg_fill=BG_PILL, border_fill=(56, 59, 66),
-            pad_x=14, radius=8, fixed_h=38, max_w=340
-        )
-        dx += w_ts + 10
-        if first_source:
-            rem_w = (logo_x - 24) - dx
-            if rem_w >= 110:
-                _draw_pill(
-                    draw, dx, y_disc + 1, first_source, f_disc_pill,
-                    text_fill=(181, 186, 193), bg_fill=BG_PILL, border_fill=(56, 59, 66),
-                    pad_x=14, radius=8, fixed_h=38, max_w=rem_w
-                )
+        _draw_vcenter_text(draw, inner_lx, y_disc + 18, "Discovered:", f_disc_b, (219, 222, 225))
+        for r_idx, row in enumerate(pill_rows):
+            py = y_disc + r_idx * 42 + 1
+            for p_kind, p_txt, p_x, _ in row:
+                if p_kind == "ts":
+                    _draw_pill(
+                        draw, inner_lx + p_x, py, p_txt, f_disc_pill,
+                        text_fill=(219, 222, 225), bg_fill=BG_PILL, border_fill=(56, 59, 66),
+                        pad_x=12, radius=7, fixed_h=34,
+                    )
+                elif p_kind == "src":
+                    _draw_pill(
+                        draw, inner_lx + p_x, py, p_txt, f_disc_pill,
+                        text_fill=(181, 186, 193), bg_fill=BG_PILL, border_fill=(56, 59, 66),
+                        pad_x=12, radius=7, fixed_h=34, max_w=left_col_w,
+                    )
+                elif p_kind == "stage":
+                    _draw_pill(
+                        draw, inner_lx + p_x, py + 2, p_txt, f_stage_pill,
+                        text_fill=stage_fg, bg_fill=stage_bg, border_fill=stage_bd,
+                        pad_x=10, radius=6, fixed_h=30,
+                    )
 
-    # 6. Raw Model ID Bullet List (the drop signal!)
+    # 6. Exact Raw Model ID Bullet List (matching dashboard 1:1)
     if use_two_cols:
-        full_w = (embed_x1 - 40) - inner_lx
         col_gap = 24
         for idx, mid in enumerate(model_ids):
             col = 1 if idx >= num_rows else 0
@@ -1826,22 +1945,22 @@ def render_alert_card_png(item: Dict[str, Any]) -> Optional[bytes]:
             txt_m = _truncate(mid, f_model, max(100, col_w - 26), draw)
             _draw_vcenter_text(draw, bx + 22, cy_m, txt_m, f_model, LINK_BLUE if idx == 0 else (235, 237, 240))
     else:
-        dot_r = 7 if m_size >= 38 else 6
+        dot_r = 7 if m_size >= 36 else 6
         for idx, mid in enumerate(model_ids):
             py = y_models + idx * model_row_h
             cy_m = py + model_row_h // 2
-            avail_w = left_col_w if py < (logo_y + logo_sz + 10) else ((embed_x1 - 40) - inner_lx)
+            avail_w = left_col_w if py < (logo_y + logo_sz + 10) else full_w
             draw.ellipse([inner_lx, cy_m - dot_r, inner_lx + dot_r * 2, cy_m + dot_r], fill=(219, 222, 225))
             txt_m = _truncate(mid, f_model, max(120, avail_w - (dot_r * 2 + 18)), draw)
             _draw_vcenter_text(draw, inner_lx + dot_r * 2 + 16, cy_m, txt_m, f_model, LINK_BLUE)
 
-    # 7. Optional terse spec/metadata notes (e.g., Pricing, UUID, Context)
+    # 7. Dashboard-matching context/subtitle note line (Title · Codename · specs)
     if extra_notes:
-        ny = y_notes + 4
-        for note in extra_notes[:3]:
-            avail_w = left_col_w if ny < (logo_y + logo_sz + 10) else ((embed_x1 - 40) - inner_lx)
-            draw.text((inner_lx, ny), _truncate(note, f_note, avail_w, draw), font=f_note, fill=(181, 186, 193))
-            ny += 36
+        ny = y_notes + 2
+        for note in extra_notes:
+            avail_w = left_col_w if ny < (logo_y + logo_sz + 10) else full_w
+            draw.text((inner_lx, ny), _truncate(note, f_note, avail_w, draw), font=f_note, fill=(156, 163, 175))
+            ny += 32
 
     # 8. Compact Authentic Bot Footer with subtle top hairline
     draw.line([(inner_lx, y_footer), (embed_x1 - 40, y_footer)], fill=(48, 50, 56), width=1)

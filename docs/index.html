@@ -1333,7 +1333,7 @@
       if (typeSet.size === 1) { const mt = [...typeSet][0]; if (mt !== "chat") noteParts.push(`Type: ${mt}`); }
       const cleanCodenames = (s.codenames || []).filter(c => {
         const t = String(c).toLowerCase();
-        if (["unlabelled", "unlabeled", "vllm", "cloud", "internal", "service", "nonprod", "google", "anthropic", "openai", "promptopus", "bundle", "filetrans", "docling", "jetskiservice", "predictionservice"].includes(t)) return false;
+        if (["unlabelled", "unlabeled", "vllm", "cloud", "internal", "service", "nonprod", "google", "anthropic", "openai", "promptopus", "bundle", "filetrans", "docling", "jetskiservice", "predictionservice", "level", "thinking"].includes(t)) return false;
         if (/^[0-9a-f]{5,}$/.test(t) && bulletText.includes(t)) return false;
         return true;
       });
@@ -2490,90 +2490,25 @@
           return;
         }
 
-        function isCleanDisplayModelId(mid) {
-          const s = String(mid || "").trim();
-          if (!s || s.length > 80 || /[A-Z/\\_: `]/.test(s) || /\.(?=[A-Za-z])/.test(s)) return false;
-          const parts = s.split("-");
-          if (parts.some(p => !p)) return false;
-          for (const part of parts) {
-            if (part.length >= 6 && /^[0-9a-f]+$/.test(part) && /\d/.test(part) && /[a-f]/.test(part)) return false;
-          }
-          return true;
+        function dashboardDisplayId(m) {
+          if (!m || !(m.id || m.name)) return "";
+          const rawId = String(m.id || "");
+          const displayId = (rawId.startsWith("org:") || rawId.includes(" · "))
+            ? String(m.name || rawId)
+            : rawId.replace(/^~/, "").replace(/^(?:chatgpt|openai|anthropic|google|vertex_ai|bedrock|azure|dashscope)\//i, "");
+          if (!displayId.trim()) return "";
+          const lowTail = displayId.toLowerCase().split("/").pop();
+          if ((lowTail.match(/(?:claude|gpt|gemini|grok|llama|qwen|mistral|deepseek|glm|kimi)-/g) || []).length >= 2) return "";
+          if (/promptopus|_prompt_bundle|lean_prompt/.test(displayId.toLowerCase())) return "";
+          if (/-\d+[a-z]{2,}\.[a-z]/.test(displayId.toLowerCase())) return "";
+          return displayId.trim();
         }
-        function humanizeModelIdJs(mid) {
-          let parts = String(mid || "").trim().toLowerCase().split("-").filter(Boolean);
-          if (!parts.length) return String(mid || "");
-          if (parts.length >= 4 && /^\d+$/.test(parts[parts.length - 3]) && /^\d+$/.test(parts[parts.length - 2]) && /^\d{4}$/.test(parts[parts.length - 1])) {
-            parts = parts.slice(0, -3);
-          }
-          const hashLike = seg => seg.length >= 5 && /^[0-9a-z]+$/.test(seg) && (seg.match(/\d/g) || []).length >= 2 && (seg.match(/[a-z]/g) || []).length >= 2 && !/^\d+[bmk]$/.test(seg);
-          while (parts.length > 2) {
-            const last = parts[parts.length - 1];
-            if (hashLike(last)) { parts.pop(); continue; }
-            if (last.length <= 2 && /\d/.test(last) && /[a-z]/.test(last) && !/^\d+[bmk]$/i.test(last) && hashLike(parts[parts.length - 2])) { parts.pop(); continue; }
-            break;
-          }
-          let extraTier = "";
-          if (parts.length >= 3 && parts[parts.length - 2] === "extra" && parts[parts.length - 1] === "low") {
-            extraTier = "Extra Low"; parts = parts.slice(0, -2);
-          } else if (parts.length >= 3 && ["high", "medium", "low", "max"].includes(parts[parts.length - 1])) {
-            const t = parts.pop(); extraTier = t.charAt(0).toUpperCase() + t.slice(1);
-          }
-          if (parts[0] === "claude" && parts.length >= 4 && /^\d+$/.test(parts[2]) && /^\d+$/.test(parts[3])) {
-            parts = [parts[0], parts[1], `${parts[2]}.${parts[3]}`, ...parts.slice(4)];
-          } else if ((parts[0] === "grok" || parts[0] === "gpt") && parts.length >= 3 && /^\d+$/.test(parts[1]) && /^\d+$/.test(parts[2])) {
-            parts = [parts[0], `${parts[1]}.${parts[2]}`, ...parts.slice(3)];
-          }
-          const special = {
-            gpt: "GPT", oss: "OSS", xhigh: "XHigh", maas: "MaaS", tts: "TTS", stt: "STT", vl: "VL",
-            "1p": "1P", er: "ER", v1: "v1", v2: "v2", v3: "v3", v4: "V4", r1: "R1", r2: "R2", o5: "o5",
-            k3: "K3", "k3.1": "K3.1", glm: "GLM", tf: "TF", bon: "BoN", le: "LE", di: "DI", v7: "v7",
-            acp: "ACP", r: "R", eap: "EAP", mai: "MAI", swe: "SWE", magi: "MAGI", sft: "SFT", mlx: "MLX",
-            seedance: "Seedance", seedream: "Seedream", pixverse: "PixVerse",
-          };
-          const cap = w => w ? w.charAt(0).toUpperCase() + w.slice(1) : "";
-          const words = [];
-          for (const p of parts) {
-            const g = !special[p] && p.match(/^([a-z]{3,})(\d+(?:\.\d+)?)([a-z]{3,})$/);
-            if (g) {
-              words.push(special[g[1]] || cap(g[1]), g[2], ({ xml: "XML", asr: "ASR" })[g[3]] || cap(g[3]));
-            } else if (special[p]) {
-              words.push(special[p]);
-            } else if (/^[0-9]+(?:\.[0-9]+)?[bmk]?$/i.test(p)) {
-              words.push(/[a-z]/i.test(p[p.length - 1]) ? p.toUpperCase() : p);
-            } else {
-              words.push(cap(p));
-            }
-          }
-          const base = words.join(" ");
-          return extraTier ? `${base} (${extraTier})` : base;
-        }
-        function displayModelIdForCanvas(mid, displayName, item, isCheckpoint) {
-          const s = String(mid || "").trim();
-          if (!s || isCheckpoint) return s;
-          if (s.startsWith("org:") || s.includes(" · ")) return String(displayName || s);
-          const scanners = new Set();
-          if (item && item.scanner) scanners.add(String(item.scanner).toLowerCase().trim());
-          for (const src of (item && item.sources) || []) {
-            if (src && src.scanner) scanners.add(String(src.scanner).toLowerCase().trim());
-          }
-          const isFeatureRpc = Boolean(item && item.is_feature_rpc)
-            || String((item && item.category) || "").toLowerCase() === "feature-rpc-diff"
-            || String((item && item.header) || "").toUpperCase().includes("FEATURE RPC");
-          if (isFeatureRpc || scanners.has("docker-hub") || s.startsWith("/google.") || !isCleanDisplayModelId(s)) return s;
-          const nm = String(displayName || "").trim();
-          if (nm && nm.toLowerCase() !== s.toLowerCase() && !/[/\\_: `\u2014\u2013]/.test(nm) && !isCleanDisplayModelId(nm.replace(/ /g, "-"))) {
-            return nm;
-          }
-          return humanizeModelIdJs(s);
-        }
-        const allIds = models.map(m => {
-          const rawId = String(m.id || "").trim();
-          return displayModelIdForCanvas(rawId, m.name, story, isCkpt);
-        }).filter(Boolean);
+        const rawDisplayed = models.map(m => dashboardDisplayId(m)).filter(Boolean);
+        const allIds = rawDisplayed.slice(0, 8);
+        const extraModelCount = Math.max(0, rawDisplayed.length - allIds.length);
         if (!allIds.length) allIds.push(story.title || "new-model");
 
-        // Exact 1200x630 (1.90:1) X & Discord Retina spec (matches tracker/card_renderer.py)
+        // Exact 1200x630+ X & Discord Retina spec — mirrors dashboard card 1:1 (and tracker/card_renderer.py)
         const W = 1200;
         const MIN_H = 630;
         const padX = 40, padY = 34, avSz = 72;
@@ -2583,37 +2518,138 @@
         const logoSz = 200;
         const logoX = ex1 - 40 - logoSz;
         const leftW = (logoX - 32) - lx;
+        const fullW = (ex1 - 40) - lx;
+
+        const canvas = document.getElementById("share-canvas");
+        const ctx = canvas.getContext("2d");
+
+        function wrapCanvasLines(text, fontStr, maxWidth, maxLines) {
+          ctx.font = fontStr;
+          const words = String(text || "").trim().split(/\s+/).filter(Boolean);
+          if (!words.length) return [""];
+          const lines = [];
+          let cur = words[0];
+          for (let i = 1; i < words.length; i++) {
+            const next = `${cur} ${words[i]}`;
+            if (ctx.measureText(next).width <= maxWidth) {
+              cur = next;
+            } else {
+              lines.push(cur);
+              cur = words[i];
+              if (lines.length === maxLines - 1) {
+                const rest = [cur, ...words.slice(i + 1)].join(" ");
+                lines.push(truncateCanvasText(ctx, rest, maxWidth));
+                return lines;
+              }
+            }
+          }
+          lines.push(cur);
+          return lines;
+        }
+
+        const headFont1 = '800 52px Inter, "Segoe UI", sans-serif';
+        const headFont2 = '800 48px Inter, "Segoe UI", sans-serif';
+        ctx.font = headFont1;
+        let headFont = headFont1;
+        let headLines = [headline];
+        let headLineH = 60;
+        if (ctx.measureText(headline).width > leftW) {
+          headFont = headFont2;
+          headLineH = 56;
+          headLines = wrapCanvasLines(headline, headFont, leftW, 2);
+        }
+        const headH = headLines.length * headLineH;
+
+        const shareIso = displayTimeIso(story);
+        const tsPillTxt = fmtUTC(shareIso, true);
+        const activeSrc = displaySource(story);
+        const srcLbl = (activeSrc && activeSrc.label) || story.first_source || story.sources?.[0]?.label || "";
+        const stage = stageOf(story);
+        const stageText = STAGE_LABEL[stage] || "NEW";
+        const STAGE_CANVAS_STYLE = {
+          leak: { color: "#facc15", bg: "rgba(240, 178, 50, 0.16)", border: "rgba(250, 204, 21, 0.35)" },
+          release: { color: "#4ade80", bg: "rgba(35, 165, 90, 0.18)", border: "rgba(74, 222, 128, 0.35)" },
+          open: { color: "#2dd4bf", bg: "rgba(45, 212, 191, 0.16)", border: "rgba(45, 212, 191, 0.35)" },
+          registry: { color: "#7dd3fc", bg: "rgba(56, 189, 248, 0.16)", border: "rgba(125, 211, 252, 0.35)" },
+          unverified: { color: "#cbd5e1", bg: "rgba(148, 163, 184, 0.16)", border: "rgba(148, 163, 184, 0.35)" },
+          diff: { color: "#a5b4fc", bg: "rgba(129, 140, 248, 0.18)", border: "rgba(165, 180, 252, 0.35)" },
+          removed: { color: "#fca5a5", bg: "rgba(248, 113, 113, 0.18)", border: "rgba(252, 165, 165, 0.35)" },
+        };
+        const stageStyle = STAGE_CANVAS_STYLE[stage] || STAGE_CANVAS_STYLE.unverified;
+
+        // Pre-layout Discovered pills cleanly (wrap to 2nd row if needed so source pill never truncates)
+        const discLblFont = '700 22px Inter, "Segoe UI", sans-serif';
+        const discPillFont = '500 19px Inter, "Segoe UI", sans-serif';
+        const stagePillFont = '800 15px Inter, "Segoe UI", sans-serif';
+        ctx.font = discLblFont;
+        const discLblW = ctx.measureText("Discovered:").width + 12;
+        ctx.font = discPillFont;
+        const tsPillW = Math.ceil(ctx.measureText(tsPillTxt).width) + 24;
+        const srcPillW = srcLbl ? (Math.ceil(ctx.measureText(srcLbl).width) + 24) : 0;
+        ctx.font = stagePillFont;
+        const stagePillW = Math.ceil(ctx.measureText(stageText).width) + 20;
+
+        const pillRows = [[]];
+        let curRowX = discLblW;
+        pillRows[0].push({ kind: "ts", text: tsPillTxt, w: tsPillW, x: curRowX });
+        curRowX += tsPillW + 10;
+        if (srcLbl) {
+          if (curRowX + srcPillW > leftW && curRowX > discLblW) {
+            pillRows.push([]);
+            curRowX = 0;
+          }
+          pillRows[pillRows.length - 1].push({ kind: "src", text: srcLbl, w: Math.min(srcPillW, leftW), x: curRowX });
+          curRowX += Math.min(srcPillW, leftW) + 10;
+        }
+        if (curRowX + stagePillW > leftW && curRowX > 0) {
+          pillRows.push([]);
+          curRowX = 0;
+        }
+        pillRows[pillRows.length - 1].push({ kind: "stage", text: stageText, w: stagePillW, x: curRowX });
+        const discBlockH = pillRows.length === 1 ? 52 : 94;
 
         const twoCols = allIds.length >= 5;
         const cols = twoCols ? 2 : 1;
         const numRows = Math.max(1, Math.ceil(allIds.length / cols));
-        const mFontPx = allIds.length <= 2 ? 42 : (allIds.length === 3 ? 36 : (allIds.length === 4 ? 31 : 26));
-        const rowH = twoCols ? 46 : (allIds.length <= 2 ? 62 : (allIds.length === 3 ? 54 : 46));
+        const mFontPx = allIds.length <= 2 ? 40 : (allIds.length === 3 ? 34 : (allIds.length === 4 ? 30 : 25));
+        const rowH = twoCols ? 44 : (allIds.length <= 2 ? 56 : (allIds.length === 3 ? 50 : 44));
 
-        const notes = [];
-        if (story.pulled_from_api || story.is_removal) notes.push("Pulled from account-visible API.");
-        else if (story.account_visible) notes.push("Account-visible listing.");
-        const specBits = [];
-        if (story.context_length) specBits.push(`Context: ${Number(story.context_length).toLocaleString("en-US")}`);
-        if (story.pricing) specBits.push(`Pricing: ${String(story.pricing).split(",")[0].trim()}`);
-        if (specBits.length) notes.push(specBits.join("  ·  "));
+        // Build exact same context/note line as dashboard card (title + codename + specs)
+        const noteParts = [];
+        if (story.pulled_from_api || story.is_removal) noteParts.push("Pulled / removed from live catalog.");
+        else if (story.account_visible) noteParts.push("Account-visible listing.");
+        if (story.context_length) noteParts.push(`Context: ${Number(story.context_length).toLocaleString("en-US")}`);
         const inMods = (story.input_modalities || []).map(x => String(x).charAt(0).toUpperCase() + String(x).slice(1));
         const outMods = (story.output_modalities || []).map(x => String(x).charAt(0).toUpperCase() + String(x).slice(1));
-        if (inMods.length || outMods.length) {
-          const mp = [];
-          if (inMods.length) mp.push(`Input: ${inMods.join(", ")}`);
-          if (outMods.length) mp.push(`Output: ${outMods.join(", ")}`);
-          notes.push(mp.join("  ·  "));
+        if (inMods.length) noteParts.push(`Input: ${inMods.join(", ")}`);
+        if (outMods.length) noteParts.push(`Output: ${outMods.join(", ")}`);
+        if (story.title && !models.some(m => String(m.id || "").toLowerCase() === String(story.title).toLowerCase()) && !headline.toLowerCase().includes(String(story.title).toLowerCase())) {
+          noteParts.push(story.title);
         }
+        const relDates = isCkpt ? [] : [...new Set(models.map(m => m && m.released_on).filter(d => d && d !== "1970-01-01" && !/-01-01$/.test(d)))];
+        if (relDates.length) noteParts.push(relDates.length === 1 ? `Released ${relDates[0]}` : `Released ${relDates[0]} – ${relDates[relDates.length - 1]}`);
+        if (story.pricing) noteParts.push(`Pricing: ${String(story.pricing).split(",")[0].trim()}`);
         const minted = extractMintedTs(story);
-        if (minted && notes.length < 3) notes.push(`DB minted ${minted}`);
-        const shownNotes = notes.slice(0, 3);
+        if (minted && !isCkpt) noteParts.push(`DB minted ${minted}`);
+        const bulletText = models.map(m => String((m && m.id) || "").toLowerCase()).join(" ");
+        const typeSet = new Set(models.map(m => m && m.model_type).filter(Boolean));
+        if (typeSet.size === 1) { const mt = [...typeSet][0]; if (mt !== "chat") noteParts.push(`Type: ${mt}`); }
+        const cleanCodenames = (story.codenames || []).filter(c => {
+          const t = String(c).toLowerCase();
+          if (["unlabelled", "unlabeled", "vllm", "cloud", "internal", "service", "nonprod", "google", "anthropic", "openai", "promptopus", "bundle", "filetrans", "docling", "jetskiservice", "predictionservice", "level", "thinking"].includes(t)) return false;
+          if (/^[0-9a-f]{5,}$/.test(t) && bulletText.includes(t)) return false;
+          return true;
+        });
+        if (cleanCodenames.length) noteParts.push(`Codename: ${cleanCodenames.join(", ")}`);
+        if (extraModelCount > 0) noteParts.push(`+${extraModelCount} more model IDs`);
 
-        const headH = 68;
-        const discBlockH = 58;
+        const noteFont = '500 22px Inter, "Segoe UI", sans-serif';
+        const noteStr = noteParts.join(" · ");
+        const shownNotes = noteStr ? wrapCanvasLines(noteStr, noteFont, leftW, 2) : [];
+
         const modelsBlockH = numRows * rowH;
-        const notesBlockH = shownNotes.length ? (16 + shownNotes.length * 36) : 0;
-        const contentH = headH + discBlockH + modelsBlockH + notesBlockH;
+        const notesBlockH = shownNotes.length ? (14 + shownNotes.length * 32) : 0;
+        const contentH = headH + 14 + discBlockH + 8 + modelsBlockH + notesBlockH;
 
         const footerH = 74;
         const minEmbedY1 = MIN_H - padY;
@@ -2623,14 +2659,12 @@
         const H = ey1 + padY;
 
         const bodyH = yFoot - ey0;
-        const yHead = ey0 + Math.max(32, Math.floor((bodyH - contentH) / 2) - 4);
-        const yDisc = yHead + headH + 8;
-        const yModels = yDisc + 58;
-        const yNotes = yModels + modelsBlockH + 14;
+        const yHead = ey0 + Math.max(30, Math.floor((bodyH - contentH) / 2) - 4);
+        const yDisc = yHead + headH + 14;
+        const yModels = yDisc + discBlockH + 8;
+        const yNotes = yModels + modelsBlockH + 10;
 
-        const canvas = document.getElementById("share-canvas");
         canvas.width = W; canvas.height = H;
-        const ctx = canvas.getContext("2d");
 
         ctx.fillStyle = "#1a1b1e";
         ctx.fillRect(0, 0, W, H);
@@ -2655,7 +2689,6 @@
         ctx.textBaseline = "middle";
         ctx.font = '400 23px Inter, "Segoe UI", sans-serif';
         ctx.fillStyle = "#949ba4";
-        const shareIso = displayTimeIso(story);
         ctx.fillText(fmtTimeOnly(shareIso), hx, hy);
 
         let mx = ex0, my = padY + 49;
@@ -2666,7 +2699,7 @@
         ctx.textBaseline = "middle";
         ctx.font = '500 25px Inter, "Segoe UI", sans-serif';
         ctx.fillStyle = "#dbdee1";
-        ctx.fillText(`—  ${headline}`, mx, my + 18);
+        ctx.fillText(truncateCanvasText(ctx, `—  ${headline}`, ex1 - mx), mx, my + 18);
         ctx.textBaseline = "alphabetic";
 
         roundRectPath(ctx, ex0, ey0, ex1 - ex0, ey1 - ey0, 18);
@@ -2686,32 +2719,38 @@
         const logoY = ey0 + Math.max(28, Math.floor((bodyH - logoSz) / 2));
         ctx.drawImage(providerImg, logoX, logoY, logoSz, logoSz);
 
-        ctx.font = '800 58px Inter, "Segoe UI", sans-serif';
+        ctx.font = headFont;
         ctx.fillStyle = "#ffffff";
-        ctx.fillText(truncateCanvasText(ctx, headline, leftW), lx, yHead + 52);
+        ctx.textBaseline = "top";
+        headLines.forEach((hl, i) => {
+          ctx.fillText(hl, lx, yHead + i * headLineH);
+        });
 
-        let dx = lx;
         ctx.textBaseline = "middle";
-        ctx.font = '700 24px Inter, "Segoe UI", sans-serif';
+        ctx.font = discLblFont;
         ctx.fillStyle = "#dbdee1";
-        ctx.fillText("Discovered:", dx, yDisc + 20);
-        dx += ctx.measureText("Discovered:").width + 12;
-        dx += drawPill(ctx, dx, yDisc + 1, fmtUTC(shareIso, true), {
-          font: '500 22px Inter, "Segoe UI", sans-serif',
-          color: "#dbdee1", bg: "#18191c", border: "#383b42", padX: 14, height: 38, radius: 8, maxWidth: 340,
-        }) + 10;
-        const activeSrc = displaySource(story);
-        const srcLbl = (activeSrc && activeSrc.label) || story.first_source || story.sources?.[0]?.label || "";
-        if (srcLbl && (logoX - 24 - dx) >= 110) {
-          drawPill(ctx, dx, yDisc + 1, srcLbl, {
-            font: '500 22px Inter, "Segoe UI", sans-serif',
-            color: "#b5bac1", bg: "#18191c", border: "#383b42", padX: 14, height: 38, radius: 8, maxWidth: logoX - 24 - dx,
+        ctx.fillText("Discovered:", lx, yDisc + 18);
+        pillRows.forEach((row, rIdx) => {
+          const py = yDisc + rIdx * 42 + 1;
+          row.forEach(p => {
+            if (p.kind === "ts") {
+              drawPill(ctx, lx + p.x, py, p.text, {
+                font: discPillFont, color: "#dbdee1", bg: "#18191c", border: "#383b42", padX: 12, height: 34, radius: 7,
+              });
+            } else if (p.kind === "src") {
+              drawPill(ctx, lx + p.x, py, p.text, {
+                font: discPillFont, color: "#b5bac1", bg: "#18191c", border: "#383b42", padX: 12, height: 34, radius: 7, maxWidth: leftW,
+              });
+            } else if (p.kind === "stage") {
+              drawPill(ctx, lx + p.x, py + 2, p.text, {
+                font: stagePillFont, color: stageStyle.color, bg: stageStyle.bg, border: stageStyle.border, padX: 10, height: 30, radius: 6,
+              });
+            }
           });
-        }
+        });
 
         const mFont = `700 ${mFontPx}px Inter, "Segoe UI", sans-serif`;
-        const fullW = (ex1 - 40) - lx;
-        const dotR = twoCols ? 5 : (mFontPx >= 38 ? 7 : 6);
+        const dotR = twoCols ? 5 : (mFontPx >= 36 ? 7 : 6);
         allIds.forEach((mid, i) => {
           const col = twoCols ? (i >= numRows ? 1 : 0) : 0;
           const row = twoCols ? (i % numRows) : i;
@@ -2731,11 +2770,11 @@
         });
 
         if (shownNotes.length) {
-          ctx.font = '500 24px Inter, "Segoe UI", sans-serif';
-          ctx.fillStyle = "#b5bac1";
+          ctx.font = noteFont;
+          ctx.fillStyle = "#9ca3af";
           ctx.textBaseline = "top";
           shownNotes.forEach((n, i) => {
-            const ny = yNotes + 4 + i * 36;
+            const ny = yNotes + 2 + i * 32;
             const availW = ny < (logoY + logoSz + 10) ? leftW : fullW;
             ctx.fillText(truncateCanvasText(ctx, n, availW), lx, ny);
           });
