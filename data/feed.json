@@ -1,18 +1,442 @@
 {
-  "generated_at": "2026-12-17T20:34:01.551237+00:00",
-  "scan_completed_at": "2026-12-17T20:36:12.232450+00:00",
+  "generated_at": "2026-12-17T20:48:49.360044+00:00",
+  "scan_completed_at": "2026-12-17T20:50:32.778315+00:00",
   "github_user": "statswire",
   "stats": {
     "stories": 547,
     "leaks": 127,
     "releases": 142,
     "stories_24h": 69,
-    "sources_ok": 28,
-    "total_cards": 836,
+    "sources_ok": 27,
+    "total_cards": 837,
     "new_in_this_scan": 0,
     "scan_mode": "fast"
   },
   "stories": [
+    {
+      "id": "story-mistral-5-flash",
+      "group": "mistral-5-flash",
+      "scanner": "npm",
+      "scanners": [
+        "docs-radar",
+        "models-dev-git",
+        "npm",
+        "openrouter"
+      ],
+      "kind": "release",
+      "open_weights": false,
+      "title": "Mistral 5 Flash",
+      "provider_slug": "mistral",
+      "provider_name": "Mistral",
+      "accent_color": "#f59e0b",
+      "detected_at": "2026-12-17T15:58:31.916137+00:00",
+      "updated_at": "2026-12-17T20:49:03.550861+00:00",
+      "first_source": "OpenRouter",
+      "lead": "",
+      "released_on": "2026-12-17",
+      "pricing": "",
+      "codenames": [],
+      "models": [
+        {
+          "id": "mistral-5-flash",
+          "name": "Mistral 5 0 Flash",
+          "released_on": "2026-12-17",
+          "context_limit": 1048576,
+          "output_limit": 262144,
+          "open_weights": true,
+          "pricing": "$0.10 / $0.30 per 1M ($0.01 cached)"
+        }
+      ],
+      "sources": [
+        {
+          "label": "OpenRouter",
+          "scanner": "openrouter",
+          "detected_at": "2026-12-17T15:58:31.916137+00:00",
+          "title": "Mistral: Mistral 5 Flash",
+          "url": "https://openrouter.ai/mistralai/mistral-5-flash",
+          "backfill": false,
+          "build": "",
+          "evidence_path": ""
+        },
+        {
+          "label": "Registry Update",
+          "scanner": "models-dev-git",
+          "detected_at": "2026-12-17T17:24:51.523686+00:00",
+          "title": "mistral-5-flash",
+          "url": "https://codeload.github.com/anomalyco/models.dev/zip/265c4b27fc8055a9ea8de4ee0fdf6503088f9b8d",
+          "backfill": false,
+          "build": "265c4b27fc8055a9ea8de4ee0fdf6503088f9b8d",
+          "evidence_path": "data/intelligence/evidence/models-dev-git/189ee9d6aa189d5f8654440954d97cc59780eb014e1f7e502beb03b0d4a26a7c.json.gz"
+        },
+        {
+          "label": "Mistral AI Docs",
+          "scanner": "docs-radar",
+          "detected_at": "2026-12-17T17:44:01.544170+00:00",
+          "title": "New Model Spotted in Mistral AI Official Models",
+          "url": "https://docs.mistral.ai/models",
+          "backfill": false,
+          "build": "",
+          "evidence_path": ""
+        },
+        {
+          "label": "npm SDK release",
+          "scanner": "npm",
+          "detected_at": "2026-12-17T20:49:03.550861+00:00",
+          "title": "Factory Droid CLI v1.36.1 (mistral-5-0-flash, mistral-5-0-nano)",
+          "url": "https://www.npmjs.com/package/@factory/cli?activeTab=versions",
+          "backfill": false,
+          "build": "",
+          "evidence_path": ""
+        }
+      ],
+      "active_source": {
+        "scanner": "npm",
+        "label": "npm SDK release",
+        "url": "https://www.npmjs.com/package/@factory/cli?activeTab=versions",
+        "detected_at": "2026-12-17T20:49:03.550861+00:00"
+      },
+      "source_count": 4,
+      "backfill": false,
+      "header": "LISTING · MISTRAL",
+      "card_ids": [
+        "openrouter-model-mistralai_mistral-5-flash",
+        "intel-a28518cc194d72f80af3",
+        "docs-diff-mistral-models-docs-aa8d1cfe",
+        "cli-factory-droid-1.36.0-1.36.1"
+      ],
+      "event_label": "Listed",
+      "intelligence_only": false,
+      "candidate_only": false,
+      "registry_evidence": [
+        {
+          "id": "kilo/mistralai/mistral-5-flash",
+          "family": "mistral-5-flash",
+          "file_path": "api.json?type=all",
+          "file_sha256": "aad0108ff4b36fc4d192db2b496cfff16fe3b64d29425c5a22e37dfdb70cd2a1",
+          "excerpt": "{\"kilo/mistralai/mistral-5-flash\": {\"id\": \"mistralai/mistral-5-flash\", \"name\": \"Mistral: Mistral 5 Flash\", \"description\": \"Mistral 5 Flash aka NemoChonk is a frontier multimodal (text and image input) model from Mistral AI built for reasoning, coding, and agentic workloads. It offers a 1M-token context window...\", \"family\": \"mistral-flash\", \"attachment\": true, \"reasoning\": true, \"reasoning_options\": [{\"type\": \"effort\", \"values\": [\"low\", \"high\", \"max\"]}], \"tool_call\": true, \"structured_output\": true, \"temperature\": true, \"release_date\": \"2026-12-17\", \"last_updated\": \"2026-12-17\", \"modalities\": {\"input\": [\"text\", \"image\"], \"output\": [\"text\"]}, \"open_weights\": true, \"limit\": {\"context\": 1048576, \"output\": 262144}, \"cost\": {\"input\": 0.21, \"output\": 0.6, \"cache_read\": 0.025}, \"canonical_model_id\": \"mistral/mistral-5-flash\"}}",
+          "canonical_id": "mistral/mistral-5-flash",
+          "provider": "mistral",
+          "provider_evidence": "Explicit canonical catalog mapping",
+          "method": "structured catalog definition",
+          "build": "aad0108ff4b36fc4d192db2b496cfff16fe3b64d29425c5a22e37dfdb70cd2a1",
+          "source_url": "https://models.dev/api.json?type=all",
+          "first_seen": "2026-12-17T18:35:26.038563+00:00"
+        },
+        {
+          "id": "openrouter/mistralai/mistral-5-flash",
+          "family": "mistral-5-flash",
+          "file_path": "api.json?type=all",
+          "file_sha256": "aad0108ff4b36fc4d192db2b496cfff16fe3b64d29425c5a22e37dfdb70cd2a1",
+          "excerpt": "{\"openrouter/mistralai/mistral-5-flash\": {\"id\": \"mistralai/mistral-5-flash\", \"name\": \"Mistral 5 Flash\", \"description\": \"Efficient Mistral model for fast chat, extraction, and production assistants\", \"family\": \"mistral-flash\", \"attachment\": true, \"reasoning\": true, \"reasoning_options\": [{\"type\": \"effort\", \"values\": [\"low\", \"high\", \"max\"]}], \"tool_call\": true, \"structured_output\": true, \"temperature\": false, \"release_date\": \"2026-12-17\", \"last_updated\": \"2026-12-17\", \"modalities\": {\"input\": [\"text\", \"image\"], \"output\": [\"text\"]}, \"open_weights\": true, \"limit\": {\"context\": 1048576, \"output\": 262144}, \"cost\": {\"input\": 0.105, \"output\": 0.3, \"cache_read\": 0.0125}, \"canonical_model_id\": \"mistral/mistral-5-flash\"}}",
+          "canonical_id": "mistral/mistral-5-flash",
+          "provider": "mistral",
+          "provider_evidence": "Explicit canonical catalog mapping",
+          "method": "structured catalog definition",
+          "build": "aad0108ff4b36fc4d192db2b496cfff16fe3b64d29425c5a22e37dfdb70cd2a1",
+          "source_url": "https://models.dev/api.json?type=all",
+          "first_seen": "2026-12-17T18:35:26.038563+00:00"
+        },
+        {
+          "id": "vercel/mistral/mistral-5-flash",
+          "family": "mistral-5-flash",
+          "file_path": "api.json?type=all",
+          "file_sha256": "aad0108ff4b36fc4d192db2b496cfff16fe3b64d29425c5a22e37dfdb70cd2a1",
+          "excerpt": "{\"vercel/mistral/mistral-5-flash\": {\"id\": \"mistral/mistral-5-flash\", \"name\": \"Mistral 5 Flash\", \"description\": \"Efficient Mistral model for fast chat, extraction, and production assistants\", \"family\": \"mistral\", \"attachment\": true, \"reasoning\": true, \"reasoning_options\": [{\"type\": \"effort\", \"values\": [\"none\", \"low\", \"medium\", \"high\"]}], \"tool_call\": true, \"release_date\": \"2026-12-17\", \"last_updated\": \"2026-12-17\", \"modalities\": {\"input\": [\"text\", \"image\", \"pdf\"], \"output\": [\"text\"]}, \"open_weights\": false, \"limit\": {\"context\": 1048576, \"output\": 262144}, \"cost\": {\"input\": 0.21, \"output\": 0.6, \"cache_read\": 0.025}}}",
+          "canonical_id": "",
+          "provider": "unknown",
+          "provider_evidence": "Hosting route does not establish creator",
+          "method": "structured catalog definition",
+          "build": "aad0108ff4b36fc4d192db2b496cfff16fe3b64d29425c5a22e37dfdb70cd2a1",
+          "source_url": "https://models.dev/api.json?type=all",
+          "first_seen": "2026-12-17T18:35:26.038563+00:00"
+        },
+        {
+          "id": "mistral/mistral-5-flash",
+          "family": "mistral-5-flash",
+          "file_path": "models/mistral/mistral-5-flash.toml",
+          "file_sha256": "db7cb0e0bd9413469bc3eea4cab9676f823a9e78690592a12cf1e9093d33d81c",
+          "excerpt": "{\"mistral/mistral-5-flash\": {\"schema\": 2, \"name\": \"Mistral 5 Flash\", \"description\": \"Mistral's 422B-parameter (24B active) multimodal MoE reasoning model for agentic and coding work\", \"family\": \"mistral-flash\", \"open_weights\": true, \"release_date\": \"2026-12-17\", \"license\": \"Mistral 5 Ecosystem Open-Weight License\", \"modalities\": {\"input\": [\"text\", \"image/png\", \"image/jpeg\", \"image/webp\", \"image/gif\"], \"output\": [\"text\"]}, \"capabilities\": {\"tools\": {\"supported\": true}, \"reasoning\": {\"supported\": true}, \"temperature\": true, \"top_p\": true, \"top_k\": false}, \"limit\": {\"context\": 1048576, \"output\": 262144}, \"weights\": [{\"label\": \"Hugging Face\", \"url\": \"https://huggingface.co/mistralai/NemoChonk-Flash-422B-A24B-Preview\"}]}}",
+          "canonical_id": "mistral/mistral-5-flash",
+          "provider": "mistral",
+          "provider_evidence": "Explicit canonical catalog mapping",
+          "method": "structured catalog definition",
+          "definition_url": "https://github.com/anomalyco/models.dev/blob/265c4b27fc8055a9ea8de4ee0fdf6503088f9b8d/models/mistral/mistral-5-flash.toml",
+          "build": "265c4b27fc8055a9ea8de4ee0fdf6503088f9b8d",
+          "source_url": "https://codeload.github.com/anomalyco/models.dev/zip/265c4b27fc8055a9ea8de4ee0fdf6503088f9b8d",
+          "first_seen": "2026-12-17T17:21:37+00:00"
+        },
+        {
+          "id": "kilo/mistralai/mistral-5-flash",
+          "family": "mistral-5-flash",
+          "file_path": "providers/kilo/models/mistralai/mistral-5-flash.toml",
+          "file_sha256": "a7981690e19a5c1ad99270185d43f517a68404c69eb59a2e66b58dd2e99c181c",
+          "excerpt": "{\"kilo/mistralai/mistral-5-flash\": {\"schema\": 2, \"base_model\": \"mistral/mistral-5-flash\", \"name\": \"Mistral: Mistral 5 Flash\", \"description\": \"Mistral 5 Flash aka NemoChonk is a frontier multimodal (text and image input) model from Mistral AI built for reasoning, coding, and agentic workloads. It offers a 1M-token context window...\", \"capabilities\": {\"reasoning\": {\"supported\": true, \"effort\": [\"low\", \"high\", \"max\"]}, \"structured_output\": true}, \"cost\": {\"text\": {\"input\": {\"price\": 0.21, \"cache\": {\"read\": 0.025}}, \"output\": {\"price\": 0.6}}}}}",
+          "canonical_id": "mistral/mistral-5-flash",
+          "provider": "mistral",
+          "provider_evidence": "Explicit canonical catalog mapping",
+          "method": "structured catalog definition",
+          "definition_url": "https://github.com/anomalyco/models.dev/blob/94100e2e7a44a45b58314409cb45000e72ef1800/providers/kilo/models/mistralai/mistral-5-flash.toml",
+          "build": "94100e2e7a44a45b58314409cb45000e72ef1800",
+          "source_url": "https://codeload.github.com/anomalyco/models.dev/zip/94100e2e7a44a45b58314409cb45000e72ef1800",
+          "first_seen": "2026-12-17T18:28:27+00:00"
+        },
+        {
+          "id": "openrouter/mistralai/mistral-5-flash",
+          "family": "mistral-5-flash",
+          "file_path": "providers/openrouter/models/mistralai/mistral-5-flash.toml",
+          "file_sha256": "ed13c5da40c88aa3495ebc8405ec4090c6b88c0a69e7745c6fb3326027b9aa41",
+          "excerpt": "{\"openrouter/mistralai/mistral-5-flash\": {\"schema\": 2, \"base_model\": \"mistral/mistral-5-flash\", \"description\": \"Efficient Mistral model for fast chat, extraction, and production assistants\", \"capabilities\": {\"reasoning\": {\"supported\": true, \"effort\": [\"low\", \"high\", \"max\"]}, \"structured_output\": true, \"temperature\": false, \"tools\": {\"supported\": true, \"choice\": [\"auto\", \"none\", \"required\", \"tool\"]}}, \"api\": {\"chat-completions\": {}, \"responses\": {\"sdk\": {\"aisdk\": \"@ai-sdk/openai\", \"opencodeai\": \"@opencode/ai/providers/openai-compatible/responses\"}}, \"messages\": {\"sdk\": {\"aisdk\": \"@ai-sdk/anthropic\", \"opencodeai\": \"@opencode/ai/providers/anthropic-compatible\"}}}, \"cost\": {\"text\": {\"input\": {\"price\": 0.105, \"cache\": {\"read\": 0.0125}}, \"output\": {\"price\": 0.3}}}}}",
+          "canonical_id": "mistral/mistral-5-flash",
+          "provider": "mistral",
+          "provider_evidence": "Explicit canonical catalog mapping",
+          "method": "structured catalog definition",
+          "definition_url": "https://github.com/anomalyco/models.dev/blob/94100e2e7a44a45b58314409cb45000e72ef1800/providers/openrouter/models/mistralai/mistral-5-flash.toml",
+          "build": "94100e2e7a44a45b58314409cb45000e72ef1800",
+          "source_url": "https://codeload.github.com/anomalyco/models.dev/zip/94100e2e7a44a45b58314409cb45000e72ef1800",
+          "first_seen": "2026-12-17T18:28:27+00:00"
+        },
+        {
+          "id": "vercel/mistral/mistral-5-flash",
+          "family": "mistral-5-flash",
+          "file_path": "providers/vercel/models/mistral/mistral-5-flash.toml",
+          "file_sha256": "f7e7352d001f52d42ec2d7d737b5ac8fed621e2d5b34e01ae3a78faf0efe9cf3",
+          "excerpt": "{\"vercel/mistral/mistral-5-flash\": {\"schema\": 2, \"name\": \"Mistral 5 Flash\", \"description\": \"Efficient Mistral model for fast chat, extraction, and production assistants\", \"family\": \"mistral\", \"open_weights\": false, \"release_date\": \"2026-12-17\", \"modalities\": {\"input\": [\"text\", \"image\", \"application/pdf\"], \"output\": [\"text\"]}, \"capabilities\": {\"tools\": {\"supported\": true, \"choice\": [\"auto\", \"none\", \"required\", \"tool\"]}, \"reasoning\": {\"supported\": true, \"effort\": [\"none\", \"low\", \"medium\", \"high\"]}, \"cache\": {\"implicit\": true}}, \"limit\": {\"context\": 1048576, \"output\": 262144}, \"api\": {\"chat-completions\": {}, \"responses\": {\"base_url\": \"https://ai-gateway.vercel.sh/v1\", \"sdk\": {\"aisdk\": \"@ai-sdk/open-responses\", \"opencodeai\": \"@opencode/ai/providers/vercel-ai-gateway/responses\"}}, \"messages\": {\"base_url\": \"https://ai-gateway.vercel.sh/v1\", \"sdk\": {\"aisdk\": \"@ai-sdk/anthropic\", \"opencodeai\": \"@opencode/ai/providers/vercel-ai-gateway/messages\"}}}, \"cost\": {\"text\": {\"input\": {\"price\": 0.21, \"cache\": {\"read\": 0.025}}, \"output\": {\"price\": 0.6}}}}}",
+          "canonical_id": "",
+          "provider": "unknown",
+          "provider_evidence": "Hosting route does not establish creator",
+          "method": "structured catalog definition",
+          "definition_url": "https://github.com/anomalyco/models.dev/blob/94100e2e7a44a45b58314409cb45000e72ef1800/providers/vercel/models/mistral/mistral-5-flash.toml",
+          "build": "94100e2e7a44a45b58314409cb45000e72ef1800",
+          "source_url": "https://codeload.github.com/anomalyco/models.dev/zip/94100e2e7a44a45b58314409cb45000e72ef1800",
+          "first_seen": "2026-12-17T18:28:27+00:00"
+        }
+      ],
+      "prior_absent_at": "2026-12-17T15:58:11.912832+00:00",
+      "evidence_diffs": [
+        {
+          "source": "OpenRouter",
+          "scanner": "openrouter",
+          "detected_at": "2026-12-17T15:58:31.916137+00:00",
+          "prior_absent_at": "2026-12-17T15:58:11.912832+00:00",
+          "diff": "--- openrouter.ai/api/v1/models (2026-12-17T15:58:11.912832+00:00)\n+++ openrouter.ai/api/v1/models (2026-12-17T15:58:31.916137+00:00)\n+ id: mistralai/mistral-5-flash\n+ context_length: 1,048,576\n+ pricing: $0.10 / $0.30 per 1M ($0.01 cached)\n+ modalities: text+image -> text"
+        }
+      ],
+      "card_headline": "New model ID in npm SDK release",
+      "discord_alerted_at": "2026-12-17T20:49:49.321517+00:00",
+      "x_post_text": "New model ID in npm SDK release: Mistral 5 Flash\n\nFirst detected 17 Dec 15:58 UTC in OpenRouter\n📅 Catalog / identifier date: 2026-12-17\nAlso observed in Registry Update, Mistral AI Docs, npm SDK release\n\nvia @StatsWire"
+    },
+    {
+      "id": "story-mistral-5-nano",
+      "group": "mistral-5-nano",
+      "scanner": "npm",
+      "scanners": [
+        "docs-radar",
+        "models-dev-git",
+        "npm",
+        "openrouter"
+      ],
+      "kind": "release",
+      "open_weights": false,
+      "title": "Mistral 5 Nano",
+      "provider_slug": "mistral",
+      "provider_name": "Mistral",
+      "accent_color": "#f59e0b",
+      "detected_at": "2026-12-17T15:58:31.916137+00:00",
+      "updated_at": "2026-12-17T20:49:03.550861+00:00",
+      "first_source": "OpenRouter",
+      "lead": "",
+      "released_on": "2026-12-17",
+      "pricing": "",
+      "codenames": [],
+      "models": [
+        {
+          "id": "mistral-5-nano",
+          "name": "Mistral 5 0 Nano",
+          "released_on": "2026-12-17",
+          "context_limit": 1048576,
+          "output_limit": 262144,
+          "open_weights": true,
+          "pricing": "$0.05 / $0.15 per 1M ($0.0063 cached)"
+        }
+      ],
+      "sources": [
+        {
+          "label": "OpenRouter",
+          "scanner": "openrouter",
+          "detected_at": "2026-12-17T15:58:31.916137+00:00",
+          "title": "Mistral: Mistral 5 Nano",
+          "url": "https://openrouter.ai/mistralai/mistral-5-nano",
+          "backfill": false,
+          "build": "",
+          "evidence_path": ""
+        },
+        {
+          "label": "Registry Update",
+          "scanner": "models-dev-git",
+          "detected_at": "2026-12-17T17:24:51.523686+00:00",
+          "title": "mistral-5-nano",
+          "url": "https://codeload.github.com/anomalyco/models.dev/zip/265c4b27fc8055a9ea8de4ee0fdf6503088f9b8d",
+          "backfill": false,
+          "build": "265c4b27fc8055a9ea8de4ee0fdf6503088f9b8d",
+          "evidence_path": "data/intelligence/evidence/models-dev-git/189ee9d6aa189d5f8654440954d97cc59780eb014e1f7e502beb03b0d4a26a7c.json.gz"
+        },
+        {
+          "label": "Mistral AI Docs",
+          "scanner": "docs-radar",
+          "detected_at": "2026-12-17T17:44:01.544170+00:00",
+          "title": "New Model Spotted in Mistral AI Official Models",
+          "url": "https://docs.mistral.ai/models",
+          "backfill": false,
+          "build": "",
+          "evidence_path": ""
+        },
+        {
+          "label": "npm SDK release",
+          "scanner": "npm",
+          "detected_at": "2026-12-17T20:49:03.550861+00:00",
+          "title": "Factory Droid CLI v1.36.1 (mistral-5-0-flash, mistral-5-0-nano)",
+          "url": "https://www.npmjs.com/package/@factory/cli?activeTab=versions",
+          "backfill": false,
+          "build": "",
+          "evidence_path": ""
+        }
+      ],
+      "active_source": {
+        "scanner": "npm",
+        "label": "npm SDK release",
+        "url": "https://www.npmjs.com/package/@factory/cli?activeTab=versions",
+        "detected_at": "2026-12-17T20:49:03.550861+00:00"
+      },
+      "source_count": 4,
+      "backfill": false,
+      "header": "LISTING · MISTRAL",
+      "card_ids": [
+        "openrouter-model-mistralai_mistral-5-nano",
+        "intel-0fd36e39e8e8674ffc3c",
+        "docs-diff-mistral-models-docs-aa8d1cfe",
+        "cli-factory-droid-1.36.0-1.36.1"
+      ],
+      "event_label": "Listed",
+      "intelligence_only": false,
+      "candidate_only": false,
+      "registry_evidence": [
+        {
+          "id": "kilo/mistralai/mistral-5-nano",
+          "family": "mistral-5-nano",
+          "file_path": "api.json?type=all",
+          "file_sha256": "aad0108ff4b36fc4d192db2b496cfff16fe3b64d29425c5a22e37dfdb70cd2a1",
+          "excerpt": "{\"kilo/mistralai/mistral-5-nano\": {\"id\": \"mistralai/mistral-5-nano\", \"name\": \"Mistral: Mistral 5 Nano\", \"description\": \"Mistral 5 Nano aka NemoChonk is a frontier multimodal (text and image input) model from Mistral AI built for reasoning, coding, and agentic workloads in latency-sensitive scenarios. It offers a...\", \"family\": \"mistral-nano\", \"attachment\": true, \"reasoning\": true, \"reasoning_options\": [{\"type\": \"effort\", \"values\": [\"low\", \"high\", \"max\"]}], \"tool_call\": true, \"structured_output\": true, \"temperature\": true, \"release_date\": \"2026-12-17\", \"last_updated\": \"2026-12-17\", \"modalities\": {\"input\": [\"text\", \"image\"], \"output\": [\"text\"]}, \"open_weights\": true, \"limit\": {\"context\": 1048576, \"output\": 262144}, \"cost\": {\"input\": 0.105, \"output\": 0.3, \"cache_read\": 0.0125}, \"canonical_model_id\": \"mistral/mistral-5-nano\"}}",
+          "canonical_id": "mistral/mistral-5-nano",
+          "provider": "mistral",
+          "provider_evidence": "Explicit canonical catalog mapping",
+          "method": "structured catalog definition",
+          "build": "aad0108ff4b36fc4d192db2b496cfff16fe3b64d29425c5a22e37dfdb70cd2a1",
+          "source_url": "https://models.dev/api.json?type=all",
+          "first_seen": "2026-12-17T18:35:26.038563+00:00"
+        },
+        {
+          "id": "openrouter/mistralai/mistral-5-nano",
+          "family": "mistral-5-nano",
+          "file_path": "api.json?type=all",
+          "file_sha256": "aad0108ff4b36fc4d192db2b496cfff16fe3b64d29425c5a22e37dfdb70cd2a1",
+          "excerpt": "{\"openrouter/mistralai/mistral-5-nano\": {\"id\": \"mistralai/mistral-5-nano\", \"name\": \"Mistral 5 Nano\", \"description\": \"Efficient Mistral model for fast chat, extraction, and production assistants\", \"family\": \"mistral-nano\", \"attachment\": true, \"reasoning\": true, \"reasoning_options\": [{\"type\": \"effort\", \"values\": [\"low\", \"high\", \"max\"]}], \"tool_call\": true, \"structured_output\": true, \"temperature\": true, \"release_date\": \"2026-12-17\", \"last_updated\": \"2026-12-17\", \"modalities\": {\"input\": [\"text\", \"image\"], \"output\": [\"text\"]}, \"open_weights\": true, \"limit\": {\"context\": 1048576, \"output\": 262144}, \"cost\": {\"input\": 0.0525, \"output\": 0.15, \"cache_read\": 0.00625}, \"canonical_model_id\": \"mistral/mistral-5-nano\"}}",
+          "canonical_id": "mistral/mistral-5-nano",
+          "provider": "mistral",
+          "provider_evidence": "Explicit canonical catalog mapping",
+          "method": "structured catalog definition",
+          "build": "aad0108ff4b36fc4d192db2b496cfff16fe3b64d29425c5a22e37dfdb70cd2a1",
+          "source_url": "https://models.dev/api.json?type=all",
+          "first_seen": "2026-12-17T18:35:26.038563+00:00"
+        },
+        {
+          "id": "vercel/mistral/mistral-5-nano",
+          "family": "mistral-5-nano",
+          "file_path": "api.json?type=all",
+          "file_sha256": "aad0108ff4b36fc4d192db2b496cfff16fe3b64d29425c5a22e37dfdb70cd2a1",
+          "excerpt": "{\"vercel/mistral/mistral-5-nano\": {\"id\": \"mistral/mistral-5-nano\", \"name\": \"Mistral 5 Nano\", \"description\": \"Efficient Mistral model for fast chat, extraction, and production assistants\", \"family\": \"mistral\", \"attachment\": true, \"reasoning\": true, \"reasoning_options\": [{\"type\": \"effort\", \"values\": [\"none\", \"low\", \"medium\", \"high\"]}], \"tool_call\": true, \"release_date\": \"2026-12-17\", \"last_updated\": \"2026-12-17\", \"modalities\": {\"input\": [\"text\", \"image\", \"pdf\"], \"output\": [\"text\"]}, \"open_weights\": false, \"limit\": {\"context\": 1048576, \"output\": 262144}, \"cost\": {\"input\": 0.105, \"output\": 0.3, \"cache_read\": 0.0125}}}",
+          "canonical_id": "",
+          "provider": "unknown",
+          "provider_evidence": "Hosting route does not establish creator",
+          "method": "structured catalog definition",
+          "build": "aad0108ff4b36fc4d192db2b496cfff16fe3b64d29425c5a22e37dfdb70cd2a1",
+          "source_url": "https://models.dev/api.json?type=all",
+          "first_seen": "2026-12-17T18:35:26.038563+00:00"
+        },
+        {
+          "id": "mistral/mistral-5-nano",
+          "family": "mistral-5-nano",
+          "file_path": "models/mistral/mistral-5-nano.toml",
+          "file_sha256": "3a5b5bd45ba33c7a4ffc2a32863470c46216d352eee762189b7f327382ff0cf5",
+          "excerpt": "{\"mistral/mistral-5-nano\": {\"schema\": 2, \"name\": \"Mistral 5 Nano\", \"description\": \"Mistral's compact 95B-parameter (7B active) multimodal MoE reasoning model that runs on a single GPU\", \"family\": \"mistral-nano\", \"open_weights\": true, \"release_date\": \"2026-12-17\", \"license\": \"Mistral 5 Ecosystem Open-Weight License\", \"modalities\": {\"input\": [\"text\", \"image/png\", \"image/jpeg\", \"image/webp\", \"image/gif\"], \"output\": [\"text\"]}, \"capabilities\": {\"tools\": {\"supported\": true}, \"reasoning\": {\"supported\": true}, \"temperature\": true, \"top_p\": true, \"top_k\": false}, \"limit\": {\"context\": 1048576, \"output\": 262144}, \"weights\": [{\"label\": \"Hugging Face\", \"url\": \"https://huggingface.co/mistralai/NemoChonk-Nano-95B-A7B-Preview\"}]}}",
+          "canonical_id": "mistral/mistral-5-nano",
+          "provider": "mistral",
+          "provider_evidence": "Explicit canonical catalog mapping",
+          "method": "structured catalog definition",
+          "definition_url": "https://github.com/anomalyco/models.dev/blob/265c4b27fc8055a9ea8de4ee0fdf6503088f9b8d/models/mistral/mistral-5-nano.toml",
+          "build": "265c4b27fc8055a9ea8de4ee0fdf6503088f9b8d",
+          "source_url": "https://codeload.github.com/anomalyco/models.dev/zip/265c4b27fc8055a9ea8de4ee0fdf6503088f9b8d",
+          "first_seen": "2026-12-17T17:21:37+00:00"
+        },
+        {
+          "id": "kilo/mistralai/mistral-5-nano",
+          "family": "mistral-5-nano",
+          "file_path": "providers/kilo/models/mistralai/mistral-5-nano.toml",
+          "file_sha256": "93a1ed5b385cb66b1799545ac327251abe7ae73af6f472df6bc0a727df8a0289",
+          "excerpt": "{\"kilo/mistralai/mistral-5-nano\": {\"schema\": 2, \"base_model\": \"mistral/mistral-5-nano\", \"name\": \"Mistral: Mistral 5 Nano\", \"description\": \"Mistral 5 Nano aka NemoChonk is a frontier multimodal (text and image input) model from Mistral AI built for reasoning, coding, and agentic workloads in latency-sensitive scenarios. It offers a...\", \"capabilities\": {\"reasoning\": {\"supported\": true, \"effort\": [\"low\", \"high\", \"max\"]}, \"structured_output\": true}, \"cost\": {\"text\": {\"input\": {\"price\": 0.105, \"cache\": {\"read\": 0.0125}}, \"output\": {\"price\": 0.3}}}}}",
+          "canonical_id": "mistral/mistral-5-nano",
+          "provider": "mistral",
+          "provider_evidence": "Explicit canonical catalog mapping",
+          "method": "structured catalog definition",
+          "definition_url": "https://github.com/anomalyco/models.dev/blob/94100e2e7a44a45b58314409cb45000e72ef1800/providers/kilo/models/mistralai/mistral-5-nano.toml",
+          "build": "94100e2e7a44a45b58314409cb45000e72ef1800",
+          "source_url": "https://codeload.github.com/anomalyco/models.dev/zip/94100e2e7a44a45b58314409cb45000e72ef1800",
+          "first_seen": "2026-12-17T18:28:27+00:00"
+        },
+        {
+          "id": "openrouter/mistralai/mistral-5-nano",
+          "family": "mistral-5-nano",
+          "file_path": "providers/openrouter/models/mistralai/mistral-5-nano.toml",
+          "file_sha256": "4bc344cac446125b779d7465c9e4c474042456602d4d42c74dbd79d32667f716",
+          "excerpt": "{\"openrouter/mistralai/mistral-5-nano\": {\"schema\": 2, \"base_model\": \"mistral/mistral-5-nano\", \"description\": \"Efficient Mistral model for fast chat, extraction, and production assistants\", \"capabilities\": {\"reasoning\": {\"supported\": true, \"effort\": [\"low\", \"high\", \"max\"]}, \"structured_output\": true, \"tools\": {\"supported\": true, \"choice\": [\"auto\", \"none\", \"required\", \"tool\"]}}, \"api\": {\"chat-completions\": {}, \"responses\": {\"sdk\": {\"aisdk\": \"@ai-sdk/openai\", \"opencodeai\": \"@opencode/ai/providers/openai-compatible/responses\"}}, \"messages\": {\"sdk\": {\"aisdk\": \"@ai-sdk/anthropic\", \"opencodeai\": \"@opencode/ai/providers/anthropic-compatible\"}}}, \"cost\": {\"text\": {\"input\": {\"price\": 0.0525, \"cache\": {\"read\": 0.00625}}, \"output\": {\"price\": 0.15}}}}}",
+          "canonical_id": "mistral/mistral-5-nano",
+          "provider": "mistral",
+          "provider_evidence": "Explicit canonical catalog mapping",
+          "method": "structured catalog definition",
+          "definition_url": "https://github.com/anomalyco/models.dev/blob/94100e2e7a44a45b58314409cb45000e72ef1800/providers/openrouter/models/mistralai/mistral-5-nano.toml",
+          "build": "94100e2e7a44a45b58314409cb45000e72ef1800",
+          "source_url": "https://codeload.github.com/anomalyco/models.dev/zip/94100e2e7a44a45b58314409cb45000e72ef1800",
+          "first_seen": "2026-12-17T18:28:27+00:00"
+        },
+        {
+          "id": "vercel/mistral/mistral-5-nano",
+          "family": "mistral-5-nano",
+          "file_path": "providers/vercel/models/mistral/mistral-5-nano.toml",
+          "file_sha256": "805a4dad6bccd54402ae425c410567896839204897000485d573cce9a8fab935",
+          "excerpt": "{\"vercel/mistral/mistral-5-nano\": {\"schema\": 2, \"name\": \"Mistral 5 Nano\", \"description\": \"Efficient Mistral model for fast chat, extraction, and production assistants\", \"family\": \"mistral\", \"open_weights\": false, \"release_date\": \"2026-12-17\", \"modalities\": {\"input\": [\"text\", \"image\", \"application/pdf\"], \"output\": [\"text\"]}, \"capabilities\": {\"tools\": {\"supported\": true, \"choice\": [\"auto\", \"none\", \"required\", \"tool\"]}, \"reasoning\": {\"supported\": true, \"effort\": [\"none\", \"low\", \"medium\", \"high\"]}, \"cache\": {\"implicit\": true}}, \"limit\": {\"context\": 1048576, \"output\": 262144}, \"api\": {\"chat-completions\": {}, \"responses\": {\"base_url\": \"https://ai-gateway.vercel.sh/v1\", \"sdk\": {\"aisdk\": \"@ai-sdk/open-responses\", \"opencodeai\": \"@opencode/ai/providers/vercel-ai-gateway/responses\"}}, \"messages\": {\"base_url\": \"https://ai-gateway.vercel.sh/v1\", \"sdk\": {\"aisdk\": \"@ai-sdk/anthropic\", \"opencodeai\": \"@opencode/ai/providers/vercel-ai-gateway/messages\"}}}, \"cost\": {\"text\": {\"input\": {\"price\": 0.105, \"cache\": {\"read\": 0.0125}}, \"output\": {\"price\": 0.3}}}}}",
+          "canonical_id": "",
+          "provider": "unknown",
+          "provider_evidence": "Hosting route does not establish creator",
+          "method": "structured catalog definition",
+          "definition_url": "https://github.com/anomalyco/models.dev/blob/94100e2e7a44a45b58314409cb45000e72ef1800/providers/vercel/models/mistral/mistral-5-nano.toml",
+          "build": "94100e2e7a44a45b58314409cb45000e72ef1800",
+          "source_url": "https://codeload.github.com/anomalyco/models.dev/zip/94100e2e7a44a45b58314409cb45000e72ef1800",
+          "first_seen": "2026-12-17T18:28:27+00:00"
+        }
+      ],
+      "prior_absent_at": "2026-12-17T15:58:11.912832+00:00",
+      "evidence_diffs": [
+        {
+          "source": "OpenRouter",
+          "scanner": "openrouter",
+          "detected_at": "2026-12-17T15:58:31.916137+00:00",
+          "prior_absent_at": "2026-12-17T15:58:11.912832+00:00",
+          "diff": "--- openrouter.ai/api/v1/models (2026-12-17T15:58:11.912832+00:00)\n+++ openrouter.ai/api/v1/models (2026-12-17T15:58:31.916137+00:00)\n+ id: mistralai/mistral-5-nano\n+ context_length: 1,048,576\n+ pricing: $0.05 / $0.15 per 1M ($0.0063 cached)\n+ modalities: text+image -> text"
+        }
+      ],
+      "card_headline": "New model ID in npm SDK release",
+      "discord_alerted_at": "2026-12-17T20:49:50.292527+00:00",
+      "x_post_text": "New model ID in npm SDK release: Mistral 5 Nano\n\nFirst detected 17 Dec 15:58 UTC in OpenRouter\n📅 Catalog / identifier date: 2026-12-17\nAlso observed in Registry Update, Mistral AI Docs, npm SDK release\n\nvia @StatsWire"
+    },
     {
       "id": "story-diff-qwen-3-5",
       "group": "diff-qwen-3-5",
@@ -27,7 +451,7 @@
       "provider_name": "Qwen",
       "accent_color": "#3b82f6",
       "detected_at": "2026-12-11T11:18:04.813217+00:00",
-      "updated_at": "2026-12-17T20:34:01.214580+00:00",
+      "updated_at": "2026-12-17T20:48:08.890099+00:00",
       "first_source": "OpenRouter Spec Diff",
       "lead": "",
       "released_on": "2026-02-15",
@@ -65,7 +489,7 @@
         "openrouter-diff-qwen_qwen3.5-27b_tee-7d0c1f9d",
         "openrouter-diff-qwen_qwen3.5-35b-a3b-12cb26b8",
         "openrouter-diff-qwen_qwen3.5-397b-a17b-d1c1da8b",
-        "openrouter-diff-qwen_qwen3.5-9b-7e5c52fd"
+        "openrouter-diff-qwen_qwen3.5-9b-42b245a5"
       ],
       "event_label": "",
       "intelligence_only": false,
@@ -108,9 +532,9 @@
         {
           "source": "OpenRouter Spec Diff",
           "scanner": "openrouter-diff",
-          "detected_at": "2026-12-17T20:34:01.214580+00:00",
-          "prior_absent_at": "2026-12-17T20:28:30.248314+00:00",
-          "diff": "--- openrouter.ai/api/v1/models (qwen/qwen3.5-9b) (2026-12-17T20:28:30.248314+00:00)\n+++ openrouter.ai/api/v1/models (qwen/qwen3.5-9b) (2026-12-17T20:34:01.214580+00:00)\n- pricing: $0.09 / $0.12 per 1M ($0.08 cached)\n+ pricing: $0.07 / $0.10 per 1M ($0.06 cached)"
+          "detected_at": "2026-12-17T20:48:08.890099+00:00",
+          "prior_absent_at": "2026-12-17T20:43:33.421470+00:00",
+          "diff": "--- openrouter.ai/api/v1/models (qwen/qwen3.5-9b) (2026-12-17T20:43:33.421470+00:00)\n+++ openrouter.ai/api/v1/models (qwen/qwen3.5-9b) (2026-12-17T20:48:08.890099+00:00)\n- pricing: $0.07 / $0.10 per 1M ($0.06 cached)\n+ pricing: $0.09 / $0.12 per 1M ($0.08 cached)"
         }
       ],
       "metadata_changes": [
@@ -131,8 +555,8 @@
         },
         {
           "field": "pricing",
-          "before": "$0.09 / $0.12 per 1M ($0.08 cached)",
-          "after": "$0.07 / $0.10 per 1M ($0.06 cached)"
+          "before": "$0.07 / $0.10 per 1M ($0.06 cached)",
+          "after": "$0.09 / $0.12 per 1M ($0.08 cached)"
         }
       ],
       "card_headline": "Qwen3.5 9B",
@@ -152,7 +576,7 @@
       "provider_name": "Qwen",
       "accent_color": "#3b82f6",
       "detected_at": "2026-12-11T14:38:13.080151+00:00",
-      "updated_at": "2026-12-17T20:28:30.248314+00:00",
+      "updated_at": "2026-12-17T20:43:33.421470+00:00",
       "first_source": "OpenRouter Spec Diff",
       "lead": "",
       "released_on": "2026-08-14",
@@ -188,7 +612,7 @@
       "header": "SPEC DIFF · QWEN",
       "card_ids": [
         "openrouter-diff-qwen_qwen3.8-27b_tee-0b874cd7",
-        "openrouter-diff-qwen_qwen3.8-27b-18a01944"
+        "openrouter-diff-qwen_qwen3.8-27b-e1b022bc"
       ],
       "event_label": "",
       "intelligence_only": false,
@@ -217,9 +641,9 @@
         {
           "source": "OpenRouter Spec Diff",
           "scanner": "openrouter-diff",
-          "detected_at": "2026-12-17T20:28:30.248314+00:00",
-          "prior_absent_at": "2026-12-17T20:24:32.206579+00:00",
-          "diff": "--- openrouter.ai/api/v1/models (qwen/qwen3.8-27b) (2026-12-17T20:24:32.206579+00:00)\n+++ openrouter.ai/api/v1/models (qwen/qwen3.8-27b) (2026-12-17T20:28:30.248314+00:00)\n- pricing: $0.04 / $1.35 per 1M ($0.02 cached)\n+ pricing: $0.45 / $3.00 per 1M ($0.10 cached)"
+          "detected_at": "2026-12-17T20:43:33.421470+00:00",
+          "prior_absent_at": "2026-12-17T20:34:01.214580+00:00",
+          "diff": "--- openrouter.ai/api/v1/models (qwen/qwen3.8-27b) (2026-12-17T20:34:01.214580+00:00)\n+++ openrouter.ai/api/v1/models (qwen/qwen3.8-27b) (2026-12-17T20:43:33.421470+00:00)\n- pricing: $0.45 / $3.00 per 1M ($0.10 cached)\n+ pricing: $0.04 / $1.35 per 1M ($0.02 cached)"
         }
       ],
       "metadata_changes": [
@@ -230,8 +654,8 @@
         },
         {
           "field": "pricing",
-          "before": "$0.04 / $1.35 per 1M ($0.02 cached)",
-          "after": "$0.45 / $3.00 per 1M ($0.10 cached)"
+          "before": "$0.45 / $3.00 per 1M ($0.10 cached)",
+          "after": "$0.04 / $1.35 per 1M ($0.02 cached)"
         }
       ],
       "card_headline": "Qwen3.8 27B",
@@ -1234,406 +1658,6 @@
       "card_headline": "New model ID in Mistral AI Docs",
       "discord_alerted_at": "2026-12-17T17:44:22.525990+00:00",
       "x_post_text": "New model ID in Mistral AI Docs: Mistral 5\n\nFirst detected 17 Dec 17:44 UTC in Mistral AI Docs\n\nvia @StatsWire"
-    },
-    {
-      "id": "story-mistral-5-flash",
-      "group": "mistral-5-flash",
-      "scanner": "docs-radar",
-      "scanners": [
-        "docs-radar",
-        "models-dev-git",
-        "openrouter"
-      ],
-      "kind": "release",
-      "open_weights": false,
-      "title": "Mistral 5 Flash",
-      "provider_slug": "mistral",
-      "provider_name": "Mistral",
-      "accent_color": "#f59e0b",
-      "detected_at": "2026-12-17T15:58:31.916137+00:00",
-      "updated_at": "2026-12-17T17:44:01.544170+00:00",
-      "first_source": "OpenRouter",
-      "lead": "",
-      "released_on": "2026-12-17",
-      "pricing": "",
-      "codenames": [],
-      "models": [
-        {
-          "id": "mistral-5-flash",
-          "name": "Mistral 5 0 Flash",
-          "released_on": "2026-12-17",
-          "context_limit": 1048576,
-          "output_limit": 262144,
-          "open_weights": true,
-          "pricing": "$0.10 / $0.30 per 1M ($0.01 cached)"
-        }
-      ],
-      "sources": [
-        {
-          "label": "OpenRouter",
-          "scanner": "openrouter",
-          "detected_at": "2026-12-17T15:58:31.916137+00:00",
-          "title": "Mistral: Mistral 5 Flash",
-          "url": "https://openrouter.ai/mistralai/mistral-5-flash",
-          "backfill": false,
-          "build": "",
-          "evidence_path": ""
-        },
-        {
-          "label": "Registry Update",
-          "scanner": "models-dev-git",
-          "detected_at": "2026-12-17T17:24:51.523686+00:00",
-          "title": "mistral-5-flash",
-          "url": "https://codeload.github.com/anomalyco/models.dev/zip/265c4b27fc8055a9ea8de4ee0fdf6503088f9b8d",
-          "backfill": false,
-          "build": "265c4b27fc8055a9ea8de4ee0fdf6503088f9b8d",
-          "evidence_path": "data/intelligence/evidence/models-dev-git/189ee9d6aa189d5f8654440954d97cc59780eb014e1f7e502beb03b0d4a26a7c.json.gz"
-        },
-        {
-          "label": "Mistral AI Docs",
-          "scanner": "docs-radar",
-          "detected_at": "2026-12-17T17:44:01.544170+00:00",
-          "title": "New Model Spotted in Mistral AI Official Models",
-          "url": "https://docs.mistral.ai/models",
-          "backfill": false,
-          "build": "",
-          "evidence_path": ""
-        }
-      ],
-      "active_source": {
-        "scanner": "docs-radar",
-        "label": "Mistral AI Docs",
-        "url": "https://docs.mistral.ai/models",
-        "detected_at": "2026-12-17T17:44:01.544170+00:00"
-      },
-      "source_count": 3,
-      "backfill": false,
-      "header": "LISTING · MISTRAL",
-      "card_ids": [
-        "openrouter-model-mistralai_mistral-5-flash",
-        "intel-a28518cc194d72f80af3",
-        "docs-diff-mistral-models-docs-aa8d1cfe"
-      ],
-      "event_label": "Listed",
-      "intelligence_only": false,
-      "candidate_only": false,
-      "registry_evidence": [
-        {
-          "id": "kilo/mistralai/mistral-5-flash",
-          "family": "mistral-5-flash",
-          "file_path": "api.json?type=all",
-          "file_sha256": "aad0108ff4b36fc4d192db2b496cfff16fe3b64d29425c5a22e37dfdb70cd2a1",
-          "excerpt": "{\"kilo/mistralai/mistral-5-flash\": {\"id\": \"mistralai/mistral-5-flash\", \"name\": \"Mistral: Mistral 5 Flash\", \"description\": \"Mistral 5 Flash aka NemoChonk is a frontier multimodal (text and image input) model from Mistral AI built for reasoning, coding, and agentic workloads. It offers a 1M-token context window...\", \"family\": \"mistral-flash\", \"attachment\": true, \"reasoning\": true, \"reasoning_options\": [{\"type\": \"effort\", \"values\": [\"low\", \"high\", \"max\"]}], \"tool_call\": true, \"structured_output\": true, \"temperature\": true, \"release_date\": \"2026-12-17\", \"last_updated\": \"2026-12-17\", \"modalities\": {\"input\": [\"text\", \"image\"], \"output\": [\"text\"]}, \"open_weights\": true, \"limit\": {\"context\": 1048576, \"output\": 262144}, \"cost\": {\"input\": 0.21, \"output\": 0.6, \"cache_read\": 0.025}, \"canonical_model_id\": \"mistral/mistral-5-flash\"}}",
-          "canonical_id": "mistral/mistral-5-flash",
-          "provider": "mistral",
-          "provider_evidence": "Explicit canonical catalog mapping",
-          "method": "structured catalog definition",
-          "build": "aad0108ff4b36fc4d192db2b496cfff16fe3b64d29425c5a22e37dfdb70cd2a1",
-          "source_url": "https://models.dev/api.json?type=all",
-          "first_seen": "2026-12-17T18:35:26.038563+00:00"
-        },
-        {
-          "id": "openrouter/mistralai/mistral-5-flash",
-          "family": "mistral-5-flash",
-          "file_path": "api.json?type=all",
-          "file_sha256": "aad0108ff4b36fc4d192db2b496cfff16fe3b64d29425c5a22e37dfdb70cd2a1",
-          "excerpt": "{\"openrouter/mistralai/mistral-5-flash\": {\"id\": \"mistralai/mistral-5-flash\", \"name\": \"Mistral 5 Flash\", \"description\": \"Efficient Mistral model for fast chat, extraction, and production assistants\", \"family\": \"mistral-flash\", \"attachment\": true, \"reasoning\": true, \"reasoning_options\": [{\"type\": \"effort\", \"values\": [\"low\", \"high\", \"max\"]}], \"tool_call\": true, \"structured_output\": true, \"temperature\": false, \"release_date\": \"2026-12-17\", \"last_updated\": \"2026-12-17\", \"modalities\": {\"input\": [\"text\", \"image\"], \"output\": [\"text\"]}, \"open_weights\": true, \"limit\": {\"context\": 1048576, \"output\": 262144}, \"cost\": {\"input\": 0.105, \"output\": 0.3, \"cache_read\": 0.0125}, \"canonical_model_id\": \"mistral/mistral-5-flash\"}}",
-          "canonical_id": "mistral/mistral-5-flash",
-          "provider": "mistral",
-          "provider_evidence": "Explicit canonical catalog mapping",
-          "method": "structured catalog definition",
-          "build": "aad0108ff4b36fc4d192db2b496cfff16fe3b64d29425c5a22e37dfdb70cd2a1",
-          "source_url": "https://models.dev/api.json?type=all",
-          "first_seen": "2026-12-17T18:35:26.038563+00:00"
-        },
-        {
-          "id": "vercel/mistral/mistral-5-flash",
-          "family": "mistral-5-flash",
-          "file_path": "api.json?type=all",
-          "file_sha256": "aad0108ff4b36fc4d192db2b496cfff16fe3b64d29425c5a22e37dfdb70cd2a1",
-          "excerpt": "{\"vercel/mistral/mistral-5-flash\": {\"id\": \"mistral/mistral-5-flash\", \"name\": \"Mistral 5 Flash\", \"description\": \"Efficient Mistral model for fast chat, extraction, and production assistants\", \"family\": \"mistral\", \"attachment\": true, \"reasoning\": true, \"reasoning_options\": [{\"type\": \"effort\", \"values\": [\"none\", \"low\", \"medium\", \"high\"]}], \"tool_call\": true, \"release_date\": \"2026-12-17\", \"last_updated\": \"2026-12-17\", \"modalities\": {\"input\": [\"text\", \"image\", \"pdf\"], \"output\": [\"text\"]}, \"open_weights\": false, \"limit\": {\"context\": 1048576, \"output\": 262144}, \"cost\": {\"input\": 0.21, \"output\": 0.6, \"cache_read\": 0.025}}}",
-          "canonical_id": "",
-          "provider": "unknown",
-          "provider_evidence": "Hosting route does not establish creator",
-          "method": "structured catalog definition",
-          "build": "aad0108ff4b36fc4d192db2b496cfff16fe3b64d29425c5a22e37dfdb70cd2a1",
-          "source_url": "https://models.dev/api.json?type=all",
-          "first_seen": "2026-12-17T18:35:26.038563+00:00"
-        },
-        {
-          "id": "mistral/mistral-5-flash",
-          "family": "mistral-5-flash",
-          "file_path": "models/mistral/mistral-5-flash.toml",
-          "file_sha256": "db7cb0e0bd9413469bc3eea4cab9676f823a9e78690592a12cf1e9093d33d81c",
-          "excerpt": "{\"mistral/mistral-5-flash\": {\"schema\": 2, \"name\": \"Mistral 5 Flash\", \"description\": \"Mistral's 422B-parameter (24B active) multimodal MoE reasoning model for agentic and coding work\", \"family\": \"mistral-flash\", \"open_weights\": true, \"release_date\": \"2026-12-17\", \"license\": \"Mistral 5 Ecosystem Open-Weight License\", \"modalities\": {\"input\": [\"text\", \"image/png\", \"image/jpeg\", \"image/webp\", \"image/gif\"], \"output\": [\"text\"]}, \"capabilities\": {\"tools\": {\"supported\": true}, \"reasoning\": {\"supported\": true}, \"temperature\": true, \"top_p\": true, \"top_k\": false}, \"limit\": {\"context\": 1048576, \"output\": 262144}, \"weights\": [{\"label\": \"Hugging Face\", \"url\": \"https://huggingface.co/mistralai/NemoChonk-Flash-422B-A24B-Preview\"}]}}",
-          "canonical_id": "mistral/mistral-5-flash",
-          "provider": "mistral",
-          "provider_evidence": "Explicit canonical catalog mapping",
-          "method": "structured catalog definition",
-          "definition_url": "https://github.com/anomalyco/models.dev/blob/265c4b27fc8055a9ea8de4ee0fdf6503088f9b8d/models/mistral/mistral-5-flash.toml",
-          "build": "265c4b27fc8055a9ea8de4ee0fdf6503088f9b8d",
-          "source_url": "https://codeload.github.com/anomalyco/models.dev/zip/265c4b27fc8055a9ea8de4ee0fdf6503088f9b8d",
-          "first_seen": "2026-12-17T17:21:37+00:00"
-        },
-        {
-          "id": "kilo/mistralai/mistral-5-flash",
-          "family": "mistral-5-flash",
-          "file_path": "providers/kilo/models/mistralai/mistral-5-flash.toml",
-          "file_sha256": "a7981690e19a5c1ad99270185d43f517a68404c69eb59a2e66b58dd2e99c181c",
-          "excerpt": "{\"kilo/mistralai/mistral-5-flash\": {\"schema\": 2, \"base_model\": \"mistral/mistral-5-flash\", \"name\": \"Mistral: Mistral 5 Flash\", \"description\": \"Mistral 5 Flash aka NemoChonk is a frontier multimodal (text and image input) model from Mistral AI built for reasoning, coding, and agentic workloads. It offers a 1M-token context window...\", \"capabilities\": {\"reasoning\": {\"supported\": true, \"effort\": [\"low\", \"high\", \"max\"]}, \"structured_output\": true}, \"cost\": {\"text\": {\"input\": {\"price\": 0.21, \"cache\": {\"read\": 0.025}}, \"output\": {\"price\": 0.6}}}}}",
-          "canonical_id": "mistral/mistral-5-flash",
-          "provider": "mistral",
-          "provider_evidence": "Explicit canonical catalog mapping",
-          "method": "structured catalog definition",
-          "definition_url": "https://github.com/anomalyco/models.dev/blob/94100e2e7a44a45b58314409cb45000e72ef1800/providers/kilo/models/mistralai/mistral-5-flash.toml",
-          "build": "94100e2e7a44a45b58314409cb45000e72ef1800",
-          "source_url": "https://codeload.github.com/anomalyco/models.dev/zip/94100e2e7a44a45b58314409cb45000e72ef1800",
-          "first_seen": "2026-12-17T18:28:27+00:00"
-        },
-        {
-          "id": "openrouter/mistralai/mistral-5-flash",
-          "family": "mistral-5-flash",
-          "file_path": "providers/openrouter/models/mistralai/mistral-5-flash.toml",
-          "file_sha256": "ed13c5da40c88aa3495ebc8405ec4090c6b88c0a69e7745c6fb3326027b9aa41",
-          "excerpt": "{\"openrouter/mistralai/mistral-5-flash\": {\"schema\": 2, \"base_model\": \"mistral/mistral-5-flash\", \"description\": \"Efficient Mistral model for fast chat, extraction, and production assistants\", \"capabilities\": {\"reasoning\": {\"supported\": true, \"effort\": [\"low\", \"high\", \"max\"]}, \"structured_output\": true, \"temperature\": false, \"tools\": {\"supported\": true, \"choice\": [\"auto\", \"none\", \"required\", \"tool\"]}}, \"api\": {\"chat-completions\": {}, \"responses\": {\"sdk\": {\"aisdk\": \"@ai-sdk/openai\", \"opencodeai\": \"@opencode/ai/providers/openai-compatible/responses\"}}, \"messages\": {\"sdk\": {\"aisdk\": \"@ai-sdk/anthropic\", \"opencodeai\": \"@opencode/ai/providers/anthropic-compatible\"}}}, \"cost\": {\"text\": {\"input\": {\"price\": 0.105, \"cache\": {\"read\": 0.0125}}, \"output\": {\"price\": 0.3}}}}}",
-          "canonical_id": "mistral/mistral-5-flash",
-          "provider": "mistral",
-          "provider_evidence": "Explicit canonical catalog mapping",
-          "method": "structured catalog definition",
-          "definition_url": "https://github.com/anomalyco/models.dev/blob/94100e2e7a44a45b58314409cb45000e72ef1800/providers/openrouter/models/mistralai/mistral-5-flash.toml",
-          "build": "94100e2e7a44a45b58314409cb45000e72ef1800",
-          "source_url": "https://codeload.github.com/anomalyco/models.dev/zip/94100e2e7a44a45b58314409cb45000e72ef1800",
-          "first_seen": "2026-12-17T18:28:27+00:00"
-        },
-        {
-          "id": "vercel/mistral/mistral-5-flash",
-          "family": "mistral-5-flash",
-          "file_path": "providers/vercel/models/mistral/mistral-5-flash.toml",
-          "file_sha256": "f7e7352d001f52d42ec2d7d737b5ac8fed621e2d5b34e01ae3a78faf0efe9cf3",
-          "excerpt": "{\"vercel/mistral/mistral-5-flash\": {\"schema\": 2, \"name\": \"Mistral 5 Flash\", \"description\": \"Efficient Mistral model for fast chat, extraction, and production assistants\", \"family\": \"mistral\", \"open_weights\": false, \"release_date\": \"2026-12-17\", \"modalities\": {\"input\": [\"text\", \"image\", \"application/pdf\"], \"output\": [\"text\"]}, \"capabilities\": {\"tools\": {\"supported\": true, \"choice\": [\"auto\", \"none\", \"required\", \"tool\"]}, \"reasoning\": {\"supported\": true, \"effort\": [\"none\", \"low\", \"medium\", \"high\"]}, \"cache\": {\"implicit\": true}}, \"limit\": {\"context\": 1048576, \"output\": 262144}, \"api\": {\"chat-completions\": {}, \"responses\": {\"base_url\": \"https://ai-gateway.vercel.sh/v1\", \"sdk\": {\"aisdk\": \"@ai-sdk/open-responses\", \"opencodeai\": \"@opencode/ai/providers/vercel-ai-gateway/responses\"}}, \"messages\": {\"base_url\": \"https://ai-gateway.vercel.sh/v1\", \"sdk\": {\"aisdk\": \"@ai-sdk/anthropic\", \"opencodeai\": \"@opencode/ai/providers/vercel-ai-gateway/messages\"}}}, \"cost\": {\"text\": {\"input\": {\"price\": 0.21, \"cache\": {\"read\": 0.025}}, \"output\": {\"price\": 0.6}}}}}",
-          "canonical_id": "",
-          "provider": "unknown",
-          "provider_evidence": "Hosting route does not establish creator",
-          "method": "structured catalog definition",
-          "definition_url": "https://github.com/anomalyco/models.dev/blob/94100e2e7a44a45b58314409cb45000e72ef1800/providers/vercel/models/mistral/mistral-5-flash.toml",
-          "build": "94100e2e7a44a45b58314409cb45000e72ef1800",
-          "source_url": "https://codeload.github.com/anomalyco/models.dev/zip/94100e2e7a44a45b58314409cb45000e72ef1800",
-          "first_seen": "2026-12-17T18:28:27+00:00"
-        }
-      ],
-      "prior_absent_at": "2026-12-17T15:58:11.912832+00:00",
-      "evidence_diffs": [
-        {
-          "source": "OpenRouter",
-          "scanner": "openrouter",
-          "detected_at": "2026-12-17T15:58:31.916137+00:00",
-          "prior_absent_at": "2026-12-17T15:58:11.912832+00:00",
-          "diff": "--- openrouter.ai/api/v1/models (2026-12-17T15:58:11.912832+00:00)\n+++ openrouter.ai/api/v1/models (2026-12-17T15:58:31.916137+00:00)\n+ id: mistralai/mistral-5-flash\n+ context_length: 1,048,576\n+ pricing: $0.10 / $0.30 per 1M ($0.01 cached)\n+ modalities: text+image -> text"
-        }
-      ],
-      "card_headline": "New model ID in Mistral AI Docs",
-      "discord_alerted_at": "2026-12-17T17:44:23.034901+00:00",
-      "x_post_text": "New model ID in Mistral AI Docs: Mistral 5 Flash\n\nFirst detected 17 Dec 15:58 UTC in OpenRouter\n📅 Catalog / identifier date: 2026-12-17\nAlso observed in Registry Update, Mistral AI Docs\n\nvia @StatsWire"
-    },
-    {
-      "id": "story-mistral-5-nano",
-      "group": "mistral-5-nano",
-      "scanner": "docs-radar",
-      "scanners": [
-        "docs-radar",
-        "models-dev-git",
-        "openrouter"
-      ],
-      "kind": "release",
-      "open_weights": false,
-      "title": "Mistral 5 Nano",
-      "provider_slug": "mistral",
-      "provider_name": "Mistral",
-      "accent_color": "#f59e0b",
-      "detected_at": "2026-12-17T15:58:31.916137+00:00",
-      "updated_at": "2026-12-17T17:44:01.544170+00:00",
-      "first_source": "OpenRouter",
-      "lead": "",
-      "released_on": "2026-12-17",
-      "pricing": "",
-      "codenames": [],
-      "models": [
-        {
-          "id": "mistral-5-nano",
-          "name": "Mistral 5 0 Nano",
-          "released_on": "2026-12-17",
-          "context_limit": 1048576,
-          "output_limit": 262144,
-          "open_weights": true,
-          "pricing": "$0.05 / $0.15 per 1M ($0.0063 cached)"
-        }
-      ],
-      "sources": [
-        {
-          "label": "OpenRouter",
-          "scanner": "openrouter",
-          "detected_at": "2026-12-17T15:58:31.916137+00:00",
-          "title": "Mistral: Mistral 5 Nano",
-          "url": "https://openrouter.ai/mistralai/mistral-5-nano",
-          "backfill": false,
-          "build": "",
-          "evidence_path": ""
-        },
-        {
-          "label": "Registry Update",
-          "scanner": "models-dev-git",
-          "detected_at": "2026-12-17T17:24:51.523686+00:00",
-          "title": "mistral-5-nano",
-          "url": "https://codeload.github.com/anomalyco/models.dev/zip/265c4b27fc8055a9ea8de4ee0fdf6503088f9b8d",
-          "backfill": false,
-          "build": "265c4b27fc8055a9ea8de4ee0fdf6503088f9b8d",
-          "evidence_path": "data/intelligence/evidence/models-dev-git/189ee9d6aa189d5f8654440954d97cc59780eb014e1f7e502beb03b0d4a26a7c.json.gz"
-        },
-        {
-          "label": "Mistral AI Docs",
-          "scanner": "docs-radar",
-          "detected_at": "2026-12-17T17:44:01.544170+00:00",
-          "title": "New Model Spotted in Mistral AI Official Models",
-          "url": "https://docs.mistral.ai/models",
-          "backfill": false,
-          "build": "",
-          "evidence_path": ""
-        }
-      ],
-      "active_source": {
-        "scanner": "docs-radar",
-        "label": "Mistral AI Docs",
-        "url": "https://docs.mistral.ai/models",
-        "detected_at": "2026-12-17T17:44:01.544170+00:00"
-      },
-      "source_count": 3,
-      "backfill": false,
-      "header": "LISTING · MISTRAL",
-      "card_ids": [
-        "openrouter-model-mistralai_mistral-5-nano",
-        "intel-0fd36e39e8e8674ffc3c",
-        "docs-diff-mistral-models-docs-aa8d1cfe"
-      ],
-      "event_label": "Listed",
-      "intelligence_only": false,
-      "candidate_only": false,
-      "registry_evidence": [
-        {
-          "id": "kilo/mistralai/mistral-5-nano",
-          "family": "mistral-5-nano",
-          "file_path": "api.json?type=all",
-          "file_sha256": "aad0108ff4b36fc4d192db2b496cfff16fe3b64d29425c5a22e37dfdb70cd2a1",
-          "excerpt": "{\"kilo/mistralai/mistral-5-nano\": {\"id\": \"mistralai/mistral-5-nano\", \"name\": \"Mistral: Mistral 5 Nano\", \"description\": \"Mistral 5 Nano aka NemoChonk is a frontier multimodal (text and image input) model from Mistral AI built for reasoning, coding, and agentic workloads in latency-sensitive scenarios. It offers a...\", \"family\": \"mistral-nano\", \"attachment\": true, \"reasoning\": true, \"reasoning_options\": [{\"type\": \"effort\", \"values\": [\"low\", \"high\", \"max\"]}], \"tool_call\": true, \"structured_output\": true, \"temperature\": true, \"release_date\": \"2026-12-17\", \"last_updated\": \"2026-12-17\", \"modalities\": {\"input\": [\"text\", \"image\"], \"output\": [\"text\"]}, \"open_weights\": true, \"limit\": {\"context\": 1048576, \"output\": 262144}, \"cost\": {\"input\": 0.105, \"output\": 0.3, \"cache_read\": 0.0125}, \"canonical_model_id\": \"mistral/mistral-5-nano\"}}",
-          "canonical_id": "mistral/mistral-5-nano",
-          "provider": "mistral",
-          "provider_evidence": "Explicit canonical catalog mapping",
-          "method": "structured catalog definition",
-          "build": "aad0108ff4b36fc4d192db2b496cfff16fe3b64d29425c5a22e37dfdb70cd2a1",
-          "source_url": "https://models.dev/api.json?type=all",
-          "first_seen": "2026-12-17T18:35:26.038563+00:00"
-        },
-        {
-          "id": "openrouter/mistralai/mistral-5-nano",
-          "family": "mistral-5-nano",
-          "file_path": "api.json?type=all",
-          "file_sha256": "aad0108ff4b36fc4d192db2b496cfff16fe3b64d29425c5a22e37dfdb70cd2a1",
-          "excerpt": "{\"openrouter/mistralai/mistral-5-nano\": {\"id\": \"mistralai/mistral-5-nano\", \"name\": \"Mistral 5 Nano\", \"description\": \"Efficient Mistral model for fast chat, extraction, and production assistants\", \"family\": \"mistral-nano\", \"attachment\": true, \"reasoning\": true, \"reasoning_options\": [{\"type\": \"effort\", \"values\": [\"low\", \"high\", \"max\"]}], \"tool_call\": true, \"structured_output\": true, \"temperature\": true, \"release_date\": \"2026-12-17\", \"last_updated\": \"2026-12-17\", \"modalities\": {\"input\": [\"text\", \"image\"], \"output\": [\"text\"]}, \"open_weights\": true, \"limit\": {\"context\": 1048576, \"output\": 262144}, \"cost\": {\"input\": 0.0525, \"output\": 0.15, \"cache_read\": 0.00625}, \"canonical_model_id\": \"mistral/mistral-5-nano\"}}",
-          "canonical_id": "mistral/mistral-5-nano",
-          "provider": "mistral",
-          "provider_evidence": "Explicit canonical catalog mapping",
-          "method": "structured catalog definition",
-          "build": "aad0108ff4b36fc4d192db2b496cfff16fe3b64d29425c5a22e37dfdb70cd2a1",
-          "source_url": "https://models.dev/api.json?type=all",
-          "first_seen": "2026-12-17T18:35:26.038563+00:00"
-        },
-        {
-          "id": "vercel/mistral/mistral-5-nano",
-          "family": "mistral-5-nano",
-          "file_path": "api.json?type=all",
-          "file_sha256": "aad0108ff4b36fc4d192db2b496cfff16fe3b64d29425c5a22e37dfdb70cd2a1",
-          "excerpt": "{\"vercel/mistral/mistral-5-nano\": {\"id\": \"mistral/mistral-5-nano\", \"name\": \"Mistral 5 Nano\", \"description\": \"Efficient Mistral model for fast chat, extraction, and production assistants\", \"family\": \"mistral\", \"attachment\": true, \"reasoning\": true, \"reasoning_options\": [{\"type\": \"effort\", \"values\": [\"none\", \"low\", \"medium\", \"high\"]}], \"tool_call\": true, \"release_date\": \"2026-12-17\", \"last_updated\": \"2026-12-17\", \"modalities\": {\"input\": [\"text\", \"image\", \"pdf\"], \"output\": [\"text\"]}, \"open_weights\": false, \"limit\": {\"context\": 1048576, \"output\": 262144}, \"cost\": {\"input\": 0.105, \"output\": 0.3, \"cache_read\": 0.0125}}}",
-          "canonical_id": "",
-          "provider": "unknown",
-          "provider_evidence": "Hosting route does not establish creator",
-          "method": "structured catalog definition",
-          "build": "aad0108ff4b36fc4d192db2b496cfff16fe3b64d29425c5a22e37dfdb70cd2a1",
-          "source_url": "https://models.dev/api.json?type=all",
-          "first_seen": "2026-12-17T18:35:26.038563+00:00"
-        },
-        {
-          "id": "mistral/mistral-5-nano",
-          "family": "mistral-5-nano",
-          "file_path": "models/mistral/mistral-5-nano.toml",
-          "file_sha256": "3a5b5bd45ba33c7a4ffc2a32863470c46216d352eee762189b7f327382ff0cf5",
-          "excerpt": "{\"mistral/mistral-5-nano\": {\"schema\": 2, \"name\": \"Mistral 5 Nano\", \"description\": \"Mistral's compact 95B-parameter (7B active) multimodal MoE reasoning model that runs on a single GPU\", \"family\": \"mistral-nano\", \"open_weights\": true, \"release_date\": \"2026-12-17\", \"license\": \"Mistral 5 Ecosystem Open-Weight License\", \"modalities\": {\"input\": [\"text\", \"image/png\", \"image/jpeg\", \"image/webp\", \"image/gif\"], \"output\": [\"text\"]}, \"capabilities\": {\"tools\": {\"supported\": true}, \"reasoning\": {\"supported\": true}, \"temperature\": true, \"top_p\": true, \"top_k\": false}, \"limit\": {\"context\": 1048576, \"output\": 262144}, \"weights\": [{\"label\": \"Hugging Face\", \"url\": \"https://huggingface.co/mistralai/NemoChonk-Nano-95B-A7B-Preview\"}]}}",
-          "canonical_id": "mistral/mistral-5-nano",
-          "provider": "mistral",
-          "provider_evidence": "Explicit canonical catalog mapping",
-          "method": "structured catalog definition",
-          "definition_url": "https://github.com/anomalyco/models.dev/blob/265c4b27fc8055a9ea8de4ee0fdf6503088f9b8d/models/mistral/mistral-5-nano.toml",
-          "build": "265c4b27fc8055a9ea8de4ee0fdf6503088f9b8d",
-          "source_url": "https://codeload.github.com/anomalyco/models.dev/zip/265c4b27fc8055a9ea8de4ee0fdf6503088f9b8d",
-          "first_seen": "2026-12-17T17:21:37+00:00"
-        },
-        {
-          "id": "kilo/mistralai/mistral-5-nano",
-          "family": "mistral-5-nano",
-          "file_path": "providers/kilo/models/mistralai/mistral-5-nano.toml",
-          "file_sha256": "93a1ed5b385cb66b1799545ac327251abe7ae73af6f472df6bc0a727df8a0289",
-          "excerpt": "{\"kilo/mistralai/mistral-5-nano\": {\"schema\": 2, \"base_model\": \"mistral/mistral-5-nano\", \"name\": \"Mistral: Mistral 5 Nano\", \"description\": \"Mistral 5 Nano aka NemoChonk is a frontier multimodal (text and image input) model from Mistral AI built for reasoning, coding, and agentic workloads in latency-sensitive scenarios. It offers a...\", \"capabilities\": {\"reasoning\": {\"supported\": true, \"effort\": [\"low\", \"high\", \"max\"]}, \"structured_output\": true}, \"cost\": {\"text\": {\"input\": {\"price\": 0.105, \"cache\": {\"read\": 0.0125}}, \"output\": {\"price\": 0.3}}}}}",
-          "canonical_id": "mistral/mistral-5-nano",
-          "provider": "mistral",
-          "provider_evidence": "Explicit canonical catalog mapping",
-          "method": "structured catalog definition",
-          "definition_url": "https://github.com/anomalyco/models.dev/blob/94100e2e7a44a45b58314409cb45000e72ef1800/providers/kilo/models/mistralai/mistral-5-nano.toml",
-          "build": "94100e2e7a44a45b58314409cb45000e72ef1800",
-          "source_url": "https://codeload.github.com/anomalyco/models.dev/zip/94100e2e7a44a45b58314409cb45000e72ef1800",
-          "first_seen": "2026-12-17T18:28:27+00:00"
-        },
-        {
-          "id": "openrouter/mistralai/mistral-5-nano",
-          "family": "mistral-5-nano",
-          "file_path": "providers/openrouter/models/mistralai/mistral-5-nano.toml",
-          "file_sha256": "4bc344cac446125b779d7465c9e4c474042456602d4d42c74dbd79d32667f716",
-          "excerpt": "{\"openrouter/mistralai/mistral-5-nano\": {\"schema\": 2, \"base_model\": \"mistral/mistral-5-nano\", \"description\": \"Efficient Mistral model for fast chat, extraction, and production assistants\", \"capabilities\": {\"reasoning\": {\"supported\": true, \"effort\": [\"low\", \"high\", \"max\"]}, \"structured_output\": true, \"tools\": {\"supported\": true, \"choice\": [\"auto\", \"none\", \"required\", \"tool\"]}}, \"api\": {\"chat-completions\": {}, \"responses\": {\"sdk\": {\"aisdk\": \"@ai-sdk/openai\", \"opencodeai\": \"@opencode/ai/providers/openai-compatible/responses\"}}, \"messages\": {\"sdk\": {\"aisdk\": \"@ai-sdk/anthropic\", \"opencodeai\": \"@opencode/ai/providers/anthropic-compatible\"}}}, \"cost\": {\"text\": {\"input\": {\"price\": 0.0525, \"cache\": {\"read\": 0.00625}}, \"output\": {\"price\": 0.15}}}}}",
-          "canonical_id": "mistral/mistral-5-nano",
-          "provider": "mistral",
-          "provider_evidence": "Explicit canonical catalog mapping",
-          "method": "structured catalog definition",
-          "definition_url": "https://github.com/anomalyco/models.dev/blob/94100e2e7a44a45b58314409cb45000e72ef1800/providers/openrouter/models/mistralai/mistral-5-nano.toml",
-          "build": "94100e2e7a44a45b58314409cb45000e72ef1800",
-          "source_url": "https://codeload.github.com/anomalyco/models.dev/zip/94100e2e7a44a45b58314409cb45000e72ef1800",
-          "first_seen": "2026-12-17T18:28:27+00:00"
-        },
-        {
-          "id": "vercel/mistral/mistral-5-nano",
-          "family": "mistral-5-nano",
-          "file_path": "providers/vercel/models/mistral/mistral-5-nano.toml",
-          "file_sha256": "805a4dad6bccd54402ae425c410567896839204897000485d573cce9a8fab935",
-          "excerpt": "{\"vercel/mistral/mistral-5-nano\": {\"schema\": 2, \"name\": \"Mistral 5 Nano\", \"description\": \"Efficient Mistral model for fast chat, extraction, and production assistants\", \"family\": \"mistral\", \"open_weights\": false, \"release_date\": \"2026-12-17\", \"modalities\": {\"input\": [\"text\", \"image\", \"application/pdf\"], \"output\": [\"text\"]}, \"capabilities\": {\"tools\": {\"supported\": true, \"choice\": [\"auto\", \"none\", \"required\", \"tool\"]}, \"reasoning\": {\"supported\": true, \"effort\": [\"none\", \"low\", \"medium\", \"high\"]}, \"cache\": {\"implicit\": true}}, \"limit\": {\"context\": 1048576, \"output\": 262144}, \"api\": {\"chat-completions\": {}, \"responses\": {\"base_url\": \"https://ai-gateway.vercel.sh/v1\", \"sdk\": {\"aisdk\": \"@ai-sdk/open-responses\", \"opencodeai\": \"@opencode/ai/providers/vercel-ai-gateway/responses\"}}, \"messages\": {\"base_url\": \"https://ai-gateway.vercel.sh/v1\", \"sdk\": {\"aisdk\": \"@ai-sdk/anthropic\", \"opencodeai\": \"@opencode/ai/providers/vercel-ai-gateway/messages\"}}}, \"cost\": {\"text\": {\"input\": {\"price\": 0.105, \"cache\": {\"read\": 0.0125}}, \"output\": {\"price\": 0.3}}}}}",
-          "canonical_id": "",
-          "provider": "unknown",
-          "provider_evidence": "Hosting route does not establish creator",
-          "method": "structured catalog definition",
-          "definition_url": "https://github.com/anomalyco/models.dev/blob/94100e2e7a44a45b58314409cb45000e72ef1800/providers/vercel/models/mistral/mistral-5-nano.toml",
-          "build": "94100e2e7a44a45b58314409cb45000e72ef1800",
-          "source_url": "https://codeload.github.com/anomalyco/models.dev/zip/94100e2e7a44a45b58314409cb45000e72ef1800",
-          "first_seen": "2026-12-17T18:28:27+00:00"
-        }
-      ],
-      "prior_absent_at": "2026-12-17T15:58:11.912832+00:00",
-      "evidence_diffs": [
-        {
-          "source": "OpenRouter",
-          "scanner": "openrouter",
-          "detected_at": "2026-12-17T15:58:31.916137+00:00",
-          "prior_absent_at": "2026-12-17T15:58:11.912832+00:00",
-          "diff": "--- openrouter.ai/api/v1/models (2026-12-17T15:58:11.912832+00:00)\n+++ openrouter.ai/api/v1/models (2026-12-17T15:58:31.916137+00:00)\n+ id: mistralai/mistral-5-nano\n+ context_length: 1,048,576\n+ pricing: $0.05 / $0.15 per 1M ($0.0063 cached)\n+ modalities: text+image -> text"
-        }
-      ],
-      "card_headline": "New model ID in Mistral AI Docs",
-      "discord_alerted_at": "2026-12-17T17:44:23.634717+00:00",
-      "x_post_text": "New model ID in Mistral AI Docs: Mistral 5 Nano\n\nFirst detected 17 Dec 15:58 UTC in OpenRouter\n📅 Catalog / identifier date: 2026-12-17\nAlso observed in Registry Update, Mistral AI Docs\n\nvia @StatsWire"
     },
     {
       "id": "story-diff-deepseek-4-1-flash",
@@ -55965,6 +55989,176 @@
   ],
   "cards": [
     {
+      "id": "cli-factory-droid-1.36.0-1.36.1",
+      "category": "cli-sdk-diff",
+      "scanner": "npm",
+      "model_event": "NEW",
+      "header": "CLI BINARY DIFF · FACTORY DROID · MISTRAL AI",
+      "title": "Factory Droid CLI v1.36.1 (mistral-5-0-flash, mistral-5-0-nano)",
+      "subtitle": "First-ever detection in Factory Droid CLI (@factory/cli v1.36.0 -> v1.36.1) built-in model registry.",
+      "build_label": "Droid CLI Diff",
+      "build_transition": "1.36.0 -> 1.36.1",
+      "old_version": "1.36.0",
+      "new_version": "1.36.1",
+      "models": [
+        {
+          "id": "mistral-5-0-flash",
+          "name": "Mistral 5 0 Flash"
+        },
+        {
+          "id": "mistral-5-0-nano",
+          "name": "Mistral 5 0 Nano"
+        }
+      ],
+      "evidence": "@factory/cli v1.36.1 (.bun ELF section in downloads.factory.ai/factory-cli/releases/1.36.1/linux/x64/droid)",
+      "source_text": "Factory Droid CLI standalone binary (.bun ELF section).",
+      "disclaimer_1": "",
+      "disclaimer_2": "",
+      "provider_name": "MISTRAL AI",
+      "provider_slug": "mistral",
+      "accent_color": "#f59e0b",
+      "links": [
+        {
+          "label": "npm (@factory/cli)",
+          "url": "https://www.npmjs.com/package/@factory/cli?activeTab=versions"
+        },
+        {
+          "label": "Factory Docs",
+          "url": "https://docs.factory.ai"
+        }
+      ],
+      "detected_at": "2026-12-17T20:49:03.550861+00:00",
+      "artifact_modified_at": "Thu, 17 Dec 2026 20:47:35 GMT",
+      "tracker_observed_at": "2026-12-17T20:49:29.986420+00:00",
+      "pricing": null,
+      "x_post_text": "🚨 CLI BINARY DIFF · FACTORY DROID · MISTRAL AI\nFactory Droid CLI v1.36.1 (mistral-5-0-flash, mistral-5-0-nano) spotted in Droid CLI Diff 1.36.0 -> 1.36.1!\n\n• Mistral 5 0 Flash (mistral-5-0-flash)\n• Mistral 5 0 Nano (mistral-5-0-nano)\n\nEvidence: @factory/cli v1.36.1 (.bun ELF section in downloads.factory.ai/factory-cli/releases/1.36.1/linux/x64/droid)\nSource: Factory Droid CLI standalone binary (.bun ELF section).\n\nTracked by @StatsWire",
+      "discord_alerted_at": "2026-12-17T20:49:49.321517+00:00"
+    },
+    {
+      "id": "openrouter-diff-qwen_qwen3.5-9b-42b245a5",
+      "category": "cli-sdk-diff",
+      "scanner": "openrouter-diff",
+      "header": "OPENROUTER SPEC & PRICING DIFF · QWEN",
+      "title": "Qwen: Qwen3.5-9B Spec Diff",
+      "subtitle": "Model specification or pricing changed on OpenRouter (pricing: $0.07 / $0.10 per 1M ($0.06 cached) -> $0.09 / $0.12 per 1M ($0.08 cached))",
+      "build_label": "Metadata Diff",
+      "build_transition": "pricing: $0.07 / $0.10 per 1M ($0.06 cached) -> $0.09 / $0.12 per 1M ($0.08 cached)",
+      "models": [
+        {
+          "id": "qwen/qwen3.5-9b",
+          "name": "Qwen: Qwen3.5-9B",
+          "context_length": 262144,
+          "input_modalities": [
+            "text",
+            "image",
+            "video"
+          ],
+          "output_modalities": [
+            "text"
+          ]
+        }
+      ],
+      "evidence": "openrouter.ai/api/v1/models?output_modalities=all",
+      "source_text": "official public OpenRouter /api/v1/models JSON registry.",
+      "disclaimer_1": "",
+      "disclaimer_2": "",
+      "provider_name": "QWEN",
+      "provider_slug": "qwen",
+      "accent_color": "#3b82f6",
+      "is_metadata_diff": true,
+      "skip_discord": true,
+      "metadata_changes": [
+        {
+          "field": "pricing",
+          "before": "$0.07 / $0.10 per 1M ($0.06 cached)",
+          "after": "$0.09 / $0.12 per 1M ($0.08 cached)"
+        }
+      ],
+      "evidence_diff": "--- openrouter.ai/api/v1/models (qwen/qwen3.5-9b) (2026-12-17T20:43:33.421470+00:00)\n+++ openrouter.ai/api/v1/models (qwen/qwen3.5-9b) (2026-12-17T20:48:08.890099+00:00)\n- pricing: $0.07 / $0.10 per 1M ($0.06 cached)\n+ pricing: $0.09 / $0.12 per 1M ($0.08 cached)",
+      "prior_absent_at": "2026-12-17T20:43:33.421470+00:00",
+      "links": [
+        {
+          "label": "OpenRouter Model Page",
+          "url": "https://openrouter.ai/qwen/qwen3.5-9b"
+        }
+      ],
+      "detected_at": "2026-12-17T20:48:08.890099+00:00",
+      "context_length": 262144,
+      "input_modalities": [
+        "text",
+        "image",
+        "video"
+      ],
+      "output_modalities": [
+        "text"
+      ],
+      "pricing": null,
+      "tracker_observed_at": "2026-12-17T20:48:09.834032+00:00",
+      "x_post_text": "🚨 OPENROUTER SPEC & PRICING DIFF · QWEN\nQwen: Qwen3.5-9B Spec Diff spotted in Metadata Diff pricing: $0.07 / $0.10 per 1M ($0.06 cached) -> $0.09 / $0.12 per 1M ($0.08 cached)!\n\n• Qwen: Qwen3.5-9B (qwen/qwen3.5-9b)\n\nEvidence: openrouter.ai/api/v1/models?output_modalities=all\nSource: official public OpenRouter /api/v1/models JSON registry.\n\nTracked by @StatsWire"
+    },
+    {
+      "id": "openrouter-diff-qwen_qwen3.8-27b-e1b022bc",
+      "category": "cli-sdk-diff",
+      "scanner": "openrouter-diff",
+      "header": "OPENROUTER SPEC & PRICING DIFF · QWEN",
+      "title": "Qwen: Qwen3.8 27B Spec Diff",
+      "subtitle": "Model specification or pricing changed on OpenRouter (pricing: $0.45 / $3.00 per 1M ($0.10 cached) -> $0.04 / $1.35 per 1M ($0.02 cached))",
+      "build_label": "Metadata Diff",
+      "build_transition": "pricing: $0.45 / $3.00 per 1M ($0.10 cached) -> $0.04 / $1.35 per 1M ($0.02 cached)",
+      "models": [
+        {
+          "id": "qwen/qwen3.8-27b",
+          "name": "Qwen: Qwen3.8 27B",
+          "context_length": 1024000,
+          "input_modalities": [
+            "text",
+            "image",
+            "video"
+          ],
+          "output_modalities": [
+            "text"
+          ]
+        }
+      ],
+      "evidence": "openrouter.ai/api/v1/models?output_modalities=all",
+      "source_text": "official public OpenRouter /api/v1/models JSON registry.",
+      "disclaimer_1": "",
+      "disclaimer_2": "",
+      "provider_name": "QWEN",
+      "provider_slug": "qwen",
+      "accent_color": "#3b82f6",
+      "is_metadata_diff": true,
+      "skip_discord": true,
+      "metadata_changes": [
+        {
+          "field": "pricing",
+          "before": "$0.45 / $3.00 per 1M ($0.10 cached)",
+          "after": "$0.04 / $1.35 per 1M ($0.02 cached)"
+        }
+      ],
+      "evidence_diff": "--- openrouter.ai/api/v1/models (qwen/qwen3.8-27b) (2026-12-17T20:34:01.214580+00:00)\n+++ openrouter.ai/api/v1/models (qwen/qwen3.8-27b) (2026-12-17T20:43:33.421470+00:00)\n- pricing: $0.45 / $3.00 per 1M ($0.10 cached)\n+ pricing: $0.04 / $1.35 per 1M ($0.02 cached)",
+      "prior_absent_at": "2026-12-17T20:34:01.214580+00:00",
+      "links": [
+        {
+          "label": "OpenRouter Model Page",
+          "url": "https://openrouter.ai/qwen/qwen3.8-27b"
+        }
+      ],
+      "detected_at": "2026-12-17T20:43:33.421470+00:00",
+      "context_length": 1024000,
+      "input_modalities": [
+        "text",
+        "image",
+        "video"
+      ],
+      "output_modalities": [
+        "text"
+      ],
+      "pricing": null,
+      "tracker_observed_at": "2026-12-17T20:43:34.003240+00:00",
+      "x_post_text": "🚨 OPENROUTER SPEC & PRICING DIFF · QWEN\nQwen: Qwen3.8 27B Spec Diff spotted in Metadata Diff pricing: $0.45 / $3.00 per 1M ($0.10 cached) -> $0.04 / $1.35 per 1M ($0.02 cached)!\n\n• Qwen: Qwen3.8 27B (qwen/qwen3.8-27b)\n\nEvidence: openrouter.ai/api/v1/models?output_modalities=all\nSource: official public OpenRouter /api/v1/models JSON registry.\n\nTracked by @StatsWire"
+    },
+    {
       "id": "intel-3a6f5105f5837a573f71",
       "scanner": "litellm-intelligence",
       "intelligence": true,
@@ -56045,132 +56239,9 @@
         }
       ],
       "tracker_observed_at": "2026-12-17T20:34:21.564560+00:00",
+      "discord_alerted_at": "2026-12-17T17:53:51.664393+00:00",
       "pricing": null,
       "x_post_text": "registry evidence, not a launch: meta/muse-realtime-voice-1.0\nhttps://raw.githubusercontent.com/BerriAI/litellm/279733dce9102f88bf6bc1f0182a2bc15935ba36/model_prices_and_context_window.json"
-    },
-    {
-      "id": "openrouter-diff-qwen_qwen3.5-9b-7e5c52fd",
-      "category": "cli-sdk-diff",
-      "scanner": "openrouter-diff",
-      "header": "OPENROUTER SPEC & PRICING DIFF · QWEN",
-      "title": "Qwen: Qwen3.5-9B Spec Diff",
-      "subtitle": "Model specification or pricing changed on OpenRouter (pricing: $0.09 / $0.12 per 1M ($0.08 cached) -> $0.07 / $0.10 per 1M ($0.06 cached))",
-      "build_label": "Metadata Diff",
-      "build_transition": "pricing: $0.09 / $0.12 per 1M ($0.08 cached) -> $0.07 / $0.10 per 1M ($0.06 cached)",
-      "models": [
-        {
-          "id": "qwen/qwen3.5-9b",
-          "name": "Qwen: Qwen3.5-9B",
-          "context_length": 262144,
-          "input_modalities": [
-            "text",
-            "image",
-            "video"
-          ],
-          "output_modalities": [
-            "text"
-          ]
-        }
-      ],
-      "evidence": "openrouter.ai/api/v1/models?output_modalities=all",
-      "source_text": "official public OpenRouter /api/v1/models JSON registry.",
-      "disclaimer_1": "",
-      "disclaimer_2": "",
-      "provider_name": "QWEN",
-      "provider_slug": "qwen",
-      "accent_color": "#3b82f6",
-      "is_metadata_diff": true,
-      "skip_discord": true,
-      "metadata_changes": [
-        {
-          "field": "pricing",
-          "before": "$0.09 / $0.12 per 1M ($0.08 cached)",
-          "after": "$0.07 / $0.10 per 1M ($0.06 cached)"
-        }
-      ],
-      "evidence_diff": "--- openrouter.ai/api/v1/models (qwen/qwen3.5-9b) (2026-12-17T20:28:30.248314+00:00)\n+++ openrouter.ai/api/v1/models (qwen/qwen3.5-9b) (2026-12-17T20:34:01.214580+00:00)\n- pricing: $0.09 / $0.12 per 1M ($0.08 cached)\n+ pricing: $0.07 / $0.10 per 1M ($0.06 cached)",
-      "prior_absent_at": "2026-12-17T20:28:30.248314+00:00",
-      "links": [
-        {
-          "label": "OpenRouter Model Page",
-          "url": "https://openrouter.ai/qwen/qwen3.5-9b"
-        }
-      ],
-      "detected_at": "2026-12-17T20:34:01.214580+00:00",
-      "context_length": 262144,
-      "input_modalities": [
-        "text",
-        "image",
-        "video"
-      ],
-      "output_modalities": [
-        "text"
-      ],
-      "pricing": null,
-      "tracker_observed_at": "2026-12-17T20:34:05.603320+00:00",
-      "x_post_text": "🚨 OPENROUTER SPEC & PRICING DIFF · QWEN\nQwen: Qwen3.5-9B Spec Diff spotted in Metadata Diff pricing: $0.09 / $0.12 per 1M ($0.08 cached) -> $0.07 / $0.10 per 1M ($0.06 cached)!\n\n• Qwen: Qwen3.5-9B (qwen/qwen3.5-9b)\n\nEvidence: openrouter.ai/api/v1/models?output_modalities=all\nSource: official public OpenRouter /api/v1/models JSON registry.\n\nTracked by @StatsWire"
-    },
-    {
-      "id": "openrouter-diff-qwen_qwen3.8-27b-18a01944",
-      "category": "cli-sdk-diff",
-      "scanner": "openrouter-diff",
-      "header": "OPENROUTER SPEC & PRICING DIFF · QWEN",
-      "title": "Qwen: Qwen3.8 27B Spec Diff",
-      "subtitle": "Model specification or pricing changed on OpenRouter (pricing: $0.04 / $1.35 per 1M ($0.02 cached) -> $0.45 / $3.00 per 1M ($0.10 cached))",
-      "build_label": "Metadata Diff",
-      "build_transition": "pricing: $0.04 / $1.35 per 1M ($0.02 cached) -> $0.45 / $3.00 per 1M ($0.10 cached)",
-      "models": [
-        {
-          "id": "qwen/qwen3.8-27b",
-          "name": "Qwen: Qwen3.8 27B",
-          "context_length": 1024000,
-          "input_modalities": [
-            "text",
-            "image",
-            "video"
-          ],
-          "output_modalities": [
-            "text"
-          ]
-        }
-      ],
-      "evidence": "openrouter.ai/api/v1/models?output_modalities=all",
-      "source_text": "official public OpenRouter /api/v1/models JSON registry.",
-      "disclaimer_1": "",
-      "disclaimer_2": "",
-      "provider_name": "QWEN",
-      "provider_slug": "qwen",
-      "accent_color": "#3b82f6",
-      "is_metadata_diff": true,
-      "skip_discord": true,
-      "metadata_changes": [
-        {
-          "field": "pricing",
-          "before": "$0.04 / $1.35 per 1M ($0.02 cached)",
-          "after": "$0.45 / $3.00 per 1M ($0.10 cached)"
-        }
-      ],
-      "evidence_diff": "--- openrouter.ai/api/v1/models (qwen/qwen3.8-27b) (2026-12-17T20:24:32.206579+00:00)\n+++ openrouter.ai/api/v1/models (qwen/qwen3.8-27b) (2026-12-17T20:28:30.248314+00:00)\n- pricing: $0.04 / $1.35 per 1M ($0.02 cached)\n+ pricing: $0.45 / $3.00 per 1M ($0.10 cached)",
-      "prior_absent_at": "2026-12-17T20:24:32.206579+00:00",
-      "links": [
-        {
-          "label": "OpenRouter Model Page",
-          "url": "https://openrouter.ai/qwen/qwen3.8-27b"
-        }
-      ],
-      "detected_at": "2026-12-17T20:28:30.248314+00:00",
-      "context_length": 1024000,
-      "input_modalities": [
-        "text",
-        "image",
-        "video"
-      ],
-      "output_modalities": [
-        "text"
-      ],
-      "pricing": null,
-      "tracker_observed_at": "2026-12-17T20:28:31.119954+00:00",
-      "x_post_text": "🚨 OPENROUTER SPEC & PRICING DIFF · QWEN\nQwen: Qwen3.8 27B Spec Diff spotted in Metadata Diff pricing: $0.04 / $1.35 per 1M ($0.02 cached) -> $0.45 / $3.00 per 1M ($0.10 cached)!\n\n• Qwen: Qwen3.8 27B (qwen/qwen3.8-27b)\n\nEvidence: openrouter.ai/api/v1/models?output_modalities=all\nSource: official public OpenRouter /api/v1/models JSON registry.\n\nTracked by @StatsWire"
     },
     {
       "id": "cli-insights-gh-livekit-8684ea3-34ca53c",
@@ -125590,7 +125661,7 @@
           "url": "https://github.com/BerriAI/litellm/commit/dd00e5c7e44053dc27d34fbad8d942eef503b35e"
         }
       ],
-      "tracker_observed_at": "2026-12-03T20:38:59.067796+00:00",
+      "tracker_observed_at": "2026-12-17T20:48:50.034947+00:00",
       "source_scanners": [
         "litellm-intelligence"
       ],
@@ -125915,7 +125986,7 @@
           "url": "https://github.com/BerriAI/litellm/commit/dd00e5c7e44053dc27d34fbad8d942eef503b35e"
         }
       ],
-      "tracker_observed_at": "2026-12-03T20:38:59.067796+00:00",
+      "tracker_observed_at": "2026-12-17T20:48:50.034947+00:00",
       "source_scanners": [
         "litellm-intelligence"
       ],
@@ -126006,7 +126077,7 @@
           "url": "https://github.com/BerriAI/litellm/commit/dd00e5c7e44053dc27d34fbad8d942eef503b35e"
         }
       ],
-      "tracker_observed_at": "2026-12-03T20:38:59.067796+00:00",
+      "tracker_observed_at": "2026-12-17T20:48:50.034947+00:00",
       "pricing": null,
       "x_post_text": "registry evidence, not a launch: fal_ai/meshy/v7.1/multi-image-to-3d\nhttps://raw.githubusercontent.com/BerriAI/litellm/dd00e5c7e44053dc27d34fbad8d942eef503b35e/model_prices_and_context_window.json"
     },
@@ -126126,7 +126197,7 @@
           "url": "https://github.com/BerriAI/litellm/commit/dd00e5c7e44053dc27d34fbad8d942eef503b35e"
         }
       ],
-      "tracker_observed_at": "2026-12-03T20:38:59.067796+00:00",
+      "tracker_observed_at": "2026-12-17T20:48:50.034947+00:00",
       "source_scanners": [
         "litellm-intelligence"
       ],
@@ -126217,7 +126288,7 @@
           "url": "https://github.com/BerriAI/litellm/commit/f27192c1b520a2dd31f814393329b1384937e2ca"
         }
       ],
-      "tracker_observed_at": "2026-12-03T20:34:24.897677+00:00",
+      "tracker_observed_at": "2026-12-17T20:48:50.034947+00:00",
       "pricing": null,
       "x_post_text": "registry evidence, not a launch: azure_ai/Cohere-command-a-plus-05-2026\nhttps://raw.githubusercontent.com/BerriAI/litellm/f27192c1b520a2dd31f814393329b1384937e2ca/model_prices_and_context_window.json"
     },
@@ -126490,7 +126561,7 @@
       ],
       "detected_at": "2026-08-10T16:50:03+00:00",
       "x_post_text": "🚨 GOOGLE PYTHON-GENAI SDK GIT FORENSICS · GOOGLE\nGemini 4 Flash Preview (Added Jun 10 -> Removed Aug 10) spotted in Git Commit History ca97c580 (2026-06-10 Added) -> 6a4c0b0a (2026-08-10 Removed)!\n\n• Added Jun 10, 2026 (Gemma 4 Tokenizer · Commit ca97c580) (gemini-4-flash-preview)\n• Removed Aug 10, 2026 (Scrubbed from main · Commit 6a4c0b0a) (-gemini-4-flash-preview)\n• Current Active Latest Flash in Google SDK / CLI Today (gemini-3.8-flash)\n\nEvidence: googleapis/python-genai -> google/genai/_local_tokenizer_loader.py\nSource: official googleapis/python-genai git history (added Jun 10, 2026 in ca97c580; deleted Aug 10, 2026 in 6a4c0b0a — not present in main today).\n\nTracked by @StatsWire",
-      "tracker_observed_at": "2026-12-17T20:34:51.397557+00:00",
+      "tracker_observed_at": "2026-12-17T20:49:46.604802+00:00",
       "pricing": null
     }
   ],
@@ -126498,12 +126569,12 @@
     "models-dev-api": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-17T20:34:01.551945+00:00",
+      "last_attempt": "2026-12-17T20:48:49.370894+00:00",
       "status": "ok",
-      "last_success": "2026-12-17T20:34:04.638135+00:00",
+      "last_success": "2026-12-17T20:48:50.495822+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 3.128,
+      "duration_seconds": 1.553,
       "latest_build": "beae37af66816f5297795126289fc8fabc7e0668ced1815a499157a44615666b",
       "builds_retained": 651,
       "identifiers": 11510,
@@ -126512,12 +126583,12 @@
     "litellm-intelligence": {
       "poll_interval_seconds": 180,
       "stale": false,
-      "last_attempt": "2026-12-17T20:34:01.552051+00:00",
+      "last_attempt": "2026-12-17T20:48:49.373006+00:00",
       "status": "ok",
-      "last_success": "2026-12-17T20:34:21.564560+00:00",
+      "last_success": "2026-12-17T20:48:50.034947+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 20.019,
+      "duration_seconds": 0.662,
       "latest_build": "279733dce9102f88bf6bc1f0182a2bc15935ba36",
       "builds_retained": 262,
       "identifiers": 7525,
@@ -126526,12 +126597,12 @@
     "models-dev-git": {
       "poll_interval_seconds": 600,
       "stale": false,
-      "last_attempt": "2026-12-17T20:34:01.559671+00:00",
+      "last_attempt": "2026-12-17T20:48:49.377795+00:00",
       "status": "ok",
-      "last_success": "2026-12-17T20:34:03.433591+00:00",
+      "last_success": "2026-12-17T20:48:50.058732+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 1.903,
+      "duration_seconds": 0.681,
       "latest_build": "940173991d2519ef319124a425fb12e21255e0c1",
       "builds_retained": 712,
       "identifiers": 13258,
@@ -126540,13 +126611,13 @@
     "devin-cli": {
       "poll_interval_seconds": 300,
       "stale": false,
-      "last_attempt": "2026-12-17T20:29:41.345205+00:00",
+      "last_attempt": "2026-12-17T20:49:08.896068+00:00",
       "status": "ok",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 0.564,
+      "duration_seconds": 0.528,
       "error_detail": null,
-      "last_success": "2026-12-17T20:29:41.909364+00:00",
+      "last_success": "2026-12-17T20:49:09.423926+00:00",
       "latest_build": "3000.17.20",
       "builds_retained": 4,
       "identifiers": 0,
@@ -126571,246 +126642,246 @@
     "npm": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-17T20:34:01.551547+00:00",
+      "last_attempt": "2026-12-17T20:48:49.360445+00:00",
       "status": "ok",
-      "last_success": "2026-12-17T20:34:14.075563+00:00",
+      "last_success": "2026-12-17T20:49:04.221736+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 12.524,
+      "duration_seconds": 14.861,
       "error_detail": null
     },
     "antigravity-acp": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-17T20:34:01.551642+00:00",
+      "last_attempt": "2026-12-17T20:48:49.360654+00:00",
       "status": "ok",
-      "last_success": "2026-12-17T20:34:31.852913+00:00",
+      "last_success": "2026-12-17T20:49:46.749909+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 30.301,
+      "duration_seconds": 57.389,
       "error_detail": null
     },
     "docs-registries": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-17T20:34:01.551768+00:00",
+      "last_attempt": "2026-12-17T20:48:49.370007+00:00",
       "status": "ok",
-      "last_success": "2026-12-17T20:34:51.397557+00:00",
+      "last_success": "2026-12-17T20:49:46.604802+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 49.852,
+      "duration_seconds": 57.235,
       "error_detail": null
     },
     "high-alpha": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-17T20:34:01.551886+00:00",
+      "last_attempt": "2026-12-17T20:48:49.370338+00:00",
       "status": "ok",
-      "last_success": "2026-12-17T20:34:42.081808+00:00",
+      "last_success": "2026-12-17T20:49:29.986420+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 40.53,
+      "duration_seconds": 40.616,
       "subsources": {
         "cloud-billing": {
           "status": "ok",
-          "scheduled_at": "2026-12-17T20:34:25.623277+00:00",
-          "checked_at": "2026-12-17T20:34:25.623277+00:00",
-          "last_success": "2026-12-17T20:34:25.623277+00:00",
+          "scheduled_at": "2026-12-17T20:49:14.313106+00:00",
+          "checked_at": "2026-12-17T20:49:14.313106+00:00",
+          "last_success": "2026-12-17T20:49:14.313106+00:00",
           "reason": "fallback via public SKU catalog (HTTP 403)"
         },
         "cloud-billing-public": {
           "status": "ok",
-          "scheduled_at": "2026-12-17T20:34:25.623251+00:00",
-          "checked_at": "2026-12-17T20:34:25.623251+00:00",
-          "last_success": "2026-12-17T20:34:25.623251+00:00",
+          "scheduled_at": "2026-12-17T20:49:14.313084+00:00",
+          "checked_at": "2026-12-17T20:49:14.313084+00:00",
+          "last_success": "2026-12-17T20:49:14.313084+00:00",
           "reason": ""
         },
         "gemini-v1alpha": {
           "status": "ok",
-          "scheduled_at": "2026-12-17T20:36:11.452295+00:00",
-          "checked_at": "2026-12-17T20:36:11.452295+00:00",
-          "last_success": "2026-12-17T20:36:11.452295+00:00",
+          "scheduled_at": "2026-12-17T20:50:01.317787+00:00",
+          "checked_at": "2026-12-17T20:50:01.317787+00:00",
+          "last_success": "2026-12-17T20:50:01.317787+00:00",
           "reason": ""
         },
         "gemini-v1beta": {
           "status": "ok",
-          "scheduled_at": "2026-12-17T20:36:11.534911+00:00",
-          "checked_at": "2026-12-17T20:36:11.534911+00:00",
-          "last_success": "2026-12-17T20:36:11.534911+00:00",
+          "scheduled_at": "2026-12-17T20:50:01.481606+00:00",
+          "checked_at": "2026-12-17T20:50:01.481606+00:00",
+          "last_success": "2026-12-17T20:50:01.481606+00:00",
           "reason": ""
         },
         "live-api-openai": {
           "status": "ok",
-          "scheduled_at": "2026-12-17T20:36:12.175913+00:00",
-          "checked_at": "2026-12-17T20:36:12.175913+00:00",
-          "last_success": "2026-12-17T20:36:12.175913+00:00",
+          "scheduled_at": "2026-12-17T20:50:02.378382+00:00",
+          "checked_at": "2026-12-17T20:50:02.378382+00:00",
+          "last_success": "2026-12-17T20:50:02.378382+00:00",
           "reason": ""
         },
         "live-api-anthropic": {
           "status": "ok",
-          "scheduled_at": "2026-12-17T20:36:12.176038+00:00",
-          "checked_at": "2026-12-17T20:36:12.176038+00:00",
-          "last_success": "2026-12-17T20:36:12.176038+00:00",
+          "scheduled_at": "2026-12-17T20:50:02.378504+00:00",
+          "checked_at": "2026-12-17T20:50:02.378504+00:00",
+          "last_success": "2026-12-17T20:50:02.378504+00:00",
           "reason": ""
         },
         "live-api-zai": {
           "status": "ok",
-          "scheduled_at": "2026-12-17T20:36:12.176110+00:00",
-          "checked_at": "2026-12-17T20:36:12.176110+00:00",
-          "last_success": "2026-12-17T20:36:12.176110+00:00",
+          "scheduled_at": "2026-12-17T20:50:02.378579+00:00",
+          "checked_at": "2026-12-17T20:50:02.378579+00:00",
+          "last_success": "2026-12-17T20:50:02.378579+00:00",
           "reason": ""
         },
         "live-api-deepseek": {
           "status": "ok",
-          "scheduled_at": "2026-12-17T20:36:12.176124+00:00",
-          "checked_at": "2026-12-17T20:36:12.176124+00:00",
-          "last_success": "2026-12-17T20:36:12.176124+00:00",
+          "scheduled_at": "2026-12-17T20:50:02.378593+00:00",
+          "checked_at": "2026-12-17T20:50:02.378593+00:00",
+          "last_success": "2026-12-17T20:50:02.378593+00:00",
           "reason": ""
         },
         "live-api-moonshot": {
           "status": "ok",
-          "scheduled_at": "2026-12-17T20:36:12.176236+00:00",
-          "checked_at": "2026-12-17T20:36:12.176236+00:00",
-          "last_success": "2026-12-17T20:36:12.176236+00:00",
+          "scheduled_at": "2026-12-17T20:50:02.378678+00:00",
+          "checked_at": "2026-12-17T20:50:02.378678+00:00",
+          "last_success": "2026-12-17T20:50:02.378678+00:00",
           "reason": ""
         },
         "live-api-groq": {
           "status": "ok",
-          "scheduled_at": "2026-12-17T20:36:12.176253+00:00",
-          "checked_at": "2026-12-17T20:36:12.176253+00:00",
-          "last_success": "2026-12-17T20:36:12.176253+00:00",
+          "scheduled_at": "2026-12-17T20:50:02.378696+00:00",
+          "checked_at": "2026-12-17T20:50:02.378696+00:00",
+          "last_success": "2026-12-17T20:50:02.378696+00:00",
           "reason": ""
         },
         "live-api-cohere": {
           "status": "skipped",
-          "scheduled_at": "2026-12-17T20:36:11.535011+00:00",
+          "scheduled_at": "2026-12-17T20:50:01.481723+00:00",
           "checked_at": null,
           "last_success": null,
           "reason": "cooldown"
         },
         "design-arena": {
           "status": "ok",
-          "scheduled_at": "2026-12-17T20:36:11.527107+00:00",
-          "checked_at": "2026-12-17T20:36:11.527107+00:00",
-          "last_success": "2026-12-17T20:36:11.527107+00:00",
+          "scheduled_at": "2026-12-17T20:50:01.554546+00:00",
+          "checked_at": "2026-12-17T20:50:01.554546+00:00",
+          "last_success": "2026-12-17T20:50:01.554546+00:00",
           "reason": ""
         },
         "artificial-analysis": {
-          "status": "skipped",
-          "scheduled_at": "2026-12-17T20:34:02.224169+00:00",
-          "checked_at": "2026-12-17T20:15:02.332149+00:00",
+          "status": "failed",
+          "scheduled_at": "2026-12-17T20:48:51.914864+00:00",
+          "checked_at": "2026-12-17T20:48:51.914864+00:00",
           "last_success": null,
-          "reason": "cooldown"
+          "reason": "HTTPError (HTTP 429)"
         },
         "keyless-provider-catalogs": {
           "status": "skipped",
-          "scheduled_at": "2026-12-17T20:36:11.367648+00:00",
-          "checked_at": "2026-12-17T20:35:31.047854+00:00",
-          "last_success": "2026-12-17T20:35:31.047854+00:00",
+          "scheduled_at": "2026-12-17T20:50:01.133976+00:00",
+          "checked_at": "2026-12-17T20:48:09.263058+00:00",
+          "last_success": "2026-12-17T20:48:09.263058+00:00",
           "reason": "cooldown"
         },
         "opencode-zen-gateway": {
           "status": "ok",
-          "scheduled_at": "2026-12-17T20:36:11.882690+00:00",
-          "checked_at": "2026-12-17T20:36:11.882690+00:00",
-          "last_success": "2026-12-17T20:36:11.882690+00:00",
+          "scheduled_at": "2026-12-17T20:50:02.004300+00:00",
+          "checked_at": "2026-12-17T20:50:02.004300+00:00",
+          "last_success": "2026-12-17T20:50:02.004300+00:00",
           "reason": ""
         },
         "vercel-ai-gateway": {
           "status": "ok",
-          "scheduled_at": "2026-12-17T20:36:11.882838+00:00",
-          "checked_at": "2026-12-17T20:36:11.882838+00:00",
-          "last_success": "2026-12-17T20:36:11.882838+00:00",
+          "scheduled_at": "2026-12-17T20:50:02.004495+00:00",
+          "checked_at": "2026-12-17T20:50:02.004495+00:00",
+          "last_success": "2026-12-17T20:50:02.004495+00:00",
           "reason": ""
         },
         "deepinfra-gateway": {
           "status": "ok",
-          "scheduled_at": "2026-12-17T20:36:11.884016+00:00",
-          "checked_at": "2026-12-17T20:36:11.884016+00:00",
-          "last_success": "2026-12-17T20:36:11.884016+00:00",
+          "scheduled_at": "2026-12-17T20:50:02.005896+00:00",
+          "checked_at": "2026-12-17T20:50:02.005896+00:00",
+          "last_success": "2026-12-17T20:50:02.005896+00:00",
           "reason": ""
         },
         "chutes-gateway": {
           "status": "ok",
-          "scheduled_at": "2026-12-17T20:36:11.884548+00:00",
-          "checked_at": "2026-12-17T20:36:11.884548+00:00",
-          "last_success": "2026-12-17T20:36:11.884548+00:00",
+          "scheduled_at": "2026-12-17T20:50:02.006484+00:00",
+          "checked_at": "2026-12-17T20:50:02.006484+00:00",
+          "last_success": "2026-12-17T20:50:02.006484+00:00",
           "reason": ""
         },
         "docker-hub-tags": {
-          "status": "ok",
-          "scheduled_at": "2026-12-17T20:34:08.633698+00:00",
+          "status": "skipped",
+          "scheduled_at": "2026-12-17T20:48:58.595507+00:00",
           "checked_at": "2026-12-17T20:34:08.633698+00:00",
           "last_success": "2026-12-17T20:34:08.633698+00:00",
-          "reason": ""
+          "reason": "cooldown"
         },
         "cloud-catalog-azure": {
-          "status": "skipped",
-          "scheduled_at": "2026-12-17T20:34:08.633843+00:00",
-          "checked_at": "2026-12-17T20:15:12.302650+00:00",
-          "last_success": "2026-12-17T20:15:12.302650+00:00",
-          "reason": "cooldown"
+          "status": "ok",
+          "scheduled_at": "2026-12-17T20:49:05.675347+00:00",
+          "checked_at": "2026-12-17T20:49:05.675347+00:00",
+          "last_success": "2026-12-17T20:49:05.675347+00:00",
+          "reason": ""
         },
         "cloud-catalog-bedrock": {
-          "status": "skipped",
-          "scheduled_at": "2026-12-17T20:34:08.633862+00:00",
-          "checked_at": "2026-12-17T20:15:13.336474+00:00",
-          "last_success": "2026-12-17T20:15:13.336474+00:00",
-          "reason": "cooldown"
+          "status": "ok",
+          "scheduled_at": "2026-12-17T20:49:06.527113+00:00",
+          "checked_at": "2026-12-17T20:49:06.527113+00:00",
+          "last_success": "2026-12-17T20:49:06.527113+00:00",
+          "reason": ""
         },
         "media-labs-radar": {
-          "status": "skipped",
-          "scheduled_at": "2026-12-17T20:34:08.633876+00:00",
-          "checked_at": "2026-12-17T20:15:12.994073+00:00",
-          "last_success": "2026-12-17T20:15:12.994073+00:00",
-          "reason": "cooldown"
+          "status": "ok",
+          "scheduled_at": "2026-12-17T20:49:04.697462+00:00",
+          "checked_at": "2026-12-17T20:49:04.697462+00:00",
+          "last_success": "2026-12-17T20:49:04.697462+00:00",
+          "reason": ""
         },
         "benchmark-radar": {
-          "status": "skipped",
-          "scheduled_at": "2026-12-17T20:34:08.633879+00:00",
-          "checked_at": "2026-12-17T20:15:13.532631+00:00",
-          "last_success": "2026-12-17T20:15:13.532631+00:00",
-          "reason": "cooldown"
+          "status": "ok",
+          "scheduled_at": "2026-12-17T20:49:04.970553+00:00",
+          "checked_at": "2026-12-17T20:49:04.970553+00:00",
+          "last_success": "2026-12-17T20:49:04.970553+00:00",
+          "reason": ""
         },
         "lab-newsrooms-rss": {
-          "status": "ok",
-          "scheduled_at": "2026-12-17T20:34:10.814324+00:00",
+          "status": "skipped",
+          "scheduled_at": "2026-12-17T20:48:59.686536+00:00",
           "checked_at": "2026-12-17T20:34:10.814324+00:00",
           "last_success": "2026-12-17T20:34:10.814324+00:00",
-          "reason": ""
+          "reason": "cooldown"
         },
         "modelscope-hub": {
           "status": "skipped",
-          "scheduled_at": "2026-12-17T20:34:17.058457+00:00",
+          "scheduled_at": "2026-12-17T20:49:06.041712+00:00",
           "checked_at": null,
           "last_success": null,
           "reason": "waf_egress (HTTPError)"
         },
         "google-discovery-schemas": {
-          "status": "ok",
-          "scheduled_at": "2026-12-17T20:34:13.215973+00:00",
+          "status": "skipped",
+          "scheduled_at": "2026-12-17T20:48:58.595490+00:00",
           "checked_at": "2026-12-17T20:34:13.215973+00:00",
           "last_success": "2026-12-17T20:34:13.215973+00:00",
-          "reason": ""
+          "reason": "cooldown"
         },
         "live-api-xai": {
           "status": "failed",
-          "scheduled_at": "2026-12-17T20:36:12.176189+00:00",
-          "checked_at": "2026-12-17T20:36:12.176189+00:00",
+          "scheduled_at": "2026-12-17T20:50:02.378655+00:00",
+          "checked_at": "2026-12-17T20:50:02.378655+00:00",
           "last_success": null,
           "reason": "HTTPError (HTTP 403:permission-denied)"
         },
         "eval-leaderboards": {
-          "status": "skipped",
-          "scheduled_at": "2026-12-17T20:34:02.224464+00:00",
-          "checked_at": "2026-12-17T20:15:08.541594+00:00",
-          "last_success": "2026-12-17T20:15:08.541594+00:00",
-          "reason": "cooldown"
+          "status": "ok",
+          "scheduled_at": "2026-12-17T20:48:57.885654+00:00",
+          "checked_at": "2026-12-17T20:48:57.885654+00:00",
+          "last_success": "2026-12-17T20:48:57.885654+00:00",
+          "reason": "3/3 boards"
         },
         "chatgpt-workspace": {
           "status": "degraded",
-          "scheduled_at": "2026-12-17T20:36:12.112035+00:00",
-          "checked_at": "2026-12-17T20:36:12.112035+00:00",
+          "scheduled_at": "2026-12-17T20:50:03.020395+00:00",
+          "checked_at": "2026-12-17T20:50:03.020395+00:00",
           "last_success": null,
           "reason": "https://chatgpt.com/codex/pricing yielded 0 workspace models"
         },
@@ -126820,37 +126891,37 @@
           "reason": "6/6 repos"
         },
         "official-changelogs": {
-          "status": "ok",
-          "scheduled_at": "2026-12-17T20:34:17.887618+00:00",
+          "status": "skipped",
+          "scheduled_at": "2026-12-17T20:48:59.686553+00:00",
           "checked_at": "2026-12-17T20:34:17.887618+00:00",
           "last_success": "2026-12-17T20:34:17.887618+00:00",
-          "reason": ""
+          "reason": "cooldown"
         },
         "zai-docs": {
           "status": "ok",
-          "scheduled_at": "2026-12-17T20:34:08.034783+00:00",
-          "checked_at": "2026-12-17T20:34:08.034783+00:00",
-          "last_success": "2026-12-17T20:34:08.034783+00:00",
+          "scheduled_at": "2026-12-17T20:48:58.225467+00:00",
+          "checked_at": "2026-12-17T20:48:58.225467+00:00",
+          "last_success": "2026-12-17T20:48:58.225467+00:00",
           "reason": ""
         },
         "bigmodel-docs": {
           "status": "ok",
-          "scheduled_at": "2026-12-17T20:34:08.484300+00:00",
-          "checked_at": "2026-12-17T20:34:08.484300+00:00",
-          "last_success": "2026-12-17T20:34:08.484300+00:00",
+          "scheduled_at": "2026-12-17T20:48:58.768435+00:00",
+          "checked_at": "2026-12-17T20:48:58.768435+00:00",
+          "last_success": "2026-12-17T20:48:58.768435+00:00",
           "reason": ""
         },
         "minimax-docs-cn": {
           "status": "failed",
-          "scheduled_at": "2026-12-17T20:34:12.739411+00:00",
-          "checked_at": "2026-12-17T20:34:12.739411+00:00",
+          "scheduled_at": "2026-12-17T20:49:02.618798+00:00",
+          "checked_at": "2026-12-17T20:49:02.618798+00:00",
           "last_success": null,
           "reason": "ValueError"
         },
         "minimax-docs": {
           "status": "blind",
-          "scheduled_at": "2026-12-17T20:34:13.193662+00:00",
-          "checked_at": "2026-12-17T20:34:13.193662+00:00",
+          "scheduled_at": "2026-12-17T20:49:03.666880+00:00",
+          "checked_at": "2026-12-17T20:49:03.666880+00:00",
           "last_success": null,
           "reason": "no_structured_model_links"
         }
@@ -126860,12 +126931,12 @@
     "models-dev-api": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-17T20:34:01.551945+00:00",
+      "last_attempt": "2026-12-17T20:48:49.370894+00:00",
       "status": "ok",
-      "last_success": "2026-12-17T20:34:04.638135+00:00",
+      "last_success": "2026-12-17T20:48:50.495822+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 3.128,
+      "duration_seconds": 1.553,
       "latest_build": "beae37af66816f5297795126289fc8fabc7e0668ced1815a499157a44615666b",
       "builds_retained": 651,
       "identifiers": 11510,
@@ -126874,12 +126945,12 @@
     "litellm-intelligence": {
       "poll_interval_seconds": 180,
       "stale": false,
-      "last_attempt": "2026-12-17T20:34:01.552051+00:00",
+      "last_attempt": "2026-12-17T20:48:49.373006+00:00",
       "status": "ok",
-      "last_success": "2026-12-17T20:34:21.564560+00:00",
+      "last_success": "2026-12-17T20:48:50.034947+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 20.019,
+      "duration_seconds": 0.662,
       "latest_build": "279733dce9102f88bf6bc1f0182a2bc15935ba36",
       "builds_retained": 262,
       "identifiers": 7525,
@@ -126888,12 +126959,12 @@
     "models-dev-git": {
       "poll_interval_seconds": 600,
       "stale": false,
-      "last_attempt": "2026-12-17T20:34:01.559671+00:00",
+      "last_attempt": "2026-12-17T20:48:49.377795+00:00",
       "status": "ok",
-      "last_success": "2026-12-17T20:34:03.433591+00:00",
+      "last_success": "2026-12-17T20:48:50.058732+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 1.903,
+      "duration_seconds": 0.681,
       "latest_build": "940173991d2519ef319124a425fb12e21255e0c1",
       "builds_retained": 712,
       "identifiers": 13258,
@@ -126902,13 +126973,13 @@
     "devin-cli": {
       "poll_interval_seconds": 300,
       "stale": false,
-      "last_attempt": "2026-12-17T20:29:41.345205+00:00",
+      "last_attempt": "2026-12-17T20:49:08.896068+00:00",
       "status": "ok",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 0.564,
+      "duration_seconds": 0.528,
       "error_detail": null,
-      "last_success": "2026-12-17T20:29:41.909364+00:00",
+      "last_success": "2026-12-17T20:49:09.423926+00:00",
       "latest_build": "3000.17.20",
       "builds_retained": 4,
       "identifiers": 0,
@@ -126931,12 +127002,12 @@
     "antigravity": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-17T20:34:01.734066+00:00",
+      "last_attempt": "2026-12-17T20:48:49.543717+00:00",
       "status": "ok",
-      "last_success": "2026-12-17T20:34:59.425434+00:00",
+      "last_success": "2026-12-17T20:49:46.283897+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 57.691,
+      "duration_seconds": 56.74,
       "error_detail": null
     },
     "antigravity-ide": {
@@ -126953,34 +127024,34 @@
     "antigravity-cli": {
       "poll_interval_seconds": 300,
       "stale": false,
-      "last_attempt": "2026-12-17T20:29:30.728379+00:00",
+      "last_attempt": "2026-12-17T20:48:50.034994+00:00",
       "status": "ok",
-      "last_success": "2026-12-17T20:29:34.936607+00:00",
+      "last_success": "2026-12-17T20:48:55.017513+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 4.208,
+      "duration_seconds": 4.983,
       "error_detail": null
     },
     "cli-insights": {
       "poll_interval_seconds": 600,
       "stale": false,
-      "last_attempt": "2026-12-17T20:34:04.679994+00:00",
+      "last_attempt": "2026-12-17T20:48:50.058834+00:00",
       "status": "ok",
-      "last_success": "2026-12-17T20:34:39.226964+00:00",
+      "last_success": "2026-12-17T20:49:27.329071+00:00",
       "error_type": null,
       "error_detail": null,
       "consecutive_failures": 0,
-      "duration_seconds": 34.547
+      "duration_seconds": 37.27
     },
     "kimi-vllm-openrouter": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-17T20:34:07.419626+00:00",
+      "last_attempt": "2026-12-17T20:48:50.923611+00:00",
       "status": "ok",
-      "last_success": "2026-12-17T20:34:12.826023+00:00",
+      "last_success": "2026-12-17T20:48:59.372194+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 5.424,
+      "duration_seconds": 8.474,
       "error_detail": null
     },
     "code-references": {
@@ -126997,34 +127068,34 @@
     "arena": {
       "poll_interval_seconds": 180,
       "stale": false,
-      "last_attempt": "2026-12-17T20:34:13.776204+00:00",
+      "last_attempt": "2026-12-17T20:48:55.017540+00:00",
       "status": "ok",
-      "last_success": "2026-12-17T20:35:04.722699+00:00",
+      "last_success": "2026-12-17T20:49:47.319227+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 50.946,
+      "duration_seconds": 52.302,
       "error_detail": null
     },
     "huggingface": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-17T20:34:14.075646+00:00",
+      "last_attempt": "2026-12-17T20:48:59.397497+00:00",
       "status": "ok",
-      "last_success": "2026-12-17T20:34:21.848626+00:00",
+      "last_success": "2026-12-17T20:49:08.890411+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 7.78,
+      "duration_seconds": 9.499,
       "error_detail": null
     },
     "openai-spec": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-17T20:34:21.571189+00:00",
+      "last_attempt": "2026-12-17T20:49:04.221809+00:00",
       "status": "ok",
-      "last_success": "2026-12-17T20:34:22.207964+00:00",
+      "last_success": "2026-12-17T20:49:07.276464+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 0.637,
+      "duration_seconds": 3.062,
       "error_detail": null
     },
     "api-schema-diff": {
@@ -127052,131 +127123,131 @@
     "high-alpha-fast": {
       "poll_interval_seconds": 25,
       "stale": false,
-      "last_attempt": "2026-12-17T20:36:11.313797+00:00",
+      "last_attempt": "2026-12-17T20:50:01.072896+00:00",
       "status": "ok",
-      "last_success": "2026-12-17T20:36:12.227361+00:00",
+      "last_success": "2026-12-17T20:50:03.074325+00:00",
       "error_type": null,
       "error_detail": null,
       "consecutive_failures": 0,
-      "duration_seconds": 0.914,
+      "duration_seconds": 2.001,
       "subsources": {
         "gemini-v1alpha": {
           "status": "ok",
-          "scheduled_at": "2026-12-17T20:36:11.452295+00:00",
-          "checked_at": "2026-12-17T20:36:11.452295+00:00",
-          "last_success": "2026-12-17T20:36:11.452295+00:00",
+          "scheduled_at": "2026-12-17T20:50:01.317787+00:00",
+          "checked_at": "2026-12-17T20:50:01.317787+00:00",
+          "last_success": "2026-12-17T20:50:01.317787+00:00",
           "reason": ""
         },
         "design-arena": {
           "status": "ok",
-          "scheduled_at": "2026-12-17T20:36:11.527107+00:00",
-          "checked_at": "2026-12-17T20:36:11.527107+00:00",
-          "last_success": "2026-12-17T20:36:11.527107+00:00",
+          "scheduled_at": "2026-12-17T20:50:01.554546+00:00",
+          "checked_at": "2026-12-17T20:50:01.554546+00:00",
+          "last_success": "2026-12-17T20:50:01.554546+00:00",
           "reason": ""
         },
         "gemini-v1beta": {
           "status": "ok",
-          "scheduled_at": "2026-12-17T20:36:11.534911+00:00",
-          "checked_at": "2026-12-17T20:36:11.534911+00:00",
-          "last_success": "2026-12-17T20:36:11.534911+00:00",
+          "scheduled_at": "2026-12-17T20:50:01.481606+00:00",
+          "checked_at": "2026-12-17T20:50:01.481606+00:00",
+          "last_success": "2026-12-17T20:50:01.481606+00:00",
           "reason": ""
         },
         "live-api-cohere": {
           "status": "skipped",
-          "scheduled_at": "2026-12-17T20:36:11.535011+00:00",
+          "scheduled_at": "2026-12-17T20:50:01.481723+00:00",
           "checked_at": null,
           "last_success": null,
           "reason": "cooldown"
         },
         "chatgpt-workspace": {
           "status": "degraded",
-          "scheduled_at": "2026-12-17T20:36:12.112035+00:00",
-          "checked_at": "2026-12-17T20:36:12.112035+00:00",
+          "scheduled_at": "2026-12-17T20:50:03.020395+00:00",
+          "checked_at": "2026-12-17T20:50:03.020395+00:00",
           "last_success": null,
           "reason": "https://chatgpt.com/codex/pricing yielded 0 workspace models"
         },
         "live-api-openai": {
           "status": "ok",
-          "scheduled_at": "2026-12-17T20:36:12.175913+00:00",
-          "checked_at": "2026-12-17T20:36:12.175913+00:00",
-          "last_success": "2026-12-17T20:36:12.175913+00:00",
+          "scheduled_at": "2026-12-17T20:50:02.378382+00:00",
+          "checked_at": "2026-12-17T20:50:02.378382+00:00",
+          "last_success": "2026-12-17T20:50:02.378382+00:00",
           "reason": ""
         },
         "live-api-anthropic": {
           "status": "ok",
-          "scheduled_at": "2026-12-17T20:36:12.176038+00:00",
-          "checked_at": "2026-12-17T20:36:12.176038+00:00",
-          "last_success": "2026-12-17T20:36:12.176038+00:00",
+          "scheduled_at": "2026-12-17T20:50:02.378504+00:00",
+          "checked_at": "2026-12-17T20:50:02.378504+00:00",
+          "last_success": "2026-12-17T20:50:02.378504+00:00",
           "reason": ""
         },
         "live-api-zai": {
           "status": "ok",
-          "scheduled_at": "2026-12-17T20:36:12.176110+00:00",
-          "checked_at": "2026-12-17T20:36:12.176110+00:00",
-          "last_success": "2026-12-17T20:36:12.176110+00:00",
+          "scheduled_at": "2026-12-17T20:50:02.378579+00:00",
+          "checked_at": "2026-12-17T20:50:02.378579+00:00",
+          "last_success": "2026-12-17T20:50:02.378579+00:00",
           "reason": ""
         },
         "live-api-deepseek": {
           "status": "ok",
-          "scheduled_at": "2026-12-17T20:36:12.176124+00:00",
-          "checked_at": "2026-12-17T20:36:12.176124+00:00",
-          "last_success": "2026-12-17T20:36:12.176124+00:00",
+          "scheduled_at": "2026-12-17T20:50:02.378593+00:00",
+          "checked_at": "2026-12-17T20:50:02.378593+00:00",
+          "last_success": "2026-12-17T20:50:02.378593+00:00",
           "reason": ""
         },
         "live-api-xai": {
           "status": "failed",
-          "scheduled_at": "2026-12-17T20:36:12.176189+00:00",
-          "checked_at": "2026-12-17T20:36:12.176189+00:00",
+          "scheduled_at": "2026-12-17T20:50:02.378655+00:00",
+          "checked_at": "2026-12-17T20:50:02.378655+00:00",
           "last_success": null,
           "reason": "HTTPError (HTTP 403:permission-denied)"
         },
         "live-api-moonshot": {
           "status": "ok",
-          "scheduled_at": "2026-12-17T20:36:12.176236+00:00",
-          "checked_at": "2026-12-17T20:36:12.176236+00:00",
-          "last_success": "2026-12-17T20:36:12.176236+00:00",
+          "scheduled_at": "2026-12-17T20:50:02.378678+00:00",
+          "checked_at": "2026-12-17T20:50:02.378678+00:00",
+          "last_success": "2026-12-17T20:50:02.378678+00:00",
           "reason": ""
         },
         "live-api-groq": {
           "status": "ok",
-          "scheduled_at": "2026-12-17T20:36:12.176253+00:00",
-          "checked_at": "2026-12-17T20:36:12.176253+00:00",
-          "last_success": "2026-12-17T20:36:12.176253+00:00",
+          "scheduled_at": "2026-12-17T20:50:02.378696+00:00",
+          "checked_at": "2026-12-17T20:50:02.378696+00:00",
+          "last_success": "2026-12-17T20:50:02.378696+00:00",
           "reason": ""
         },
         "keyless-provider-catalogs": {
           "status": "skipped",
-          "scheduled_at": "2026-12-17T20:36:11.367648+00:00",
-          "checked_at": "2026-12-17T20:35:31.047854+00:00",
-          "last_success": "2026-12-17T20:35:31.047854+00:00",
+          "scheduled_at": "2026-12-17T20:50:01.133976+00:00",
+          "checked_at": "2026-12-17T20:48:09.263058+00:00",
+          "last_success": "2026-12-17T20:48:09.263058+00:00",
           "reason": "cooldown"
         },
         "opencode-zen-gateway": {
           "status": "ok",
-          "scheduled_at": "2026-12-17T20:36:11.882690+00:00",
-          "checked_at": "2026-12-17T20:36:11.882690+00:00",
-          "last_success": "2026-12-17T20:36:11.882690+00:00",
+          "scheduled_at": "2026-12-17T20:50:02.004300+00:00",
+          "checked_at": "2026-12-17T20:50:02.004300+00:00",
+          "last_success": "2026-12-17T20:50:02.004300+00:00",
           "reason": ""
         },
         "vercel-ai-gateway": {
           "status": "ok",
-          "scheduled_at": "2026-12-17T20:36:11.882838+00:00",
-          "checked_at": "2026-12-17T20:36:11.882838+00:00",
-          "last_success": "2026-12-17T20:36:11.882838+00:00",
+          "scheduled_at": "2026-12-17T20:50:02.004495+00:00",
+          "checked_at": "2026-12-17T20:50:02.004495+00:00",
+          "last_success": "2026-12-17T20:50:02.004495+00:00",
           "reason": ""
         },
         "deepinfra-gateway": {
           "status": "ok",
-          "scheduled_at": "2026-12-17T20:36:11.884016+00:00",
-          "checked_at": "2026-12-17T20:36:11.884016+00:00",
-          "last_success": "2026-12-17T20:36:11.884016+00:00",
+          "scheduled_at": "2026-12-17T20:50:02.005896+00:00",
+          "checked_at": "2026-12-17T20:50:02.005896+00:00",
+          "last_success": "2026-12-17T20:50:02.005896+00:00",
           "reason": ""
         },
         "chutes-gateway": {
           "status": "ok",
-          "scheduled_at": "2026-12-17T20:36:11.884548+00:00",
-          "checked_at": "2026-12-17T20:36:11.884548+00:00",
-          "last_success": "2026-12-17T20:36:11.884548+00:00",
+          "scheduled_at": "2026-12-17T20:50:02.006484+00:00",
+          "checked_at": "2026-12-17T20:50:02.006484+00:00",
+          "last_success": "2026-12-17T20:50:02.006484+00:00",
           "reason": ""
         }
       }
@@ -127184,24 +127255,24 @@
     "openrouter-fast": {
       "poll_interval_seconds": 25,
       "stale": false,
-      "last_attempt": "2026-12-17T20:36:11.313959+00:00",
+      "last_attempt": "2026-12-17T20:50:01.073037+00:00",
       "status": "ok",
-      "last_success": "2026-12-17T20:36:12.089032+00:00",
+      "last_success": "2026-12-17T20:50:02.075339+00:00",
       "error_type": null,
       "error_detail": null,
       "consecutive_failures": 0,
-      "duration_seconds": 0.782
+      "duration_seconds": 1.002
     },
     "official-changelogs": {
       "poll_interval_seconds": 300,
       "stale": false,
-      "last_attempt": "2026-12-17T20:29:40.595254+00:00",
+      "last_attempt": "2026-12-17T20:49:07.283569+00:00",
       "status": "ok",
-      "last_success": "2026-12-17T20:29:46.495060+00:00",
+      "last_success": "2026-12-17T20:49:13.137986+00:00",
       "error_type": null,
       "error_detail": null,
       "consecutive_failures": 0,
-      "duration_seconds": 5.9
+      "duration_seconds": 5.854
     }
   },
   "identities": {
