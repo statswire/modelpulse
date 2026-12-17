@@ -230,6 +230,7 @@ class CliInsightsTests(unittest.TestCase):
         self.assertTrue(_is_retired_card({"id": "ag-ide-1", "models": [{"id": "gemini-credentials.jsonunsupported"}]}))
         self.assertTrue(_is_retired_card({"id": "ag-cli-1", "models": [{"id": "gemini-4f"}]}))
         self.assertTrue(_is_retired_card({"id": "ag-cli-2", "models": [{"id": "gemini-dirlocations"}]}))
+        self.assertTrue(_is_retired_card({"id": "engine-pr-sgl-project_sglang-58942", "models": [{"id": "Gemma4Renoise"}]}))
         self.assertFalse(_is_retired_card({"id": "cli-insights-codex-0.178.0-0.179.0", "insights_tool_slug": "codex"}))
 
         # Extractor must block Go .rodata filename/credentials & x86_64 NOP-byte artifacts while keeping real models

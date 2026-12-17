@@ -8703,7 +8703,7 @@ class HighAlphaLeakChannelsScanner:
                             not is_legacy_model_id(tail)
                             and "_" not in tail
                             and not re.search(
-                                r"(?:renderer|parser|tokenizer|processor|config|handler|loader|adapter|wrapper|runner|formatter|builder|factory|manager|helper|encoder|decoder|kernels?|attention|layer|block|module|plugin|backend|worker|planner|scheduler|registry|tests?|mock|spec|schema|mixin|pipeline|sampler|extractor|converter)$",
+                                r"(?:renderer|parser|tokenizer|processor|config|handler|loader|adapter|wrapper|runner|formatter|builder|factory|manager|helper|encoder|decoder|kernels?|attention|layer|block|module|plugin|backend|worker|planner|scheduler|registry|tests?|mock|spec|schema|mixin|pipeline|sampler|extractor|converter|renoise|denoise|denoiser|projector|connector|embedder|quantizer|dispatcher|executor|drafter|speculator)$",
                                 tail,
                                 re.I,
                             )
@@ -8722,7 +8722,8 @@ class HighAlphaLeakChannelsScanner:
                         r"runner|client|server|engine|cache|router|formatter|builder|factory|manager|"
                         r"helper|encoder|decoder|kernels?|attention|layer|block|module|plugin|backend|"
                         r"worker|planner|scheduler|registry|tests?|mock|spec|schema|mixin|pipeline|"
-                        r"sampler|extractor|converter)$",
+                        r"sampler|extractor|converter|renoise|denoise|denoiser|projector|connector|"
+                        r"embedder|quantizer|dispatcher|executor|drafter|speculator)$",
                         re.I,
                     )
                     for m in self.PR_UNRELEASED_ID_RE.findall(title):
