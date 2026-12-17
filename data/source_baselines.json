@@ -1,5 +1,5 @@
 {
-  "aa_last_checked": "2026-12-17T18:02:11.386808+00:00",
+  "aa_last_checked": "2026-12-17T18:35:18.862790+00:00",
   "acp_releases": {
     "1.4.0": {
       "active_count": 453,
@@ -7088,7 +7088,7 @@
     "models": 2331,
     "rsc_ckpts": 126,
     "empty_samples": [
-      "https://arena.ai/ len=205402 rsc=49174 title='Arena AI: The Official AI Ranking &amp; LLM Leaderboard' flags=next_f,initialModels",
+      "https://arena.ai/ len=205397 rsc=49169 title='Arena AI: The Official AI Ranking &amp; LLM Leaderboard' flags=next_f,initialModels",
       "https://arena.ai/leaderboard/code len=70912 rsc=27065 title='AI Coding Leaderboard: Best AI Models for Coding' flags=next_f"
     ]
   },
@@ -7755,86 +7755,82 @@
   },
   "cli_insights_baselines": {
     "claude-code": {
+      "version": "2.1.352",
+      "detected_at": "2026-12-17T18:44:33.426799+00:00",
       "card": {
-        "accent_color": "#f97316",
-        "build_label": "Version",
-        "build_transition": "2.1.348 -> 2.1.349",
+        "id": "cli-insights-claude-code-2.1.351-2.1.352",
         "category": "cli-insights",
-        "cli_insights": [
-          {
-            "text": "Added subscribing to events from MCP servers (opt-in beta on Pro, Max and Ultra). See https://code.claude.com/docs/en/mcp, and share feedback at https://github.com/anthropics/claude-code/issues.",
-            "topic": "MCP Support"
-          },
-          {
-            "text": "Added Claude Platform, a built-in plugin that searches the Claude API docs as you build, on Pro, Max and Ultra in interactive terminal sessions; turn it off in `/plugin`.",
-            "topic": "Hooks, Plugins & Skills"
-          },
-          {
-            "text": "Added `CLAUDE_CODE_WEB_SEARCH_MODEL` **to choose the model that runs web searches and summarizes the results**.",
-            "topic": "New Capability"
-          }
-        ],
-        "detected_at": "2026-12-16T18:45:55.707195+00:00",
-        "disclaimer_1": "Verified feature diff between official Claude Code releases (2.1.348 -> 2.1.349).",
-        "disclaimer_2": "Summarized directly from official release notes and compiled CLI artifacts.",
-        "evidence": "anthropics/claude-code CHANGELOG.md",
+        "scanner": "claude-code-insights",
         "header": "CLI INSIGHTS \u00b7 CLAUDE CODE",
-        "id": "cli-insights-claude-code-2.1.348-2.1.349",
-        "insights_icon_slug": "anthropic",
+        "title": "New Claude Code Insights",
         "insights_title": "New Claude Code Insights",
+        "insights_subtitle": "CLI Insights",
         "insights_tool": "Claude Code",
         "insights_tool_slug": "claude-code",
+        "insights_icon_slug": "anthropic",
+        "subtitle": "Version 2.1.351 -> 2.1.352",
+        "build_label": "Version",
+        "build_transition": "2.1.351 -> 2.1.352",
+        "old_version": "2.1.351",
+        "new_version": "2.1.352",
+        "cli_insights": [
+          {
+            "topic": "MCP Support",
+            "text": "Added `OTEL_LOG_TOOL_NAMES` to log MCP, skill and plugin names, without tool inputs, in OpenTelemetry's tool, `skill_activated` and `plugin_loaded` events."
+          },
+          {
+            "topic": "Model & Endpoint Support",
+            "text": "Added fast mode (`/fast`) on Claude Models on Google Cloud (Anthropic managed), except in Claude Desktop, for Opus 5.5 and the newest Fable; it falls back **to standard speed if refused**."
+          },
+          {
+            "topic": "Hooks, Plugins & Skills",
+            "text": "Added Rust to the `/claude-api` skill: in Rust projects, Claude now uses the Anthropic SDK for Rust instead of suggesting cURL."
+          }
+        ],
         "is_cli_insights": true,
+        "models": [
+          {
+            "id": "claude-code@2.1.352",
+            "name": "Claude Code 2.1.351 -> 2.1.352"
+          }
+        ],
+        "evidence": "anthropics/claude-code CHANGELOG.md",
+        "source_text": "official Anthropic Claude Code changelog.",
+        "disclaimer_1": "Verified feature diff between official Claude Code releases (2.1.351 -> 2.1.352).",
+        "disclaimer_2": "Summarized directly from official release notes and compiled CLI artifacts.",
+        "provider_name": "Anthropic",
+        "provider_slug": "anthropic",
+        "accent_color": "#f97316",
         "links": [
           {
             "label": "Claude Code release notes",
             "url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md"
           }
         ],
-        "models": [
-          {
-            "id": "claude-code@2.1.349",
-            "name": "Claude Code 2.1.348 -> 2.1.349"
-          }
-        ],
-        "new_version": "2.1.349",
-        "old_version": "2.1.348",
-        "provider_name": "Anthropic",
-        "provider_slug": "anthropic",
-        "scanner": "claude-code-insights",
-        "source_text": "official Anthropic Claude Code changelog.",
-        "subtitle": "Version 2.1.348 -> 2.1.349",
-        "title": "New Claude Code Insights"
+        "detected_at": "2026-12-17T18:44:33.426799+00:00"
       },
-      "detected_at": "2026-12-17T00:29:21.907231+00:00",
       "seen_bullets": [
-        "macos: improved home-folder searches to cause fewer \"access data from other apps\" prompts: claude's built-in `rg` now skips `~/library/containers` and `~/library/group containers`",
-        "mods: changed `ui.offer` to also fire before a prompt suggestion is generated, so that a mod can decline it; match `place: \"toast\"` to hear only toasts",
-        "remote control: fixed `claude remote-control` reopening an archived session at each start, and still refusing to run after an administrator had allowed it",
-        "remote control: fixed a message running though you pressed stop before claude started on it, and claude desktop and vs code sessions showing as idle while an auto mode prompt waits",
-        "remote control: fixed a session keeping its old name when you rename it while the terminal or vs code is closed",
-        "remote control: fixed deleting a background session sometimes signing you out when your login had expired (regression in 2.1.347)",
-        "remote control: fixed each notification starting a turn that fails after your stored sign-in expires, in terminal and `claude -p` sessions",
-        "remote control: fixed messages being lost when claude code closed or restarted before claude had read them",
-        "remote control: fixed messages that you type in a terminal being lost when the claude app opens the same conversation again",
-        "remote control: fixed phones and the web not telling you when a safeguard switched the conversation to another model",
         "remote control: fixed session titles changing after a reconnect, and new names not reaching vs code or the claude apps",
         "remote control: fixed sessions ending after one refused request on a computer whose clock is ahead, and `claude remote-control` writing screen codes into log files",
         "remote control: fixed slash commands sent from the web or mobile app while claude is working being read as plain text instead of running when the turn ends",
         "remote control: fixed the connection ending after one refused request, and claude starting again by itself after you press stop all tasks",
         "removed `/design-login`, `/design consent` and `/design revoke`, now that standalone claude design has closed",
+        "removed the experimental `claude_code_enable_xaa` sign-in for mcp servers (`claude mcp xaa`, `--xaa`, `oauth.xaa`, `xaaidp`); these servers now use normal oauth sign-in in `/mcp`",
         "self-hosted runner: added `--health-host 127.0.0.1`, a `/readyz` page on the orchestrator, and metrics for refused model requests and for how sessions are released",
         "self-hosted runner: added `claude_code_self_hosted_runner_session_queue_wait_seconds`, how long sessions waited for a runner, to each runner's `/metrics`",
         "self-hosted runner: added a daily log warning, from 30 days before the environment secret expires, and a metric with its expiry time",
         "self-hosted runner: added a log line that says what to do when a session can't start because git has no credentials",
         "self-hosted runner: added a log warning and two `/metrics` gauges for low memory on linux, and `connected` and `last_error` in `get /healthz`, which show why a runner isn't polling",
         "self-hosted runner: added log lines and metrics on how long each step of a session's start takes, and on tool calls that a failing `pretooluse` hook didn't check",
+        "self-hosted runner: added log warnings for a broken `managed-mcp.json`, invalid managed settings, `mcpservers` in `settings.json` (ignored there), and a host's mcp server that fails or needs a sign-in",
         "self-hosted runner: added orchestrator metrics that show when every `spawn-runner` hook slot is busy, and failures that could not be reported to anthropic",
         "self-hosted runner: added secret rotation without a restart: the orchestrator picks up a new secret from `--environment-secret-file`",
         "self-hosted runner: added startup warnings for hooks that can't run and host config that can't be read",
         "self-hosted runner: added warnings when anthropic stops trying to start a runner for a session, and when `--exec-path` names a file that can't be run",
         "self-hosted runner: changed (breaking) `--nested-model-access` to work as in 2.1.346: no nested model access under server-managed settings or anthropic-managed git",
+        "self-hosted runner: changed (breaking) `enterworktree`, with workspace trust, to refuse a submodule or a repository the session didn't start with; use `cd`, or add `--add-dir <path>` in your wrapper",
         "self-hosted runner: changed (breaking) git reads without workspace trust to skip most of a clone's filters, not plain git lfs: diffs can fail or show false edits. partial clones may need a full fetch",
+        "self-hosted runner: changed (breaking) log text, so update your alerts. `may be severed` and `not reaching the child` are gone; look for `warning` lines with `not delivered` or `never acked`",
         "self-hosted runner: changed (breaking) runners with `--hooks-dir`: the runner or a session can now fail to start if that folder hangs or errors for 60 seconds",
         "self-hosted runner: changed (breaking) sessions to use the cloud provider and sign-in command in `managed-settings.json`, on your cloud bill; before you update, delete any there that you don't want",
         "self-hosted runner: changed (breaking) sessions with `--nested-model-access` and server-managed settings: an older claude code started inside one is refused. update it, or turn the option off",
@@ -7866,6 +7862,7 @@
         "self-hosted runner: fixed sessions' worktrees being deleted when the server or a proxy refused the session, and sessions picking up another conversation",
         "self-hosted runner: fixed the runner exiting, and stopping all its sessions, when reading one session's output failed",
         "self-hosted runner: fixed the runner not exiting while a program that a post-session hook started still runs, and ignoring time limits and shutdowns when a hook prints without end",
+        "updated claude apps gateway defaults: to stay on an older opus or sonnet, set `anthropic_default_opus_model` or `anthropic_default_sonnet_model`",
         "windows: added a check that refuses an `rm` of your home folder typed directly in a git bash command, though not one in a script, `bash -c` or powershell",
         "windows: changed `claude purge` to leave data in place and exit with status 1 in a few setups, such as `~/.claude` linked to a network share; its output lists what to delete by hand",
         "windows: changed auto mode to assume you have uncommitted work when `git` comes from cygwin or msys2. to let it check, put git for windows first on `path`",
@@ -7875,21 +7872,25 @@
         "windows: fixed a crash at startup when astrill vpn is installed",
         "windows: fixed commands that claude runs continuing after you quit the app, and background commands after you rewind",
         "windows: fixed commands that hang or keep running after you stop them, on an unreachable network drive or over ssh",
+        "windows: fixed conversation history losing messages when antivirus, backup or sync software briefly locked the transcript file",
         "windows: fixed folders and file links opening in an explorer window that you can't see",
         "windows: fixed folders that you trusted in vs code being asked about again in a terminal, and the other way round",
         "windows: fixed garbled command output in japanese, chinese and korean, and slow downloads and zip commands in powershell",
+        "windows: fixed glob and grep finding nothing for a pattern such as `src/*.ts` when searching a folder below the working directory",
         "windows: fixed mcp servers added in a terminal missing in vs code for the same folder, and the other way round",
         "windows: fixed most cases of editors and scripts failing to save large files, or to move or rewrite files in a slow git repository, while claude runs shell commands",
+        "windows: fixed programs such as `tail`, `grep` and dev servers running on after a monitor or `npm run` was stopped",
+        "windows: fixed rows shifting one column further left on each line after opening a background session, until the window was resized",
         "windows: fixed scripts that claude pipes to another program in windows powershell 5.1 losing their first command, and mouse hover in fullscreen in older versions of windows terminal",
         "windows: fixed subagents and workflows failing when your computer wakes from sleep",
         "windows: fixed tools of local python mcp servers hanging when they start another program, such as git",
         "windows: improved bash command speed on some slow pcs where git bash takes over 10 seconds to start; `ssh` there now needs an ssh agent for keys with a passphrase",
+        "windows: improved grep and glob speed by reusing one search process, including on bedrock, vertex and foundry; to opt out, set `use_builtin_ripgrep=0` with `rg` on `path`",
         "windows: improved how fast claude code starts after the computer restarts (x64)",
         "windows: improved how soon powershell commands start on bedrock, vertex and foundry, and with telemetry off; `claude_code_disable_shell_head_start=1` turns this off",
         "windows: improved memory use, by about a quarter for each session, and how quickly hooks start on bedrock, vertex and foundry",
         "windows: improved startup time for projects on mapped network drives"
-      ],
-      "version": "2.1.351"
+      ]
     },
     "codex": {
       "card": {
@@ -16385,7 +16386,7 @@
     "sora-2-pro",
     "sora-2-pro-high-res"
   ],
-  "cloud_catalog_azure_last_checked": "2026-12-17T18:02:16.787257+00:00",
+  "cloud_catalog_azure_last_checked": "2026-12-17T18:35:25.241157+00:00",
   "cloud_catalog_bedrock": [
     "amazon-ergo-1.0",
     "claude-2.0",
@@ -16470,7 +16471,7 @@
     "xai.grok-4.3",
     "xai.grok-4.6"
   ],
-  "cloud_catalog_bedrock_last_checked": "2026-12-17T18:02:16.787257+00:00",
+  "cloud_catalog_bedrock_last_checked": "2026-12-17T18:35:25.241157+00:00",
   "cloud_catalogs_last_checked": "2026-12-06T03:50:03.301175+00:00",
   "code_ref_alerted": [
     "Tinker model_info.py|deepseek-v3.1",
@@ -16512,7 +16513,7 @@
     "Tinker model_info.py|qwen3.8-27b",
     "Tinker model_info.py|qwen4-35b-a3b"
   ],
-  "code_ref_last_checked": "2026-12-17T18:25:54.091383+00:00",
+  "code_ref_last_checked": "2026-12-17T18:44:34.802066+00:00",
   "code_ref_pending": {
     "Tinker model_info.py|deepseek-v3.1": 2,
     "Tinker model_info.py|deepseek-v3.1-base": 2,
@@ -21714,7 +21715,7 @@
       "website": ""
     }
   },
-  "docker_hub_last_checked": "2026-12-17T18:25:56.189627+00:00",
+  "docker_hub_last_checked": "2026-12-17T18:44:35.482745+00:00",
   "docker_hub_seen_cores": {
     "lmsysorg/sglang": [
       "cann9-2-0-950",
@@ -21871,6 +21872,8 @@
       "qwen38-fn-vr200-a1b5081-unlabelled",
       "qwen38-fn-vr200-ab5b9ba",
       "qwen38-fn-vr200-ab5b9ba-unlabelled",
+      "qwen38-fn-vr200-acafb9e",
+      "qwen38-fn-vr200-acafb9e-unlabelled",
       "qwen38-fn-vr200-b390a5f",
       "qwen38-fn-vr200-b390a5f-unlabelled",
       "qwen38-fn-vr200-c9d111c",
@@ -23087,7 +23090,6 @@
       16913
     ],
     "NVIDIA/TensorRT-LLM": [
-      24038,
       24039,
       24040,
       24041,
@@ -23286,7 +23288,8 @@
       24248,
       24249,
       24250,
-      24251
+      24251,
+      24252
     ],
     "Physical-Intelligence/openpi": [
       1055,
@@ -23339,9 +23342,6 @@
       1118
     ],
     "ggml-org/llama.cpp": [
-      34747,
-      34748,
-      34749,
       34750,
       34751,
       34752,
@@ -23538,7 +23538,10 @@
       35021,
       35025,
       35028,
-      35030
+      35030,
+      35031,
+      35032,
+      35033
     ],
     "huggingface/transformers": [
       51966,
@@ -23785,7 +23788,6 @@
       1757
     ],
     "ollama/ollama": [
-      20371,
       20373,
       20374,
       20375,
@@ -23984,10 +23986,10 @@
       20629,
       20630,
       20631,
-      20633
+      20633,
+      20635
     ],
     "sgl-project/sglang": [
-      58938,
       58939,
       58940,
       58942,
@@ -24186,13 +24188,10 @@
       59164,
       59165,
       59166,
-      59167
+      59167,
+      59168
     ],
     "vllm-project/vllm": [
-      75095,
-      75096,
-      75098,
-      75099,
       75100,
       75101,
       75102,
@@ -24388,7 +24387,11 @@
       75329,
       75330,
       75331,
-      75332
+      75332,
+      75333,
+      75334,
+      75336,
+      75337
     ]
   },
   "eval_leaderboards": {
@@ -24498,7 +24501,7 @@
           "openai-o3": 6.5,
           "bespoke-tiny-recursion-model-trm": 6.3
         },
-        "updated_at": "2026-12-17T18:02:11.388306+00:00"
+        "updated_at": "2026-12-17T18:35:18.863048+00:00"
       },
       "livebench": {
         "ranks": {
@@ -24556,7 +24559,7 @@
           "nemotron-super-vl-3-5": 43.67,
           "nemotron-super-vl-3-5-nvfp4": 39.28
         },
-        "updated_at": "2026-12-17T18:02:11.388306+00:00"
+        "updated_at": "2026-12-17T18:35:18.863048+00:00"
       },
       "terminal-bench": {
         "ranks": {
@@ -24656,10 +24659,10 @@
           "nemotron-3-5-super-vl-none-mini-swe-agent": 0.3,
           "inkling-none-mini-swe-agent": 0.0
         },
-        "updated_at": "2026-12-17T18:02:11.388306+00:00"
+        "updated_at": "2026-12-17T18:35:18.863048+00:00"
       }
     },
-    "last_checked": "2026-12-17T18:02:11.388306+00:00"
+    "last_checked": "2026-12-17T18:35:18.863048+00:00"
   },
   "factory_droid_cli": {
     "current_models": [
@@ -25725,7 +25728,7 @@
       ]
     },
     "sglang_models": {
-      "etag": "\"98e6392d098f7725aaa96ff2f3752e80fdd06be0\"",
+      "etag": "\"6e6878dcb46c200638f56b8d36bc15c368c42960\"",
       "latest_card": {
         "accent_color": "#38bdf8",
         "build_label": "Version",
@@ -26893,7 +26896,7 @@
     "veo-3.1-lite-generate-preview"
   ],
   "google_schema_radar": {
-    "last_checked_at": "2026-12-17T18:25:55.797696+00:00",
+    "last_checked_at": "2026-12-17T18:44:35.018153+00:00",
     "revisions": {
       "aiplatform-v1beta1": "20261215",
       "generativelanguage-v1alpha": "20261217",
@@ -27470,7 +27473,7 @@
       "XAI_USER"
     ]
   },
-  "hf_last_checked_at": "2026-12-17T18:11:53.074614+00:00",
+  "hf_last_checked_at": "2026-12-17T18:31:01.290465+00:00",
   "hf_pending_mirror_checks": {
     "nvidia": {
       "nvidia/Qwen4-35B-A3B-NVFP4": {
@@ -27480,7 +27483,7 @@
           "id": "nvidia/Qwen4-35B-A3B-NVFP4",
           "pipeline_tag": "text-generation"
         },
-        "last_attempt": "2026-12-17T18:26:01.914869+00:00",
+        "last_attempt": "2026-12-17T18:44:42.736328+00:00",
         "prior_absent_at": "2026-12-15T23:37:52.148254+00:00"
       },
       "nvidia/Qwen4-35B-NVFP4": {
@@ -27490,7 +27493,7 @@
           "id": "nvidia/Qwen4-35B-NVFP4",
           "pipeline_tag": "text-generation"
         },
-        "last_attempt": "2026-12-17T18:26:01.914869+00:00",
+        "last_attempt": "2026-12-17T18:44:42.736328+00:00",
         "prior_absent_at": "2026-12-15T15:34:23.451945+00:00"
       }
     }
@@ -37743,7 +37746,7 @@
   ],
   "live_api_last_poll_at": "2026-12-16T19:00:14.985479+00:00",
   "live_provider_api_backoff_until": {
-    "cohere": "2026-12-17T18:32:11.384875+00:00"
+    "cohere": "2026-12-17T19:05:18.861399+00:00"
   },
   "live_provider_api_current": {
     "anthropic": [
@@ -38005,7 +38008,7 @@
     "openai:gpt-6.3-astra-healthcare": "2026-12-11T19:59:10.387678+00:00"
   },
   "live_provider_api_last_checked": {
-    "cohere": "2026-12-17T18:02:11.384875+00:00"
+    "cohere": "2026-12-17T18:35:18.861399+00:00"
   },
   "live_provider_api_models": {
     "anthropic": [
@@ -38613,7 +38616,7 @@
       "zai-org/GLM-5.3-Flash"
     ]
   },
-  "mdev_provider_discoveries_last_checked": "2026-12-17T18:24:29.677722+00:00",
+  "mdev_provider_discoveries_last_checked": "2026-12-17T18:43:29.757737+00:00",
   "mdev_recent_canonical": {
     "abliterationabliteratedmodellargeflashv2": "2026-12-16",
     "arrow25": "2026-12-15",
@@ -38651,9 +38654,12 @@
     "v41flash1214uncensored": "2026-12-15",
     "v41flashlatest": "2026-12-14",
     "hydra1flash": "2026-12-17",
-    "sensenova69flash": "2026-12-14"
+    "sensenova69flash": "2026-12-14",
+    "v41flash1214uncensoredtee": "2026-12-17",
+    "mistral5flash": "2026-12-17",
+    "mistral5nano": "2026-12-17"
   },
-  "media_bench_last_checked": "2026-12-17T18:02:17.163429+00:00",
+  "media_bench_last_checked": "2026-12-17T18:35:25.953524+00:00",
   "media_labs_seen_models": {
     "bfl": [
       "flux-2-flex",
@@ -38940,7 +38946,6 @@
     "aiand/meta/muse-spark-open",
     "aiand/moonshotai/kimi-k3",
     "aiand/moonshotai/kimi-k3.1-pro",
-    "aiand/motif-technologies/motif-3",
     "aiand/openai/gpt-oss-120b",
     "aiand/qwen/qwen3.8-27b",
     "aiand/zai-org/glm-5.3",
@@ -40180,6 +40185,7 @@
     "chutes/Qwen/Qwen4-Max",
     "chutes/coder3101/gemma-4-31B-it-heretic-TEE",
     "chutes/dealignai/DeepSeek-V4.1-Flash-1017-UNCENSORED-TEE",
+    "chutes/dealignai/DeepSeek-V4.1-Flash-1214-UNCENSORED-TEE",
     "chutes/dealignai/GLM-5.3-Flash-UNCENSORED-TEE",
     "chutes/deepseek-ai/DeepSeek-V4-Pro-0813",
     "chutes/deepseek-ai/DeepSeek-V4.1-Flash-1017",
@@ -41469,7 +41475,6 @@
     "empiriolabs/step-3-5-flash-2603",
     "empiriolabs/step-3-7-flash",
     "empiriolabs/step-5",
-    "empiriolabs/step-5-preview",
     "engy/deepseek-v4-flash-0731",
     "engy/deepseek-v4.1-flash",
     "engy/deepseek-v4.1-flash-1017",
@@ -42754,6 +42759,8 @@
     "kilo/mistralai/ministral-3b-2512",
     "kilo/mistralai/ministral-8b",
     "kilo/mistralai/ministral-8b-2512",
+    "kilo/mistralai/mistral-5-flash",
+    "kilo/mistralai/mistral-5-nano",
     "kilo/mistralai/mistral-large-2512",
     "kilo/mistralai/mistral-large-4-0",
     "kilo/mistralai/mistral-medium-3-5",
@@ -43043,6 +43050,7 @@
     "kilo/~openai/gpt-mini-latest",
     "kilo/~openai/gpt-sol-latest",
     "kilo/~openai/gpt-terra-latest",
+    "kilo/~recursive/flint-latest:free",
     "kilo/~x-ai/grok-latest",
     "kilo/~z-ai/glm-flash-latest",
     "kilo/~z-ai/glm-flash-latest:tee",
@@ -43573,6 +43581,8 @@
     "llmgateway-providers/sciforium/deepseek-v4.1-flash-1017",
     "llmgateway-providers/scx-ai-gp/deepseek-v4.1-flash",
     "llmgateway-providers/scx-ai-gp/deepseek-v4.1-flash-1017",
+    "llmgateway-providers/scx-ai-gp/deepseek-v4.1-flash-1214",
+    "llmgateway-providers/scx-ai-gp/deepseek-v4.1-flash-latest",
     "llmgateway-providers/scx-ai-gp/glm-5.2",
     "llmgateway-providers/scx-ai-gp/glm-5.2-fast",
     "llmgateway-providers/scx-ai-gp/glm-5.3",
@@ -44678,7 +44688,6 @@
     "nano-gpt/google/gemma-4-26b-a4b-it:thinking",
     "nano-gpt/google/gemma-4-31b-it",
     "nano-gpt/google/gemma-4-31b-it:thinking",
-    "nano-gpt/google/gemma4-31b-splituntied",
     "nano-gpt/heabsy/cyberheabsy",
     "nano-gpt/heabsy/qwen3.8-27b-uncensored-fast",
     "nano-gpt/heabsy/qwen4-35b-a3b-unc-fast",
@@ -44925,12 +44934,10 @@
     "nano-gpt/qwen/qwen3.8-27b",
     "nano-gpt/qwen/qwen3.8-27b-antislop",
     "nano-gpt/qwen/qwen3.8-27b-cybersecurity",
-    "nano-gpt/qwen/qwen3.8-27b-darkidol",
     "nano-gpt/qwen/qwen3.8-27b-fable",
     "nano-gpt/qwen/qwen3.8-27b-fimi",
     "nano-gpt/qwen/qwen3.8-27b-kimiko",
     "nano-gpt/qwen/qwen3.8-27b-kiwen",
-    "nano-gpt/qwen/qwen3.8-27b-novelist",
     "nano-gpt/qwen/qwen3.8-27b-queen",
     "nano-gpt/qwen/qwen3.8-27b-swift",
     "nano-gpt/qwen/qwen3.8-27b-synthia",
@@ -45917,6 +45924,8 @@
     "openrouter/mistralai/ministral-14b-2512",
     "openrouter/mistralai/ministral-3b-2512",
     "openrouter/mistralai/ministral-8b-2512",
+    "openrouter/mistralai/mistral-5-flash",
+    "openrouter/mistralai/mistral-5-nano",
     "openrouter/mistralai/mistral-large-2512",
     "openrouter/mistralai/mistral-large-4-0",
     "openrouter/mistralai/mistral-medium-3-5",
@@ -48383,6 +48392,8 @@
     "vercel/mistral/ministral-14b",
     "vercel/mistral/ministral-3b",
     "vercel/mistral/ministral-8b",
+    "vercel/mistral/mistral-5-flash",
+    "vercel/mistral/mistral-5-nano",
     "vercel/mistral/mistral-embed",
     "vercel/mistral/mistral-large-3",
     "vercel/mistral/mistral-large-4",
@@ -49331,6 +49342,7 @@
     "deepseek-v4.1-flash-1214-abliterated",
     "deepseek-v4.1-flash-1214-abliterated:thinking",
     "deepseek-v4.1-flash-1214-uncensored",
+    "deepseek-v4.1-flash-1214-uncensored-tee",
     "deepseek-v4.1-flash-1214-uncensored:thinking",
     "deepseek-v4.1-flash-abliterated",
     "deepseek-v4.1-flash-cyber",
@@ -49400,6 +49412,7 @@
     "fastgpt",
     "fireworks/ember-1",
     "fledge-alpha-free",
+    "flint-latest:free",
     "flint-v1.1",
     "flint-v1.1:free",
     "flux-2-flex",
@@ -49487,7 +49500,6 @@
     "gemma-4-31b-sdft-heretic-rp",
     "gemma-4-31b-styletune",
     "gemma2-9b-it",
-    "gemma4-31b-splituntied",
     "gliguard-llmguardrails-300m",
     "gliguard-pii-multi",
     "glimpse",
@@ -49874,6 +49886,8 @@
     "minimax/minimax-m4-highspeed",
     "ministral-3b",
     "ministral-8b",
+    "mistral-5-flash",
+    "mistral-5-nano",
     "mistral-7b-instruct-v0.2",
     "mistral-code-agent-latest",
     "mistral-code-latest",
@@ -49901,6 +49915,8 @@
     "mistral/ministral-3b",
     "mistral/ministral-3b-2512",
     "mistral/ministral-8b-2512",
+    "mistral/mistral-5-flash",
+    "mistral/mistral-5-nano",
     "mistral/mistral-embed",
     "mistral/mistral-large-2407",
     "mistral/mistral-large-2411",
@@ -49950,7 +49966,6 @@
     "morph/morph-v3-large",
     "morph/reflex",
     "motif-3",
-    "motif-technologies/motif-3",
     "ms3.2-24b-magnum-diamond",
     "ms3.2-the-omega-directive-24b-unslop-v2.0",
     "multilingual-e5-large-instruct",
@@ -50224,12 +50239,10 @@
     "qwen3.8-27b-abliterated",
     "qwen3.8-27b-antislop",
     "qwen3.8-27b-cybersecurity",
-    "qwen3.8-27b-darkidol",
     "qwen3.8-27b-fable",
     "qwen3.8-27b-fimi",
     "qwen3.8-27b-kimiko",
     "qwen3.8-27b-kiwen",
-    "qwen3.8-27b-novelist",
     "qwen3.8-27b-queen",
     "qwen3.8-27b-swift",
     "qwen3.8-27b-synthia",
@@ -50519,14 +50532,14 @@
     "zhipuai/glm-5.4",
     "zhipuai/glm-5v-turbo"
   ],
-  "modelscope_last_checked_at": "2026-12-17T18:16:31.629224+00:00",
+  "modelscope_last_checked_at": "2026-12-17T18:44:37.779562+00:00",
   "ms_copilot_waza_evals_v2": [
     "gpt-5.5",
     "gpt-5.6-terra",
     "gpt-6.1-sol",
     "gpt-6.1-terra"
   ],
-  "newsroom_last_checked": "2026-12-17T18:25:56.888109+00:00",
+  "newsroom_last_checked": "2026-12-17T18:44:35.783780+00:00",
   "npm_binary_models": {
     "@anthropic-ai/claude-code-linux-x64@2.1.347": [
       "claude-fable-5-2claude-opus-4-5",
@@ -51543,7 +51556,7 @@
       ]
     }
   },
-  "official_changelog_last_checked": "2026-12-17T18:25:57.438392+00:00",
+  "official_changelog_last_checked": "2026-12-17T18:44:36.098875+00:00",
   "official_changelog_seen_entries": {
     "anthropic-api-release-notes": [
       "1d2a872100557fa9",
@@ -52027,7 +52040,8 @@
       "0a179ac2b6a6caf0",
       "877c7f0405969e32",
       "9b64500047d60f26",
-      "14ea2a3fc4e5618c"
+      "14ea2a3fc4e5618c",
+      "0e067284ffa94410"
     ],
     "deepseek-api-updates": [
       "28a0ad430761d3b0",
@@ -53796,7 +53810,7 @@
     "whisper-large-v3-turbo"
   ],
   "openrouter_all_modalities_seeded": true,
-  "openrouter_last_checked_at": "2026-12-17T18:13:43.605989+00:00",
+  "openrouter_last_checked_at": "2026-12-17T18:42:47.724684+00:00",
   "openrouter_live_prev": [
     "aion-labs/aion-2.0",
     "aion-labs/aion-3.0",
@@ -60286,7 +60300,7 @@
     },
     "qwen/qwen3.6-35b-a3b": {
       "context_length": 262144,
-      "pricing": "$0.12 / $0.90 per 1M ($0.11 cached)",
+      "pricing": "$0.12 / $0.88 per 1M ($0.10 cached)",
       "in": [
         "text",
         "image",
@@ -65889,7 +65903,7 @@
     "grok-4-6",
     "grok-4-7"
   ],
-  "zai_gateway_last_checked_at": "2026-12-17T18:25:52.239565+00:00",
+  "zai_gateway_last_checked_at": "2026-12-17T18:44:33.388329+00:00",
   "zai_gateway_models": [
     "deep-research-max-preview-04-2026",
     "deep-research-preview-04-2026",

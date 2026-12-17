@@ -10,32 +10,32 @@
       "url": "https://x.com/StatsWire"
     }
   ],
-  "_generated_at": "2026-12-17T18:26:46.926284+00:00",
+  "_generated_at": "2026-12-17T18:45:23.533173+00:00",
   "items": [
     {
-      "id": "story-cli-insights-grok-cli-binary-1.0.115-1.0.116",
-      "url": "https://statswire.github.io/modelpulse/#model/cli-insights-grok-cli-binary-1.0.115-1.0.116",
-      "external_url": "https://www.npmjs.com/package/@xai-official/grok-linux-x64?activeTab=versions",
-      "title": "New xAI Grok CLI Insights",
-      "content_text": "Source: xAI Grok CLI Insights\nVersion: 1.0.115 -> 1.0.116\n- Upcoming Feature Flags: New compiled-in endpoint/flag `GROK_WRAH` **detected in binary diff ahead of public release**.",
-      "date_published": "2026-12-17T18:22:39.501000+00:00",
-      "date_modified": "2026-12-17T18:22:39.501000+00:00",
+      "id": "story-cli-insights-claude-code-2.1.351-2.1.352",
+      "url": "https://statswire.github.io/modelpulse/#model/cli-insights-claude-code-2.1.351-2.1.352",
+      "external_url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
+      "title": "New Claude Code Insights",
+      "content_text": "Source: Claude Code Insights\nVersion: 2.1.351 -> 2.1.352\n- MCP Support: Added `OTEL_LOG_TOOL_NAMES` to log MCP, skill and plugin names, without tool inputs, in OpenTelemetry's tool, `skill_activated` and `plugin_loaded` events.\n- Model & Endpoint Support: Added fast mode (`/fast`) on Claude Models on Google Cloud (Anthropic managed), except in Claude Desktop, for Opus 5.5 and the newest Fable; it falls back **to standard speed if refused**.\n- Hooks, Plugins & Skills: Added Rust to the `/claude-api` skill: in Rust projects, Claude now uses the Anthropic SDK for Rust instead of suggesting cURL.",
+      "date_published": "2026-12-17T18:44:33.426799+00:00",
+      "date_modified": "2026-12-17T18:44:33.426799+00:00",
       "tags": [
         "leak",
-        "xai"
+        "anthropic"
       ],
       "authors": [
         {
-          "name": "xAI"
+          "name": "Anthropic"
         }
       ],
       "_modelpulse": {
-        "group": "cli-insights-grok-cli-binary-1.0.115-1.0.116",
+        "group": "cli-insights-claude-code-2.1.351-2.1.352",
         "kind": "leak",
-        "provider_slug": "xai",
-        "provider_name": "xAI",
+        "provider_slug": "anthropic",
+        "provider_name": "Anthropic",
         "models": [
-          "grok-cli-binary@1.0.116"
+          "claude-code@2.1.352"
         ],
         "context_length": null,
         "pricing": "",
@@ -45,11 +45,11 @@
         "is_benchmark": false,
         "sources": [
           {
-            "label": "xAI Grok CLI Insights",
-            "scanner": "grok-cli-binary-insights",
-            "detected_at": "2026-12-17T18:22:39.501Z",
-            "title": "New xAI Grok CLI Insights",
-            "url": "https://www.npmjs.com/package/@xai-official/grok-linux-x64?activeTab=versions",
+            "label": "Claude Code Insights",
+            "scanner": "claude-code-insights",
+            "detected_at": "2026-12-17T18:44:33.426799+00:00",
+            "title": "New Claude Code Insights",
+            "url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
             "backfill": false,
             "build": "",
             "evidence_path": ""
@@ -66,7 +66,7 @@
       "title": "Qwen3.5 9B",
       "content_text": "Source: OpenRouter Spec Diff\nModels: qwen3.5-9b\nContext: 262,144\nPrior absent at: 2026-12-11T11:08:21.348700+00:00\nChange pricing: $0.18 / $1.50 per 1M ($0.02 cached) -> $0.18 / $1.50 per 1M ($0.04 cached)\nChange pricing: $0.15 / $1.00 per 1M ($0.05 cached) -> $0.07 / $0.75 per 1M ($0.03 cached)\nChange pricing: $0.60 / $3.60 per 1M ($0.12 cached) -> $0.45 / $3.00 per 1M ($0.22 cached)\nChange pricing: $0.08 / $0.11 per 1M ($0.07 cached) -> $0.09 / $0.12 per 1M ($0.08 cached)\nDiff:\n--- openrouter.ai/api/v1/models (qwen/qwen3.5-27b:tee) (2026-12-11T11:08:21.348700+00:00)\n+++ openrouter.ai/api/v1/models (qwen/qwen3.5-27b:tee) (2026-12-11T11:18:04.813217+00:00)\n- pricing: $0.18 / $1.50 per 1M ($0.02 cached)\n+ pricing: $0.18 / $1.50 per 1M ($0.04 cached)",
       "date_published": "2026-12-11T11:18:04.813217+00:00",
-      "date_modified": "2026-12-17T18:13:43.605989+00:00",
+      "date_modified": "2026-12-17T18:42:47.724684+00:00",
       "tags": [
         "registry",
         "qwen",
@@ -150,11 +150,144 @@
           {
             "source": "OpenRouter Spec Diff",
             "scanner": "openrouter-diff",
-            "detected_at": "2026-12-17T18:13:43.605989+00:00",
-            "prior_absent_at": "2026-12-17T18:08:55.326313+00:00",
-            "diff": "--- openrouter.ai/api/v1/models (qwen/qwen3.5-9b) (2026-12-17T18:08:55.326313+00:00)\n+++ openrouter.ai/api/v1/models (qwen/qwen3.5-9b) (2026-12-17T18:13:43.605989+00:00)\n- pricing: $0.08 / $0.11 per 1M ($0.07 cached)\n+ pricing: $0.09 / $0.12 per 1M ($0.08 cached)"
+            "detected_at": "2026-12-17T18:42:47.724684+00:00",
+            "prior_absent_at": "2026-12-17T18:29:26.910908+00:00",
+            "diff": "--- openrouter.ai/api/v1/models (qwen/qwen3.5-9b) (2026-12-17T18:29:26.910908+00:00)\n+++ openrouter.ai/api/v1/models (qwen/qwen3.5-9b) (2026-12-17T18:42:47.724684+00:00)\n- pricing: $0.08 / $0.11 per 1M ($0.07 cached)\n+ pricing: $0.09 / $0.12 per 1M ($0.08 cached)"
           }
         ]
+      }
+    },
+    {
+      "id": "story-diff-qwen-3-6",
+      "url": "https://statswire.github.io/modelpulse/#model/diff-qwen-3-6",
+      "external_url": "https://openrouter.ai/qwen/qwen3.6-27b:tee",
+      "title": "Qwen3.6 27B",
+      "content_text": "Source: OpenRouter Spec Diff\nModels: qwen3.6-27b\nContext: 262,144\nPrior absent at: 2026-12-09T02:25:17.294003+00:00\nChange pricing: $0.25 / $2.43 per 1M ($0.02 cached) -> $0.25 / $2.43 per 1M ($0.09 cached)\nChange pricing: $0.25 / $2.43 per 1M ($0.09 cached) -> $0.32 / $3.20 per 1M\nChange pricing: $0.12 / $0.90 per 1M ($0.11 cached) -> $0.12 / $0.88 per 1M ($0.10 cached)\nDiff:\n--- openrouter.ai/api/v1/models (qwen/qwen3.6-27b:tee) (2026-12-09T02:25:17.294003+00:00)\n+++ openrouter.ai/api/v1/models (qwen/qwen3.6-27b:tee) (2026-12-09T02:28:10.843971+00:00)\n- pricing: $0.25 / $2.43 per 1M ($0.02 cached)\n+ pricing: $0.25 / $2.43 per 1M ($0.09 cached)",
+      "date_published": "2026-12-09T02:28:10.843971+00:00",
+      "date_modified": "2026-12-17T18:42:47.724684+00:00",
+      "tags": [
+        "registry",
+        "qwen",
+        "spec-diff"
+      ],
+      "authors": [
+        {
+          "name": "Qwen"
+        }
+      ],
+      "_modelpulse": {
+        "group": "diff-qwen-3-6",
+        "kind": "registry",
+        "provider_slug": "qwen",
+        "provider_name": "Qwen",
+        "models": [
+          "qwen3.6-27b"
+        ],
+        "context_length": 262144,
+        "pricing": "",
+        "prior_absent_at": "2026-12-09T02:25:17.294003+00:00",
+        "is_removal": false,
+        "is_metadata_diff": true,
+        "is_benchmark": false,
+        "sources": [
+          {
+            "label": "OpenRouter Spec Diff",
+            "scanner": "openrouter-diff",
+            "detected_at": "2026-12-09T02:28:10.843971+00:00",
+            "title": "Qwen: Qwen3.6 27B (TEE) Spec Diff",
+            "url": "https://openrouter.ai/qwen/qwen3.6-27b:tee",
+            "backfill": false,
+            "build": "",
+            "evidence_path": ""
+          }
+        ],
+        "metadata_changes": [
+          {
+            "field": "pricing",
+            "before": "$0.25 / $2.43 per 1M ($0.02 cached)",
+            "after": "$0.25 / $2.43 per 1M ($0.09 cached)"
+          },
+          {
+            "field": "pricing",
+            "before": "$0.25 / $2.43 per 1M ($0.09 cached)",
+            "after": "$0.32 / $3.20 per 1M"
+          },
+          {
+            "field": "pricing",
+            "before": "$0.12 / $0.90 per 1M ($0.11 cached)",
+            "after": "$0.12 / $0.88 per 1M ($0.10 cached)"
+          }
+        ],
+        "evidence_diffs": [
+          {
+            "source": "OpenRouter Spec Diff",
+            "scanner": "openrouter-diff",
+            "detected_at": "2026-12-09T02:28:10.843971+00:00",
+            "prior_absent_at": "2026-12-09T02:25:17.294003+00:00",
+            "diff": "--- openrouter.ai/api/v1/models (qwen/qwen3.6-27b:tee) (2026-12-09T02:25:17.294003+00:00)\n+++ openrouter.ai/api/v1/models (qwen/qwen3.6-27b:tee) (2026-12-09T02:28:10.843971+00:00)\n- pricing: $0.25 / $2.43 per 1M ($0.02 cached)\n+ pricing: $0.25 / $2.43 per 1M ($0.09 cached)"
+          },
+          {
+            "source": "OpenRouter Spec Diff",
+            "scanner": "openrouter-diff",
+            "detected_at": "2026-12-14T00:05:27.247800+00:00",
+            "prior_absent_at": "2026-12-14T00:03:28.833270+00:00",
+            "diff": "--- openrouter.ai/api/v1/models (qwen/qwen3.6-27b) (2026-12-14T00:03:28.833270+00:00)\n+++ openrouter.ai/api/v1/models (qwen/qwen3.6-27b) (2026-12-14T00:05:27.247800+00:00)\n- pricing: $0.25 / $2.43 per 1M ($0.09 cached)\n+ pricing: $0.32 / $3.20 per 1M"
+          },
+          {
+            "source": "OpenRouter Spec Diff",
+            "scanner": "openrouter-diff",
+            "detected_at": "2026-12-17T18:42:47.724684+00:00",
+            "prior_absent_at": "2026-12-17T18:29:26.910908+00:00",
+            "diff": "--- openrouter.ai/api/v1/models (qwen/qwen3.6-35b-a3b) (2026-12-17T18:29:26.910908+00:00)\n+++ openrouter.ai/api/v1/models (qwen/qwen3.6-35b-a3b) (2026-12-17T18:42:47.724684+00:00)\n- pricing: $0.12 / $0.90 per 1M ($0.11 cached)\n+ pricing: $0.12 / $0.88 per 1M ($0.10 cached)"
+          }
+        ]
+      }
+    },
+    {
+      "id": "story-cli-insights-grok-cli-binary-1.0.115-1.0.116",
+      "url": "https://statswire.github.io/modelpulse/#model/cli-insights-grok-cli-binary-1.0.115-1.0.116",
+      "external_url": "https://www.npmjs.com/package/@xai-official/grok-linux-x64?activeTab=versions",
+      "title": "New xAI Grok CLI Insights",
+      "content_text": "Source: xAI Grok CLI Insights\nVersion: 1.0.115 -> 1.0.116\n- Upcoming Feature Flags: New compiled-in endpoint/flag `GROK_WRAH` **detected in binary diff ahead of public release**.",
+      "date_published": "2026-12-17T18:22:39.501000+00:00",
+      "date_modified": "2026-12-17T18:22:39.501000+00:00",
+      "tags": [
+        "leak",
+        "xai"
+      ],
+      "authors": [
+        {
+          "name": "xAI"
+        }
+      ],
+      "_modelpulse": {
+        "group": "cli-insights-grok-cli-binary-1.0.115-1.0.116",
+        "kind": "leak",
+        "provider_slug": "xai",
+        "provider_name": "xAI",
+        "models": [
+          "grok-cli-binary@1.0.116"
+        ],
+        "context_length": null,
+        "pricing": "",
+        "prior_absent_at": null,
+        "is_removal": false,
+        "is_metadata_diff": false,
+        "is_benchmark": false,
+        "sources": [
+          {
+            "label": "xAI Grok CLI Insights",
+            "scanner": "grok-cli-binary-insights",
+            "detected_at": "2026-12-17T18:22:39.501Z",
+            "title": "New xAI Grok CLI Insights",
+            "url": "https://www.npmjs.com/package/@xai-official/grok-linux-x64?activeTab=versions",
+            "backfill": false,
+            "build": "",
+            "evidence_path": ""
+          }
+        ],
+        "metadata_changes": [],
+        "evidence_diffs": []
       }
     },
     {
@@ -616,92 +749,6 @@
             "detected_at": "2026-12-17T17:38:14.684741+00:00",
             "prior_absent_at": "2026-12-17T17:29:04.365027+00:00",
             "diff": "--- openrouter.ai/api/v1/models (deepseek/deepseek-v4.1-flash-1017) (2026-12-17T17:29:04.365027+00:00)\n+++ openrouter.ai/api/v1/models (deepseek/deepseek-v4.1-flash-1017) (2026-12-17T17:38:14.684741+00:00)\n- pricing: $0.04 / $0.25 per 1M ($0.0025 cached)\n+ pricing: $0.10 / $0.40 per 1M ($0.002 cached)"
-          }
-        ]
-      }
-    },
-    {
-      "id": "story-diff-qwen-3-6",
-      "url": "https://statswire.github.io/modelpulse/#model/diff-qwen-3-6",
-      "external_url": "https://openrouter.ai/qwen/qwen3.6-27b:tee",
-      "title": "Qwen3.6 27B",
-      "content_text": "Source: OpenRouter Spec Diff\nModels: qwen3.6-27b\nContext: 262,144\nPrior absent at: 2026-12-09T02:25:17.294003+00:00\nChange pricing: $0.25 / $2.43 per 1M ($0.02 cached) -> $0.25 / $2.43 per 1M ($0.09 cached)\nChange pricing: $0.25 / $2.43 per 1M ($0.09 cached) -> $0.32 / $3.20 per 1M\nChange pricing: $0.12 / $0.88 per 1M ($0.10 cached) -> $0.12 / $0.90 per 1M ($0.11 cached)\nDiff:\n--- openrouter.ai/api/v1/models (qwen/qwen3.6-27b:tee) (2026-12-09T02:25:17.294003+00:00)\n+++ openrouter.ai/api/v1/models (qwen/qwen3.6-27b:tee) (2026-12-09T02:28:10.843971+00:00)\n- pricing: $0.25 / $2.43 per 1M ($0.02 cached)\n+ pricing: $0.25 / $2.43 per 1M ($0.09 cached)",
-      "date_published": "2026-12-09T02:28:10.843971+00:00",
-      "date_modified": "2026-12-17T17:29:04.365027+00:00",
-      "tags": [
-        "registry",
-        "qwen",
-        "spec-diff"
-      ],
-      "authors": [
-        {
-          "name": "Qwen"
-        }
-      ],
-      "_modelpulse": {
-        "group": "diff-qwen-3-6",
-        "kind": "registry",
-        "provider_slug": "qwen",
-        "provider_name": "Qwen",
-        "models": [
-          "qwen3.6-27b"
-        ],
-        "context_length": 262144,
-        "pricing": "",
-        "prior_absent_at": "2026-12-09T02:25:17.294003+00:00",
-        "is_removal": false,
-        "is_metadata_diff": true,
-        "is_benchmark": false,
-        "sources": [
-          {
-            "label": "OpenRouter Spec Diff",
-            "scanner": "openrouter-diff",
-            "detected_at": "2026-12-09T02:28:10.843971+00:00",
-            "title": "Qwen: Qwen3.6 27B (TEE) Spec Diff",
-            "url": "https://openrouter.ai/qwen/qwen3.6-27b:tee",
-            "backfill": false,
-            "build": "",
-            "evidence_path": ""
-          }
-        ],
-        "metadata_changes": [
-          {
-            "field": "pricing",
-            "before": "$0.25 / $2.43 per 1M ($0.02 cached)",
-            "after": "$0.25 / $2.43 per 1M ($0.09 cached)"
-          },
-          {
-            "field": "pricing",
-            "before": "$0.25 / $2.43 per 1M ($0.09 cached)",
-            "after": "$0.32 / $3.20 per 1M"
-          },
-          {
-            "field": "pricing",
-            "before": "$0.12 / $0.88 per 1M ($0.10 cached)",
-            "after": "$0.12 / $0.90 per 1M ($0.11 cached)"
-          }
-        ],
-        "evidence_diffs": [
-          {
-            "source": "OpenRouter Spec Diff",
-            "scanner": "openrouter-diff",
-            "detected_at": "2026-12-09T02:28:10.843971+00:00",
-            "prior_absent_at": "2026-12-09T02:25:17.294003+00:00",
-            "diff": "--- openrouter.ai/api/v1/models (qwen/qwen3.6-27b:tee) (2026-12-09T02:25:17.294003+00:00)\n+++ openrouter.ai/api/v1/models (qwen/qwen3.6-27b:tee) (2026-12-09T02:28:10.843971+00:00)\n- pricing: $0.25 / $2.43 per 1M ($0.02 cached)\n+ pricing: $0.25 / $2.43 per 1M ($0.09 cached)"
-          },
-          {
-            "source": "OpenRouter Spec Diff",
-            "scanner": "openrouter-diff",
-            "detected_at": "2026-12-14T00:05:27.247800+00:00",
-            "prior_absent_at": "2026-12-14T00:03:28.833270+00:00",
-            "diff": "--- openrouter.ai/api/v1/models (qwen/qwen3.6-27b) (2026-12-14T00:03:28.833270+00:00)\n+++ openrouter.ai/api/v1/models (qwen/qwen3.6-27b) (2026-12-14T00:05:27.247800+00:00)\n- pricing: $0.25 / $2.43 per 1M ($0.09 cached)\n+ pricing: $0.32 / $3.20 per 1M"
-          },
-          {
-            "source": "OpenRouter Spec Diff",
-            "scanner": "openrouter-diff",
-            "detected_at": "2026-12-17T17:29:04.365027+00:00",
-            "prior_absent_at": "2026-12-17T17:28:23.955164+00:00",
-            "diff": "--- openrouter.ai/api/v1/models (qwen/qwen3.6-35b-a3b) (2026-12-17T17:28:23.955164+00:00)\n+++ openrouter.ai/api/v1/models (qwen/qwen3.6-35b-a3b) (2026-12-17T17:29:04.365027+00:00)\n- pricing: $0.12 / $0.88 per 1M ($0.10 cached)\n+ pricing: $0.12 / $0.90 per 1M ($0.11 cached)"
           }
         ]
       }
@@ -6619,62 +6666,6 @@
         ],
         "metadata_changes": [],
         "evidence_diffs": []
-      }
-    },
-    {
-      "id": "story-amazon-fmr-ergo",
-      "url": "https://statswire.github.io/modelpulse/#model/amazon-fmr-ergo",
-      "external_url": "https://huggingface.co/nvidia/Amazon-FMR-Ergo-NVFP4",
-      "title": "[Listed on Hugging Face] Amazon FMR Ergo",
-      "content_text": "Source: Hugging Face\nModels: Amazon-FMR-Ergo-NVFP4\nPrior absent at: 2026-12-15T17:49:33.106241+00:00\nDiff:\n--- huggingface.co/nvidia (2026-12-15T17:49:33.106241+00:00)\n+++ huggingface.co/nvidia (2026-12-15T18:08:30.391920+00:00)\n+ repo: nvidia/Amazon-FMR-Ergo-NVFP4\n+ pipeline: text-generation\n+ createdAt: 2026-12-11T19:48:16.000Z",
-      "date_published": "2026-12-15T18:08:30.391920+00:00",
-      "date_modified": "2026-12-15T18:08:30.391920+00:00",
-      "tags": [
-        "release",
-        "nvidia",
-        "open-weights"
-      ],
-      "authors": [
-        {
-          "name": "NVIDIA"
-        }
-      ],
-      "_modelpulse": {
-        "group": "amazon-fmr-ergo",
-        "kind": "release",
-        "provider_slug": "nvidia",
-        "provider_name": "NVIDIA",
-        "models": [
-          "Amazon-FMR-Ergo-NVFP4"
-        ],
-        "context_length": null,
-        "pricing": "",
-        "prior_absent_at": "2026-12-15T17:49:33.106241+00:00",
-        "is_removal": false,
-        "is_metadata_diff": false,
-        "is_benchmark": false,
-        "sources": [
-          {
-            "label": "Hugging Face",
-            "scanner": "huggingface",
-            "detected_at": "2026-12-15T18:08:30.391920+00:00",
-            "title": "Amazon FMR Ergo NVFP4",
-            "url": "https://huggingface.co/nvidia/Amazon-FMR-Ergo-NVFP4",
-            "backfill": false,
-            "build": "",
-            "evidence_path": ""
-          }
-        ],
-        "metadata_changes": [],
-        "evidence_diffs": [
-          {
-            "source": "Hugging Face",
-            "scanner": "huggingface",
-            "detected_at": "2026-12-15T18:08:30.391920+00:00",
-            "prior_absent_at": "2026-12-15T17:49:33.106241+00:00",
-            "diff": "--- huggingface.co/nvidia (2026-12-15T17:49:33.106241+00:00)\n+++ huggingface.co/nvidia (2026-12-15T18:08:30.391920+00:00)\n+ repo: nvidia/Amazon-FMR-Ergo-NVFP4\n+ pipeline: text-generation\n+ createdAt: 2026-12-11T19:48:16.000Z"
-          }
-        ]
       }
     }
   ]
