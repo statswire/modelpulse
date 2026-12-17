@@ -8,7 +8,16 @@ from tracker.changelog_watcher import (
     classify_changelog_entry,
     parse_aistudio_changelog,
     parse_anthropic_changelog,
+    parse_anthropic_deprecations,
+    parse_cerebras_changelog,
+    parse_cohere_changelog,
+    parse_elevenlabs_changelog,
+    parse_fireworks_changelog,
+    parse_groq_changelog,
     parse_openai_changelog,
+    parse_openai_deprecations,
+    parse_perplexity_changelog,
+    parse_xai_release_notes,
 )
 from tracker.engine import _is_duplicate_insights_story
 from tracker.notifiers import build_story_embed
@@ -114,6 +123,71 @@ class OfficialChangelogWatcherTests(unittest.TestCase):
             "Released Gemini Live 1. `gemini-4-live` remains active with no announced shutdown date.",
         )
         self.assertEqual(topic, "GA Launch")
+
+    def test_parse_xai_and_open_weight_changelogs(self) -> None:
+        xai_md = "## November\n\n### grok-build-0.1 end of life\n\n`grok-build-0.1` reached end of life on November 19, 2026.\n"
+        xai = parse_xai_release_notes(xai_md)
+        self.assertEqual(len(xai), 1)
+        self.assertEqual(xai[0]["topic"], "Shutdown")
+        self.assertIn("`grok-build-0.1`", xai[0]["text"])
+
+        fw_md = "**2026-12-14**\n\nTraining\n\n# Serverless Training deprecation: GLM 5.3\n\n**GLM 5.3** is removed effective December 14, 2026.\n"
+        fw = parse_fireworks_changelog(fw_md)
+        self.assertEqual(len(fw), 1)
+        self.assertEqual(fw[0]["topic"], "Deprecation")
+
+        cb_md = "**2026-12-14**\n\n**Higher rate limits for Inkling 2 Small**\n\nPay as You Go rate limits are now 750 RPM.\n"
+        cb = parse_cerebras_changelog(cb_md)
+        self.assertEqual(len(cb), 1)
+        self.assertEqual(cb[0]["topic"], "Pricing / Limits")
+
+        px_md = "**December 2026**\n\n**List prices for DeepSeek V4.1 Flash**\n\nThe Orchestrator API now bills at list prices.\n"
+        px = parse_perplexity_changelog(px_md)
+        self.assertEqual(len(px), 1)
+        self.assertEqual(px[0]["topic"], "Pricing / Limits")
+
+        el_md = "## December 14, 2026\n\n### Voice Changer v2\n\n`eleven_voice_changer_v2` is available to every workspace.\n"
+        el = parse_elevenlabs_changelog(el_md)
+        self.assertEqual(len(el), 1)
+        self.assertIn("`eleven_voice_changer_v2`", el[0]["text"])
+
+        co_md = "## Announcing Cohere Parse 5.1\n\nWe released Parse 5.1 for document parsing.\n\n## Technical details\n\n| Col | Val |\n| --- | --- |\n"
+        co = parse_cohere_changelog(co_md)
+        self.assertEqual(len(co), 1)
+        self.assertEqual(co[0]["topic"], "New Launch")
+
+        gq_md = "Sep 21\n\n### Deprecated[Qwen 3.6 27B](#qwen-36-27b)\n\n`qwen/qwen3.6-27b` is deprecated.\n"
+        gq = parse_groq_changelog(gq_md)
+        self.assertEqual(len(gq), 1)
+        self.assertEqual(gq[0]["topic"], "Deprecation")
+        self.assertEqual(gq[0]["anchor"], "qwen-36-27b")
+
+    def test_parse_openai_and_anthropic_deprecation_tables(self) -> None:
+        oa_md = (
+            "## Upcoming deprecations\n"
+            "| Shutdown date | Affected model | Status | Recommended replacement | Notice date |\n"
+            "| --- | --- | --- | --- | --- |\n"
+            "| **Jan 6, 2027** | <a id=\"x\"></a>`tts-1` | Deprecated | `gpt-realtime-2.1-mini` | Oct 1, 2026 |\n"
+        )
+        oa = parse_openai_deprecations(oa_md)
+        self.assertEqual(len(oa), 1)
+        self.assertEqual(oa[0]["topic"], "Deprecation")
+        self.assertIn("`tts-1`", oa[0]["text"])
+        self.assertIn("Jan 6, 2027", oa[0]["text"])
+
+        an_md = (
+            "## Model status\n"
+            "| API model name | Current state | Deprecated | Tentative retirement date |\n"
+            "| :---- | :---- | :---- | :---- |\n"
+            "| claude-opus-5-5 | Active | N/A | Not sooner than September 22, 2027 |\n"
+            "| claude-mythos-preview | Deprecated | June 9, 2026 | To be announced |\n"
+            "| claude-3-opus | Retired | June 30, 2025 | January 5, 2026 |\n"
+        )
+        an = parse_anthropic_deprecations(an_md)
+        self.assertEqual(len(an), 2)
+        self.assertEqual(an[0]["topic"], "Deprecation")
+        self.assertEqual(an[1]["topic"], "Shutdown")
+        self.assertIn("`claude-mythos-preview`", an[0]["text"])
 
     def test_parse_openai_changelog_extracts_year_tags_and_shutdown(self) -> None:
         entries = parse_openai_changelog(SAMPLE_OPENAI_MD)

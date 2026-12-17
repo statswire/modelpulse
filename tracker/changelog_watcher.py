@@ -1,11 +1,12 @@
-"""Official Frontier API Changelog Watcher (`OfficialChangelogScanner`).
+"""Official Frontier & Open-Weight API Changelog Watcher (`OfficialChangelogScanner`).
 
-Monitors clean official Markdown API changelogs and emits structured dark-mode
-cards (dashboard + Discord PNG) whenever a lab publishes a new model launch,
-GA promotion, deprecation, shutdown, pricing/limit update, or major API feature:
-  1. Google AI Studio / Gemini API Changelog (`aistudio.google.com/docs/changelog.md`)
-  2. OpenAI API Changelog (`developers.openai.com/api/docs/changelog.md`)
-  3. Anthropic / Claude Platform Release Notes (`platform.claude.com/docs/en/release-notes/overview.md`)
+Monitors clean official Markdown API changelogs and deprecation tables and emits
+structured dark-mode cards (dashboard + Discord PNG) whenever a lab publishes a
+new model launch, GA promotion, deprecation, shutdown, pricing/limit update, or
+major API feature:
+  - Frontier APIs: Google AI Studio, OpenAI, Anthropic, xAI
+  - Frontier Deprecation Tables: OpenAI Upcoming Deprecations, Anthropic Model Deprecations
+  - Open-Weight & Inference Labs: Perplexity, Fireworks AI, Cerebras, Cohere, ElevenLabs, Groq
 
 Uses ETag caching, silent initial baseline seeding (no historical spam),
 typo-tolerant per-entry deduplication, and atomic locked baseline persistence.
@@ -70,6 +71,141 @@ OFFICIAL_API_CHANGELOGS: List[Dict[str, str]] = [
         "source_text": "official Claude Platform release notes.",
         "link_label": "Claude Platform Release Notes",
     },
+    {
+        "key": "xai-api-changelog",
+        "parser": "xai",
+        "url": "https://docs.x.ai/docs/release-notes.md",
+        "page_url": "https://docs.x.ai/docs/release-notes",
+        "tool_slug": "xai-api-changelog",
+        "tool_name": "xAI API Changelog",
+        "provider_slug": "xai",
+        "provider_name": "xAI",
+        "icon_slug": "xai",
+        "accent_color": "#E5E7EB",
+        "evidence": "docs.x.ai/docs/release-notes.md",
+        "source_text": "official xAI API release notes.",
+        "link_label": "xAI Release Notes",
+    },
+    {
+        "key": "perplexity-api-changelog",
+        "parser": "perplexity",
+        "url": "https://docs.perplexity.ai/changelog/changelog.md",
+        "page_url": "https://docs.perplexity.ai/changelog/changelog",
+        "tool_slug": "perplexity-api-changelog",
+        "tool_name": "Perplexity API Changelog",
+        "provider_slug": "perplexity",
+        "provider_name": "Perplexity",
+        "icon_slug": "perplexity",
+        "accent_color": "#20B2AA",
+        "evidence": "docs.perplexity.ai/changelog/changelog.md",
+        "source_text": "official Perplexity API changelog.",
+        "link_label": "Perplexity Changelog",
+    },
+    {
+        "key": "fireworks-api-changelog",
+        "parser": "fireworks",
+        "url": "https://docs.fireworks.ai/changelog",
+        "page_url": "https://docs.fireworks.ai/changelog",
+        "tool_slug": "fireworks-api-changelog",
+        "tool_name": "Fireworks AI Changelog",
+        "provider_slug": "opensource",
+        "provider_name": "Fireworks AI",
+        "icon_slug": "opensource",
+        "accent_color": "#7C3AED",
+        "evidence": "docs.fireworks.ai/changelog",
+        "source_text": "official Fireworks AI open-weight model changelog.",
+        "link_label": "Fireworks AI Changelog",
+    },
+    {
+        "key": "cerebras-api-changelog",
+        "parser": "cerebras",
+        "url": "https://inference-docs.cerebras.ai/changelog.md",
+        "page_url": "https://inference-docs.cerebras.ai/changelog",
+        "tool_slug": "cerebras-api-changelog",
+        "tool_name": "Cerebras API Changelog",
+        "provider_slug": "opensource",
+        "provider_name": "Cerebras",
+        "icon_slug": "opensource",
+        "accent_color": "#F97316",
+        "evidence": "inference-docs.cerebras.ai/changelog.md",
+        "source_text": "official Cerebras Inference changelog.",
+        "link_label": "Cerebras Changelog",
+    },
+    {
+        "key": "cohere-api-changelog",
+        "parser": "cohere",
+        "url": "https://docs.cohere.com/v2/changelog.md",
+        "page_url": "https://docs.cohere.com/v2/changelog",
+        "tool_slug": "cohere-api-changelog",
+        "tool_name": "Cohere API Changelog",
+        "provider_slug": "cohere",
+        "provider_name": "Cohere",
+        "icon_slug": "cohere",
+        "accent_color": "#39594D",
+        "evidence": "docs.cohere.com/v2/changelog.md",
+        "source_text": "official Cohere v2 release notes.",
+        "link_label": "Cohere Release Notes",
+    },
+    {
+        "key": "elevenlabs-api-changelog",
+        "parser": "elevenlabs",
+        "url": "https://elevenlabs.io/docs/changelog.md",
+        "page_url": "https://elevenlabs.io/docs/changelog",
+        "tool_slug": "elevenlabs-api-changelog",
+        "tool_name": "ElevenLabs API Changelog",
+        "provider_slug": "opensource",
+        "provider_name": "ElevenLabs",
+        "icon_slug": "opensource",
+        "accent_color": "#E2E8F0",
+        "evidence": "elevenlabs.io/docs/changelog.md",
+        "source_text": "official ElevenLabs API changelog.",
+        "link_label": "ElevenLabs Changelog",
+    },
+    {
+        "key": "groq-api-changelog",
+        "parser": "groq",
+        "url": "https://console.groq.com/docs/changelog.md",
+        "page_url": "https://console.groq.com/docs/changelog",
+        "tool_slug": "groq-api-changelog",
+        "tool_name": "Groq API Changelog",
+        "provider_slug": "opensource",
+        "provider_name": "Groq",
+        "icon_slug": "opensource",
+        "accent_color": "#F55036",
+        "evidence": "console.groq.com/docs/changelog.md",
+        "source_text": "official Groq open-weight API changelog.",
+        "link_label": "Groq Changelog",
+    },
+    {
+        "key": "openai-deprecations",
+        "parser": "openai_deprecations",
+        "url": "https://developers.openai.com/api/docs/deprecations.md",
+        "page_url": "https://developers.openai.com/api/docs/deprecations",
+        "tool_slug": "openai-deprecations",
+        "tool_name": "OpenAI Model Deprecations",
+        "provider_slug": "openai",
+        "provider_name": "OpenAI",
+        "icon_slug": "openai",
+        "accent_color": "#10A37F",
+        "evidence": "developers.openai.com/api/docs/deprecations.md",
+        "source_text": "official OpenAI API deprecations schedule.",
+        "link_label": "OpenAI Deprecations",
+    },
+    {
+        "key": "anthropic-deprecations",
+        "parser": "anthropic_deprecations",
+        "url": "https://platform.claude.com/docs/en/about-claude/model-deprecations.md",
+        "page_url": "https://platform.claude.com/docs/en/about-claude/model-deprecations",
+        "tool_slug": "anthropic-deprecations",
+        "tool_name": "Anthropic Model Deprecations",
+        "provider_slug": "anthropic",
+        "provider_name": "Anthropic",
+        "icon_slug": "anthropic",
+        "accent_color": "#D97757",
+        "evidence": "platform.claude.com/docs/en/about-claude/model-deprecations.md",
+        "source_text": "official Claude model deprecations table.",
+        "link_label": "Claude Model Deprecations",
+    },
 ]
 
 _TOPIC_PRIORITY = {
@@ -83,7 +219,7 @@ _TOPIC_PRIORITY = {
 
 _SHUTDOWN_RE = re.compile(
     r"\b(?:shut\s*down|shutdown|no longer available|end of life|\beol\b|discontinued|"
-    r"turned off|permanently removed|removed from the api|sunsetted)\b",
+    r"turned off|permanently removed|removed from the api|sunsetted|^removed:)\b",
     re.I,
 )
 _DEPRECATION_RE = re.compile(
@@ -380,10 +516,441 @@ def parse_anthropic_changelog(md_text: str, max_sections: int = 8) -> List[Dict[
     return entries
 
 
+def _strip_frontmatter(md_text: str) -> str:
+    s = (md_text or "").lstrip()
+    if s.startswith("---"):
+        m = re.match(r"^---\s*\n.*?\n---\s*\n", s, re.S)
+        if m:
+            return s[m.end():]
+    return s
+
+
+def _strip_html_tags(text: str) -> str:
+    return re.sub(r"<[^>]+>", "", text or "")
+
+
+def _first_meaningful_paragraph(text: str) -> str:
+    paras: List[str] = []
+    buf: List[str] = []
+    for raw in (text or "").splitlines():
+        ln = raw.strip()
+        if not ln or ln.startswith(("#", "---", "> [!", "|")):
+            if buf:
+                paras.append(" ".join(buf))
+                buf = []
+            continue
+        if ln.startswith("> "):
+            ln = ln[2:].strip()
+        if ln.startswith(("* ", "- ")):
+            ln = ln[2:].strip()
+        buf.append(ln)
+    if buf:
+        paras.append(" ".join(buf))
+    for p in paras:
+        cleaned = _clean_markdown(_strip_html_tags(p))
+        if len(cleaned) >= 18:
+            return cleaned
+    return _clean_markdown(_strip_html_tags(paras[0])) if paras else ""
+
+
+def parse_xai_release_notes(md_text: str, max_entries: int = 16) -> List[Dict[str, str]]:
+    """Parse `## Month` / `### Title` sections from docs.x.ai/docs/release-notes.md."""
+    body_md = _strip_frontmatter(md_text)
+    entries: List[Dict[str, str]] = []
+    cur_month = ""
+    cur_year = str(datetime.now(timezone.utc).year)
+    blocks: List[Tuple[str, str, List[str]]] = []
+    cur_title = ""
+    cur_lines: List[str] = []
+
+    for line in body_md.splitlines():
+        s = line.strip()
+        m_mon = re.match(
+            r"^##\s+((?:January|February|March|April|May|June|July|August|September|October|November|December)(?:\s+20\d{2})?)\s*$",
+            s,
+        )
+        if m_mon:
+            if cur_title:
+                blocks.append((cur_month, cur_title, cur_lines))
+                cur_title, cur_lines = "", []
+            val = m_mon.group(1).strip()
+            cur_month = val if re.search(r"20\d{2}", val) else f"{val} {cur_year}"
+            continue
+        m_sub = re.match(r"^###\s+(.+)$", s)
+        if m_sub and cur_month:
+            if cur_title:
+                blocks.append((cur_month, cur_title, cur_lines))
+            cur_title = _clean_markdown(m_sub.group(1))
+            cur_lines = []
+            continue
+        if cur_title:
+            cur_lines.append(line)
+
+    if cur_title:
+        blocks.append((cur_month, cur_title, cur_lines))
+
+    for date_label, title, blines in blocks[:max_entries]:
+        summary = _first_meaningful_paragraph("\n".join(blines))
+        combined = f"{title} — {summary}" if (title and summary) else (title or summary)
+        entries.append(
+            {
+                "id": _make_entry_id(date_label, title, summary),
+                "norm_title": _norm_key(title or summary[:90]),
+                "date": date_label,
+                "anchor": "",
+                "title": title,
+                "body": summary,
+                "topic": classify_changelog_entry(title, summary),
+                "text": _truncate_bullet(combined, max_len=185),
+            }
+        )
+    return entries
+
+
+def parse_bold_date_changelog(
+    md_text: str,
+    *,
+    date_re: re.Pattern[str],
+    max_entries: int = 16,
+) -> List[Dict[str, str]]:
+    """Parse Mintlify-style `**<date>**` changelogs (Cerebras, Perplexity, Fireworks)."""
+    body_md = _strip_frontmatter(md_text)
+    matches = list(date_re.finditer(body_md))
+    entries: List[Dict[str, str]] = []
+
+    for idx, m in enumerate(matches[:max_entries]):
+        date_label = m.group(1).strip()
+        start = m.end()
+        end = matches[idx + 1].start() if idx + 1 < len(matches) else len(body_md)
+        chunk = body_md[start:end].strip()
+        if not chunk:
+            continue
+
+        # Look for `# Title`, `## Title`, `### Title`, or `**Title**` lines inside chunk
+        sub_blocks: List[Tuple[str, str, str]] = []
+        tag_hint = ""
+        cur_title = ""
+        cur_lines: List[str] = []
+        for ln in chunk.splitlines():
+            s = ln.strip()
+            if not s:
+                if cur_title:
+                    cur_lines.append("")
+                continue
+            m_h = re.match(r"^#{1,3}\s+(.+)$", s)
+            m_b = re.match(r"^\*\*([^*]{4,140})\*\*\s*$", s)
+            if m_h:
+                if cur_title:
+                    sub_blocks.append((tag_hint, cur_title, "\n".join(cur_lines)))
+                cur_title = _clean_markdown(m_h.group(1))
+                cur_lines = []
+                continue
+            if m_b and not cur_title:
+                cur_title = _clean_markdown(m_b.group(1))
+                cur_lines = []
+                continue
+            if not cur_title and len(s) <= 28 and s.isalpha():
+                tag_hint = s
+                continue
+            if cur_title:
+                cur_lines.append(ln)
+            else:
+                cur_lines.append(ln)
+
+        if cur_title:
+            sub_blocks.append((tag_hint, cur_title, "\n".join(cur_lines)))
+        elif cur_lines:
+            sub_blocks.append((tag_hint, "", "\n".join(cur_lines)))
+
+        for tag, title, body_raw in sub_blocks:
+            summary = _first_meaningful_paragraph(body_raw)
+            if not (title or summary):
+                continue
+            combined = f"{title} — {summary}" if (title and summary) else (title or summary)
+            entries.append(
+                {
+                    "id": _make_entry_id(date_label, title, summary),
+                    "norm_title": _norm_key(title or summary[:90]),
+                    "date": date_label,
+                    "anchor": "",
+                    "title": title,
+                    "body": summary,
+                    "topic": classify_changelog_entry(title, summary, tag=tag),
+                    "text": _truncate_bullet(combined, max_len=185),
+                }
+            )
+            if len(entries) >= max_entries:
+                return entries
+    return entries
+
+
+def parse_cerebras_changelog(md_text: str, max_entries: int = 16) -> List[Dict[str, str]]:
+    return parse_bold_date_changelog(
+        md_text,
+        date_re=re.compile(r"(?m)^\*\*(20\d{2}-\d{2}-\d{2})\*\*\s*$"),
+        max_entries=max_entries,
+    )
+
+
+def parse_fireworks_changelog(md_text: str, max_entries: int = 16) -> List[Dict[str, str]]:
+    return parse_bold_date_changelog(
+        md_text,
+        date_re=re.compile(r"(?m)^\*\*(20\d{2}-\d{2}-\d{2})\*\*\s*$"),
+        max_entries=max_entries,
+    )
+
+
+def parse_perplexity_changelog(md_text: str, max_entries: int = 16) -> List[Dict[str, str]]:
+    return parse_bold_date_changelog(
+        md_text,
+        date_re=re.compile(
+            r"(?m)^\*\*((?:January|February|March|April|May|June|July|August|September|October|November|December)\s+20\d{2})\*\*\s*$"
+        ),
+        max_entries=max_entries,
+    )
+
+
+def parse_elevenlabs_changelog(md_text: str, max_entries: int = 16) -> List[Dict[str, str]]:
+    """Parse `## December 14, 2026` / `### Feature` from elevenlabs.io/docs/changelog.md."""
+    body_md = _strip_frontmatter(md_text)
+    entries: List[Dict[str, str]] = []
+    heading_re = re.compile(r"(?m)^##\s+([A-Z][a-z]+\s+\d{1,2},\s+20\d{2})\s*$")
+    matches = list(heading_re.finditer(body_md))
+    for idx, m in enumerate(matches[:8]):
+        date_label = m.group(1).strip()
+        start = m.end()
+        end = matches[idx + 1].start() if idx + 1 < len(matches) else len(body_md)
+        sec = body_md[start:end]
+        sub_re = re.compile(r"(?m)^###\s+(.+)$")
+        subs = list(sub_re.finditer(sec))
+        for j, sm in enumerate(subs):
+            title = _clean_markdown(sm.group(1))
+            s_start = sm.end()
+            s_end = subs[j + 1].start() if j + 1 < len(subs) else len(sec)
+            summary = _first_meaningful_paragraph(sec[s_start:s_end])
+            if not (title or summary):
+                continue
+            combined = f"{title} — {summary}" if (title and summary) else (title or summary)
+            entries.append(
+                {
+                    "id": _make_entry_id(date_label, title, summary),
+                    "norm_title": _norm_key(title or summary[:90]),
+                    "date": date_label,
+                    "anchor": "",
+                    "title": title,
+                    "body": summary,
+                    "topic": classify_changelog_entry(title, summary),
+                    "text": _truncate_bullet(combined, max_len=185),
+                }
+            )
+            if len(entries) >= max_entries:
+                return entries
+    return entries
+
+
+def parse_cohere_changelog(md_text: str, max_entries: int = 12) -> List[Dict[str, str]]:
+    """Parse top-level `## Announcement` entries from docs.cohere.com/v2/changelog.md."""
+    body_md = _strip_frontmatter(md_text)
+    entries: List[Dict[str, str]] = []
+    skip_headings = {
+        "what's new", "whats new", "migration", "getting started", "resources",
+        "pricing", "benchmarks", "technical details", "overview", "details",
+        "availability", "summary", "key features", "how to use", "next steps",
+    }
+    heading_re = re.compile(r"(?m)^##\s+(.+)$")
+    matches = list(heading_re.finditer(body_md))
+    today_label = datetime.now(timezone.utc).strftime("%b %d, %Y")
+    for idx, m in enumerate(matches):
+        title = _clean_markdown(m.group(1))
+        if not title or title.lower().strip(":") in skip_headings:
+            continue
+        start = m.end()
+        end = matches[idx + 1].start() if idx + 1 < len(matches) else len(body_md)
+        chunk = body_md[start:end]
+        summary = _first_meaningful_paragraph(chunk)
+        m_date = re.search(
+            r"\b((?:January|February|March|April|May|June|July|August|September|October|November|December)\s+\d{1,2},\s+20\d{2}|20\d{2}-\d{2}-\d{2})\b",
+            chunk,
+        )
+        date_label = m_date.group(1) if m_date else today_label
+        combined = f"{title} — {summary}" if summary else title
+        entries.append(
+            {
+                "id": _make_entry_id("cohere", title, ""),
+                "norm_title": _norm_key(title),
+                "date": date_label,
+                "anchor": "",
+                "title": title,
+                "body": summary,
+                "topic": classify_changelog_entry(title, summary),
+                "text": _truncate_bullet(combined, max_len=185),
+            }
+        )
+        if len(entries) >= max_entries:
+            break
+    return entries
+
+
+def parse_groq_changelog(md_text: str, max_entries: int = 16) -> List[Dict[str, str]]:
+    """Parse `Sep 21` / `### Badge[Title](#anchor)` entries from console.groq.com/docs/changelog.md."""
+    body_md = _strip_frontmatter(md_text)
+    entries: List[Dict[str, str]] = []
+    cur_date = datetime.now(timezone.utc).strftime("%b %d, %Y")
+    cur_year = str(datetime.now(timezone.utc).year)
+    blocks: List[Tuple[str, str, str, str, List[str]]] = []
+    cur_tag = ""
+    cur_title = ""
+    cur_anchor = ""
+    cur_lines: List[str] = []
+
+    for line in body_md.splitlines():
+        s = line.strip()
+        m_d = re.match(r"^((?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\s+\d{1,2}(?:,\s*20\d{2})?)$", s)
+        if m_d:
+            if cur_title:
+                blocks.append((cur_date, cur_tag, cur_title, cur_anchor, cur_lines))
+                cur_title, cur_lines = "", []
+            raw_d = m_d.group(1)
+            cur_date = raw_d if re.search(r"20\d{2}", raw_d) else f"{raw_d}, {cur_year}"
+            continue
+        m_h = re.match(r"^###\s+(?:(Deprecated|Removed|New|Added|Updated|Launch|Beta|GA)\s*)?\[([^\]]+)\]\(#([^)]+)\)", s, re.I)
+        if m_h:
+            if cur_title:
+                blocks.append((cur_date, cur_tag, cur_title, cur_anchor, cur_lines))
+            cur_tag = (m_h.group(1) or "").strip()
+            cur_title = _clean_markdown(m_h.group(2))
+            cur_anchor = (m_h.group(3) or "").strip()
+            cur_lines = []
+            continue
+        if cur_title:
+            cur_lines.append(line)
+
+    if cur_title:
+        blocks.append((cur_date, cur_tag, cur_title, cur_anchor, cur_lines))
+
+    for date_label, tag, title, anchor, blines in blocks[:max_entries]:
+        summary = _first_meaningful_paragraph("\n".join(blines))
+        title_full = f"{tag}: {title}" if (tag and tag.lower() not in title.lower()) else title
+        combined = f"{title_full} — {summary}" if summary else title_full
+        entries.append(
+            {
+                "id": _make_entry_id(date_label, title, ""),
+                "norm_title": _norm_key(title),
+                "date": date_label,
+                "anchor": anchor,
+                "title": title_full,
+                "body": summary,
+                "topic": classify_changelog_entry(title_full, summary, tag=tag),
+                "text": _truncate_bullet(combined, max_len=185),
+            }
+        )
+    return entries
+
+
+def parse_openai_deprecations(md_text: str, max_entries: int = 40) -> List[Dict[str, str]]:
+    """Parse `## Upcoming deprecations` table rows from developers.openai.com/api/docs/deprecations.md."""
+    body_md = _strip_frontmatter(md_text)
+    m_sec = re.search(r"(?m)^##\s+Upcoming deprecations\s*$", body_md)
+    if not m_sec:
+        return []
+    rest = body_md[m_sec.end():]
+    m_next = re.search(r"(?m)^##\s+", rest)
+    sec = rest[:m_next.start()] if m_next else rest
+
+    entries: List[Dict[str, str]] = []
+    for line in sec.splitlines():
+        s = line.strip()
+        if not s.startswith("|"):
+            continue
+        cols = [c.strip() for c in s.strip("|").split("|")]
+        if len(cols) < 4:
+            continue
+        if cols[0].lower().startswith("shutdown") or set(cols[0].replace("-", "").replace(":", "").strip()) == set():
+            continue
+        shutdown_date = _clean_markdown(_strip_html_tags(cols[0]))
+        model_id = _clean_markdown(_strip_html_tags(cols[1]))
+        status = _clean_markdown(_strip_html_tags(cols[2]))
+        replacement = _clean_markdown(_strip_html_tags(cols[3]))
+        notice_date = _clean_markdown(_strip_html_tags(cols[4])) if len(cols) >= 5 else shutdown_date
+        if not model_id or model_id.startswith("---"):
+            continue
+        repl_txt = f"; replacement: {replacement}" if replacement and replacement.lower() not in ("n/a", "none", "-") else ""
+        text = f"{model_id} ({status}) — scheduled shutdown {shutdown_date}{repl_txt}."
+        entries.append(
+            {
+                "id": _make_entry_id("openai-dep", f"{model_id}|{status}|{shutdown_date}", ""),
+                "norm_title": _norm_key(f"{model_id} {status} {shutdown_date}"),
+                "date": notice_date or shutdown_date,
+                "anchor": "upcoming-deprecations",
+                "title": f"{model_id} {status}",
+                "body": text,
+                "topic": "Shutdown" if "shutdown" in status.lower() else "Deprecation",
+                "text": _truncate_bullet(text, max_len=185),
+            }
+        )
+        if len(entries) >= max_entries:
+            break
+    return entries
+
+
+def parse_anthropic_deprecations(md_text: str, max_entries: int = 50) -> List[Dict[str, str]]:
+    """Parse `## Model status` Deprecated/Retired rows from platform.claude.com model-deprecations.md."""
+    body_md = _strip_frontmatter(md_text)
+    m_sec = re.search(r"(?m)^##\s+Model status\s*$", body_md)
+    if not m_sec:
+        return []
+    rest = body_md[m_sec.end():]
+    m_next = re.search(r"(?m)^##\s+", rest)
+    sec = rest[:m_next.start()] if m_next else rest
+
+    entries: List[Dict[str, str]] = []
+    for line in sec.splitlines():
+        s = line.strip()
+        if not s.startswith("|"):
+            continue
+        cols = [c.strip() for c in s.strip("|").split("|")]
+        if len(cols) < 4:
+            continue
+        model_id = _clean_markdown(_strip_html_tags(cols[0]))
+        state = _clean_markdown(_strip_html_tags(cols[1]))
+        dep_date = _clean_markdown(_strip_html_tags(cols[2]))
+        retire_date = _clean_markdown(_strip_html_tags(cols[3]))
+        if not model_id or model_id.lower().startswith("api model") or model_id.startswith(":--") or model_id.startswith("---"):
+            continue
+        if state.lower() not in ("deprecated", "retired"):
+            continue
+        topic = "Shutdown" if state.lower() == "retired" else "Deprecation"
+        text = f"`{model_id}` marked {state} (deprecated {dep_date}; retirement: {retire_date})."
+        entries.append(
+            {
+                "id": _make_entry_id("anthropic-dep", f"{model_id}|{state}", ""),
+                "norm_title": _norm_key(f"{model_id} {state}"),
+                "date": dep_date if dep_date and dep_date.upper() != "N/A" else retire_date,
+                "anchor": "model-status",
+                "title": f"{model_id} {state}",
+                "body": text,
+                "topic": topic,
+                "text": _truncate_bullet(text, max_len=185),
+            }
+        )
+        if len(entries) >= max_entries:
+            break
+    return entries
+
+
 _PARSERS = {
     "aistudio": parse_aistudio_changelog,
     "openai": parse_openai_changelog,
     "anthropic": parse_anthropic_changelog,
+    "xai": parse_xai_release_notes,
+    "perplexity": parse_perplexity_changelog,
+    "fireworks": parse_fireworks_changelog,
+    "cerebras": parse_cerebras_changelog,
+    "cohere": parse_cohere_changelog,
+    "elevenlabs": parse_elevenlabs_changelog,
+    "groq": parse_groq_changelog,
+    "openai_deprecations": parse_openai_deprecations,
+    "anthropic_deprecations": parse_anthropic_deprecations,
 }
 
 
