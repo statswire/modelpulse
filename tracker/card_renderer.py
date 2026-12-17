@@ -1181,6 +1181,9 @@ def _render_cli_insights_card_png(item: Dict[str, Any]) -> Optional[bytes]:
         "google-api-schema": "@Google",
         "openai-api-schema": "@OpenAI",
         "anthropic-api-schema": "@Anthropic",
+        "google-aistudio-changelog": "@Google",
+        "openai-api-changelog": "@OpenAI",
+        "anthropic-api-changelog": "@Anthropic",
         "gh-transformers": "@HuggingFace",
         "gh-diffusers": "@HuggingFace",
         "gh-sglang": "@SGLang",
@@ -1259,7 +1262,8 @@ def _render_cli_insights_card_png(item: Dict[str, Any]) -> Optional[bytes]:
 
     sub_y = outer_pad_y + 49
     w_m, _ = _draw_pill(draw, embed_x0, sub_y - 13, mention_text, f_time, text_fill=mention_fg, bg_fill=mention_bg, pad_x=10, radius=6, fixed_h=28)
-    _draw_vcenter_text(draw, embed_x0 + w_m + 10, sub_y + 1, "—  CLI Insights", f_sub, (181, 186, 193))
+    sub_kind = str(item.get("insights_subtitle") or "CLI Insights").strip()
+    _draw_vcenter_text(draw, embed_x0 + w_m + 10, sub_y + 1, f"—  {sub_kind}", f_sub, (181, 186, 193))
 
     # Inner Discord embed card + left accent stripe
     draw.rounded_rectangle([embed_x0, embed_y0, embed_x1, embed_y1], radius=18, fill=BG_EMBED, outline=BD_EMBED, width=2)
@@ -1290,7 +1294,8 @@ def _render_cli_insights_card_png(item: Dict[str, Any]) -> Optional[bytes]:
     if ver_trans:
         ver_y = meta_y + 42
         vx = inner_lx
-        vx += _draw_vcenter_text(draw, vx, ver_y, "Version:", f_meta_lbl, (235, 237, 240)) + 12
+        ver_lbl = str(item.get("build_label") or "Version").strip().rstrip(":")
+        vx += _draw_vcenter_text(draw, vx, ver_y, f"{ver_lbl}:", f_meta_lbl, (235, 237, 240)) + 12
         _draw_vcenter_text(draw, vx, ver_y, ver_trans, f_ver, (242, 243, 245))
 
     # Rich-formatted insight bullets

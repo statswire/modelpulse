@@ -533,40 +533,60 @@ def build_cli_insights_card(
     skip_discord: bool = False,
     icon_slug: str = "",
     scanner_name: str = "",
+    custom_title: str = "",
+    build_label: str = "Version",
+    insights_subtitle: str = "CLI Insights",
+    card_id_suffix: str = "",
 ) -> Dict[str, Any]:
     """Construct a standardized ModelPulse `cli-insights` card payload."""
     transition = f"{old_version} -> {new_version}" if old_version and old_version != new_version else new_version
-    card_id = re.sub(
-        r"[^a-zA-Z0-9._-]",
-        "_",
-        f"cli-insights-{tool_slug}-{old_version or 'init'}-{new_version}",
-    )
-    title = f"New {tool_name} Insights"
-    subtitle = f"Version {transition}"
+    raw_id = f"cli-insights-{tool_slug}-{old_version or 'init'}-{new_version}"
+    if card_id_suffix:
+        raw_id = f"{raw_id}-{card_id_suffix}"
+    card_id = re.sub(r"[^a-zA-Z0-9._-]", "_", raw_id)
+    title = custom_title.strip() if custom_title else f"New {tool_name} Insights"
+    lbl = (build_label or "Version").strip()
+    sub_kind = (insights_subtitle or "CLI Insights").strip()
+    subtitle = f"{lbl} {transition}"
     if changelog_version and changelog_version != new_version:
-        subtitle = f"Version {transition} (embedded v{changelog_version} notes)"
+        subtitle = f"{lbl} {transition} (embedded v{changelog_version} notes)"
+    header_prefix = "API CHANGELOG" if sub_kind.lower() == "api changelog" else "CLI INSIGHTS"
     card: Dict[str, Any] = {
         "id": card_id,
         "category": "cli-insights",
         "scanner": scanner_name or f"{tool_slug}-insights",
-        "header": f"CLI INSIGHTS · {tool_name.upper()}",
+        "header": f"{header_prefix} · {tool_name.upper()}",
         "title": title,
         "insights_title": title,
+        "insights_subtitle": sub_kind,
         "insights_tool": tool_name,
         "insights_tool_slug": tool_slug,
         "insights_icon_slug": icon_slug or provider_slug,
         "subtitle": subtitle,
-        "build_label": "Version",
+        "build_label": lbl,
         "build_transition": transition,
         "old_version": old_version,
         "new_version": new_version,
         "cli_insights": insights,
         "is_cli_insights": True,
-        "models": [{"id": f"{tool_slug}@{new_version}", "name": f"{tool_name} {transition}"}],
+        "models": [
+            {
+                "id": f"{tool_slug}@{new_version}#{card_id_suffix}" if card_id_suffix else f"{tool_slug}@{new_version}",
+                "name": f"{tool_name} {transition}",
+            }
+        ],
         "evidence": evidence,
         "source_text": source_text,
-        "disclaimer_1": f"Verified feature diff between official {tool_name} releases ({transition}).",
-        "disclaimer_2": "Summarized directly from official release notes and compiled CLI artifacts.",
+        "disclaimer_1": (
+            f"Verified update from {source_text}"
+            if sub_kind.lower() == "api changelog"
+            else f"Verified feature diff between official {tool_name} releases ({transition})."
+        ),
+        "disclaimer_2": (
+            "Summarized directly from official lab release notes and Markdown changelogs."
+            if sub_kind.lower() == "api changelog"
+            else "Summarized directly from official release notes and compiled CLI artifacts."
+        ),
         "provider_name": provider_name,
         "provider_slug": provider_slug,
         "accent_color": accent_color,

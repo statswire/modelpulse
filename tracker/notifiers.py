@@ -314,7 +314,8 @@ def build_story_embed(story: Dict[str, Any], github_user: str = "statswire") -> 
         if ep > 0:
             ins_lines.append(f"**Discovered:** <t:{ep}:F>")
         if ver_trans:
-            ins_lines.append(f"**Version:** `{ver_trans}`")
+            ver_lbl = str(story.get("build_label") or "Version").strip().rstrip(":")
+            ins_lines.append(f"**{ver_lbl}:** `{ver_trans}`")
         ins_lines.append("")
         for item in (story.get("cli_insights") or [])[:5]:
             if isinstance(item, dict):

@@ -1227,14 +1227,17 @@ def _make_story(
         story_out["cli_insights"] = insights_card["cli_insights"]
         story_out["is_cli_insights"] = True
         story_out["insights_title"] = insights_card.get("insights_title") or insights_card.get("title") or "New CLI Insights"
+        story_out["insights_subtitle"] = insights_card.get("insights_subtitle") or "CLI Insights"
         story_out["insights_tool"] = insights_card.get("insights_tool") or ""
         story_out["insights_tool_slug"] = insights_card.get("insights_tool_slug") or ""
         story_out["insights_icon_slug"] = insights_card.get("insights_icon_slug") or provider_slug
+        story_out["build_label"] = insights_card.get("build_label") or "Version"
         story_out["build_transition"] = insights_card.get("build_transition") or ""
         story_out["old_version"] = insights_card.get("old_version") or ""
         story_out["new_version"] = insights_card.get("new_version") or ""
         story_out["title"] = story_out["insights_title"]
-        story_out["header"] = f"CLI INSIGHTS · {(story_out['insights_tool'] or provider_name).upper()}"
+        _ins_prefix = "API CHANGELOG" if str(story_out["insights_subtitle"]).lower() == "api changelog" else "CLI INSIGHTS"
+        story_out["header"] = f"{_ins_prefix} · {(story_out['insights_tool'] or provider_name).upper()}"
         story_out["accent_color"] = str(insights_card.get("accent_color") or story_accent)
     is_removal = pulled_from_api or any(bool(c.get("is_removal")) for c in cards)
     is_metadata_diff = bool(cards) and all(bool(c.get("is_metadata_diff")) for c in cards)

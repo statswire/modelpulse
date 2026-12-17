@@ -452,7 +452,7 @@ class Phase2ExpansionAndDiffTests(unittest.TestCase):
                 "SCANNER_RUNS_FILE": root / "cache/runs.json",
             }.items():
                 stack.enter_context(patch("tracker.engine." + name, path))
-            for attr in ("ag_scanner", "ag_ide_scanner", "ag_cli_scanner", "ag_acp_scanner", "cli_insights_scanner", "npm_scanner", "docs_scanner", "arena_scanner", "hf_scanner", "high_alpha_scanner", "openai_spec_scanner", "api_schema_scanner", "github_watch_scanner"):
+            for attr in ("ag_scanner", "ag_ide_scanner", "ag_cli_scanner", "ag_acp_scanner", "cli_insights_scanner", "npm_scanner", "docs_scanner", "arena_scanner", "hf_scanner", "high_alpha_scanner", "openai_spec_scanner", "api_schema_scanner", "official_changelog_scanner", "github_watch_scanner"):
                 stack.enter_context(patch.object(getattr(engine, attr), "scan", return_value=[]))
             stale_removal = {
                 "id": "openrouter-removed-vendor_model-1-deadbeef",

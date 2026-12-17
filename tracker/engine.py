@@ -16,6 +16,7 @@ from typing import Any, Callable, Dict, List, Optional, Set, Tuple
 
 from tracker import novelty, pricing as pricing_mod, stories as story_mod
 from tracker.api_schema_diff import ApiSchemaCapabilityScanner
+from tracker.changelog_watcher import OfficialChangelogScanner
 from tracker.github_watch import GitHubWatchScanner
 from tracker.history import run_daily_history_snapshot
 from tracker.extractor import is_legacy_model_id
@@ -338,6 +339,7 @@ class TrackerEngine:
         self.high_alpha_scanner = HighAlphaLeakChannelsScanner()
         self.openai_spec_scanner = OpenAiApiSpecScanner()
         self.api_schema_scanner = ApiSchemaCapabilityScanner()
+        self.official_changelog_scanner = OfficialChangelogScanner()
         self.github_watch_scanner = GitHubWatchScanner()
         self.intelligence_scanners = [ModelsDevApiScanner(), LiteLlmRegistryScanner(), ModelsDevGitScanner(), DevinCliScanner(), DevinDesktopScanner()]
         self._merge_lock = threading.RLock()
@@ -493,6 +495,7 @@ class TrackerEngine:
                 ("huggingface", self.hf_scanner.scan, 0, {"huggingface"}),
                 ("openai-spec", self.openai_spec_scanner.scan, 0, {"openai-spec"}),
                 ("api-schema-diff", self.api_schema_scanner.scan, 900, {"api-schema-diff"}),
+                ("official-changelogs", self.official_changelog_scanner.scan, 300, {"official-changelogs"}),
                 ("github-watch", self.github_watch_scanner.scan, 900, {"github-watch"}),
             ]
 

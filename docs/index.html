@@ -1259,7 +1259,8 @@
         bodyHtml = `${modelLine}${pHtml}`;
       } else if (isInsights) {
         const verStr = String(s.build_transition || s.new_version || "").replace(/->/g, "→").trim();
-        const verRow = verStr ? `<div class="insight-ver"><span>Version:</span> ${escapeHtml(verStr)}</div>` : "";
+        const verLbl = String(s.build_label || "Version").replace(/:+$/, "").trim() || "Version";
+        const verRow = verStr ? `<div class="insight-ver"><span>${escapeHtml(verLbl)}:</span> ${escapeHtml(verStr)}</div>` : "";
         const itemsHtml = s.cli_insights.slice(0, 4).map(ins => {
           const topic = String(ins.topic || "").trim();
           const body = String(ins.text || "").trim();
@@ -2067,6 +2068,9 @@
             "google-api-schema": "@Google",
             "openai-api-schema": "@OpenAI",
             "anthropic-api-schema": "@Anthropic",
+            "google-aistudio-changelog": "@Google",
+            "openai-api-changelog": "@OpenAI",
+            "anthropic-api-changelog": "@Anthropic",
             "gh-transformers": "@HuggingFace",
             "gh-diffusers": "@HuggingFace",
             "gh-sglang": "@SGLang",
@@ -2175,7 +2179,8 @@
           ctx.textBaseline = "middle";
           ctx.font = '400 21px Inter, "Segoe UI", sans-serif';
           ctx.fillStyle = "#b5bac1";
-          ctx.fillText("—  CLI Insights", ex0 + mw + 10, subY + 1);
+          const insSubKind = String(story.insights_subtitle || "CLI Insights").trim();
+          ctx.fillText(`—  ${insSubKind}`, ex0 + mw + 10, subY + 1);
 
           roundRectPath(ctx, ex0, ey0, ex1 - ex0, ey1 - ey0, 18);
           ctx.fillStyle = "#232428";
@@ -2213,11 +2218,12 @@
 
           if (verStr) {
             const vy = metaY + 42;
+            const verLbl = `${String(story.build_label || "Version").replace(/:+$/, "").trim() || "Version"}:`;
             ctx.textBaseline = "middle";
             ctx.font = '700 22px Inter, "Segoe UI", sans-serif';
             ctx.fillStyle = "#ebedf0";
-            ctx.fillText("Version:", lx, vy);
-            const vlw = ctx.measureText("Version:").width + 12;
+            ctx.fillText(verLbl, lx, vy);
+            const vlw = ctx.measureText(verLbl).width + 12;
             ctx.fillStyle = "#f2f3f5";
             ctx.fillText(verStr, lx + vlw, vy);
           }
