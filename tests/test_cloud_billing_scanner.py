@@ -344,8 +344,29 @@ class CloudBillingUpgradeTests(unittest.TestCase):
             cards_fmt, _ = scanner._scan_public_cloud_billing_skus(baselines, set())
         self.assertEqual(cards_fmt, [])
 
-        # 3) Simultaneously add a new Titanium SKU AND change an existing Titanium SKU's price
-        mutated = copy.deepcopy(self.cached_skus)
+        # 3) Non-exact-hydrated keyless family silently absorbs pagination-drift SKUs with ZERO false new_skus alerts,
+        # while STILL firing price_change alerts for existing tracked SKU IDs!
+        drift_catalog = copy.deepcopy(self.cached_skus)
+        drift_catalog.append(
+            {
+                "skuId": "SYN-TI-DRIFT-0001",
+                "serviceId": HighAlphaLeakChannelsScanner.VERTEX_BILLING_SERVICE_ID,
+                "serviceName": "Vertex AI",
+                "rawDescription": "Gemini Titanium Global Text Input - Batch Predictions",
+                "description": "Gemini Titanium Global Text Input - Batch Predictions (3.00 USD per 1,000,000 count)",
+                "price": "3.00 USD per 1,000,000 count",
+            }
+        )
+        with patch.object(scanner, "_fetch_keyless_public_skus", return_value=drift_catalog):
+            cards_drift, changed_drift = scanner._scan_public_cloud_billing_skus(baselines, set())
+        self.assertEqual(cards_drift, [])
+        self.assertTrue(changed_drift)
+        self.assertIn("SYN-TI-DRIFT-0001", baselines["cloud_billing_skus"]["skus"])
+
+        # 4) Once a family IS exact-hydrated (complete SKU baseline), simultaneously adding a new SKU AND
+        # changing an existing SKU's price emits two separate alerts: new_skus + price_change!
+        baselines["cloud_billing_skus"]["exact_sku_families"] = ["gemini-titanium"]
+        mutated = copy.deepcopy(drift_catalog)
         for s in mutated:
             if s["skuId"] == tracked_ti_sku["skuId"]:
                 s["price"] = "4.25 USD per 1,000,000 count"
@@ -640,21 +661,26 @@ class CloudBillingUpgradeTests(unittest.TestCase):
             }
         }
 
-        # 1) Rate-limit storm (HTTP 429 across majority of queries) fails closed & preserves baseline
-        def fake_rate_limited(req, timeout=12):
+        # 1) Even a single query hitting HTTP 429 fails closed & preserves baseline (no partial snapshot!)
+        def fake_partial_rate_limit(req, timeout=12):
             url = req.full_url if hasattr(req, "full_url") else str(req)
             if url == "https://cloud.google.com/skus":
                 return _FakeHttpResponse(b'<html><script>{"cfb2h":"boq_rl"}</script></html>')
-            raise urllib.error.HTTPError(url, 429, "Too Many Requests", {}, io.BytesIO(b"rate limited"))
+            parsed_body = urllib.parse.parse_qs((req.data or b"").decode("utf-8"))
+            freq = json.loads(parsed_body["f.req"][0])
+            query = json.loads(freq[0][0][1])[0]
+            if query == "Claude":
+                raise urllib.error.HTTPError(url, 429, "Too Many Requests", {}, io.BytesIO(b"rate limited"))
+            return _FakeHttpResponse(_wrap_jbdumc_response("", []))
 
         b_rl = copy.deepcopy(initial_baseline)
-        with patch("urllib.request.urlopen", side_effect=fake_rate_limited):
+        with patch("time.sleep"), patch("urllib.request.urlopen", side_effect=fake_partial_rate_limit):
             cards_rl, changed_rl = scanner._scan_public_cloud_billing_skus(b_rl, set())
         self.assertEqual((cards_rl, changed_rl), ([], False))
         self.assertEqual(b_rl, initial_baseline)
         self.assertEqual(scanner.source_health["cloud-billing-public"]["status"], "failed")
 
-        # 2) Timeouts across majority of queries fail closed & preserve baseline
+        # 2) Timeouts fail closed & preserve baseline
         def fake_timeout(req, timeout=12):
             url = req.full_url if hasattr(req, "full_url") else str(req)
             if url == "https://cloud.google.com/skus":
@@ -662,7 +688,7 @@ class CloudBillingUpgradeTests(unittest.TestCase):
             raise TimeoutError("timed out")
 
         b_to = copy.deepcopy(initial_baseline)
-        with patch("urllib.request.urlopen", side_effect=fake_timeout):
+        with patch("time.sleep"), patch("urllib.request.urlopen", side_effect=fake_timeout):
             cards_to, changed_to = scanner._scan_public_cloud_billing_skus(b_to, set())
         self.assertEqual((cards_to, changed_to), ([], False))
         self.assertEqual(b_to, initial_baseline)

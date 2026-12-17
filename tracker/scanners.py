@@ -12098,8 +12098,22 @@ class HighAlphaLeakChannelsScanner:
                 data=body,
                 headers={"User-Agent": ua, "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8"},
             )
-            with urllib.request.urlopen(req, timeout=12) as r:
-                raw = r.read().decode("utf-8", "ignore")
+            raw = ""
+            for attempt in range(2):
+                try:
+                    with urllib.request.urlopen(req, timeout=12) as r:
+                        raw = r.read().decode("utf-8", "ignore")
+                    break
+                except urllib.error.HTTPError as exc:
+                    if attempt == 0 and exc.code in {429, 500, 502, 503, 504}:
+                        time.sleep(0.8)
+                        continue
+                    raise
+                except (TimeoutError, urllib.error.URLError):
+                    if attempt == 0:
+                        time.sleep(0.8)
+                        continue
+                    raise
             m = re.search(r'\["wrb\.fr"\s*,\s*"jBDUmc"\s*,\s*"((?:\\.|[^"\\])*)"', raw)
             if not m:
                 break
@@ -12195,14 +12209,14 @@ class HighAlphaLeakChannelsScanner:
                 except Exception as exc:
                     return idx, None, exc
 
-            with ThreadPoolExecutor(max_workers=min(6, len(query_plan))) as pool:
+            with ThreadPoolExecutor(max_workers=min(2, len(query_plan))) as pool:
                 for idx, rows, exc in pool.map(_run_one, enumerate(query_plan)):
                     if exc is not None:
                         errors.append(exc)
                     elif rows is not None:
                         per_query_results[idx] = rows
-            # Fail closed on widespread failures / rate-limit storms (>50% queries failed)
-            if errors and (len(errors) > len(query_plan) // 2 or len(errors) == len(query_plan)):
+            # Fail closed if ANY query fails so a partial/rate-limited catalog never advances or skews baselines.
+            if errors:
                 raise errors[0]
 
         seen_sku_ids: Set[str] = set()
@@ -12498,6 +12512,7 @@ class HighAlphaLeakChannelsScanner:
         with _BASELINES_LOCK:
             latest_cb: Dict[str, Any] = copy.deepcopy(baselines.get("cloud_billing_skus") or {})
             seen_families: Set[str] = set(latest_cb.get("seen_model_families", []))
+            exact_sku_families: Set[str] = set(latest_cb.get("exact_sku_families", []))
             prev_skus: Dict[str, Dict[str, Any]] = {
                 str(k): dict(v)
                 for k, v in (latest_cb.get("skus") or {}).items()
@@ -12512,6 +12527,8 @@ class HighAlphaLeakChannelsScanner:
                 for fam, cnt in sku_counts_by_model.items():
                     merged_boot_counts[fam] = max(int(merged_boot_counts.get(fam, 0)), cnt)
                 latest_cb["sku_counts"] = merged_boot_counts
+                if not keyless:
+                    latest_cb["exact_sku_families"] = sorted(exact_sku_families | set(curr_families))
                 if obs_skus:
                     merged_boot_skus = dict(prev_skus)
                     merged_boot_skus.update(obs_skus)
@@ -12538,6 +12555,8 @@ class HighAlphaLeakChannelsScanner:
                 pretty = humanize_model_id(m)
                 model_records: List[Dict[str, Any]] = list((sku_records_by_model or {}).get(m, []))
                 exact_matched = hydrated_exact.get(m) or []
+                if exact_matched:
+                    exact_sku_families.add(m)
                 if len(exact_matched) > cnt:
                     cnt = len(exact_matched)
                     sku_counts_by_model[m] = cnt
@@ -12618,7 +12637,10 @@ class HighAlphaLeakChannelsScanner:
                     ):
                         continue
                     if sku_id not in prev_skus:
-                        new_skus_by_family.setdefault(fam, []).append((sku_id, curr_meta))
+                        # Under capped keyless broad queries, only alert new_skus for exact-hydrated families
+                        # so broad search pagination drift never causes false new-SKU alerts on existing models.
+                        if (not keyless) or (fam in exact_sku_families):
+                            new_skus_by_family.setdefault(fam, []).append((sku_id, curr_meta))
                     else:
                         prev_meta = prev_skus[sku_id]
                         if self._billing_sku_price_changed(prev_meta, curr_meta):
@@ -12762,16 +12784,20 @@ class HighAlphaLeakChannelsScanner:
             for fam, cnt in sku_counts_by_model.items():
                 merged_counts[fam] = max(int(merged_counts.get(fam, 0)), cnt, tracked_counts.get(fam, 0))
 
+            new_exact_families = sorted(exact_sku_families | (set(curr_families) if not keyless else set()))
             changed = (
                 set(new_seen) != seen_families
                 or latest_cb.get("sku_counts") != merged_counts
                 or (bool(obs_skus) and merged_skus != prev_skus)
                 or (bool(obs_skus) and latest_cb.get("schema_version") != 2)
+                or (bool(new_exact_families) and new_exact_families != sorted(latest_cb.get("exact_sku_families", [])))
             )
             if changed:
                 latest_cb["schema_version"] = 2
                 latest_cb["seen_model_families"] = new_seen
                 latest_cb["sku_counts"] = merged_counts
+                if new_exact_families:
+                    latest_cb["exact_sku_families"] = new_exact_families
                 if merged_skus:
                     latest_cb["skus"] = merged_skus
                 baselines["cloud_billing_skus"] = latest_cb

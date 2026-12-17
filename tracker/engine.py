@@ -129,6 +129,14 @@ RETIRED_CARD_IDS: Set[str] = {
     "cloud-billing-vertex-3accefe3",
     "cloud-billing-vertex-443c55ca",
     "cloud-billing-vertex-98d84ad8",
+    # 2026-12-17 GCP keyless Cloud Billing partial-pagination drift false new-SKU alerts
+    "cloud-billing-skus-63a64813",
+    "cloud-billing-skus-8e816269",
+    "cloud-billing-skus-acaac187",
+    "cloud-billing-skus-d6e9b31e",
+    "cloud-billing-skus-a9f59099",
+    "cloud-billing-skus-78df54b0",
+    "cloud-billing-skus-e031fcd7",
     # 2026-11-18 Devin CLI concatenated .rodata neighbor false positive
     "devin-cli-3000.13.4-3000.14.30821-openai",
     # Carried Antigravity ACP diff with truncated/legacy gemini-for & gemini-pro-agent strings
