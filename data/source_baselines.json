@@ -3668,31 +3668,41 @@
   },
   "ag_stable_seen_features": {
     "latest_card": {
-      "accent_color": "#4285F4",
-      "build_label": "Version",
-      "build_transition": "2.40.1 -> 2.41.0",
+      "id": "cli-insights-antigravity-hub-2.41.3-2.42.0",
       "category": "cli-insights",
-      "cli_insights": [
-        {
-          "text": "Compiled-in RPC / flag additions `DismissMarketplacePluginUpdates`, `GetMarketplacePluginUpdates` **detected in binary diff ahead of public release**.",
-          "topic": "Hooks, Plugins & Skills"
-        },
-        {
-          "text": "Compiled-in RPC / flag additions `FulfillAgentBrowserRequest`, `ListAgentArtifacts` **detected in binary diff ahead of public release**.",
-          "topic": "Upcoming Backend RPCs"
-        }
-      ],
-      "detected_at": "2026-12-14T22:11:12+00:00",
-      "disclaimer_1": "Verified feature diff between official Antigravity Hub releases (2.40.1 -> 2.41.0).",
-      "disclaimer_2": "Summarized directly from official release notes and compiled CLI artifacts.",
-      "evidence": "resources/bin/language_server (.rodata upcoming feature diff)",
+      "scanner": "antigravity",
       "header": "CLI INSIGHTS \u00b7 ANTIGRAVITY HUB",
-      "id": "cli-insights-antigravity-hub-2.40.1-2.41.0",
-      "insights_icon_slug": "antigravity",
+      "title": "New Antigravity Hub Insights",
       "insights_title": "New Antigravity Hub Insights",
+      "insights_subtitle": "CLI Insights",
       "insights_tool": "Antigravity Hub",
       "insights_tool_slug": "antigravity-hub",
+      "insights_icon_slug": "antigravity",
+      "subtitle": "Version 2.41.3 -> 2.42.0",
+      "build_label": "Version",
+      "build_transition": "2.41.3 -> 2.42.0",
+      "old_version": "2.41.3",
+      "new_version": "2.42.0",
+      "cli_insights": [
+        {
+          "topic": "Remote & Voice Control",
+          "text": "Compiled-in RPC / flag additions `DisconnectRemoteControlSession`, `MintRemoteControlPairingSecret`, `PauseRemoteControl`, `ResolveRemoteControlPairing` (+4 more) **detected in binary diff ahead of public release**."
+        }
+      ],
       "is_cli_insights": true,
+      "models": [
+        {
+          "id": "antigravity-hub@2.42.0",
+          "name": "Antigravity Hub 2.41.3 -> 2.42.0"
+        }
+      ],
+      "evidence": "resources/bin/language_server (.rodata upcoming feature diff)",
+      "source_text": "official public Antigravity Linux x64 release archives.",
+      "disclaimer_1": "Verified feature diff between official Antigravity Hub releases (2.41.3 -> 2.42.0).",
+      "disclaimer_2": "Summarized directly from official release notes and compiled CLI artifacts.",
+      "provider_name": "Google",
+      "provider_slug": "google",
+      "accent_color": "#4285F4",
       "links": [
         {
           "label": "Public release feed",
@@ -3700,31 +3710,19 @@
         },
         {
           "label": "Official build",
-          "url": "https://storage.googleapis.com/antigravity-public/antigravity-hub/2.41.0-4809739280973824/unsigned/language_server-linux-x64"
+          "url": "https://storage.googleapis.com/antigravity-public/antigravity-hub/2.42.0-6194469217894400/unsigned/language_server-linux-x64"
         }
       ],
-      "models": [
-        {
-          "id": "antigravity-hub@2.41.0",
-          "name": "Antigravity Hub 2.40.1 -> 2.41.0"
-        }
-      ],
-      "new_version": "2.41.0",
-      "old_version": "2.40.1",
-      "provider_name": "Google",
-      "provider_slug": "google",
-      "scanner": "antigravity",
-      "source_text": "official public Antigravity Linux x64 release archives.",
-      "subtitle": "Version 2.40.1 -> 2.41.0",
-      "title": "New Antigravity Hub Insights"
+      "detected_at": "2026-12-17T21:43:10+00:00"
     },
-    "latest_version": "2.41.0",
+    "latest_version": "2.42.0",
     "tokens": [
       "CompleteDeploymentImport",
       "CreateUserPlugin",
       "DeleteNativeMemory",
       "DeleteRemoteControlCache",
       "DeleteUserPlugin",
+      "DisconnectRemoteControlSession",
       "DismissMarketplacePluginUpdates",
       "FulfillAgentBrowserRequest",
       "GenerateAgentAvatars",
@@ -3740,9 +3738,13 @@
       "ListSwarmMe",
       "ListUserPlugins",
       "LookupRemoteControlCaches",
+      "MintRemoteControlPairingSecret",
+      "PauseRemoteControl",
       "PutNativeMemory",
       "ReadMcpAppResource",
       "RegenerateAgentAvatar",
+      "ResolveRemoteControlPairing",
+      "RotateRemoteControlHostIdentity",
       "SWARM_CHANNEL_FILTER_MODE_ALL",
       "SWARM_CHANNEL_FILTER_MODE_DEFAULT_MAIN",
       "SWARM_CHANNEL_FILTER_MODE_TOPIC",
@@ -3765,6 +3767,9 @@
       "SetRemoteControlCache",
       "StartPlugin",
       "SteerTaskThe",
+      "SubscribeRemoteControlPendingPairings",
+      "SubscribeRemoteControlSessions",
+      "UnpairRemoteControlDevice",
       "UpdateAgentPlugins",
       "VOICE_ZEPHYR",
       "ValidateRemotePluginSession",
@@ -7088,8 +7093,8 @@
     "models": 2331,
     "rsc_ckpts": 126,
     "empty_samples": [
-      "https://arena.ai/ len=205449 rsc=49217 title='Arena AI: The Official AI Ranking &amp; LLM Leaderboard' flags=next_f,initialModels",
-      "https://arena.ai/leaderboard/code len=70960 rsc=27109 title='AI Coding Leaderboard: Best AI Models for Coding' flags=next_f"
+      "https://arena.ai/ len=205156 rsc=49027 title='Arena AI: The Official AI Ranking &amp; LLM Leaderboard' flags=next_f,initialModels",
+      "https://arena.ai/leaderboard/code len=70673 rsc=26925 title='AI Coding Leaderboard: Best AI Models for Coding' flags=next_f"
     ]
   },
   "arena_seen_uuidv7s": [
@@ -7893,58 +7898,52 @@
       ]
     },
     "codex": {
+      "version": "0.179.0",
+      "detected_at": "2026-12-17T22:51:58Z",
       "card": {
-        "accent_color": "#10b981",
-        "build_label": "Version",
-        "build_transition": "0.177.0 -> 0.178.0",
+        "id": "cli-insights-codex-0.178.0-0.179.0",
         "category": "cli-insights",
-        "cli_insights": [
-          {
-            "text": "New chats default to GPT-6.3 Astra for eligible consumer and business accounts with no model configured. Choose **Try in this thread** to switch without changing your saved default.",
-            "topic": "Model & Endpoint Support"
-          },
-          {
-            "text": "`codex exec --json` reports previously missing tool calls, hook prompts, and subagent activity. It also labels warnings so scripts can distinguish them from errors.",
-            "topic": "On-Demand Subagent Models"
-          },
-          {
-            "text": "Windows users can now open Cloud chats through the experimental `/agents` integration. In Cloud chats, type `$` **to choose uploaded skills**, built-in ChatGPT skills, or skills from installed plugins.",
-            "topic": "Cloud Chat & Tasks"
-          }
-        ],
-        "detected_at": "2026-12-15T22:13:51Z",
-        "disclaimer_1": "Verified feature diff between official OpenAI Codex CLI releases (0.177.0 -> 0.178.0).",
-        "disclaimer_2": "Summarized directly from official release notes and compiled CLI artifacts.",
-        "evidence": "openai/codex GitHub Releases",
+        "scanner": "codex-insights",
         "header": "CLI INSIGHTS \u00b7 OPENAI CODEX CLI",
-        "id": "cli-insights-codex-0.177.0-0.178.0",
-        "insights_icon_slug": "openai",
+        "title": "New OpenAI Codex CLI Insights",
         "insights_title": "New OpenAI Codex CLI Insights",
+        "insights_subtitle": "CLI Insights",
         "insights_tool": "OpenAI Codex CLI",
         "insights_tool_slug": "codex",
+        "insights_icon_slug": "openai",
+        "subtitle": "Version 0.178.0 -> 0.179.0",
+        "build_label": "Version",
+        "build_transition": "0.178.0 -> 0.179.0",
+        "old_version": "0.178.0",
+        "new_version": "0.179.0",
+        "cli_insights": [
+          {
+            "topic": "MCP Support",
+            "text": "Autocomplete MCP server names when using `/mcp login`."
+          }
+        ],
         "is_cli_insights": true,
+        "models": [
+          {
+            "id": "codex@0.179.0",
+            "name": "OpenAI Codex CLI 0.178.0 -> 0.179.0"
+          }
+        ],
+        "evidence": "openai/codex GitHub Releases",
+        "source_text": "official OpenAI Codex release notes.",
+        "disclaimer_1": "Verified feature diff between official OpenAI Codex CLI releases (0.178.0 -> 0.179.0).",
+        "disclaimer_2": "Summarized directly from official release notes and compiled CLI artifacts.",
+        "provider_name": "OpenAI",
+        "provider_slug": "openai",
+        "accent_color": "#10b981",
         "links": [
           {
             "label": "OpenAI Codex CLI release notes",
-            "url": "https://github.com/openai/codex/releases/tag/rust-v0.178.0"
+            "url": "https://github.com/openai/codex/releases/tag/rust-v0.179.0"
           }
         ],
-        "models": [
-          {
-            "id": "codex@0.178.0",
-            "name": "OpenAI Codex CLI 0.177.0 -> 0.178.0"
-          }
-        ],
-        "new_version": "0.178.0",
-        "old_version": "0.177.0",
-        "provider_name": "OpenAI",
-        "provider_slug": "openai",
-        "scanner": "codex-insights",
-        "source_text": "official OpenAI Codex release notes.",
-        "subtitle": "Version 0.177.0 -> 0.178.0",
-        "title": "New OpenAI Codex CLI Insights"
+        "detected_at": "2026-12-17T22:51:58Z"
       },
-      "detected_at": "2026-12-15T22:13:51Z",
       "seen_bullets": [
         "`/diff` now shows staged, unstaged, and untracked changes across the entire worktree, even from a subdirectory.",
         "`/status` shows monthly spending for supported providers and gateways. codex warns you at 70% and 85% of your spending limit.",
@@ -7952,14 +7951,19 @@
         "`codex exec --json` reports previously missing tool calls, hook prompts, and subagent activity. it also labels warnings so scripts can distinguish them from errors.",
         "agent plugins can now declare hooks in `plugin.json` using the existing hook approval flow.",
         "approval requests now go directly to you by default. automatic review remains available through `approvals_reviewer`.",
+        "autocomplete mcp server names when using `/mcp login`.",
         "choose a custom mcp footer from `/statusline` in local chats without enabling an experimental setting or restarting codex.",
         "choose auto, concise, detailed, or none for reasoning summaries in new chats under **sessions** in `/config`. openai models default to auto in the terminal.",
         "compatible terminals can reopen saved local codex conversations when restoring a pane.",
         "configure unicode keyboard shortcuts and explore modifier combinations and action labels in the shortcut guide.",
+        "expand individual commands within grouped transcript entries.",
         "export opentelemetry signals through your managed gateway using existing credentials.",
         "in supported chats, run `/goal` on its own, then send your task. use `/persistent` to toggle persistent mode and `tab` to steer the current turn, even while it sleeps.",
         "new chats default to gpt-6.3 astra for eligible consumer and business accounts with no model configured. choose **try in this thread** to switch without changing your saved default.",
+        "open files and reveal them in your desktop file manager from the tui sidebar on macos and linux.",
         "paste multiple image files at once and view images in the transcript pager.",
+        "pin cloud tasks in the agents overview, with device-local pins available when shared sections are unavailable.",
+        "press `ctrl+x` then `o` to hide both sidebars and focus on the conversation without losing your draft.",
         "review `/diff` beside your chat and open file citations with the entire cited line range highlighted. supported terminals also preview local markdown images directly in replies.",
         "run cloud tasks from scripts with `codex exec --cloud`, resume existing cloud threads, and stream results as json.",
         "search archived chats from the agents overview, browse their history, and press `r` to restore them.",
@@ -7968,12 +7972,12 @@
         "start a cloud chat with `codex --cloud`, or reopen one with `codex resume --cloud`.",
         "switch between conversations, side chats, and command center tasks while preserving live output and editor state.",
         "use numeric counts such as `3w` and `2dd` in vim mode, alongside new `p`, `x`, and `s` bindings.",
+        "use vim-style motions to copy transcript text and press `enter` to open links in select mode.",
         "view automation review cards and task statuses in dot conversations.",
         "view rate limits reported by custom model providers in `/status`.",
         "windows users can now open cloud chats through the experimental `/agents` integration. in cloud chats, type `$` to choose uploaded skills, built-in chatgpt skills, or skills from installed plugins.",
         "with `config_tools` enabled, edit and approve proposed reasoning effort and subagent limits for the current session or save them as defaults."
-      ],
-      "version": "0.178.0"
+      ]
     },
     "codex-alpha": {
       "card": {
@@ -23102,8 +23106,6 @@
       16917
     ],
     "NVIDIA/TensorRT-LLM": [
-      24047,
-      24048,
       24049,
       24050,
       24051,
@@ -23301,7 +23303,9 @@
       24256,
       24257,
       24258,
-      24259
+      24259,
+      24260,
+      24261
     ],
     "Physical-Intelligence/openpi": [
       1055,
@@ -23354,7 +23358,6 @@
       1118
     ],
     "ggml-org/llama.cpp": [
-      34769,
       34770,
       34771,
       34772,
@@ -23553,7 +23556,8 @@
       35045,
       35046,
       35047,
-      35048
+      35048,
+      35049
     ],
     "huggingface/transformers": [
       51973,
@@ -23800,7 +23804,6 @@
       1757
     ],
     "ollama/ollama": [
-      20382,
       20383,
       20384,
       20385,
@@ -23999,7 +24002,8 @@
       20641,
       20642,
       20643,
-      20644
+      20644,
+      20645
     ],
     "sgl-project/sglang": [
       58972,
@@ -24204,7 +24208,6 @@
       59199
     ],
     "vllm-project/vllm": [
-      75142,
       75144,
       75145,
       75147,
@@ -24403,7 +24406,8 @@
       75372,
       75373,
       75374,
-      75375
+      75375,
+      75378
     ]
   },
   "eval_leaderboards": {
@@ -27513,7 +27517,7 @@
           "id": "nvidia/Qwen4-35B-A3B-NVFP4",
           "pipeline_tag": "text-generation"
         },
-        "last_attempt": "2026-12-17T22:45:17.311267+00:00",
+        "last_attempt": "2026-12-17T22:55:30.239331+00:00",
         "prior_absent_at": "2026-12-15T23:37:52.148254+00:00"
       },
       "nvidia/Qwen4-35B-NVFP4": {
@@ -27523,7 +27527,7 @@
           "id": "nvidia/Qwen4-35B-NVFP4",
           "pipeline_tag": "text-generation"
         },
-        "last_attempt": "2026-12-17T22:45:17.311267+00:00",
+        "last_attempt": "2026-12-17T22:55:30.239331+00:00",
         "prior_absent_at": "2026-12-15T15:34:23.451945+00:00"
       }
     }
@@ -38651,7 +38655,7 @@
       "zai-org/GLM-5.3-Flash"
     ]
   },
-  "mdev_provider_discoveries_last_checked": "2026-12-17T22:44:59.039983+00:00",
+  "mdev_provider_discoveries_last_checked": "2026-12-17T22:54:34.549870+00:00",
   "mdev_recent_canonical": {
     "abliterationabliteratedmodellargeflashv2": "2026-12-16",
     "arrow25": "2026-12-15",
@@ -50611,7 +50615,7 @@
     "zhipuai/glm-5.4",
     "zhipuai/glm-5v-turbo"
   ],
-  "modelscope_last_checked_at": "2026-12-17T22:45:10.927948+00:00",
+  "modelscope_last_checked_at": "2026-12-17T22:55:20.567715+00:00",
   "ms_copilot_waza_evals_v2": [
     "gpt-5.5",
     "gpt-5.6-terra",
@@ -53538,7 +53542,7 @@
     }
   },
   "openai_api_spec": {
-    "etag": "\"d973bfd8ee3706d6f59bfbffa70dfc14f4b93b41e2d0cfe1e9347b84a9f3dac1\"",
+    "etag": "\"c5a90d6f0b9db59ca5aeb8bfa4614d6660c6121419f85ac2a279bbaa26c1b4e4\"",
     "ids": [
       "chatgpt",
       "chatgpt-4o-latest",
@@ -53943,7 +53947,7 @@
     "whisper-large-v3-turbo"
   ],
   "openrouter_all_modalities_seeded": true,
-  "openrouter_last_checked_at": "2026-12-17T22:43:58.003736+00:00",
+  "openrouter_last_checked_at": "2026-12-17T22:53:53.139051+00:00",
   "openrouter_live_prev": [
     "aion-labs/aion-2.0",
     "aion-labs/aion-3.0",
@@ -61009,7 +61013,7 @@
     },
     "qwen/qwen3.5-9b": {
       "context_length": 262144,
-      "pricing": "$0.08 / $0.12 per 1M ($0.07 cached)",
+      "pricing": "$0.09 / $0.12 per 1M ($0.08 cached)",
       "in": [
         "text",
         "image",
@@ -66039,7 +66043,7 @@
     "grok-4-6",
     "grok-4-7"
   ],
-  "zai_gateway_last_checked_at": "2026-12-17T22:45:07.716138+00:00",
+  "zai_gateway_last_checked_at": "2026-12-17T22:55:19.960887+00:00",
   "zai_gateway_models": [
     "deep-research-max-preview-04-2026",
     "deep-research-preview-04-2026",
