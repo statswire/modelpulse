@@ -204,6 +204,16 @@ def active_source(item: Dict[str, Any]) -> Dict[str, Any]:
     return {"scanner": item.get("scanner"), "label": source_label(item) or item.get("first_source")}
 
 
+def _is_thinking_level_item(item: Dict[str, Any]) -> bool:
+    cid = str(item.get("id") or "")
+    if cid.startswith("google-schema-thinking-"):
+        return True
+    if any(str(c).startswith("google-schema-thinking-") for c in (item.get("card_ids") or [])):
+        return True
+    mods = displayed_models(item)
+    return bool(mods) and all(str(m.get("id") or "").lower().startswith("thinking-level-") for m in mods)
+
+
 def observation_headline(item: Dict[str, Any]) -> str:
     """Describe the observed surface in plain English, not an inferred launch by the model's creator.
 
@@ -213,6 +223,8 @@ def observation_headline(item: Dict[str, Any]) -> str:
     """
     src = active_source(item)
     scanner, label = src.get("scanner"), src.get("label") or "Source"
+    if _is_thinking_level_item(item):
+        return f"New thinking level in {label}"
     # live-api-diff intentionally excluded: an authenticated /models listing is a
     # release-grade signal, so it falls through to "New {Provider} Model" instead
     # of the long, truncating "Listed on Live Provider API".
@@ -340,7 +352,7 @@ _KNOWN_CORRECTIONS: Dict[str, str] = {
 _CODENAME_STOPLIST: Set[str] = {
     "unlabelled", "unlabeled", "vllm", "cloud", "internal", "service", "nonprod",
     "google", "anthropic", "openai", "promptopus", "bundle", "filetrans", "docling",
-    "jetskiservice", "predictionservice",
+    "jetskiservice", "predictionservice", "level", "thinking",
 }
 _PROVIDER_SLUG_ALIASES: Dict[str, str] = {
     "bfl": "black-forest-labs",
@@ -524,7 +536,13 @@ def _sanitize_story(story: Dict[str, Any]) -> None:
             ]
         story[field] = out
     bullets = [str(m.get("id") or m.get("name") or "") for m in displayed_models(story)]
-    story["codenames"] = _clean_codenames(list(story.get("codenames") or []), bullets, story)
+    if _is_thinking_level_item(story):
+        story["codenames"] = []
+        raw_t = str(story.get("title") or "").strip()
+        if raw_t and not raw_t.lower().startswith("thinking"):
+            story["title"] = f"Thinking Level: {raw_t}"
+    else:
+        story["codenames"] = _clean_codenames(list(story.get("codenames") or []), bullets, story)
     # Maker (creator lab inferred from the model id) vs provider/host — the
     # dossier shows both when they differ (gateway listings of another lab's model).
     if bullets:

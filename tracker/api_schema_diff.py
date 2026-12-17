@@ -19,6 +19,7 @@ import urllib.request
 from typing import Any, Dict, List, Optional, Set, Tuple
 
 from tracker.cli_insights import build_cli_insights_card
+from tracker.scanners import _BASELINES_LOCK, _load_baselines as _locked_load_baselines, _save_baselines as _locked_save_baselines
 
 
 REPO_ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -35,19 +36,17 @@ ANTHROPIC_SDK_NPM_LATEST = "https://registry.npmjs.org/@anthropic-ai/sdk/latest"
 
 
 def _load_baselines() -> Dict[str, Any]:
-    if BASELINES_FILE.is_file():
-        try:
-            data = json.loads(BASELINES_FILE.read_text(encoding="utf-8"))
-            if isinstance(data, dict):
-                return data
-        except Exception:
-            pass
-    return {}
+    return _locked_load_baselines()
 
 
 def _save_baselines(baselines: Dict[str, Any]) -> None:
-    DATA_DIR.mkdir(parents=True, exist_ok=True)
-    BASELINES_FILE.write_text(json.dumps(baselines, indent=2, sort_keys=True), encoding="utf-8")
+    with _BASELINES_LOCK:
+        fresh = _locked_load_baselines()
+        if "api_schema_capabilities" in baselines:
+            fresh["api_schema_capabilities"] = baselines["api_schema_capabilities"]
+        else:
+            fresh.update(baselines)
+        _locked_save_baselines(fresh)
 
 
 def _http_get_bytes(url: str, timeout: int = 25, headers: Optional[Dict[str, str]] = None) -> Tuple[int, bytes, Dict[str, str]]:

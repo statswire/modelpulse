@@ -20,6 +20,7 @@ import urllib.request
 from typing import Any, Dict, List, Optional, Sequence, Set, Tuple
 
 from tracker.cli_insights import build_cli_insights_card
+from tracker.scanners import _BASELINES_LOCK, _load_baselines as _locked_load_baselines, _save_baselines as _locked_save_baselines
 from tracker.extractor import (
     extract_models_from_text,
     humanize_model_id,
@@ -183,19 +184,17 @@ PARTNER_CATALOG_FILES: List[Dict[str, str]] = [
 
 
 def _load_baselines() -> Dict[str, Any]:
-    if BASELINES_FILE.is_file():
-        try:
-            data = json.loads(BASELINES_FILE.read_text(encoding="utf-8"))
-            if isinstance(data, dict):
-                return data
-        except Exception:
-            pass
-    return {}
+    return _locked_load_baselines()
 
 
 def _save_baselines(baselines: Dict[str, Any]) -> None:
-    DATA_DIR.mkdir(parents=True, exist_ok=True)
-    BASELINES_FILE.write_text(json.dumps(baselines, indent=2, sort_keys=True), encoding="utf-8")
+    with _BASELINES_LOCK:
+        fresh = _locked_load_baselines()
+        if "github_watch" in baselines:
+            fresh["github_watch"] = baselines["github_watch"]
+        else:
+            fresh.update(baselines)
+        _locked_save_baselines(fresh)
 
 
 def _gh_headers(etag: str = "", is_api: bool = True) -> Dict[str, str]:

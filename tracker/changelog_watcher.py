@@ -22,7 +22,7 @@ import urllib.request
 from typing import Any, Dict, List, Optional, Sequence, Set, Tuple
 
 from tracker.cli_insights import build_cli_insights_card
-from tracker.scanners import _load_baselines, _save_baselines
+from tracker.scanners import _BASELINES_LOCK, _load_baselines, _save_baselines
 
 
 OFFICIAL_API_CHANGELOGS: List[Dict[str, str]] = [
@@ -1067,5 +1067,8 @@ class OfficialChangelogScanner:
                 print(f"[OfficialChangelog] warning ({cfg['key']}): {exc}")
 
         if any_changed:
-            _save_baselines(baselines)
+            with _BASELINES_LOCK:
+                fresh = _load_baselines()
+                fresh["official_api_changelogs"] = state
+                _save_baselines(fresh)
         return cards

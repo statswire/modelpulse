@@ -321,6 +321,31 @@ class TestCardHeadlinesAndQuotaFilters(unittest.TestCase):
         self.assertEqual(len([c for c in feed["cards"] if c.get("cli_insights")]), 2)
         self.assertEqual(len([s for s in feed["stories"] if s.get("cli_insights")]), 2)
 
+    def test_thinking_level_discovery_card_never_labeled_as_new_model_id(self) -> None:
+        from tracker.stories import build_stories
+
+        card = {
+            "id": "google-schema-thinking-generativelanguage-v1beta-deadbeef",
+            "category": "cli-sdk-diff",
+            "scanner": "docs-radar",
+            "header": "GOOGLE DISCOVERY SCHEMA DIFF · GEMINI V1BETA DISCOVERY",
+            "title": "Google Gemini v1beta Discovery: ThinkingLevel MAX",
+            "models": [{"id": "thinking-level-max", "name": "ThinkingLevel: MAX"}],
+            "codenames": ["level"],
+            "provider_name": "GOOGLE",
+            "provider_slug": "google",
+            "accent_color": "#38bdf8",
+            "links": [{"label": "Google Discovery Schema", "url": "https://generativelanguage.googleapis.com/$discovery/rest?version=v1beta"}],
+            "detected_at": "2026-12-17T11:11:00+00:00",
+        }
+        stories = build_stories([card])
+        self.assertEqual(len(stories), 1)
+        st = stories[0]
+        self.assertEqual(st["card_headline"], "New thinking level in Google Discovery Schema")
+        self.assertNotIn("model ID", st["card_headline"])
+        self.assertEqual(st["codenames"], [])
+        self.assertTrue(st["title"].startswith("Thinking Level:"))
+
 
 if __name__ == "__main__":
     unittest.main()
