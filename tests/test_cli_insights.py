@@ -224,8 +224,11 @@ class CliInsightsTests(unittest.TestCase):
         mock_alpha.assert_not_called()
         mock_feats.assert_not_called()
 
-        # Existing codex-alpha, codex-features, and gemini-credentials.json cards must be retired
+        # Existing codex-alpha, codex-features, claude-code-binary, and gemini-credentials.json cards must be retired
         self.assertTrue(_is_retired_card({"id": "cli-insights-codex-alpha-0.179.0-alpha.4-0.179.0-alpha.5"}))
+        self.assertTrue(_is_retired_card({"id": "cli-insights-claude-code-binary-2.1.351-2.1.352"}))
+        self.assertTrue(_is_retired_card({"id": "any", "scanner": "claude-code-binary-insights"}))
+        self.assertTrue(_is_retired_card({"id": "any", "insights_tool_slug": "claude-code-binary"}))
         self.assertTrue(_is_retired_card({"id": "cli-insights-codex-features-2026.12.15-2026.12.16", "scanner": "codex-features-insights"}))
         self.assertTrue(_is_retired_card({"id": "ag-ide-1", "models": [{"id": "gemini-credentials.jsonunsupported"}]}))
         self.assertTrue(_is_retired_card({"id": "ag-cli-1", "models": [{"id": "gemini-4f"}]}))

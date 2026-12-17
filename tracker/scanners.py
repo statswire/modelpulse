@@ -3355,15 +3355,8 @@ class NpmCliAndSdkScanner:
         if observed is not None:
             observed[pkg] = {"version": prev_ver, "models": sorted(prev_models)}
 
-        if mode == "claude_binary" and cc_feat_state is not None:
-            try:
-                cards.extend(
-                    self._scan_claude_code_binary_insights(
-                        cfg, versions_dict, selected, times, cc_feat_state
-                    )
-                )
-            except Exception as exc:
-                print(f"[NpmScanner] Claude binary insights warning ({pkg}): {exc}")
+        # Claude Code Binary Insights (compiled-in API beta headers / flags) disabled per user request;
+        # Claude model ID extraction from @anthropic-ai/claude-code tarballs above remains active.
 
         if mode == "grok_binary" and grok_feat_state is not None:
             try:

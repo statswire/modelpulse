@@ -255,10 +255,10 @@ def _is_retired_card(card: Dict[str, Any]) -> bool:
         or cid.endswith("-gemini-pluginits")
         # Go .rodata string-gluing artifact on existing ClaimBankedQuotaReset RPC ("Temporary..." adjacent literal)
         or cid == "ag-rpc-claimbankedquotaresettemporary"
-        # Noisy internal OpenAI Codex alpha commit & UnderDevelopment feature-flag cards disabled
-        or scanner == "codex-features-insights"
-        or cid.startswith(("cli-insights-codex-alpha-", "cli-insights-codex-features-"))
-        or card.get("insights_tool_slug") in ("codex-alpha", "codex-features")
+        # Noisy internal OpenAI Codex alpha/feature-flag & Claude Code Binary Insights cards disabled
+        or scanner in ("codex-features-insights", "claude-code-binary-insights")
+        or cid.startswith(("cli-insights-codex-alpha-", "cli-insights-codex-features-", "cli-insights-claude-code-binary-"))
+        or card.get("insights_tool_slug") in ("codex-alpha", "codex-features", "claude-code-binary")
         # Go .rodata filename gluing, x86_64 NOP-byte (0x66='f'), & internal engine class false positives
         or cid == "engine-pr-sgl-project_sglang-58942"
         or any(
