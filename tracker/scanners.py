@@ -11897,15 +11897,60 @@ class HighAlphaLeakChannelsScanner:
 
     VERTEX_BILLING_SERVICE_ID = "C7E2-9256-1C43"
     GEMINI_API_BILLING_SERVICE_ID = "AEFD-7695-64FA"
+    KEYLESS_BROAD_GEMINI_QUERIES: Tuple[str, ...] = (
+        "Gemini",
+        "Gemini Online Predictions",
+        "Gemini Multimodal Input",
+        "Generate content input token count gemini",
+        "Generate content output token count gemini",
+    )
+    KEYLESS_TARGETED_QUERIES: Tuple[str, ...] = (
+        "Gemini 4",
+        "Gemini 5",
+        "Gemini Decision",
+        "Gemini Nano Banana",
+        "Gemini Live",
+        "Gemini Transcribe",
+        "Gemini Omni",
+        "Sonic",
+        "Muse",
+        "Claude",
+        "DeepSeek",
+        "Llama 5",
+        "Mistral",
+        "Veo 4",
+        "Imagen 5",
+        "Lyria 3",
+        "Lyria 4",
+    )
     _BILLING_NON_MODEL_SUFFIX_RE = re.compile(
         r"-(?:paid(?:-one|-two)?|free|short|long|grounding|maps|search|query|queries)$"
     )
+    _BILLING_NON_MODEL_PHRASE_RE = re.compile(
+        r"^gemini-(?:code-assist|cloud-assist|data-analytics|security(?:-[a-z0-9.-]+)?|enterprise|in-[a-z0-9.-]+|for-[a-z0-9.-]+)(?:-|$)",
+        re.IGNORECASE,
+    )
+    _BILLING_NON_MODEL_TEXT_RE = re.compile(
+        r"\bgemini[\s-]+(?:code[\s-]+assist|cloud[\s-]+assist|data[\s-]+analytics|security[\s-]+operations|enterprise|in[\s-]+|for[\s-]+)",
+        re.IGNORECASE,
+    )
+    _BILLING_SKU_STOP_WORDS = (
+        "global|regional|online|batch|flex|offpeak|deferred|priority|contributor|"
+        "text|image|audio|video|multimodal|streaming|input|output|cached|caching|cache|"
+        "token|tokens|count|duration|seconds|second|minute|minutes|hour|hours|"
+        "prediction|predictions|storage|request|requests|per|paid|free|one|two|tier|"
+        "short|long|grounding|maps|search|query|queries|web|enterprise|standard|"
+        "tuning|tuned|training|adapter|with|for|in|on|to|by|and|or|of|from|over|when|up|"
+        "google|vertex|cloud|api|assist|workspace|bigquery|data|analytics|security|"
+        "operations|databases|looker|business|developer|developers|cli|agent|agents|"
+        "studio|ai|model|models|service|services|platform|usage|billing|sku|"
+        "prompt|prompts|response|responses|context|eval|evaluation|safety|filter|"
+        "non-thinking|expressed|period|time|number|av2a|generation"
+    )
     _BILLING_SKU_MODEL_RE = re.compile(
         r"\b("
-        r"Gemini\s+\d+(?:\.\d+)?(?:\s+(?!(?:global|regional|online|batch|flex|offpeak|deferred|priority|contributor|text|image|audio|video|input|output|cached|caching|cache|token|tokens|count|prediction|predictions|storage|requests|per|paid|free|one|two|tier|short|long|grounding|maps|search|query|queries|web|enterprise|standard|tuning|tuned|training|adapter|with|for|in|on|to|by|and|or|google|vertex|cloud)\b)[a-z][a-z0-9.-]*){1,4}|"
-        r"Gemini\s+Decision\s+\d+(?:\.\d+)?|"
-        r"Gemini\s+Nano\s+Banana\s+\d+(?:\.\d+)?(?:\s+(?:Pro|Ultra|Lite|Flash|Mini|Preview|Fast))?|"
-        r"Gemini\s+Omni\s+\d+(?:\.\d+)?|"
+        rf"Gemini[\s-]+\d+(?:\.\d+)?(?:[\s-]+(?!(?:{_BILLING_SKU_STOP_WORDS})\b)[a-z][a-z0-9.]*){{1,4}}|"
+        rf"Gemini[\s-]+(?!(?:{_BILLING_SKU_STOP_WORDS})\b)[a-z][a-z0-9.]*(?:[\s-]+(?!(?:{_BILLING_SKU_STOP_WORDS})\b)(?:[a-z][a-z0-9.]*|\d+(?:\.\d+)?)){{0,4}}|"
         r"Magenta\s+Realtime\s+\d+(?:\.\d+)?|"
         r"Claude\s+(?:Opus|Sonnet|Haiku|Fable|Mythos|Donut|Silicon)\s+[456](?:[\s.][0-9]+)?(?:\s+Fast)?|"
         r"GPT-[567](?:\.[0-9]+)?(?:\s+(?:Astra|Luna|Sol|Terra|Mini|Nano|Pro|Cyber))?|"
@@ -11920,11 +11965,191 @@ class HighAlphaLeakChannelsScanner:
         r")\b",
         re.IGNORECASE,
     )
+    _BILLING_PRICE_TEXT_RE = re.compile(
+        r"(?:\(\s*)?(?:\$\s*)?([0-9]+(?:\.[0-9]+)?)\s*USD(?:\s+per\s+([^\)\n]+?))?(?:\s*\))?(?:\s*$|\))",
+        re.IGNORECASE,
+    )
+    _BILLING_DOLLAR_ONLY_RE = re.compile(r"\(\s*\$([0-9]+(?:\.[0-9]+)?)\s*\)")
+
+    @classmethod
+    def _extract_billing_model_families(cls, raw_desc: str) -> List[str]:
+        """Dynamically extract deduplicated, non-legacy model family slugs from a Cloud Billing SKU description."""
+        text = str(raw_desc or "").strip()
+        if not text:
+            return []
+        # Normalize underscore-delimited Gemini identifiers (e.g. gemini_3.5_transcribe) without mangling others.
+        normalized = re.sub(
+            r"\bgemini_[a-z0-9._-]+",
+            lambda m: m.group(0).replace("_", " "),
+            text,
+            flags=re.IGNORECASE,
+        )
+        if cls._BILLING_NON_MODEL_TEXT_RE.search(normalized):
+            return []
+        slugs: List[str] = []
+        for match in cls._BILLING_SKU_MODEL_RE.findall(normalized):
+            slug = re.sub(r"[^a-z0-9.]+", "-", match.strip().lower()).strip("-")
+            if (
+                not slug
+                or is_legacy_model_id(slug)
+                or cls._BILLING_NON_MODEL_SUFFIX_RE.search(slug)
+                or cls._BILLING_NON_MODEL_PHRASE_RE.search(slug)
+            ):
+                continue
+            if slug not in slugs:
+                slugs.append(slug)
+        return slugs
+
+    @staticmethod
+    def _extract_sku_id(sku: Dict[str, Any]) -> str:
+        """Extract canonical GCP Cloud Billing SKU ID from either keyless RPC or REST v1 records."""
+        sid = str(sku.get("skuId") or "").strip()
+        if not sid:
+            name = str(sku.get("name") or "").strip()
+            if "/skus/" in name:
+                sid = name.rsplit("/skus/", 1)[-1].strip()
+        return sid
+
+    @classmethod
+    def _sku_dedup_key(cls, sku: Dict[str, Any]) -> str:
+        """Return a stable deduplication key preferring explicit SKU IDs."""
+        sid = cls._extract_sku_id(sku)
+        if sid:
+            return f"id:{sid}"
+        svc = str(sku.get("serviceId") or "").strip()
+        raw = str(sku.get("rawDescription") or sku.get("description") or "").strip().lower()
+        return f"desc:{svc}|{raw}"
+
+    @classmethod
+    def _extract_sku_price_info(cls, sku: Dict[str, Any]) -> Tuple[str, Optional[float], str]:
+        """Extract (display_price, numeric_usd_value, normalized_unit) from keyless or REST Cloud Billing SKU dicts."""
+        explicit_price = str(sku.get("price") or "").strip()
+        full_desc = str(sku.get("description") or "").strip()
+        for cand in (explicit_price, full_desc):
+            if not cand:
+                continue
+            m = cls._BILLING_PRICE_TEXT_RE.search(cand)
+            if m:
+                val = float(m.group(1))
+                unit = re.sub(r"\s+", " ", (m.group(2) or "").strip().lower())
+                disp = explicit_price or (f"{m.group(1)} USD per {unit}" if unit else f"{m.group(1)} USD")
+                return disp, val, unit
+            dm = cls._BILLING_DOLLAR_ONLY_RE.search(cand)
+            if dm:
+                val = float(dm.group(1))
+                return f"${dm.group(1)}", val, ""
+
+        # Support official Cloud Billing REST API v1 pricingInfo structure
+        pricing_info = sku.get("pricingInfo")
+        if isinstance(pricing_info, list) and pricing_info:
+            expr = pricing_info[0].get("pricingExpression") if isinstance(pricing_info[0], dict) else None
+            if isinstance(expr, dict):
+                rates = expr.get("tieredRates")
+                if isinstance(rates, list) and rates:
+                    # Prefer the first positive tier rate (or first tier if all zero)
+                    chosen = None
+                    for rate in rates:
+                        if not isinstance(rate, dict):
+                            continue
+                        up = rate.get("unitPrice") or {}
+                        units = int(up.get("units") or 0)
+                        nanos = int(up.get("nanos") or 0)
+                        val = units + nanos / 1_000_000_000.0
+                        if chosen is None or (chosen[0] == 0.0 and val > 0.0):
+                            chosen = (val, str(up.get("currencyCode") or "USD").upper())
+                            if val > 0.0:
+                                break
+                    if chosen is not None:
+                        val, currency = chosen
+                        qty = expr.get("displayQuantity") or 1
+                        usage_unit = str(expr.get("usageUnitDescription") or expr.get("usageUnit") or "").strip()
+                        try:
+                            qty_f = float(qty)
+                        except Exception:
+                            qty_f = 1.0
+                        disp_val = val * qty_f
+                        qty_lbl = f"{int(qty_f):,}" if qty_f.is_integer() else f"{qty_f:g}"
+                        unit_lbl = re.sub(r"\s+", " ", f"{qty_lbl} {usage_unit}".strip().lower())
+                        disp = f"{disp_val:.6g} {currency} per {unit_lbl}" if unit_lbl else f"{disp_val:.6g} {currency}"
+                        return disp, disp_val, unit_lbl
+
+        return "", None, ""
+
+    @classmethod
+    def _fetch_keyless_query_pages(
+        cls,
+        rpc_url: str,
+        ua: str,
+        query: str,
+        target_services: Set[str],
+        max_pages: int = 25,
+    ) -> List[Dict[str, str]]:
+        """Fetch paginated keyless jBDUmc results for a single search query, deduplicated by SKU ID."""
+        seen_sku_ids: Set[str] = set()
+        rows_out: List[Dict[str, str]] = []
+        next_tok = ""
+        visited_tokens: Set[str] = set()
+        for _ in range(max_pages):
+            inner = [query, "USD", next_tok] if next_tok else [query, "USD"]
+            freq = json.dumps([[["jBDUmc", json.dumps(inner), None, "generic"]]])
+            body = urllib.parse.urlencode({"f.req": freq}).encode("utf-8")
+            req = urllib.request.Request(
+                rpc_url,
+                data=body,
+                headers={"User-Agent": ua, "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8"},
+            )
+            with urllib.request.urlopen(req, timeout=12) as r:
+                raw = r.read().decode("utf-8", "ignore")
+            m = re.search(r'\["wrb\.fr"\s*,\s*"jBDUmc"\s*,\s*"((?:\\.|[^"\\])*)"', raw)
+            if not m:
+                break
+            payload = json.loads(json.loads('"' + m.group(1) + '"'))
+            if not isinstance(payload, list) or len(payload) < 2 or not isinstance(payload[1], list):
+                break
+            page_new = 0
+            for svc_group in payload[1]:
+                if not isinstance(svc_group, list) or len(svc_group) < 3:
+                    continue
+                svc_id = str(svc_group[0] or "")
+                svc_name = str(svc_group[1] or "")
+                if svc_id not in target_services:
+                    continue
+                rows = svc_group[2]
+                if not isinstance(rows, list):
+                    continue
+                for row in rows:
+                    if not isinstance(row, list) or len(row) < 2:
+                        continue
+                    sku_id = str(row[0] or "").strip()
+                    desc = str(row[1] or "").strip()
+                    prices = row[3] if len(row) > 3 and isinstance(row[3], list) else []
+                    price_str = str(prices[0]).strip() if prices else ""
+                    if sku_id and sku_id not in seen_sku_ids:
+                        seen_sku_ids.add(sku_id)
+                        page_new += 1
+                        rows_out.append(
+                            {
+                                "skuId": sku_id,
+                                "serviceId": svc_id,
+                                "serviceName": svc_name,
+                                "description": f"{desc} ({price_str})" if price_str else desc,
+                                "rawDescription": desc,
+                                "price": price_str,
+                            }
+                        )
+            cand_tok = str(payload[0] or "").strip() if isinstance(payload[0], str) else ""
+            if not cand_tok or cand_tok in visited_tokens or page_new == 0:
+                break
+            visited_tokens.add(cand_tok)
+            next_tok = cand_tok
+        return rows_out
 
     def _fetch_keyless_public_skus(self, custom_queries: Optional[List[str]] = None) -> List[Dict[str, str]]:
         """
         Query Google Cloud's public keyless SKU catalog RPC (batchexecute rpcids=jBDUmc)
         across Vertex AI (C7E2-9256-1C43) and Gemini API (AEFD-7695-64FA) when no GCP API key is set.
+        Combines broad Gemini discovery queries (catching generation-less families like Gemini Titanium)
+        with targeted model-family queries and deduplicates all results by SKU ID.
         """
         ua = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"
         html_req = urllib.request.Request("https://cloud.google.com/skus", headers={"User-Agent": ua})
@@ -11936,71 +12161,60 @@ class HighAlphaLeakChannelsScanner:
             "https://cloud.google.com/_/GoogleCloudUxWebAppCgcUi/data/batchexecute"
             f"?rpcids=jBDUmc&source-path=%2Fskus&bl={urllib.parse.quote(bl)}&hl=en-US&rt=c"
         )
-        queries = custom_queries or [
-            "Gemini 4", "Gemini 5", "Gemini Decision", "Gemini Nano Banana",
-            "Sonic", "Muse",
-            "Claude", "DeepSeek",
-            "Llama 5", "Mistral", "Veo 4", "Imagen 5", "Lyria 3", "Lyria 4",
-        ]
+        if custom_queries is not None:
+            query_plan: List[Tuple[str, int]] = [(q, 25) for q in custom_queries if str(q).strip()]
+        else:
+            seen_q: Set[str] = set()
+            query_plan = []
+            high_cardinality_targeted = {"gemini 4", "gemini 5"}
+            for q in self.KEYLESS_BROAD_GEMINI_QUERIES:
+                if q.lower() not in seen_q:
+                    seen_q.add(q.lower())
+                    query_plan.append((q, 10))
+            for q in self.KEYLESS_TARGETED_QUERIES:
+                ql = q.lower()
+                if ql not in seen_q:
+                    seen_q.add(ql)
+                    query_plan.append((q, 10 if ql in high_cardinality_targeted else 25))
+
+        if not query_plan:
+            return []
+
+        target_services = {self.VERTEX_BILLING_SERVICE_ID, self.GEMINI_API_BILLING_SERVICE_ID}
+        per_query_results: List[List[Dict[str, str]]] = [[] for _ in query_plan]
+        errors: List[Exception] = []
+
+        if len(query_plan) == 1:
+            q, mp = query_plan[0]
+            per_query_results[0] = self._fetch_keyless_query_pages(rpc_url, ua, q, target_services, max_pages=mp)
+        else:
+            def _run_one(idx_item: Tuple[int, Tuple[str, int]]) -> Tuple[int, Optional[List[Dict[str, str]]], Optional[Exception]]:
+                idx, (q, mp) = idx_item
+                try:
+                    return idx, self._fetch_keyless_query_pages(rpc_url, ua, q, target_services, max_pages=mp), None
+                except Exception as exc:
+                    return idx, None, exc
+
+            with ThreadPoolExecutor(max_workers=min(6, len(query_plan))) as pool:
+                for idx, rows, exc in pool.map(_run_one, enumerate(query_plan)):
+                    if exc is not None:
+                        errors.append(exc)
+                    elif rows is not None:
+                        per_query_results[idx] = rows
+            # Fail closed on widespread failures / rate-limit storms (>50% queries failed)
+            if errors and (len(errors) > len(query_plan) // 2 or len(errors) == len(query_plan)):
+                raise errors[0]
+
         seen_sku_ids: Set[str] = set()
         out_skus: List[Dict[str, str]] = []
-        target_services = {self.VERTEX_BILLING_SERVICE_ID, self.GEMINI_API_BILLING_SERVICE_ID}
-
-        for q in queries:
-            next_tok = ""
-            visited_tokens: Set[str] = set()
-            for _ in range(25):
-                inner = [q, "USD", next_tok] if next_tok else [q, "USD"]
-                freq = json.dumps([[["jBDUmc", json.dumps(inner), None, "generic"]]])
-                body = urllib.parse.urlencode({"f.req": freq}).encode("utf-8")
-                req = urllib.request.Request(
-                    rpc_url,
-                    data=body,
-                    headers={"User-Agent": ua, "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8"},
-                )
-                with urllib.request.urlopen(req, timeout=12) as r:
-                    raw = r.read().decode("utf-8", "ignore")
-                m = re.search(r'\["wrb\.fr","jBDUmc","((?:\\.|[^"\\])*)"', raw)
-                if not m:
-                    break
-                payload = json.loads(json.loads('"' + m.group(1) + '"'))
-                if not isinstance(payload, list) or len(payload) < 2 or not isinstance(payload[1], list):
-                    break
-                page_new = 0
-                for svc_group in payload[1]:
-                    if not isinstance(svc_group, list) or len(svc_group) < 3:
-                        continue
-                    svc_id = str(svc_group[0] or "")
-                    svc_name = str(svc_group[1] or "")
-                    if svc_id not in target_services:
-                        continue
-                    rows = svc_group[2]
-                    if not isinstance(rows, list):
-                        continue
-                    for row in rows:
-                        if not isinstance(row, list) or len(row) < 2:
-                            continue
-                        sku_id = str(row[0] or "").strip()
-                        desc = str(row[1] or "").strip()
-                        prices = row[3] if len(row) > 3 and isinstance(row[3], list) else []
-                        price_str = str(prices[0]) if prices else ""
-                        if sku_id and sku_id not in seen_sku_ids:
-                            seen_sku_ids.add(sku_id)
-                            page_new += 1
-                            out_skus.append(
-                                {
-                                    "skuId": sku_id,
-                                    "serviceId": svc_id,
-                                    "serviceName": svc_name,
-                                    "description": f"{desc} ({price_str})" if price_str else desc,
-                                    "rawDescription": desc,
-                                }
-                            )
-                cand_tok = str(payload[0] or "").strip() if isinstance(payload[0], str) else ""
-                if not cand_tok or cand_tok in visited_tokens or page_new == 0:
-                    break
-                visited_tokens.add(cand_tok)
-                next_tok = cand_tok
+        for rows in per_query_results:
+            for item in rows:
+                sku_id = item.get("skuId", "")
+                if sku_id and sku_id not in seen_sku_ids:
+                    seen_sku_ids.add(sku_id)
+                    out_skus.append(item)
+        if not out_skus and errors:
+            raise errors[0]
         return out_skus
 
     @classmethod
@@ -12023,20 +12237,22 @@ class HighAlphaLeakChannelsScanner:
         gemini_cnt = 0
         vertex_cnt = 0
         matched_cnt = 0
+        seen_sku_keys: Set[str] = set()
         price_re = re.compile(r"\(\s*([0-9]+(?:\.[0-9]+)?)\s*USD\s+per\s+1,000,000\s+(count|hour)\s*\)", re.I)
 
         for sku in sku_entries:
             if not isinstance(sku, dict):
                 continue
+            dedup_key = cls._sku_dedup_key(sku)
+            if dedup_key in seen_sku_keys:
+                continue
+            seen_sku_keys.add(dedup_key)
             raw_desc = str(sku.get("rawDescription") or sku.get("description") or "").strip()
             full_desc = str(sku.get("description") or raw_desc).strip()
             if not raw_desc:
                 continue
             if model_slug:
-                hits = [
-                    re.sub(r"[^a-z0-9.]+", "-", h.strip().lower()).strip("-")
-                    for h in cls._BILLING_SKU_MODEL_RE.findall(raw_desc)
-                ]
+                hits = cls._extract_billing_model_families(raw_desc)
                 if hits and model_slug not in hits:
                     continue
             matched_cnt += 1
@@ -12048,10 +12264,15 @@ class HighAlphaLeakChannelsScanner:
                 vertex_cnt += 1
 
             pm = price_re.search(full_desc)
-            if not pm:
-                continue
-            val = float(pm.group(1))
-            unit = pm.group(2).lower()
+            if pm:
+                val = float(pm.group(1))
+                unit = pm.group(2).lower()
+            else:
+                _, parsed_val, parsed_unit = cls._extract_sku_price_info(sku)
+                if parsed_val is None or "1,000,000" not in parsed_unit:
+                    continue
+                val = parsed_val
+                unit = "hour" if "hour" in parsed_unit else "count"
             low = raw_desc.lower()
             if "storage" in low or unit == "hour":
                 prices.setdefault("cache_storage_hr", val)
@@ -12151,25 +12372,63 @@ class HighAlphaLeakChannelsScanner:
         sku_counts_by_model: Dict[str, int],
         sku_samples_by_model: Dict[str, List[str]],
         sku_records_by_model: Optional[Dict[str, List[Dict[str, Any]]]] = None,
+        seen_sku_keys: Optional[Set[str]] = None,
+        observed_skus: Optional[Dict[str, Dict[str, Any]]] = None,
     ) -> None:
-        """Extract model family slugs and SKU sample descriptions from billing catalog records."""
+        """Extract model family slugs and deduplicated SKU records from billing catalog entries."""
+        dedup_keys = seen_sku_keys if seen_sku_keys is not None else set()
         for sku in sku_entries:
             if not isinstance(sku, dict):
                 continue
+            dedup_key = self._sku_dedup_key(sku)
+            if dedup_key in dedup_keys:
+                continue
+            dedup_keys.add(dedup_key)
+
             raw_desc = str(sku.get("rawDescription") or sku.get("description") or "").strip()
             if not raw_desc:
                 continue
+            slugs = self._extract_billing_model_families(raw_desc)
+            if not slugs:
+                continue
+
             sample_desc = str(sku.get("description") or raw_desc).strip()
-            for match in self._BILLING_SKU_MODEL_RE.findall(raw_desc):
-                slug = re.sub(r"[^a-z0-9.]+", "-", match.strip().lower()).strip("-")
-                if not slug or is_legacy_model_id(slug) or self._BILLING_NON_MODEL_SUFFIX_RE.search(slug):
-                    continue
+            sku_id = self._extract_sku_id(sku)
+            price_disp, price_val, price_unit = self._extract_sku_price_info(sku)
+            for slug in slugs:
                 sku_counts_by_model[slug] = sku_counts_by_model.get(slug, 0) + 1
                 samples = sku_samples_by_model.setdefault(slug, [])
                 if len(samples) < 6 and sample_desc not in samples:
                     samples.append(sample_desc)
                 if sku_records_by_model is not None:
                     sku_records_by_model.setdefault(slug, []).append(sku)
+                if observed_skus is not None and sku_id:
+                    obs_entry: Dict[str, Any] = {
+                        "family": slug,
+                        "service_id": str(sku.get("serviceId") or "").strip(),
+                        "service_name": str(sku.get("serviceName") or "").strip(),
+                        "description": raw_desc,
+                        "price": price_disp,
+                    }
+                    if price_val is not None:
+                        obs_entry["price_value"] = round(price_val, 9)
+                        obs_entry["price_unit"] = price_unit
+                    observed_skus[sku_id] = obs_entry
+
+    @staticmethod
+    def _billing_sku_price_changed(prev_entry: Dict[str, Any], curr_entry: Dict[str, Any]) -> bool:
+        """Return True only when an already-tracked SKU has a real numeric/unit price change."""
+        prev_val = prev_entry.get("price_value")
+        curr_val = curr_entry.get("price_value")
+        prev_unit = str(prev_entry.get("price_unit") or "").strip().lower()
+        curr_unit = str(curr_entry.get("price_unit") or "").strip().lower()
+        if prev_val is not None and curr_val is not None:
+            if prev_unit and curr_unit and prev_unit != curr_unit:
+                return False
+            return abs(float(curr_val) - float(prev_val)) > 1e-9
+        prev_p = str(prev_entry.get("price") or "").strip()
+        curr_p = str(curr_entry.get("price") or "").strip()
+        return bool(prev_p and curr_p and prev_p.lower() != curr_p.lower())
 
     def _finalize_cloud_billing_skus(
         self,
@@ -12179,99 +12438,343 @@ class HighAlphaLeakChannelsScanner:
         sku_samples_by_model: Dict[str, List[str]],
         keyless: bool = False,
         sku_records_by_model: Optional[Dict[str, List[Dict[str, Any]]]] = None,
+        observed_skus: Optional[Dict[str, Dict[str, Any]]] = None,
     ) -> Tuple[List[Dict[str, Any]], bool]:
-        """Update Cloud Billing SKU baselines cleanly and emit cards for newly spotted families."""
+        """
+        Update Cloud Billing SKU baselines thread-safely and emit separate alert cards for:
+          1. New model families (`billing_event="new_model_family"`)
+          2. New SKUs added to an already-tracked model family (`billing_event="new_skus"`)
+          3. Pricing changes on already-tracked SKUs (`billing_event="price_change"`)
+        """
         cards: List[Dict[str, Any]] = []
         if not sku_counts_by_model:
             return cards, False
 
-        cb_state: Dict[str, Any] = dict(baselines.get("cloud_billing_skus", {}))
-        seen_families: Set[str] = set(cb_state.get("seen_model_families", []))
-        is_bootstrap = len(seen_families) == 0
-
         curr_families = sorted(sku_counts_by_model.keys())
-        if is_bootstrap and not known_canon:
-            cb_state["seen_model_families"] = curr_families
-            cb_state["sku_counts"] = dict(sku_counts_by_model)
-            baselines["cloud_billing_skus"] = cb_state
-            return cards, True
+        obs_skus: Dict[str, Dict[str, Any]] = dict(observed_skus or {})
 
-        added = [
-            m for m in curr_families
-            if m not in seen_families
-            and not is_legacy_model_id(m)
-            and not self._BILLING_NON_MODEL_SUFFIX_RE.search(m)
-            and _canonical_model_slug(m) not in known_canon
-        ]
-        for m in added:
-            p_info = infer_provider(m)
-            if p_info["slug"] == "openrouter":
-                p_info = {"name": "GOOGLE", "slug": "google", "color": "#38bdf8"}
-            cnt = sku_counts_by_model.get(m, 1)
-            pretty = humanize_model_id(m)
-            model_records: List[Dict[str, Any]] = list((sku_records_by_model or {}).get(m, []))
-            if keyless:
+        # Stage 1 (under lock): inspect candidate new families needing optional keyless exact-SKU hydration.
+        with _BASELINES_LOCK:
+            snap_cb: Dict[str, Any] = copy.deepcopy(baselines.get("cloud_billing_skus") or {})
+        snap_seen: Set[str] = set(snap_cb.get("seen_model_families", []))
+        candidate_added = (
+            []
+            if (len(snap_seen) == 0 and not known_canon)
+            else [
+                m for m in curr_families
+                if m not in snap_seen
+                and not is_legacy_model_id(m)
+                and not self._BILLING_NON_MODEL_SUFFIX_RE.search(m)
+                and not self._BILLING_NON_MODEL_PHRASE_RE.search(m)
+                and _canonical_model_slug(m) not in known_canon
+            ]
+        )
+
+        # Stage 2 (outside lock): optional keyless exact-SKU hydration so network I/O never blocks _BASELINES_LOCK.
+        hydrated_exact: Dict[str, List[Dict[str, Any]]] = {}
+        if keyless and candidate_added:
+            for m in candidate_added:
+                pretty = humanize_model_id(m)
                 try:
                     exact_skus = self._fetch_keyless_public_skus([pretty])
-                    exact_matched = [
-                        s for s in exact_skus
-                        if any(
-                            re.sub(r"[^a-z0-9.]+", "-", hit.strip().lower()).strip("-") == m
-                            for hit in self._BILLING_SKU_MODEL_RE.findall(s.get("rawDescription", ""))
-                        )
-                    ]
-                    exact_cnt = len(exact_matched)
-                    if exact_cnt > cnt:
-                        cnt = exact_cnt
-                        sku_counts_by_model[m] = cnt
-                        model_records = exact_matched
-                        exact_samples = sku_samples_by_model.setdefault(m, [])
-                        for s in exact_matched:
-                            s_desc = str(s.get("description") or s.get("rawDescription") or "").strip()
-                            if s_desc and len(exact_samples) < 6 and s_desc not in exact_samples:
-                                exact_samples.append(s_desc)
+                    exact_matched: List[Dict[str, Any]] = []
+                    exact_seen_keys: Set[str] = set()
+                    for s in exact_skus:
+                        if not isinstance(s, dict):
+                            continue
+                        s_key = self._sku_dedup_key(s)
+                        if s_key in exact_seen_keys:
+                            continue
+                        if m in self._extract_billing_model_families(s.get("rawDescription", "")):
+                            exact_seen_keys.add(s_key)
+                            exact_matched.append(s)
+                    if exact_matched:
+                        hydrated_exact[m] = exact_matched
                 except Exception:
                     pass
-            billing_pricing = self._summarize_billing_skus(model_records, m)
-            if cnt > int(billing_pricing.get("total_skus") or 0):
-                billing_pricing["total_skus"] = cnt
-            svc_lbl = str(billing_pricing.get("services_label") or "Vertex AI")
-            sig = hashlib.sha256(f"cloud-billing:{m}:{cnt}".encode("utf-8")).hexdigest()[:8]
-            cards.append(
-                {
-                    "id": f"cloud-billing-vertex-{sig}",
-                    "category": "cli-sdk-diff",
-                    "scanner": "cloud-billing",
-                    "header": f"CLOUD BILLING PRICING · {p_info['name']}",
-                    "title": f"{pretty} Spotted in Google Cloud Billing Catalog ({cnt} {svc_lbl} SKUs)",
-                    "subtitle": f"Service: {svc_lbl} · {cnt} published billing SKUs in cloudbilling.googleapis.com",
-                    "build_label": "Cloud Billing SKUs",
-                    "build_transition": f"{svc_lbl} (+{cnt} published billing SKUs)",
-                    "models": [{"id": m, "name": f"{pretty} ({cnt} {svc_lbl} billing SKUs)"}],
-                    "evidence": f"{cnt} published billing SKUs (cloudbilling.googleapis.com/v1/services/{self.VERTEX_BILLING_SERVICE_ID}/skus)",
-                    "source_text": f"Google Cloud public billing catalog ({svc_lbl} SKUs).",
-                    "disclaimer_1": "Billing listing only; not confirmation of public API access.",
-                    "disclaimer_2": "SKU descriptions do not establish the public inference model ID.",
-                    "provider_name": p_info["name"],
-                    "provider_slug": p_info["slug"],
-                    "accent_color": p_info["color"],
-                    "billing_pricing": billing_pricing,
-                    "sku_samples": sku_samples_by_model.get(m, []),
-                    "links": [
-                        {"label": "Google Cloud SKUs", "url": f"https://cloud.google.com/skus?currency=USD&filter={urllib.parse.quote(pretty)}"},
-                        {"label": "Vertex AI Pricing", "url": "https://cloud.google.com/vertex-ai/generative-ai/pricing"},
-                    ],
-                    "detected_at": datetime.now(timezone.utc).isoformat(),
-                }
-            )
 
-        new_seen = sorted(seen_families | set(curr_families))
-        merged_counts = {**cb_state.get("sku_counts", {}), **sku_counts_by_model}
-        changed = set(new_seen) != seen_families or cb_state.get("sku_counts") != merged_counts
-        if changed:
-            cb_state["seen_model_families"] = new_seen
-            cb_state["sku_counts"] = merged_counts
-            baselines["cloud_billing_skus"] = cb_state
+        # Stage 3 (single atomic check-and-commit under _BASELINES_LOCK): prevents duplicate alerts
+        # and lost updates even when concurrent threads update the exact same SKU or model family.
+        with _BASELINES_LOCK:
+            latest_cb: Dict[str, Any] = copy.deepcopy(baselines.get("cloud_billing_skus") or {})
+            seen_families: Set[str] = set(latest_cb.get("seen_model_families", []))
+            prev_skus: Dict[str, Dict[str, Any]] = {
+                str(k): dict(v)
+                for k, v in (latest_cb.get("skus") or {}).items()
+                if isinstance(v, dict)
+            }
+            is_bootstrap = len(seen_families) == 0
+
+            if is_bootstrap and not known_canon:
+                latest_cb["schema_version"] = 2
+                latest_cb["seen_model_families"] = sorted(seen_families | set(curr_families))
+                merged_boot_counts = dict(latest_cb.get("sku_counts", {}))
+                for fam, cnt in sku_counts_by_model.items():
+                    merged_boot_counts[fam] = max(int(merged_boot_counts.get(fam, 0)), cnt)
+                latest_cb["sku_counts"] = merged_boot_counts
+                if obs_skus:
+                    merged_boot_skus = dict(prev_skus)
+                    merged_boot_skus.update(obs_skus)
+                    latest_cb["skus"] = merged_boot_skus
+                baselines["cloud_billing_skus"] = latest_cb
+                return cards, True
+
+            added = [
+                m for m in curr_families
+                if m not in seen_families
+                and not is_legacy_model_id(m)
+                and not self._BILLING_NON_MODEL_SUFFIX_RE.search(m)
+                and not self._BILLING_NON_MODEL_PHRASE_RE.search(m)
+                and _canonical_model_slug(m) not in known_canon
+            ]
+            added_set = set(added)
+
+            # 1) New Model Family alerts (preserving exact existing Discord card format & IDs)
+            for m in added:
+                p_info = infer_provider(m)
+                if p_info["slug"] == "openrouter":
+                    p_info = {"name": "GOOGLE", "slug": "google", "color": "#38bdf8"}
+                cnt = sku_counts_by_model.get(m, 1)
+                pretty = humanize_model_id(m)
+                model_records: List[Dict[str, Any]] = list((sku_records_by_model or {}).get(m, []))
+                exact_matched = hydrated_exact.get(m) or []
+                if len(exact_matched) > cnt:
+                    cnt = len(exact_matched)
+                    sku_counts_by_model[m] = cnt
+                    model_records = exact_matched
+                    exact_samples = sku_samples_by_model.setdefault(m, [])
+                    for s in exact_matched:
+                        s_desc = str(s.get("description") or s.get("rawDescription") or "").strip()
+                        if s_desc and len(exact_samples) < 6 and s_desc not in exact_samples:
+                            exact_samples.append(s_desc)
+                        s_id = self._extract_sku_id(s)
+                        if s_id:
+                            p_disp, p_val, p_unit = self._extract_sku_price_info(s)
+                            entry: Dict[str, Any] = {
+                                "family": m,
+                                "service_id": str(s.get("serviceId") or "").strip(),
+                                "service_name": str(s.get("serviceName") or "").strip(),
+                                "description": str(s.get("rawDescription") or s_desc).strip(),
+                                "price": p_disp,
+                            }
+                            if p_val is not None:
+                                entry["price_value"] = round(p_val, 9)
+                                entry["price_unit"] = p_unit
+                            obs_skus[s_id] = entry
+                billing_pricing = self._summarize_billing_skus(model_records, m)
+                if cnt > int(billing_pricing.get("total_skus") or 0):
+                    billing_pricing["total_skus"] = cnt
+                svc_lbl = str(billing_pricing.get("services_label") or "Vertex AI")
+                sig = hashlib.sha256(f"cloud-billing:{m}:{cnt}".encode("utf-8")).hexdigest()[:8]
+                cards.append(
+                    {
+                        "id": f"cloud-billing-vertex-{sig}",
+                        "category": "cli-sdk-diff",
+                        "scanner": "cloud-billing",
+                        "billing_event": "new_model_family",
+                        "header": f"CLOUD BILLING PRICING · {p_info['name']}",
+                        "title": f"{pretty} Spotted in Google Cloud Billing Catalog ({cnt} {svc_lbl} SKUs)",
+                        "subtitle": f"Service: {svc_lbl} · {cnt} published billing SKUs in cloudbilling.googleapis.com",
+                        "build_label": "Cloud Billing SKUs",
+                        "build_transition": f"{svc_lbl} (+{cnt} published billing SKUs)",
+                        "models": [{"id": m, "name": f"{pretty} ({cnt} {svc_lbl} billing SKUs)"}],
+                        "evidence": f"{cnt} published billing SKUs (cloudbilling.googleapis.com/v1/services/{self.VERTEX_BILLING_SERVICE_ID}/skus)",
+                        "source_text": f"Google Cloud public billing catalog ({svc_lbl} SKUs).",
+                        "disclaimer_1": "Billing listing only; not confirmation of public API access.",
+                        "disclaimer_2": "SKU descriptions do not establish the public inference model ID.",
+                        "provider_name": p_info["name"],
+                        "provider_slug": p_info["slug"],
+                        "accent_color": p_info["color"],
+                        "billing_pricing": billing_pricing,
+                        "sku_samples": sku_samples_by_model.get(m, []),
+                        "links": [
+                            {"label": "Google Cloud SKUs", "url": f"https://cloud.google.com/skus?currency=USD&filter={urllib.parse.quote(pretty)}"},
+                            {"label": "Vertex AI Pricing", "url": "https://cloud.google.com/vertex-ai/generative-ai/pricing"},
+                        ],
+                        "detected_at": datetime.now(timezone.utc).isoformat(),
+                    }
+                )
+
+            # 2) Separate alerts for New SKUs & Pricing Changes on already-tracked model families
+            if obs_skus and prev_skus:
+                prev_families_with_skus: Set[str] = {
+                    str(v.get("family") or "").strip()
+                    for v in prev_skus.values()
+                    if str(v.get("family") or "").strip()
+                }
+                new_skus_by_family: Dict[str, List[Tuple[str, Dict[str, Any]]]] = {}
+                price_changes_by_family: Dict[str, List[Dict[str, Any]]] = {}
+
+                for sku_id, curr_meta in sorted(obs_skus.items()):
+                    fam = str(curr_meta.get("family") or "").strip()
+                    if (
+                        not fam
+                        or fam in added_set
+                        or fam not in seen_families
+                        or fam not in prev_families_with_skus
+                        or is_legacy_model_id(fam)
+                        or self._BILLING_NON_MODEL_SUFFIX_RE.search(fam)
+                        or self._BILLING_NON_MODEL_PHRASE_RE.search(fam)
+                    ):
+                        continue
+                    if sku_id not in prev_skus:
+                        new_skus_by_family.setdefault(fam, []).append((sku_id, curr_meta))
+                    else:
+                        prev_meta = prev_skus[sku_id]
+                        if self._billing_sku_price_changed(prev_meta, curr_meta):
+                            price_changes_by_family.setdefault(fam, []).append(
+                                {
+                                    "skuId": sku_id,
+                                    "description": curr_meta.get("description") or prev_meta.get("description") or "",
+                                    "old_price": prev_meta.get("price") or "",
+                                    "new_price": curr_meta.get("price") or "",
+                                    "old_value": prev_meta.get("price_value"),
+                                    "new_value": curr_meta.get("price_value"),
+                                    "unit": curr_meta.get("price_unit") or prev_meta.get("price_unit") or "",
+                                }
+                            )
+
+                for m, added_sku_pairs in sorted(new_skus_by_family.items()):
+                    p_info = infer_provider(m)
+                    if p_info["slug"] == "openrouter":
+                        p_info = {"name": "GOOGLE", "slug": "google", "color": "#38bdf8"}
+                    pretty = humanize_model_id(m)
+                    model_records = list((sku_records_by_model or {}).get(m, []))
+                    billing_pricing = self._summarize_billing_skus(model_records, m)
+                    tracked_total = sum(1 for v in prev_skus.values() if v.get("family") == m) + len(added_sku_pairs)
+                    if tracked_total > int(billing_pricing.get("total_skus") or 0):
+                        billing_pricing["total_skus"] = tracked_total
+                    svc_lbl = str(billing_pricing.get("services_label") or "Vertex AI")
+                    new_ids = sorted(sid for sid, _ in added_sku_pairs)
+                    sig = hashlib.sha256(f"cloud-billing-skus:{m}:{','.join(new_ids)}".encode("utf-8")).hexdigest()[:8]
+                    plural = "SKU" if len(new_ids) == 1 else "SKUs"
+                    diff_lines = [
+                        f"+ [{sid}] {meta.get('description', '')}" + (f" ({meta['price']})" if meta.get("price") else "")
+                        for sid, meta in added_sku_pairs[:10]
+                    ]
+                    new_samples = [
+                        f"{meta.get('description', '')} ({meta['price']})" if meta.get("price") else str(meta.get("description", ""))
+                        for _, meta in added_sku_pairs[:6]
+                    ]
+                    cards.append(
+                        {
+                            "id": f"cloud-billing-skus-{sig}",
+                            "category": "cli-sdk-diff",
+                            "scanner": "cloud-billing",
+                            "billing_event": "new_skus",
+                            "header": f"CLOUD BILLING NEW SKUS · {p_info['name']}",
+                            "title": f"{pretty}: {len(new_ids)} New Cloud Billing {plural} ({svc_lbl})",
+                            "subtitle": f"Service: {svc_lbl} · +{len(new_ids)} new {plural} ({tracked_total} total tracked)",
+                            "build_label": "Cloud Billing SKUs",
+                            "build_transition": f"{svc_lbl} (+{len(new_ids)} new {plural})",
+                            "models": [{"id": m, "name": f"{pretty} (+{len(new_ids)} new {svc_lbl} {plural})"}],
+                            "new_sku_ids": new_ids,
+                            "evidence": f"+{len(new_ids)} new published billing {plural} for {pretty}",
+                            "evidence_diff": "\n".join(diff_lines),
+                            "source_text": f"Google Cloud public billing catalog ({svc_lbl} SKUs).",
+                            "disclaimer_1": "Billing listing only; not confirmation of public API access.",
+                            "disclaimer_2": "SKU descriptions do not establish the public inference model ID.",
+                            "provider_name": p_info["name"],
+                            "provider_slug": p_info["slug"],
+                            "accent_color": p_info["color"],
+                            "billing_pricing": billing_pricing,
+                            "sku_samples": new_samples,
+                            "links": [
+                                {"label": "Google Cloud SKUs", "url": f"https://cloud.google.com/skus?currency=USD&filter={urllib.parse.quote(pretty)}"},
+                                {"label": "Vertex AI Pricing", "url": "https://cloud.google.com/vertex-ai/generative-ai/pricing"},
+                            ],
+                            "detected_at": datetime.now(timezone.utc).isoformat(),
+                        }
+                    )
+
+                for m, changes in sorted(price_changes_by_family.items()):
+                    p_info = infer_provider(m)
+                    if p_info["slug"] == "openrouter":
+                        p_info = {"name": "GOOGLE", "slug": "google", "color": "#38bdf8"}
+                    pretty = humanize_model_id(m)
+                    model_records = list((sku_records_by_model or {}).get(m, []))
+                    billing_pricing = self._summarize_billing_skus(model_records, m)
+                    svc_lbl = str(billing_pricing.get("services_label") or "Vertex AI")
+                    change_sig_parts = [f"{c['skuId']}:{c['old_price']}->{c['new_price']}" for c in changes]
+                    sig = hashlib.sha256(f"cloud-billing-price:{m}:{'|'.join(change_sig_parts)}".encode("utf-8")).hexdigest()[:8]
+                    plural = "SKU" if len(changes) == 1 else "SKUs"
+                    diff_lines = [
+                        f"~ [{c['skuId']}] {c['description']}: {c['old_price']} -> {c['new_price']}"
+                        for c in changes[:10]
+                    ]
+                    change_samples = [
+                        f"{c['description']} ({c['new_price']})" if c.get("new_price") else str(c.get("description", ""))
+                        for c in changes[:6]
+                    ]
+                    cards.append(
+                        {
+                            "id": f"cloud-billing-price-{sig}",
+                            "category": "cli-sdk-diff",
+                            "scanner": "cloud-billing",
+                            "billing_event": "price_change",
+                            "header": f"CLOUD BILLING PRICE CHANGE · {p_info['name']}",
+                            "title": f"{pretty}: Cloud Billing Price Change ({len(changes)} {plural} · {svc_lbl})",
+                            "subtitle": f"Service: {svc_lbl} · {len(changes)} SKU price update{'s' if len(changes) != 1 else ''} detected",
+                            "build_label": "Cloud Billing SKUs",
+                            "build_transition": f"{svc_lbl} ({len(changes)} price update{'s' if len(changes) != 1 else ''})",
+                            "models": [{"id": m, "name": f"{pretty} ({len(changes)} price update{'s' if len(changes) != 1 else ''})"}],
+                            "price_changes": changes,
+                            "evidence": f"{len(changes)} billing {plural} changed price for {pretty}",
+                            "evidence_diff": "\n".join(diff_lines),
+                            "source_text": f"Google Cloud public billing catalog ({svc_lbl} SKUs).",
+                            "disclaimer_1": "Billing listing only; not confirmation of public API access.",
+                            "disclaimer_2": "SKU descriptions do not establish the public inference model ID.",
+                            "provider_name": p_info["name"],
+                            "provider_slug": p_info["slug"],
+                            "accent_color": p_info["color"],
+                            "billing_pricing": billing_pricing,
+                            "sku_samples": change_samples,
+                            "links": [
+                                {"label": "Google Cloud SKUs", "url": f"https://cloud.google.com/skus?currency=USD&filter={urllib.parse.quote(pretty)}"},
+                                {"label": "Vertex AI Pricing", "url": "https://cloud.google.com/vertex-ai/generative-ai/pricing"},
+                            ],
+                            "detected_at": datetime.now(timezone.utc).isoformat(),
+                        }
+                    )
+
+            new_seen = sorted(seen_families | set(curr_families))
+            merged_skus: Dict[str, Dict[str, Any]] = dict(prev_skus)
+            for sku_id, meta in obs_skus.items():
+                prev_entry = merged_skus.get(sku_id)
+                if prev_entry and not meta.get("price") and prev_entry.get("price"):
+                    merged_entry = dict(meta)
+                    merged_entry["price"] = prev_entry["price"]
+                    if "price_value" in prev_entry:
+                        merged_entry["price_value"] = prev_entry["price_value"]
+                    if "price_unit" in prev_entry:
+                        merged_entry["price_unit"] = prev_entry["price_unit"]
+                    merged_skus[sku_id] = merged_entry
+                else:
+                    merged_skus[sku_id] = dict(meta)
+
+            tracked_counts: Dict[str, int] = {}
+            for meta in merged_skus.values():
+                fam = str(meta.get("family") or "").strip()
+                if fam:
+                    tracked_counts[fam] = tracked_counts.get(fam, 0) + 1
+
+            merged_counts = dict(latest_cb.get("sku_counts", {}))
+            for fam, cnt in sku_counts_by_model.items():
+                merged_counts[fam] = max(int(merged_counts.get(fam, 0)), cnt, tracked_counts.get(fam, 0))
+
+            changed = (
+                set(new_seen) != seen_families
+                or latest_cb.get("sku_counts") != merged_counts
+                or (bool(obs_skus) and merged_skus != prev_skus)
+                or (bool(obs_skus) and latest_cb.get("schema_version") != 2)
+            )
+            if changed:
+                latest_cb["schema_version"] = 2
+                latest_cb["seen_model_families"] = new_seen
+                latest_cb["sku_counts"] = merged_counts
+                if merged_skus:
+                    latest_cb["skus"] = merged_skus
+                baselines["cloud_billing_skus"] = latest_cb
 
         return cards, changed
 
@@ -12299,6 +12802,8 @@ class HighAlphaLeakChannelsScanner:
         sku_counts_by_model: Dict[str, int] = {}
         sku_samples_by_model: Dict[str, List[str]] = {}
         sku_records_by_model: Dict[str, List[Dict[str, Any]]] = {}
+        seen_sku_keys: Set[str] = set()
+        observed_skus: Dict[str, Dict[str, Any]] = {}
         next_tok = ""
         page_tokens: Set[str] = set()
 
@@ -12316,7 +12821,14 @@ class HighAlphaLeakChannelsScanner:
             if not isinstance(doc, dict) or not isinstance(doc.get("skus"), list):
                 self._record_source_health("cloud-billing", "failed", "invalid_response")
                 return [], False
-            self._accumulate_billing_sku_models(doc["skus"], sku_counts_by_model, sku_samples_by_model, sku_records_by_model)
+            self._accumulate_billing_sku_models(
+                doc["skus"],
+                sku_counts_by_model,
+                sku_samples_by_model,
+                sku_records_by_model,
+                seen_sku_keys=seen_sku_keys,
+                observed_skus=observed_skus,
+            )
             next_tok = str(doc.get("nextPageToken") or "").strip()
             if not next_tok:
                 break
@@ -12330,7 +12842,13 @@ class HighAlphaLeakChannelsScanner:
 
         self._record_source_health("cloud-billing", "ok")
         return self._finalize_cloud_billing_skus(
-            baselines, known_canon, sku_counts_by_model, sku_samples_by_model, keyless=False, sku_records_by_model=sku_records_by_model
+            baselines,
+            known_canon,
+            sku_counts_by_model,
+            sku_samples_by_model,
+            keyless=False,
+            sku_records_by_model=sku_records_by_model,
+            observed_skus=observed_skus,
         )
 
     def _scan_public_cloud_billing_skus(
@@ -12359,9 +12877,24 @@ class HighAlphaLeakChannelsScanner:
         sku_counts_by_model: Dict[str, int] = {}
         sku_samples_by_model: Dict[str, List[str]] = {}
         sku_records_by_model: Dict[str, List[Dict[str, Any]]] = {}
-        self._accumulate_billing_sku_models(pub_skus, sku_counts_by_model, sku_samples_by_model, sku_records_by_model)
+        seen_sku_keys: Set[str] = set()
+        observed_skus: Dict[str, Dict[str, Any]] = {}
+        self._accumulate_billing_sku_models(
+            pub_skus,
+            sku_counts_by_model,
+            sku_samples_by_model,
+            sku_records_by_model,
+            seen_sku_keys=seen_sku_keys,
+            observed_skus=observed_skus,
+        )
         return self._finalize_cloud_billing_skus(
-            baselines, known_canon, sku_counts_by_model, sku_samples_by_model, keyless=True, sku_records_by_model=sku_records_by_model
+            baselines,
+            known_canon,
+            sku_counts_by_model,
+            sku_samples_by_model,
+            keyless=True,
+            sku_records_by_model=sku_records_by_model,
+            observed_skus=observed_skus,
         )
 
     @staticmethod
