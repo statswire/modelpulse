@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 from contextlib import closing
+import html
 import json
 from pathlib import Path
 import sqlite3
@@ -292,6 +293,68 @@ def build_model_intelligence(cards: list[dict[str, Any]],
     }
 
 
+def write_intelligence_pages(output: Path, payload: dict[str, Any]) -> None:
+    """Write one searchable, source-linked HTML view without creating thousands of files."""
+    css = """
+:root{color-scheme:dark;--bg:#111318;--panel:#1a1d24;--line:#30343d;--text:#f4f6fa;--muted:#9ea6b2;--link:#91abff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,-apple-system,'Segoe UI',sans-serif}
+.wrap{max-width:1180px;margin:auto;padding:24px}.top{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.top a{color:var(--link)}
+h1{margin:4px 0}input,select{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:10px}
+input{flex:1;min-width:260px}.layout{display:grid;grid-template-columns:minmax(240px,35%) 1fr;gap:18px;margin-top:18px}
+.list,.detail{background:var(--panel);border:1px solid var(--line);border-radius:12px;min-height:280px}
+.list{max-height:72vh;overflow:auto}.item{display:block;padding:10px 12px;border-bottom:1px solid var(--line);color:var(--text);text-decoration:none}
+.item:hover,.item.active{background:#252936}.item small{display:block;color:var(--muted)}.detail{padding:18px}
+.badge{display:inline-block;margin:2px;padding:3px 8px;border-radius:999px;background:#242938;color:#b9c8ff;font-size:12px}
+table{border-collapse:collapse;width:100%;margin:10px 0}th,td{padding:7px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{color:var(--muted);font-size:12px;text-transform:uppercase}.source{color:var(--link);word-break:break-all}.empty{color:var(--muted)}
+.timeline{max-height:260px;overflow:auto}.hidden{display:none}@media(max-width:780px){.layout{grid-template-columns:1fr}.list{max-height:38vh}}
+"""
+    page = f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Model intelligence - Stats Wire</title><style>{css}</style></head><body><main class="wrap">
+<div class="top"><a href="./">ModelPulse</a><h1>Model intelligence</h1><input id="q" type="search" placeholder="Search identifiers, fields, providers…" aria-label="Search model intelligence">
+<select id="status"><option value="">All evidence statuses</option></select></div>
+<div class="layout"><nav class="list" id="list"></nav><article class="detail" id="detail"></article></div>
+</main><script>
+const esc=v=>{{const d=document.createElement('div');d.textContent=v==null?'':String(v);return d.innerHTML}};
+let data={{subjects:[]}};
+async function load(){{
+ const r=await fetch('./data/model-intelligence.json',{{cache:'no-store'}});
+ if(!r.ok) throw new Error('Intelligence export unavailable');
+ data=await r.json();
+ const statuses=[...new Set(data.subjects.flatMap(s=>s.evidence_statuses||[]))].sort();
+ const sel=document.getElementById('status');statuses.forEach(x=>{{const o=document.createElement('option');o.value=x;o.textContent=x;sel.append(o)}});
+ renderList();openHash();
+}}
+function hay(s){{return (s.identifier+' '+(s.evidence_statuses||[]).join(' ')+' '+Object.keys(s.fields||{{}}).join(' ')).toLowerCase()}}
+function renderList(){{
+ const q=document.getElementById('q').value.toLowerCase().trim(),status=document.getElementById('status').value;
+ const matches=data.subjects.filter(s=>(!q||hay(s).includes(q))&&(!status||(s.evidence_statuses||[]).includes(status))).slice(0,200);
+ const list=document.getElementById('list');
+ list.innerHTML=matches.length?matches.map(s=>`<a class="item" href="#${{encodeURIComponent(s.identifier)}}" data-id="${{esc(s.identifier)}}"><strong>${{esc(s.identifier)}}</strong><small>${{esc((s.evidence_statuses||[]).slice(0,3).join(' · '))}}</small></a>`).join(''):'<div class="empty" style="padding:12px">No matching subjects.</div>';
+ openHash();
+}}
+function proof(p){{if(!p)return '';const u=p.source_url||p.source||'';return u?`<a class="source" href="${{esc(u)}}" target="_blank" rel="noopener">${{esc(u)}}</a>`:esc(p.source||'')}}
+function openHash(){{
+ const id=decodeURIComponent(location.hash.slice(1));if(!id)return;
+ const s=data.subjects.find(x=>x.identifier===id);if(!s)return;
+ document.querySelectorAll('.item').forEach(a=>a.classList.toggle('active',a.dataset.id===id));
+ const statuses=(s.evidence_statuses||[]).map(x=>`<span class="badge">${{esc(x)}}</span>`).join('');
+ let fields='';
+ for(const [name,assertions] of Object.entries(s.fields||{{}})){{
+   fields+=`<tr><th>${{esc(name)}}</th><td>${{(assertions||[]).slice(-8).map(a=>`<div>${{esc(a.value)}}</div>${{a.phase?`<small>${{esc(a.phase)}}`:''}} <small>${{proof(a.provenance)}}</small>`).join('')}}</td></tr>`;
+ }}
+ const timeline=(s.timeline||[]).slice(-30).reverse().map(e=>`<li>${{esc(e.observed_at||e.provenance?.observed_at||'')}} · ${{esc(e.category)}} · ${{esc(e.event)}} · ${{esc(e.field||e.kind||e.status||'')}}${{e.value!==undefined?' = '+esc(e.value):''}}<br><small>${{proof(e.provenance)}}</small></li>`).join('');
+ document.getElementById('detail').innerHTML=`<h2>${{esc(s.identifier)}}</h2><div>${{statuses||'<span class="empty">No evidence status</span>'}}</div><h3>Fields</h3>${{fields?`<table><tbody>${{fields}}</tbody></table>`:'<p class="empty">No structured fields in retained evidence.</p>'}}<h3>Timeline</h3><div class="timeline"><ul>${{timeline||'<li class="empty">No timeline entries.</li>'}}</ul></div>`;
+}}
+document.getElementById('q').addEventListener('input',renderList);
+document.getElementById('status').addEventListener('change',renderList);
+addEventListener('hashchange',openHash);
+load().catch(e=>{{document.getElementById('detail').innerHTML=`<p class="empty">${{esc(e.message)}}.</p>`}});
+</script></body></html>"""
+    output.parent.mkdir(parents=True, exist_ok=True)
+    output.write_text(page, encoding="utf-8")
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path,
@@ -299,6 +362,8 @@ def main() -> int:
     parser.add_argument("--feed", type=Path, default=ROOT / "data" / "feed.json")
     parser.add_argument("--observations", type=Path,
                         default=ROOT / ".cache" / "observations" / "history.sqlite")
+    parser.add_argument("--pages", type=Path,
+                        help="Write a searchable static model intelligence directory")
     args = parser.parse_args()
 
     feed = json.loads(args.feed.read_text(encoding="utf-8"))
@@ -314,6 +379,8 @@ def main() -> int:
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(payload, indent=2, ensure_ascii=False, sort_keys=True) + "\n",
                            encoding="utf-8")
+    if args.pages:
+        write_intelligence_pages(args.pages, payload)
     print(f"Editorial model intelligence written to {args.output}")
     return 0
 

@@ -1,9 +1,24 @@
 import unittest
+import tempfile
+from pathlib import Path
 
-from tracker.model_intelligence import build_model_intelligence
+from tracker.model_intelligence import build_model_intelligence, write_intelligence_pages
 
 
 class ModelIntelligenceTests(unittest.TestCase):
+    def test_static_directory_is_searchable_and_source_linked(self):
+        payload = build_model_intelligence([{
+            "id": "card", "scanner": "catalog", "source_url": "https://example.test/model",
+            "detected_at": "2026-12-18T00:00:00Z",
+            "models": [{"id": "lab/model", "context_length": 64000}],
+        }])
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "intelligence.html"
+            write_intelligence_pages(path, payload)
+            text = path.read_text(encoding="utf-8")
+            self.assertIn("Model intelligence", text)
+            self.assertIn("model-intelligence.json", text)
+            self.assertIn("Search identifiers", text)
     def test_builds_source_linked_fields_and_change_timelines(self):
         cards = [{
             "id": "spec-1",

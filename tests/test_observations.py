@@ -28,6 +28,15 @@ def archive(files):
 
 
 class ArtifactTests(unittest.TestCase):
+    def test_html_release_notices_are_parsed_as_subject_only(self):
+        for source, body, kind in [
+            ("xai-releases", b"<html><body><p>grok-voice-3.0 replaces grok-voice-latest</p></body></html>", "alias_transition"),
+            ("mistral-releases", b"<html><body><h2>Workflows General Availability</h2></body></html>", "product_release"),
+        ]:
+            rows, proof = parse_artifact(source, body, lambda url: b"", {})
+            self.assertTrue(rows)
+            self.assertEqual({r["kind"] for r in rows}, {kind})
+            self.assertEqual(proof["verification"], "public_source")
     def test_backlog_release_parsers_are_subject_only(self):
         cases = [
             ("xai-releases", b"November: grok-voice-3.0 replaced grok-voice-latest.", "xai", "alias_transition"),

@@ -2,6 +2,7 @@
 import ast
 import base64
 import hashlib
+import html
 import json
 import re
 from typing import Any, Callable
@@ -170,10 +171,11 @@ def parse_artifact(source: str, body: bytes, download: Callable[[str], bytes],
     if source in {"openai-go-chat", "openai-js-chat"}:
         return _chat_literals(source, body), proof
     if source == "xai-releases":
-        text = body.decode("utf-8", "ignore")
+        text = html.unescape(re.sub(r"<[^>]+>", " ", body.decode("utf-8", "ignore")))
+        text = re.sub(r"\s+", " ", text)
         rows = []
-        for match in re.finditer(r"(?i)(grok-[a-z0-9][a-z0-9_.:-]*-[a-z0-9][a-z0-9_.:-]*)",
-                                 text):
+        pattern = r"(?i)\b(grok-(?:[a-z0-9][a-z0-9_.:-]*-)?[a-z0-9][a-z0-9_.:-]*\b)"
+        for match in re.finditer(pattern, text):
             context = re.sub(r"\s+", " ", text[max(0, match.start()-180):match.end()+180])
             rows.append(_row(match[1].strip().lower(), "xai", "alias_transition",
                              evidence_context=context[:600],
@@ -196,9 +198,14 @@ def parse_artifact(source: str, body: bytes, download: Callable[[str], bytes],
             raise ValueError("Missing Meta Muse edition")
         return rows, proof
     if source == "mistral-releases":
-        text = body.decode("utf-8", "ignore")
+        text = html.unescape(re.sub(r"<[^>]+>", " ", body.decode("utf-8", "ignore")))
+        text = re.sub(r"\s+", " ", text)
         rows = []
-        for title in re.findall(r"(?im)^#{1,3}\s*(.+(?:Studio|General Availability|release|Workflows).*)$", text):
+        titles = re.findall(r"(?im)^#{1,3}\s*(.+(?:Studio|General Availability|release|Workflows).*)$", text)
+        if not titles:
+            titles = re.findall(r"(?i)\b((?:[A-Z][A-Za-z0-9 -]{2,80})?(?:Studio|General Availability|Workflows)\b(?:[A-Za-z0-9 -]{0,80}))",
+                                text)
+        for title in titles:
             slug = re.sub(r"[^a-z0-9]+", "-", title.lower()).strip("-")
             if slug:
                 rows.append(_row(slug, "mistral", "product_release",
