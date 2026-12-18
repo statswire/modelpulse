@@ -28,8 +28,8 @@
         "event_category": "new_model",
         "reason": "requires 3 observing cycles, real change, independent evidence and duplicate review",
         "success": true,
-        "successful_cycles": 1,
-        "observing_hours": 2,
+        "successful_cycles": 2,
+        "observing_hours": 3,
         "real_changes": 0,
         "observed_records": 19,
         "evidence_quality": "high_first_party_sdk",
@@ -62,8 +62,8 @@
         "event_category": "official_announcement",
         "reason": "requires 3 observing cycles, real change, independent evidence and duplicate review",
         "success": true,
-        "successful_cycles": 1,
-        "observing_hours": 1,
+        "successful_cycles": 2,
+        "observing_hours": 2,
         "real_changes": 0,
         "observed_records": 20,
         "evidence_quality": "high_first_party_json",
@@ -80,7 +80,7 @@
         "reason": "multi-tenant or infrastructure catalog routed to enrichment_only to avoid reseller noise",
         "success": true,
         "successful_cycles": 1,
-        "observing_hours": 1,
+        "observing_hours": 2,
         "real_changes": 0,
         "observed_records": 180,
         "evidence_quality": "high_cloud_sdk",
@@ -96,8 +96,8 @@
         "event_category": "new_model",
         "reason": "requires 3 observing cycles, real change, independent evidence and duplicate review",
         "success": true,
-        "successful_cycles": 1,
-        "observing_hours": 2,
+        "successful_cycles": 2,
+        "observing_hours": 3,
         "real_changes": 0,
         "observed_records": 15,
         "evidence_quality": "high_first_party_artifact",
@@ -113,8 +113,8 @@
         "event_category": "new_model",
         "reason": "requires 3 observing cycles, real change, independent evidence and duplicate review",
         "success": true,
-        "successful_cycles": 1,
-        "observing_hours": 2,
+        "successful_cycles": 2,
+        "observing_hours": 3,
         "real_changes": 0,
         "observed_records": 63,
         "evidence_quality": "high_first_party_sdk",
@@ -136,7 +136,7 @@
         "observed_records": 8,
         "evidence_quality": "high_first_party_sdk",
         "novelty_capable": false,
-        "independent_corroboration": false,
+        "independent_corroboration": true,
         "duplicate_prevention": "seed_suppressed_deterministic_key",
         "discovery_advantage": "Official @google/genai ThinkingLevel enum & Gemini SDK literals"
       },
@@ -198,8 +198,8 @@
         "event_category": "new_model",
         "reason": "requires 3 observing cycles, real change, independent evidence and duplicate review",
         "success": true,
-        "successful_cycles": 1,
-        "observing_hours": 2,
+        "successful_cycles": 2,
+        "observing_hours": 3,
         "real_changes": 0,
         "observed_records": 93,
         "evidence_quality": "high_first_party_sdk",
@@ -249,8 +249,8 @@
         "event_category": "reasoning_change",
         "reason": "requires 3 observing cycles, real change, independent evidence and duplicate review",
         "success": true,
-        "successful_cycles": 1,
-        "observing_hours": 2,
+        "successful_cycles": 2,
+        "observing_hours": 3,
         "real_changes": 0,
         "observed_records": 7,
         "evidence_quality": "high_first_party_sdk",
@@ -266,8 +266,8 @@
         "event_category": "new_model",
         "reason": "requires 3 observing cycles, real change, independent evidence and duplicate review",
         "success": true,
-        "successful_cycles": 1,
-        "observing_hours": 2,
+        "successful_cycles": 2,
+        "observing_hours": 3,
         "real_changes": 0,
         "observed_records": 31,
         "evidence_quality": "high_first_party_sdk",
@@ -437,7 +437,7 @@
         "reason": "multi-tenant or infrastructure catalog routed to enrichment_only to avoid reseller noise",
         "success": true,
         "successful_cycles": 1,
-        "observing_hours": 1,
+        "observing_hours": 2,
         "real_changes": 0,
         "observed_records": 250,
         "evidence_quality": "high_cloud_table",
@@ -35662,7 +35662,16 @@
         "pricing_documented",
         "sdk_declared"
       ],
-      "matching_feed_cards": [],
+      "matching_feed_cards": [
+        {
+          "card_id": "gh-python-genai-gemini-4-flash-scrubbed",
+          "scanner": "git-forensics",
+          "source_url": null,
+          "origin": "git-forensics",
+          "detected_at": "2026-08-10T16:50:03+00:00",
+          "tracker_observed_at": "2026-12-18T05:53:35.840674+00:00"
+        }
+      ],
       "observations": [
         {
           "source": "antigravity-models",
@@ -36276,7 +36285,16 @@
       "evidence_statuses": [
         "adapter_referenced"
       ],
-      "matching_feed_cards": [],
+      "matching_feed_cards": [
+        {
+          "card_id": "cloud-billing-skus-9663fa9b",
+          "scanner": "cloud-billing",
+          "source_url": null,
+          "origin": "cloud-billing",
+          "detected_at": "2026-12-18T05:53:49.432551+00:00",
+          "tracker_observed_at": "2026-12-18T05:54:51.564068+00:00"
+        }
+      ],
       "observations": [
         {
           "source": "genkit",
@@ -37356,6 +37374,14 @@
         "adapter_referenced"
       ],
       "matching_feed_cards": [
+        {
+          "card_id": "cloud-billing-skus-c840c7f5",
+          "scanner": "cloud-billing",
+          "source_url": null,
+          "origin": "cloud-billing",
+          "detected_at": "2026-12-18T05:53:49.438313+00:00",
+          "tracker_observed_at": "2026-12-18T05:54:51.564068+00:00"
+        },
         {
           "card_id": "ag-acp-1.4.1-1.4.2-diff",
           "scanner": "antigravity-acp",
@@ -105031,9 +105057,9 @@
     {
       "source": "anthropic-models",
       "status": "ok",
-      "checked": "2026-12-18T04:54:26.767148+00:00",
-      "last_ok": "2026-12-18T04:54:26.778167+00:00",
-      "next_due": "2026-12-18T05:54:26.767148+00:00",
+      "checked": "2026-12-18T08:44:49.953769+00:00",
+      "last_ok": "2026-12-18T08:44:50.082765+00:00",
+      "next_due": "2026-12-18T09:44:49.953769+00:00",
       "detail": null,
       "proof": {
         "url": "https://raw.githubusercontent.com/anthropics/anthropic-sdk-python/main/src/anthropic/types/model_param.py",
@@ -105061,9 +105087,9 @@
     {
       "source": "antigravity-releases",
       "status": "ok",
-      "checked": "2026-12-18T05:50:24.545089+00:00",
-      "last_ok": "2026-12-18T05:50:24.649704+00:00",
-      "next_due": "2026-12-18T06:50:24.545089+00:00",
+      "checked": "2026-12-18T08:44:50.162866+00:00",
+      "last_ok": "2026-12-18T08:44:50.275025+00:00",
+      "next_due": "2026-12-18T09:44:50.162866+00:00",
       "detail": null,
       "proof": {
         "url": "https://antigravity.google/api/releases.json",
@@ -105076,9 +105102,9 @@
     {
       "source": "bedrock-cdk",
       "status": "ok",
-      "checked": "2026-12-18T02:24:37.702207+00:00",
-      "last_ok": "2026-12-18T02:24:37.797963+00:00",
-      "next_due": "2026-12-18T08:24:37.702207+00:00",
+      "checked": "2026-12-18T08:44:49.452673+00:00",
+      "last_ok": "2026-12-18T08:44:49.576685+00:00",
+      "next_due": "2026-12-18T14:44:49.452673+00:00",
       "detail": null,
       "proof": {
         "url": "https://raw.githubusercontent.com/aws/aws-cdk/main/packages/aws-cdk-lib/aws-bedrock/lib/foundation-model.ts",
@@ -105091,9 +105117,9 @@
     {
       "source": "edge-gallery",
       "status": "ok",
-      "checked": "2026-12-18T04:54:26.482140+00:00",
-      "last_ok": "2026-12-18T04:54:26.655163+00:00",
-      "next_due": "2026-12-18T05:54:26.482140+00:00",
+      "checked": "2026-12-18T08:44:49.225632+00:00",
+      "last_ok": "2026-12-18T08:44:49.451525+00:00",
+      "next_due": "2026-12-18T09:44:49.225632+00:00",
       "detail": null,
       "proof": {
         "url": "https://raw.githubusercontent.com/google-ai-edge/gallery/main/model_allowlists/1_0_25.json",
@@ -105108,9 +105134,9 @@
     {
       "source": "genkit",
       "status": "ok",
-      "checked": "2026-12-18T04:54:26.854346+00:00",
-      "last_ok": "2026-12-18T04:54:26.970898+00:00",
-      "next_due": "2026-12-18T05:54:26.854346+00:00",
+      "checked": "2026-12-18T08:44:50.083645+00:00",
+      "last_ok": "2026-12-18T08:44:50.161872+00:00",
+      "next_due": "2026-12-18T09:44:50.083645+00:00",
       "detail": null,
       "proof": {
         "url": "https://registry.npmjs.org/@genkit-ai/google-genai/-/google-genai-1.45.0.tgz",
@@ -105187,9 +105213,9 @@
     {
       "source": "openai-chat",
       "status": "ok",
-      "checked": "2026-12-18T04:54:26.656014+00:00",
-      "last_ok": "2026-12-18T04:54:26.669852+00:00",
-      "next_due": "2026-12-18T05:54:26.656014+00:00",
+      "checked": "2026-12-18T08:44:49.577468+00:00",
+      "last_ok": "2026-12-18T08:44:49.698782+00:00",
+      "next_due": "2026-12-18T09:44:49.577468+00:00",
       "detail": null,
       "proof": {
         "url": "https://raw.githubusercontent.com/openai/openai-python/main/src/openai/types/shared/chat_model.py",
@@ -105232,9 +105258,9 @@
     {
       "source": "openai-reasoning",
       "status": "ok",
-      "checked": "2026-12-18T04:54:26.686567+00:00",
-      "last_ok": "2026-12-18T04:54:26.766473+00:00",
-      "next_due": "2026-12-18T05:54:26.686567+00:00",
+      "checked": "2026-12-18T08:44:49.826463+00:00",
+      "last_ok": "2026-12-18T08:44:49.952969+00:00",
+      "next_due": "2026-12-18T09:44:49.826463+00:00",
       "detail": null,
       "proof": {
         "url": "https://raw.githubusercontent.com/openai/openai-python/main/src/openai/types/shared/reasoning_effort.py",
@@ -105247,9 +105273,9 @@
     {
       "source": "openai-responses",
       "status": "ok",
-      "checked": "2026-12-18T04:54:26.670423+00:00",
-      "last_ok": "2026-12-18T04:54:26.685940+00:00",
-      "next_due": "2026-12-18T05:54:26.670423+00:00",
+      "checked": "2026-12-18T08:44:49.699743+00:00",
+      "last_ok": "2026-12-18T08:44:49.825567+00:00",
+      "next_due": "2026-12-18T09:44:49.699743+00:00",
       "detail": null,
       "proof": {
         "url": "https://raw.githubusercontent.com/openai/openai-python/main/src/openai/types/shared/responses_model.py",
@@ -105397,13 +105423,13 @@
     {
       "source": "s13",
       "status": "ok",
-      "checked": "2026-12-18T02:24:39.000263+00:00",
-      "last_ok": "2026-12-18T02:24:39.240413+00:00",
-      "next_due": "2026-12-18T08:24:39.000263+00:00",
+      "checked": "2026-12-18T08:44:50.275888+00:00",
+      "last_ok": "2026-12-18T08:44:50.519616+00:00",
+      "next_due": "2026-12-18T14:44:50.275888+00:00",
       "detail": null,
       "proof": {
         "url": "https://docs.github.com/en/copilot/reference/ai-models/supported-models",
-        "sha256": "2e3b596ef46bb73c05cb0e34aa8cbbf2d593224666beb8a6dccc12e6f094567c",
+        "sha256": "fce15c67c1109e961d8c8c1de6381e26c8c72ad77996137b6c5037f43165f2bc",
         "verification": "public_table",
         "source_url": "https://docs.github.com/en/copilot/reference/ai-models/supported-models",
         "count": 250
