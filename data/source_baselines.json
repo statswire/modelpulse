@@ -7161,7 +7161,7 @@
     "models": 2331,
     "rsc_ckpts": 108,
     "empty_samples": [
-      "https://arena.ai/ len=205237 rsc=49101 title='Arena AI: The Official AI Ranking &amp; LLM Leaderboard' flags=next_f,initialModels",
+      "https://arena.ai/ len=205238 rsc=49102 title='Arena AI: The Official AI Ranking &amp; LLM Leaderboard' flags=next_f,initialModels",
       "https://arena.ai/leaderboard/code len=70747 rsc=26993 title='AI Coding Leaderboard: Best AI Models for Coding' flags=next_f"
     ]
   },
@@ -7828,10 +7828,10 @@
   },
   "cli_insights_baselines": {
     "claude-code": {
-      "version": "2.1.352",
-      "detected_at": "2026-12-17T18:44:33.426799+00:00",
+      "version": "2.1.353",
+      "detected_at": "2026-12-18T20:46:04.298353+00:00",
       "card": {
-        "id": "cli-insights-claude-code-2.1.351-2.1.352",
+        "id": "cli-insights-claude-code-2.1.352-2.1.353",
         "category": "cli-insights",
         "scanner": "claude-code-insights",
         "header": "CLI INSIGHTS \u00b7 CLAUDE CODE",
@@ -7841,35 +7841,35 @@
         "insights_tool": "Claude Code",
         "insights_tool_slug": "claude-code",
         "insights_icon_slug": "anthropic",
-        "subtitle": "Version 2.1.351 -> 2.1.352",
+        "subtitle": "Version 2.1.352 -> 2.1.353",
         "build_label": "Version",
-        "build_transition": "2.1.351 -> 2.1.352",
-        "old_version": "2.1.351",
-        "new_version": "2.1.352",
+        "build_transition": "2.1.352 -> 2.1.353",
+        "old_version": "2.1.352",
+        "new_version": "2.1.353",
         "cli_insights": [
           {
-            "topic": "MCP Support",
-            "text": "Added `OTEL_LOG_TOOL_NAMES` to log MCP, skill and plugin names, without tool inputs, in OpenTelemetry's tool, `skill_activated` and `plugin_loaded` events."
+            "topic": "Conversation Maintenance",
+            "text": "Added image thumbnails to the fullscreen transcript in Ghostty and kitty, except on third-party providers; click to enlarge, or set `CLAUDE_CODE_IMAGE_THUMBNAILS=0` to turn them off."
           },
           {
             "topic": "Model & Endpoint Support",
-            "text": "Added fast mode (`/fast`) on Claude Models on Google Cloud (Anthropic managed), except in Claude Desktop, for Opus 5.5 and the newest Fable; it falls back **to standard speed if refused**."
+            "text": "Added retirement warnings for Claude Opus 4.1, which retires on Bedrock on January 8, 2027 and was retired on Vertex on September 14, 2026; use `/model` to switch."
           },
           {
-            "topic": "Hooks, Plugins & Skills",
-            "text": "Added Rust to the `/claude-api` skill: in Rust projects, Claude now uses the Anthropic SDK for Rust instead of suggesting cURL."
+            "topic": "Terminal & UI Experience",
+            "text": "Added a hand pointer over buttons and links in fullscreen in Ghostty, kitty and foot, except on third-party providers."
           }
         ],
         "is_cli_insights": true,
         "models": [
           {
-            "id": "claude-code@2.1.352",
-            "name": "Claude Code 2.1.351 -> 2.1.352"
+            "id": "claude-code@2.1.353",
+            "name": "Claude Code 2.1.352 -> 2.1.353"
           }
         ],
         "evidence": "anthropics/claude-code CHANGELOG.md",
         "source_text": "official Anthropic Claude Code changelog.",
-        "disclaimer_1": "Verified feature diff between official Claude Code releases (2.1.351 -> 2.1.352).",
+        "disclaimer_1": "Verified feature diff between official Claude Code releases (2.1.352 -> 2.1.353).",
         "disclaimer_2": "Summarized directly from official release notes and compiled CLI artifacts.",
         "provider_name": "Anthropic",
         "provider_slug": "anthropic",
@@ -7880,16 +7880,11 @@
             "url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md"
           }
         ],
-        "detected_at": "2026-12-17T18:44:33.426799+00:00"
+        "detected_at": "2026-12-18T20:46:04.298353+00:00"
       },
       "seen_bullets": [
-        "remote control: fixed session titles changing after a reconnect, and new names not reaching vs code or the claude apps",
-        "remote control: fixed sessions ending after one refused request on a computer whose clock is ahead, and `claude remote-control` writing screen codes into log files",
-        "remote control: fixed slash commands sent from the web or mobile app while claude is working being read as plain text instead of running when the turn ends",
-        "remote control: fixed the connection ending after one refused request, and claude starting again by itself after you press stop all tasks",
-        "removed `/design-login`, `/design consent` and `/design revoke`, now that standalone claude design has closed",
-        "removed the experimental `claude_code_enable_xaa` sign-in for mcp servers (`claude mcp xaa`, `--xaa`, `oauth.xaa`, `xaaidp`); these servers now use normal oauth sign-in in `/mcp`",
         "self-hosted runner: added `--health-host 127.0.0.1`, a `/readyz` page on the orchestrator, and metrics for refused model requests and for how sessions are released",
+        "self-hosted runner: added `--hide-token-from-sandbox` (not on windows), which gives commands in the bash sandbox a stand-in for the session token",
         "self-hosted runner: added `claude_code_self_hosted_runner_session_queue_wait_seconds`, how long sessions waited for a runner, to each runner's `/metrics`",
         "self-hosted runner: added a daily log warning, from 30 days before the environment secret expires, and a metric with its expiry time",
         "self-hosted runner: added a log line that says what to do when a session can't start because git has no credentials",
@@ -7899,9 +7894,11 @@
         "self-hosted runner: added orchestrator metrics that show when every `spawn-runner` hook slot is busy, and failures that could not be reported to anthropic",
         "self-hosted runner: added secret rotation without a restart: the orchestrator picks up a new secret from `--environment-secret-file`",
         "self-hosted runner: added startup warnings for hooks that can't run and host config that can't be read",
+        "self-hosted runner: added support for claude tag configurations on self-hosted environments through `claude self-hosted-agent-proxy` (public beta, linux)",
         "self-hosted runner: added warnings when anthropic stops trying to start a runner for a session, and when `--exec-path` names a file that can't be run",
         "self-hosted runner: changed (breaking) `--nested-model-access` to work as in 2.1.346: no nested model access under server-managed settings or anthropic-managed git",
         "self-hosted runner: changed (breaking) `enterworktree`, with workspace trust, to refuse a submodule or a repository the session didn't start with; use `cd`, or add `--add-dir <path>` in your wrapper",
+        "self-hosted runner: changed (breaking) git reads without workspace trust to fail on a split index, which `git update-index --no-split-index` undoes, and to refuse to search submodules",
         "self-hosted runner: changed (breaking) git reads without workspace trust to skip most of a clone's filters, not plain git lfs: diffs can fail or show false edits. partial clones may need a full fetch",
         "self-hosted runner: changed (breaking) log text, so update your alerts. `may be severed` and `not reaching the child` are gone; look for `warning` lines with `not delivered` or `never acked`",
         "self-hosted runner: changed (breaking) runners with `--hooks-dir`: the runner or a session can now fail to start if that folder hangs or errors for 60 seconds",
@@ -7926,6 +7923,7 @@
         "self-hosted runner: fixed `git fetch` being cut off after two minutes while gerrit or an older git server prepares a large repository; it now waits up to ten minutes",
         "self-hosted runner: fixed a setup or stop hook running twice at once when user settings list it in the background and project settings in the foreground",
         "self-hosted runner: fixed all sessions ending when the runner ran out of open files, and sessions left running after the runner had an internal error",
+        "self-hosted runner: fixed auto mode sessions moving to an older model behind a gateway that answers their safety check with a 403 (regression in 2.1.352)",
         "self-hosted runner: fixed auto mode turns failing with an authentication error behind a gateway that answers its safety check with a 403",
         "self-hosted runner: fixed failed repository downloads staying on the disk and filling it",
         "self-hosted runner: fixed most cases of a session resumed on a kept disk undoing a teammate's work: if a file its branch added differs or uses a git filter, it starts from its original branch again",
@@ -7935,6 +7933,7 @@
         "self-hosted runner: fixed sessions' worktrees being deleted when the server or a proxy refused the session, and sessions picking up another conversation",
         "self-hosted runner: fixed the runner exiting, and stopping all its sessions, when reading one session's output failed",
         "self-hosted runner: fixed the runner not exiting while a program that a post-session hook started still runs, and ignoring time limits and shutdowns when a hook prints without end",
+        "skills from mcp servers are now generally available",
         "updated claude apps gateway defaults: to stay on an older opus or sonnet, set `anthropic_default_opus_model` or `anthropic_default_sonnet_model`",
         "windows: added a check that refuses an `rm` of your home folder typed directly in a git bash command, though not one in a script, `bash -c` or powershell",
         "windows: changed `claude purge` to leave data in place and exit with status 1 in a few setups, such as `~/.claude` linked to a network share; its output lists what to delete by hand",
@@ -7952,6 +7951,7 @@
         "windows: fixed glob and grep finding nothing for a pattern such as `src/*.ts` when searching a folder below the working directory",
         "windows: fixed mcp servers added in a terminal missing in vs code for the same folder, and the other way round",
         "windows: fixed most cases of editors and scripts failing to save large files, or to move or rewrite files in a slow git repository, while claude runs shell commands",
+        "windows: fixed most cases of scripts failing to move files right after you stopped a command in a slow git repository (regression in 2.1.348)",
         "windows: fixed programs such as `tail`, `grep` and dev servers running on after a monitor or `npm run` was stopped",
         "windows: fixed rows shifting one column further left on each line after opening a background session, until the window was resized",
         "windows: fixed scripts that claude pipes to another program in windows powershell 5.1 losing their first command, and mouse hover in fullscreen in older versions of windows terminal",
@@ -36687,7 +36687,6 @@
       20667
     ],
     "sgl-project/sglang": [
-      59233,
       59236,
       59237,
       59238,
@@ -36886,11 +36885,10 @@
       59484,
       59485,
       59486,
-      59487
+      59487,
+      59488
     ],
     "vllm-project/vllm": [
-      75387,
-      75388,
       75389,
       75390,
       75391,
@@ -37088,7 +37086,9 @@
       75688,
       75689,
       75690,
-      75691
+      75691,
+      75692,
+      75693
     ]
   },
   "eval_leaderboards": {
@@ -40208,7 +40208,7 @@
       "XAI_USER"
     ]
   },
-  "hf_last_checked_at": "2026-12-18T20:29:06.007594+00:00",
+  "hf_last_checked_at": "2026-12-18T20:46:07.328496+00:00",
   "hf_pending_mirror_checks": {
     "nvidia": {
       "nvidia/Qwen4-35B-A3B-NVFP4": {
@@ -40218,7 +40218,7 @@
           "id": "nvidia/Qwen4-35B-A3B-NVFP4",
           "pipeline_tag": "text-generation"
         },
-        "last_attempt": "2026-12-18T20:37:40.136347+00:00",
+        "last_attempt": "2026-12-18T20:46:07.328496+00:00",
         "prior_absent_at": "2026-12-15T23:37:52.148254+00:00"
       },
       "nvidia/Qwen4-35B-NVFP4": {
@@ -40228,7 +40228,7 @@
           "id": "nvidia/Qwen4-35B-NVFP4",
           "pipeline_tag": "text-generation"
         },
-        "last_attempt": "2026-12-18T20:37:40.136347+00:00",
+        "last_attempt": "2026-12-18T20:46:07.328496+00:00",
         "prior_absent_at": "2026-12-15T15:34:23.451945+00:00"
       }
     }
@@ -45418,6 +45418,7 @@
     "databricks/databricks-deepseek-v4-1-flash-1017",
     "databricks/databricks-deepseek-v4-1-flash-1017-fast",
     "databricks/databricks-deepseek-v4-1-flash-1214",
+    "databricks/databricks-deepseek-v4-1-flash-1214-fast",
     "databricks/databricks-deepseek-v4-flash-0731",
     "databricks/databricks-deepseek-v4-pro-0813",
     "databricks/databricks-gemini-2-5-flash",
@@ -51729,7 +51730,7 @@
       "zai-org/GLM-5.3-Flash"
     ]
   },
-  "mdev_provider_discoveries_last_checked": "2026-12-18T20:36:53.588863+00:00",
+  "mdev_provider_discoveries_last_checked": "2026-12-18T20:46:22.513459+00:00",
   "mdev_recent_canonical": {
     "abliterationabliteratedmodellargeflashv2": "2026-12-16",
     "arrow25": "2026-12-15",
@@ -63733,7 +63734,7 @@
     "zhipuai/glm-5.4",
     "zhipuai/glm-5v-turbo"
   ],
-  "modelscope_last_checked_at": "2026-12-18T20:33:21.518621+00:00",
+  "modelscope_last_checked_at": "2026-12-18T20:46:03.979662+00:00",
   "ms_copilot_waza_evals_v2": [
     "gpt-5.5",
     "gpt-5.6-terra",
@@ -64893,6 +64894,7 @@
         "9c16e500b8caea55",
         "b103e073818e2eca",
         "d17119202031d852",
+        "e001b5fbdbed9593",
         "e349bf7852e7bf5d",
         "f2358cf1a78ca53a",
         "f39cc86f5560ad76"
@@ -64908,6 +64910,7 @@
         "deepseek v4 1 flash 1214 on the orchestrator api",
         "gpt 5 mini and gpt 5 nano removed from the orchestrator api",
         "gpt 5 removed from the model lists",
+        "gpt 6 1 terra on the agent api models page",
         "gpt 6 3 astra on the agent api and orchestrator api",
         "guardian 1 decider on the decisions api",
         "list prices for deepseek v4 1 flash and glm 5 3 flash on the orchestrator api",
@@ -64917,7 +64920,7 @@
         "perplexity hydra 1 flash on the agent api and orchestrator api"
       ],
       "latest_card": {
-        "id": "cli-insights-perplexity-api-changelog-init-December_2026-6531756e",
+        "id": "cli-insights-perplexity-api-changelog-init-December_2026-504272f5",
         "category": "cli-insights",
         "scanner": "official-changelogs",
         "header": "API CHANGELOG \u00b7 PERPLEXITY API CHANGELOG",
@@ -64934,14 +64937,14 @@
         "new_version": "December 2026",
         "cli_insights": [
           {
-            "topic": "API Update",
-            "text": "Monitor API: backfill on the first run and up to 100 results for each run \u2014 A Search monitor now accepts `allow_backfill` when you create it."
+            "topic": "Pricing / Limits",
+            "text": "GPT-6.1 Terra on the Agent API models page \u2014 The models table now lists token prices and service tiers for `openai/gpt-6.1-terra`."
           }
         ],
         "is_cli_insights": true,
         "models": [
           {
-            "id": "perplexity-api-changelog@December 2026#6531756e",
+            "id": "perplexity-api-changelog@December 2026#504272f5",
             "name": "Perplexity API Changelog December 2026"
           }
         ],
@@ -64958,21 +64961,21 @@
             "url": "https://docs.perplexity.ai/changelog/changelog"
           }
         ],
-        "detected_at": "2026-12-18T19:37:52.857738+00:00",
+        "detected_at": "2026-12-18T20:46:07.886184+00:00",
         "changelog_entries": [
           {
-            "id": "e349bf7852e7bf5d",
-            "norm_title": "monitor api backfill on the first run and up to 100 results for each run",
+            "id": "e001b5fbdbed9593",
+            "norm_title": "gpt 6 1 terra on the agent api models page",
             "date": "December 2026",
             "anchor": "",
-            "title": "Monitor API: backfill on the first run and up to 100 results for each run",
-            "body": "A Search monitor now accepts `allow_backfill` when you create it. Set it to `true`, and the first run searches without a time window and reports the best matches of any age. Later runs use the normal window. The default is `false`. Only Search monitors accept this field, and you cannot change it after you create the monitor.",
-            "topic": "API Update",
-            "text": "Monitor API: backfill on the first run and up to 100 results for each run \u2014 A Search monitor now accepts `allow_backfill` when you create it."
+            "title": "GPT-6.1 Terra on the Agent API models page",
+            "body": "The models table now lists token prices and service tiers for `openai/gpt-6.1-terra`.",
+            "topic": "Pricing / Limits",
+            "text": "GPT-6.1 Terra on the Agent API models page \u2014 The models table now lists token prices and service tiers for `openai/gpt-6.1-terra`."
           }
         ]
       },
-      "last_updated": "2026-12-18T19:37:52.857738+00:00"
+      "last_updated": "2026-12-18T20:46:07.886184+00:00"
     },
     "xai-api-changelog": {
       "seeded_at": "2026-12-17T08:02:12.739135+00:00",
@@ -67431,7 +67434,7 @@
     "whisper-large-v3-turbo"
   ],
   "openrouter_all_modalities_seeded": true,
-  "openrouter_last_checked_at": "2026-12-18T20:38:13.546141+00:00",
+  "openrouter_last_checked_at": "2026-12-18T20:47:19.281494+00:00",
   "openrouter_live_prev": [
     "aion-labs/aion-2.0",
     "aion-labs/aion-3.0",
@@ -67522,6 +67525,7 @@
     "bytedance/seedance-2.6",
     "bytedance/ui-tars-1.5-7b",
     "canopylabs/orpheus-3b-0.1-ft",
+    "celeris/celeris-1.1-decision",
     "cloudflare/clairic",
     "cloudflare/clef",
     "cloudflare/clef-2",
@@ -68782,6 +68786,16 @@
       ],
       "out": [
         "transcription"
+      ]
+    },
+    "celeris/celeris-1.1-decision": {
+      "context_length": 131072,
+      "pricing": "$0.004 / $0.00 per 1M",
+      "in": [
+        "text"
+      ],
+      "out": [
+        "decisions"
       ]
     },
     "~recursive/flint-latest:free": {
@@ -74565,7 +74579,7 @@
     },
     "qwen/qwen3.5-9b": {
       "context_length": 262144,
-      "pricing": "$0.06 / $0.09 per 1M ($0.06 cached)",
+      "pricing": "$0.07 / $0.10 per 1M ($0.06 cached)",
       "in": [
         "text",
         "image",
@@ -76681,6 +76695,7 @@
     "bytedance/seedance-2.6",
     "bytedance/ui-tars-1.5-7b",
     "canopylabs/orpheus-3b-0.1-ft",
+    "celeris/celeris-1.1-decision",
     "cloudflare/clairic",
     "cloudflare/clef",
     "cloudflare/clef-2",
@@ -78209,7 +78224,6 @@
       "f116dzcgxx",
       "fake-openai-responses-test",
       "falcon-7b-instruct-playground",
-      "galleon",
       "gdm-eval-model-mow",
       "gdm-eval-model-stp",
       "gdm-eval-model-u",
@@ -78305,8 +78319,10 @@
       "gemini-4-live",
       "gemini-4-live-translate",
       "gemini-4-neon",
+      "gemini-4-neon-2-qcd",
       "gemini-4-neon-cyber-permissive-qcd",
       "gemini-4-neon-qcd",
+      "gemini-4-titanium-cyber-permissive-qcd",
       "gemini-decision-1",
       "gemini-decision-2",
       "gemini-decision-eap",
@@ -78798,8 +78814,10 @@
       "gemini-4-live",
       "gemini-4-live-translate",
       "gemini-4-neon",
+      "gemini-4-neon-2-qcd",
       "gemini-4-neon-cyber-permissive-qcd",
       "gemini-4-neon-qcd",
+      "gemini-4-titanium-cyber-permissive-qcd",
       "gemini-decision-1",
       "gemini-decision-2",
       "gemini-decision-eap",
@@ -79622,7 +79640,7 @@
     "grok-4-6",
     "grok-4-7"
   ],
-  "zai_gateway_last_checked_at": "2026-12-18T20:37:35.455904+00:00",
+  "zai_gateway_last_checked_at": "2026-12-18T20:46:04.228584+00:00",
   "zai_gateway_models": [
     "deep-research-max-preview-04-2026",
     "deep-research-preview-04-2026",
@@ -84114,6 +84132,60 @@
           "binary_url": "https://storage.googleapis.com/antigravity-public/insiders/1.0.20261218175939/unsigned/language_server-linux-x64"
         }
       ]
+    }
+  },
+  "_pending_discoveries_v1": {
+    "openrouter-model-celeris_celeris-1.1-decision": {
+      "id": "openrouter-model-celeris_celeris-1.1-decision",
+      "category": "cli-sdk-diff",
+      "scanner": "openrouter",
+      "header": "OPENROUTER LIVE REGISTRY \u00b7 CELERIS",
+      "title": "Celeris: Celeris 1.1 Decision",
+      "subtitle": "Newly registered model endpoint on OpenRouter (/api/v1/models?output_modalities=all)",
+      "build_label": "Endpoint ID",
+      "build_transition": "celeris/celeris-1.1-decision",
+      "models": [
+        {
+          "id": "celeris/celeris-1.1-decision",
+          "name": "Celeris: Celeris 1.1 Decision (131k context window)",
+          "context_length": 131072,
+          "input_modalities": [
+            "text"
+          ],
+          "output_modalities": [
+            "decisions"
+          ],
+          "pricing": "$0.004 / $0.00 per 1M"
+        }
+      ],
+      "evidence": "openrouter.ai/api/v1/models?output_modalities=all",
+      "source_text": "official public OpenRouter /api/v1/models JSON registry.",
+      "disclaimer_1": "New model IDs frequently appear in router registries hours before public announcements.",
+      "disclaimer_2": "Publicly listed API model identifier, modalities, and context length specification.",
+      "provider_name": "CELERIS",
+      "provider_slug": "openrouter",
+      "accent_color": "#10b981",
+      "links": [
+        {
+          "label": "OpenRouter Model Page",
+          "url": "https://openrouter.ai/celeris/celeris-1.1-decision"
+        },
+        {
+          "label": "OpenRouter Models API",
+          "url": "https://openrouter.ai/api/v1/models?output_modalities=all"
+        }
+      ],
+      "detected_at": "2026-12-18T20:47:19.281494+00:00",
+      "prior_absent_at": "2026-12-18T20:38:47.343645+00:00",
+      "evidence_diff": "--- openrouter.ai/api/v1/models (2026-12-18T20:38:47.343645+00:00)\n+++ openrouter.ai/api/v1/models (2026-12-18T20:47:19.281494+00:00)\n+ id: celeris/celeris-1.1-decision\n+ context_length: 131,072\n+ pricing: $0.004 / $0.00 per 1M\n+ modalities: text -> decisions",
+      "context_length": 131072,
+      "input_modalities": [
+        "text"
+      ],
+      "output_modalities": [
+        "decisions"
+      ],
+      "pricing": "$0.004 / $0.00 per 1M"
     }
   }
 }
