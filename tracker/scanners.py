@@ -12237,6 +12237,8 @@ class HighAlphaLeakChannelsScanner:
         max_pages: int = 25,
         *,
         progress: Optional[Dict[str, Any]] = None,
+        verify_only: bool = False,
+        page_count: Optional[List[int]] = None,
     ) -> List[Dict[str, str]]:
         """Fetch paginated keyless jBDUmc results for a single search query, deduplicated by SKU ID."""
         state = progress if progress is not None else {}
@@ -12246,6 +12248,8 @@ class HighAlphaLeakChannelsScanner:
         resume = state.get("cursor", "")
         next_tok = ""
         for _ in range(max_pages):
+            if page_count is not None:
+                page_count[0] += 1
             if progress is not None:
                 time.sleep(0.35)
             inner = [query, "USD", next_tok] if next_tok else [query, "USD"]
@@ -12274,10 +12278,12 @@ class HighAlphaLeakChannelsScanner:
                     raise
             payload = _billing_frame(raw)
             if not next_tok:
-                head = hashlib.sha256(json.dumps(payload[1], sort_keys=True).encode()).hexdigest()
-                if resume:
-                    if head != state["head"] or not payload[0]:
+                head = hashlib.sha256(json.dumps(payload, sort_keys=True).encode()).hexdigest()
+                if resume or verify_only:
+                    if head != state.get("head"):
                         raise IncompleteBilling("catalog_changed")
+                    if verify_only:
+                        return []
                     next_tok = resume
                     resume = ""
                     continue
@@ -12325,33 +12331,71 @@ class HighAlphaLeakChannelsScanner:
     def _resume_public_catalog(self, rpc_url: str, ua: str, queries: List[str],
                                services: Set[str], path: pathlib.Path, budget: int = 32) -> List[Dict[str, str]]:
         """Checkpoint only uncommitted public observations, never authoritative scanner state."""
-        signature = hashlib.sha256(json.dumps([queries, sorted(services), "USD"]).encode()).hexdigest()
+        signature = hashlib.sha256(json.dumps([queries, sorted(services), "USD", 2]).encode()).hexdigest()
+
+        def checksum(value: Dict[str, Any]) -> str:
+            return hashlib.sha256(json.dumps(value, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+
+        def save(value: Dict[str, Any]) -> None:
+            data = dict(value)
+            data["checksum"] = checksum(data)
+            replace_text(path, json.dumps(data, separators=(",", ":")))
+
         with exclusive(path):
             now = time.time()
-            saved = json.loads(path.read_bytes()) if path.exists() else {}
+            try:
+                saved = json.loads(path.read_bytes()) if path.exists() else {}
+                if not isinstance(saved, dict):
+                    raise ValueError("invalid checkpoint")
+                if saved and saved.get("version") == 2:
+                    digest = saved.pop("checksum", None)
+                    if digest != checksum(saved):
+                        raise ValueError("invalid checksum")
+                    if (not isinstance(saved.get("parts"), dict)
+                            or not isinstance(saved.get("start"), (int, float))
+                            or not isinstance(saved.get("retry_at", 0), (int, float))
+                            or not isinstance(saved.get("verify_index", 0), int)
+                            or not 0 <= saved.get("verify_index", 0) <= len(queries)):
+                        raise ValueError("invalid state")
+                elif saved:
+                    saved = {}
+            except (ValueError, TypeError, UnicodeError):
+                replace_text(path, "{}")
+                raise IncompleteBilling("invalid_checkpoint")
             if saved.get("retry_at", 0) > now:
                 raise IncompleteBilling("cooldown")
             if saved.get("plan") != signature or not 0 <= now - saved.get("start", 0) < 4 * 3600:
-                saved = {"plan": signature, "start": now, "parts": {}}
+                saved = {"version": 2, "plan": signature, "start": now, "parts": {}, "verify_index": 0}
             parts = saved["parts"]
             indexed: Dict[str, Dict[str, str]] = {}
             try:
                 for query in queries:
                     part = parts.setdefault(query, {})
                     if not part.get("done"):
-                        if budget < 2:
+                        if budget < (2 if part.get("cursor") else 1):
                             raise IncompleteBilling("page_budget")
-                        before = len(part.get("tokens", []))
-                        self._fetch_keyless_query_pages(rpc_url, ua, query, services, budget, progress=part)
-                        budget -= len(part.get("tokens", [])) - before + 1 + int(before > 0)
+                        count = [0]
+                        try:
+                            self._fetch_keyless_query_pages(rpc_url, ua, query, services, budget,
+                                                            progress=part, page_count=count)
+                        finally:
+                            budget -= count[0]
                     for item in part["rows"]:
                         if indexed.setdefault(item["skuId"], item) != item:
                             raise IncompleteBilling("conflicting_queries")
                 if not indexed:
                     raise IncompleteBilling("empty_catalog")
+                while saved["verify_index"] < len(queries):
+                    if budget < 1:
+                        raise IncompleteBilling("page_budget")
+                    query = queries[saved["verify_index"]]
+                    self._fetch_keyless_query_pages(rpc_url, ua, query, services, 1,
+                                                    progress=parts[query], verify_only=True)
+                    budget -= 1
+                    saved["verify_index"] += 1
             except IncompleteBilling as exc:
                 if str(exc) == "page_budget":
-                    replace_text(path, json.dumps(saved, separators=(",", ":")))
+                    save(saved)
                     pages = sum(len(p.get("tokens", [])) + int(p.get("done", False)) for p in parts.values())
                     raise IncompleteBilling(f"collecting:{pages}_pages") from exc
                 replace_text(path, "{}")
@@ -12359,14 +12403,20 @@ class HighAlphaLeakChannelsScanner:
             except urllib.error.HTTPError as exc:
                 if exc.code == 429 or (exc.headers or {}).get("Retry-After"):
                     delay = str((exc.headers or {}).get("Retry-After", "600"))
-                    saved["retry_at"] = max(now + 600, now + int(delay) if delay.isdecimal()
-                                            else parsedate_to_datetime(delay).timestamp())
+                    try:
+                        retry_at = now + int(delay) if delay.isdecimal() else parsedate_to_datetime(delay).timestamp()
+                    except (ValueError, TypeError, OverflowError):
+                        retry_at = now + 600
+                    saved["retry_at"] = max(now + 600, retry_at)
                 elif exc.code in (400, 410):
                     saved = {}
-                replace_text(path, json.dumps(saved, separators=(",", ":")))
+                if saved:
+                    save(saved)
+                else:
+                    replace_text(path, "{}")
                 raise
             except (OSError, TimeoutError):
-                replace_text(path, json.dumps(saved, separators=(",", ":")))
+                save(saved)
                 raise
             replace_text(path, "{}")
             return list(indexed.values())

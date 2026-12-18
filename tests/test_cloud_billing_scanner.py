@@ -44,6 +44,87 @@ class _FakeHttpResponse:
 
 
 class PublicBillingWireTests(unittest.TestCase):
+    def test_many_single_page_queries_complete_with_bounded_passes(self):
+        cls = HighAlphaLeakChannelsScanner
+        service = cls.VERTEX_BILLING_SERVICE_ID
+        calls = []
+
+        def fetch(req, timeout):
+            params = json.loads(json.loads(urllib.parse.parse_qs(req.data.decode())["f.req"][0])[0][0][1])
+            calls.append(params[0])
+            row = [params[0], "Gemini Input", [], ["$1"]]
+            return _FakeHttpResponse(_wrap_jbdumc_response("", [[service, "Vertex", [row]]]))
+
+        with tempfile.TemporaryDirectory() as tmp, patch("urllib.request.urlopen", fetch), patch("time.sleep"):
+            args = ("https://example.invalid", "test", [f"q{i}" for i in range(7)],
+                    {service}, pathlib.Path(tmp) / "cursor.json")
+            for _ in range(12):
+                before = len(calls)
+                try:
+                    result = cls()._resume_public_catalog(*args, budget=2)
+                except IncompleteBilling as exc:
+                    self.assertIn("collecting", str(exc))
+                else:
+                    self.assertEqual({row["skuId"] for row in result}, set(args[2]))
+                    break
+                finally:
+                    self.assertLessEqual(len(calls) - before, 2)
+            else:
+                self.fail("query plan did not complete")
+
+    def test_completed_query_and_resumed_cursor_are_revalidated(self):
+        cls = HighAlphaLeakChannelsScanner
+        service = cls.VERTEX_BILLING_SERVICE_ID
+        changed = False
+
+        def fetch(req, timeout):
+            params = json.loads(json.loads(urllib.parse.parse_qs(req.data.decode())["f.req"][0])[0][0][1])
+            query, cursor = params[0], params[2] if len(params) == 3 else ""
+            row = [query + cursor, "Gemini Input", [], ["$1"]]
+            token = ("new-token" if changed else "old-token") if query == "second" and not cursor else ""
+            return _FakeHttpResponse(_wrap_jbdumc_response(token, [[service, "Vertex", [row]]]))
+
+        with tempfile.TemporaryDirectory() as tmp, patch("urllib.request.urlopen", fetch), patch("time.sleep"):
+            path = pathlib.Path(tmp) / "cursor.json"
+            args = ("https://example.invalid", "test", ["first", "second"], {service}, path)
+            with self.assertRaisesRegex(IncompleteBilling, "collecting"):
+                cls()._resume_public_catalog(*args, budget=2)
+            changed = True
+            with self.assertRaisesRegex(IncompleteBilling, "catalog_changed"):
+                cls()._resume_public_catalog(*args, budget=3)
+            self.assertEqual(json.loads(path.read_bytes()), {})
+
+    def test_completed_query_change_and_corrupt_checkpoint_fail_closed(self):
+        cls = HighAlphaLeakChannelsScanner
+        service = cls.VERTEX_BILLING_SERVICE_ID
+        changed = False
+
+        def fetch(req, timeout):
+            params = json.loads(json.loads(urllib.parse.parse_qs(req.data.decode())["f.req"][0])[0][0][1])
+            query = params[0]
+            row = [query, "Changed" if changed and query == "first" else "Gemini Input", [], ["$1"]]
+            return _FakeHttpResponse(_wrap_jbdumc_response("", [[service, "Vertex", [row]]]))
+
+        with tempfile.TemporaryDirectory() as tmp, patch("urllib.request.urlopen", fetch), patch("time.sleep"):
+            path = pathlib.Path(tmp) / "cursor.json"
+            args = ("https://example.invalid", "test", ["first", "second", "third"], {service}, path)
+            with self.assertRaisesRegex(IncompleteBilling, "collecting"):
+                cls()._resume_public_catalog(*args, budget=2)
+            changed = True
+            with self.assertRaisesRegex(IncompleteBilling, "catalog_changed"):
+                cls()._resume_public_catalog(*args, budget=4)
+            self.assertEqual(json.loads(path.read_bytes()), {})
+
+            changed = False
+            with self.assertRaisesRegex(IncompleteBilling, "collecting"):
+                cls()._resume_public_catalog(*args, budget=2)
+            saved = json.loads(path.read_bytes())
+            saved["parts"]["first"]["rows"][0]["price"] = "$999"
+            path.write_text(json.dumps(saved), encoding="utf-8")
+            with self.assertRaisesRegex(IncompleteBilling, "checkpoint"):
+                cls()._resume_public_catalog(*args, budget=4)
+            self.assertEqual(json.loads(path.read_bytes()), {})
+
     def test_resume_across_restarts_without_publishing_intermediate_pages(self):
         cls = HighAlphaLeakChannelsScanner
         service = cls.VERTEX_BILLING_SERVICE_ID
@@ -67,7 +148,7 @@ class PublicBillingWireTests(unittest.TestCase):
                 self.assertEqual(len(json.loads(path.read_bytes())["parts"]["Gemini"]["rows"]), count)
             result = cls()._resume_public_catalog(*args)
             self.assertEqual({r["skuId"] for r in result}, {str(i) for i in range(76)})
-            self.assertEqual(calls.count(0), 3)
+            self.assertEqual(calls.count(0), 4)
             self.assertEqual(json.loads(path.read_bytes()), {})
             with self.assertRaisesRegex(IncompleteBilling, "collecting"):
                 cls()._resume_public_catalog(*args, budget=2)

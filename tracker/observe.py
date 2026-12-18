@@ -270,6 +270,42 @@ def export_editorial(db: sqlite3.Connection, cards: list[dict], quotas: dict) ->
             "health": summary["health"]}
 
 
+def promotion_evaluation(db: sqlite3.Connection, cards: list[dict] | None = None) -> dict:
+    """Conservative promotion criteria for observation-only sources."""
+    out = {}
+    successful = {}
+    for row in db.execute("SELECT source,status,checked,last_ok,proof FROM polls"):
+        proof = json.loads(row["proof"]) if row["proof"] else {}
+        successful[row["source"]] = {
+            "successful": row["status"] == "ok",
+            "observed_records": int(proof.get("count", 0)),
+        }
+    for source, state in sorted(successful.items()):
+        changes = db.execute(
+            """SELECT count(*) FROM evidence WHERE source=? AND event IN ('changed','first_observed')""",
+            (source,),
+        ).fetchone()[0]
+        distinct_checks = db.execute(
+            "SELECT count(DISTINCT substr(observed,1,13)) FROM evidence WHERE source=?", (source,)
+        ).fetchone()[0]
+        source_ids = {row["identifier"] for row in db.execute(
+            "SELECT DISTINCT identifier FROM evidence WHERE source=?", (source,)
+        )}
+        card_ids = {str(model.get("id")) for card in (cards or []) for model in (card.get("models") or [])
+                    if isinstance(model, dict) and model.get("id")}
+        independent = bool(source_ids & card_ids)
+        eligible = bool(state["successful"] and distinct_checks >= 3 and changes >= 1 and independent)
+        out[source] = {
+            "mode": "promote" if eligible else "observation",
+            "reason": "all gates met" if eligible else (
+                "requires 3 observing cycles, real change, independent evidence and duplicate review"),
+            "success": state["successful"],
+            "observing_hours": distinct_checks,
+            "real_changes": changes,
+        }
+    return {"mode": "observation-only", "sources": out}
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--source", action="append", choices=sorted(SOURCES))
@@ -290,7 +326,9 @@ def main() -> int:
         summary = report(db, cards, profiles)
         replace_text(STORE / "review.json", json.dumps(summary, indent=2))
         if args.export_editorial:
-            replace_text(Path(args.export_editorial), json.dumps(export_editorial(db, cards, profiles), indent=2))
+            editorial = export_editorial(db, cards, profiles)
+            editorial["promotion"] = promotion_evaluation(db, cards)
+            replace_text(Path(args.export_editorial), json.dumps(editorial, indent=2))
         if args.checkpoint:
             if db.execute("PRAGMA integrity_check").fetchone()[0] != "ok" or not summary["subjects"]:
                 raise ValueError("Observation checkpoint is empty or unreadable")

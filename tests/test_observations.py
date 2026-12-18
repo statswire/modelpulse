@@ -86,6 +86,19 @@ class ArtifactTests(unittest.TestCase):
 
 
 class ObservationTests(unittest.TestCase):
+    def test_promotion_requires_cycles_change_and_independent_card_overlap(self):
+        source = "openai-go-chat"
+        payload = b'type ChatModel = string\nconst (\nChatModelA ChatModel = "gpt-a"\n)\n'
+        for hour in (0, 1, 2):
+            observe.poll(self.db, source, Mock(return_value=(payload.replace(b"gpt-a", f"gpt-{hour}".encode()), "")),
+                          NOW + timedelta(hours=hour))
+        evaluation = observe.promotion_evaluation(self.db, [
+            {"models": [{"id": "gpt-a"}]},
+        ])
+        gate = evaluation["sources"][source]
+        self.assertEqual(gate["mode"], "observation")
+        self.assertIn("requires 3", gate["reason"])
+
     def setUp(self):
         directory = tempfile.TemporaryDirectory()
         self.addCleanup(directory.cleanup)
