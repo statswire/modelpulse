@@ -10,7 +10,7 @@ from unittest.mock import patch
 
 from tracker.card_renderer import render_alert_card_png
 from tracker.pricing import PricingCatalog
-from tracker.scanners import HighAlphaLeakChannelsScanner, _load_baselines, _save_baselines
+from tracker.scanners import HighAlphaLeakChannelsScanner, IncompleteBilling, _billing_frame, _load_baselines, _save_baselines
 from tracker.stories import build_stories
 
 
@@ -41,6 +41,25 @@ class _FakeHttpResponse:
 
     def __exit__(self, exc_type, exc, tb):
         return False
+
+
+class PublicBillingWireTests(unittest.TestCase):
+    def test_counted_frames_include_both_lf_bytes_and_end_with_total_wire_size(self):
+        def chunk(parts):
+            line = json.dumps(parts, ensure_ascii=False, separators=(",", ":"))
+            return f"{len(line.encode()) + 2}\n{line}\n"
+
+        payload = ["next", [["service", "Mod\u00e8le", []]]]
+        rpc = chunk([["wrb.fr", "jBDUmc", json.dumps(payload, ensure_ascii=False)]])
+        prefix = ")]}'\n\n" + rpc + chunk([["di", 2], ["af.httprm", 1]])
+        size = len((prefix + chunk([["e", 4, None, None, 100]])).encode())
+        wire = prefix + chunk([["e", 4, None, None, size]])
+        self.assertEqual(_billing_frame(wire), payload)
+        for bad in (prefix, wire[:-1], wire + "\n", wire.replace("next", "nex"),
+                    wire.replace(str(size) + "]]", str(size - 1) + "]]"),
+                    wire.replace(rpc, rpc.partition("\n")[2])):
+            with self.subTest(bad=bad[-28:]), self.assertRaises(IncompleteBilling):
+                _billing_frame(bad)
 
 
 class CloudBillingUpgradeTests(unittest.TestCase):

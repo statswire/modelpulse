@@ -230,29 +230,38 @@ def _billing_body(response: Any) -> bytes:
 
 
 def _billing_frame(raw: str) -> list:
-    # batchexecute may prefix the JSON frames with XSSI and byte lengths.
     frames = []
-    length = None
-    for line in raw.removeprefix(")]}'").splitlines():
-        if not line.strip():
+    body = raw.removeprefix(")]}'").lstrip("\n")
+    counted = body.partition("\n")[0].isdecimal()
+    lines = iter(body.split("\n"))
+    ended = False
+    for line in lines:
+        if not line and not counted:
             continue
-        if line.isdecimal() and length is None:
+        if counted:
+            # Google counts the LF on each side of the JSON, not the digits.
+            if not line.isdecimal():
+                raise IncompleteBilling("frame_header")
             length = int(line)
-            continue
-        if length is not None and length not in (len(line.encode()), len(line.encode()) + 1):
-            raise IncompleteBilling("frame_length")
-        length = None
+            line = next(lines, "")
+            if not line or length != len(line.encode("utf-8")) + 2:
+                raise IncompleteBilling("frame_length")
         batch = json.loads(line)
-        if not isinstance(batch, list):
+        if not isinstance(batch, list) or not batch:
             raise IncompleteBilling("frame_shape")
-        for part in batch:
+        for index, part in enumerate(batch):
             if not isinstance(part, list) or not part or part[0] == "er":
                 raise IncompleteBilling("rpc_error")
+            if counted and part[0] == "e":
+                if (index != len(batch) - 1 or len(part) < 5 or part[4] != len(raw.encode("utf-8"))
+                        or next(lines, None) != "" or next(lines, None) is not None):
+                    raise IncompleteBilling("frame_end")
+                ended = True
             if part[:2] == ["wrb.fr", "jBDUmc"]:
                 if len(part) < 3 or not isinstance(part[2], str):
                     raise IncompleteBilling("rpc_payload")
                 frames.append(json.loads(part[2]))
-    if length is not None or len(frames) != 1:
+    if (counted and not ended) or len(frames) != 1:
         raise IncompleteBilling("frame_count")
     result = frames[0]
     if (not isinstance(result, list) or len(result) < 2 or not isinstance(result[1], list)
@@ -13039,6 +13048,10 @@ class HighAlphaLeakChannelsScanner:
             return [], False
         try:
             pub_skus = self._fetch_keyless_public_skus()
+        except IncompleteBilling as exc:
+            self._record_source_health("cloud-billing-public", "failed", f"IncompleteBilling:{exc}")
+            print(f"[HighAlphaScanner] Incomplete public Cloud Billing catalog: {exc}")
+            return [], False
         except Exception as exc:
             self._record_source_health("cloud-billing-public", "failed", type(exc).__name__)
             print(f"[HighAlphaScanner] Keyless Cloud Billing SKU RPC failed: {type(exc).__name__}")
