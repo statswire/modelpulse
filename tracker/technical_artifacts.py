@@ -216,7 +216,16 @@ def parse_artifact(source: str, body: bytes, download: Callable[[str], bytes],
     if source == "bedrock-cdk":
         symbols = re.findall(r"""static\s+(?:readonly\s+)?(\w+)\s*(?::[^=;]+)?=\s*new\s+FoundationModelIdentifier\(\s*['"]([\w.:-]+)['"]""",
                              body.decode())
-        return [_row(route, symbol, "infrastructure_id", symbol=symbol) for symbol, route in symbols], proof
+        rows = [_row(route, symbol, "infrastructure_id", symbol=symbol) for symbol, route in symbols]
+        profiles = re.findall(r"""(?i)(?:inference[_-]?profile[_-]?(?:id|arn)?|cross[_-]?region[_-]?profile)\s*(?:=|:)\s*['"]([^'"]+)['"]""",
+                              body.decode())
+        rows.extend(_row(profile, "bedrock", "inference_profile",
+                         profile_id=profile,
+                         regional_scope="cross_region" if "global" in profile.lower() else "provider_declared")
+                    for profile in sorted(set(profiles)))
+        if not rows:
+            raise ValueError("Missing Bedrock identifiers")
+        return rows, proof
 
     manifest = json.loads(body)
     if source == "edge-gallery":

@@ -1,11 +1,51 @@
 import unittest
 import tempfile
 from pathlib import Path
+import json
 
-from tracker.model_intelligence import build_model_intelligence, write_intelligence_pages
+from tracker.model_intelligence import (
+    build_model_intelligence,
+    compare_subjects,
+    editorial_discovery,
+    verify_subject,
+    write_editorial_exports,
+    write_intelligence_pages,
+)
 
 
 class ModelIntelligenceTests(unittest.TestCase):
+    def test_editorial_verification_and_comparison_never_invent_availability(self):
+        payload = build_model_intelligence([{
+            "id": "a", "scanner": "catalog", "source_url": "https://example.test/a",
+            "detected_at": "2026-12-18T00:00:00Z",
+            "models": [{"id": "lab/a", "context_length": 32000}],
+        }, {
+            "id": "b", "scanner": "catalog", "source_url": "https://example.test/b",
+            "detected_at": "2026-12-18T01:00:00Z",
+            "models": [{"id": "lab/b", "context_length": 64000}],
+        }])
+        subject = payload["subjects"][0]
+        verified = verify_subject(subject)
+        editorial = editorial_discovery(subject, verified)
+        comparison = compare_subjects(payload, ["lab/a", "lab/b"])
+        self.assertEqual(verified["availability"], "unknown")
+        self.assertIn("availability", editorial["follow_up"][1].lower())
+        self.assertEqual([s["identifier"] for s in comparison["subjects"]],
+                         ["lab/a", "lab/b"])
+
+    def test_editorial_exports_are_source_linked_and_chart_ready(self):
+        payload = build_model_intelligence([{
+            "id": "card", "scanner": "catalog", "source_url": "https://example.test/model",
+            "detected_at": "2026-12-18T00:00:00Z",
+            "models": [{"id": "lab/model", "context_length": 32000}],
+        }])
+        with tempfile.TemporaryDirectory() as tmp:
+            stats = write_editorial_exports(Path(tmp), payload)
+            daily = json.loads((Path(tmp) / "daily-releases.json").read_text())
+            chart = json.loads((Path(tmp) / "historical-chart-data.json").read_text())
+            self.assertGreater(stats["editorial_count"], 0)
+            self.assertEqual(daily["mode"], "editorial_research_only")
+            self.assertEqual(chart["mode"], "editorial_research_only")
     def test_static_directory_is_searchable_and_source_linked(self):
         payload = build_model_intelligence([{
             "id": "card", "scanner": "catalog", "source_url": "https://example.test/model",

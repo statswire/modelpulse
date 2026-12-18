@@ -293,6 +293,107 @@ def build_model_intelligence(cards: list[dict[str, Any]],
     }
 
 
+def verify_subject(subject: dict[str, Any]) -> dict[str, Any]:
+    """Return deterministic evidence classifications without inferring service availability."""
+    statuses = set(subject.get("evidence_statuses") or [])
+    fields = subject.get("fields") or {}
+    release_status = "official_release" if "release_card_observed" in statuses else (
+        "technical_pre_release" if any(s in statuses for s in (
+            "spec_diff_card_observed", "sdk_declared", "client_listed",
+        )) else "unconfirmed_technical_signal"
+    )
+    unresolved = sorted({name for name, assertions in fields.items()
+                         if not assertions or any(not a.get("provenance", {}).get("source") for a in assertions)})
+    sources = sorted({p.get("source_url") or p.get("source")
+                      for assertions in fields.values() for a in assertions
+                      for p in [a.get("provenance") or {}] if p.get("source_url") or p.get("source")})
+    conflicts = sorted({name for name, assertions in fields.items()
+                        if len({ _json_key(a.get("value")) for a in assertions }) > 1})
+    return {
+        "identifier": subject["identifier"],
+        "release_status": release_status,
+        "availability": "unknown",
+        "corroboration": {"source_count": len(sources), "sources": sources},
+        "verified_fields": sorted(set(fields) - set(unresolved)),
+        "unverified_fields": unresolved,
+        "conflicting_fields": conflicts,
+    }
+
+
+def editorial_discovery(subject: dict[str, Any], verification: dict[str, Any]) -> dict[str, Any]:
+    """Create a factual, source-linked StatsWire research summary."""
+    timeline = subject.get("timeline") or []
+    latest = timeline[-1] if timeline else {}
+    provenance = latest.get("provenance") or {}
+    fields = subject.get("fields") or {}
+    known = {name: [a["value"] for a in assertions[-3:]]
+             for name, assertions in fields.items()}
+    return {
+        "identifier": subject["identifier"],
+        "summary": f"{subject['identifier']}: {verification['release_status'].replace('_', ' ')}; availability unknown.",
+        "first_observed": next((a["provenance"].get("observed_at") for assertions in fields.values()
+                                for a in assertions if a.get("provenance", {}).get("observed_at")), None),
+        "latest_observed": provenance.get("observed_at"),
+        "release_status": verification["release_status"],
+        "known_fields": known,
+        "missing_or_unverified": verification["unverified_fields"],
+        "conflicting_fields": verification["conflicting_fields"],
+        "sources": verification["corroboration"]["sources"],
+        "follow_up": ["Verify official announcement",
+                      "Check independently hosted availability",
+                      "Compare variant identity and context/pricing specifications"],
+    }
+
+
+def compare_subjects(payload: dict[str, Any], identifiers: Iterable[str]) -> dict[str, Any]:
+    selected = {str(v) for v in identifiers}
+    subjects = {s["identifier"]: s for s in payload.get("subjects", []) if s["identifier"] in selected}
+    field_names = sorted({field for subject in subjects.values() for field in subject.get("fields", {})})
+    return {
+        "mode": "editorial_research_only",
+        "identifiers": [v for v in payload.get("subjects", []) if v["identifier"] in selected],
+        "field_names": field_names,
+        "subjects": [subjects[v] for v in sorted(selected) if v in subjects],
+    }
+
+
+def write_editorial_exports(output_dir: Path, payload: dict[str, Any]) -> dict[str, Any]:
+    output_dir.mkdir(parents=True, exist_ok=True)
+    verified = [verify_subject(subject) for subject in payload.get("subjects", [])]
+    editorials = [editorial_discovery(subject, verification)
+                  for subject, verification in zip(payload.get("subjects", []), verified)]
+    daily = {
+        "mode": "editorial_research_only",
+        "generated_at": None,
+        "discoveries": editorials,
+    }
+    releases = {"mode": "editorial_research_only",
+                "comparison": [], "chart": {
+                    "pricing_history": [],
+                    "context_history": [],
+                    "capability_history": [],
+                }}
+    for subject in payload.get("subjects", []):
+        for name in ("pricing", "context_length", "pricing.input", "pricing.output"):
+            assertions = subject.get("fields", {}).get(name) or []
+            for assertion in assertions:
+                provenance = assertion.get("provenance") or {}
+                releases["chart"]["pricing_history" if "pricing" in name else
+                               "context_history" if "context" in name else "pricing_history"].append({
+                    "identifier": subject["identifier"], "field": name, "value": assertion["value"],
+                    "observed_at": provenance.get("observed_at"), "source": provenance.get("source_url"),
+                })
+    (output_dir / "editorial-discoveries.json").write_text(
+        json.dumps({"mode": "editorial_research_only", "discoveries": editorials},
+                   ensure_ascii=False, sort_keys=True, indent=2), encoding="utf-8")
+    (output_dir / "daily-releases.json").write_text(
+        json.dumps(daily, ensure_ascii=False, sort_keys=True, indent=2), encoding="utf-8")
+    (output_dir / "historical-chart-data.json").write_text(
+        json.dumps(releases, ensure_ascii=False, sort_keys=True, indent=2), encoding="utf-8")
+    return {"editorial_count": len(editorials), "verified_count": len(verified),
+            "chart_points": sum(len(v) for v in releases["chart"].values())}
+
+
 def write_intelligence_pages(output: Path, payload: dict[str, Any]) -> None:
     """Write one searchable, source-linked HTML view without creating thousands of files."""
     css = """
@@ -308,11 +409,14 @@ input{flex:1;min-width:260px}.layout{display:grid;grid-template-columns:minmax(2
 table{border-collapse:collapse;width:100%;margin:10px 0}th,td{padding:7px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
 th{color:var(--muted);font-size:12px;text-transform:uppercase}.source{color:var(--link);word-break:break-all}.empty{color:var(--muted)}
 .timeline{max-height:260px;overflow:auto}.hidden{display:none}@media(max-width:780px){.layout{grid-template-columns:1fr}.list{max-height:38vh}}
+.compare{display:flex;gap:8px;flex-wrap:wrap}.compare select{max-width:280px}.compare-out{margin-top:12px}
 """
     page = f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Model intelligence - Stats Wire</title><style>{css}</style></head><body><main class="wrap">
 <div class="top"><a href="./">ModelPulse</a><h1>Model intelligence</h1><input id="q" type="search" placeholder="Search identifiers, fields, providers…" aria-label="Search model intelligence">
 <select id="status"><option value="">All evidence statuses</option></select></div>
+<div class="compare"><select id="compare-a" aria-label="First model"></select><select id="compare-b" aria-label="Second model"></select><button id="compare-run">Compare</button></div>
+<div class="compare-out" id="compare-out"></div>
 <div class="layout"><nav class="list" id="list"></nav><article class="detail" id="detail"></article></div>
 </main><script>
 const esc=v=>{{const d=document.createElement('div');d.textContent=v==null?'':String(v);return d.innerHTML}};
@@ -323,6 +427,8 @@ async function load(){{
  data=await r.json();
  const statuses=[...new Set(data.subjects.flatMap(s=>s.evidence_statuses||[]))].sort();
  const sel=document.getElementById('status');statuses.forEach(x=>{{const o=document.createElement('option');o.value=x;o.textContent=x;sel.append(o)}});
+ const ids=[...data.subjects.map(s=>s.identifier)].sort();
+ for(const selId of ['compare-a','compare-b']){{const c=document.getElementById(selId);ids.slice(0,500).forEach(id=>{{const o=document.createElement('option');o.value=id;o.textContent=id;c.append(o)}})}}
  renderList();openHash();
 }}
 function hay(s){{return (s.identifier+' '+(s.evidence_statuses||[]).join(' ')+' '+Object.keys(s.fields||{{}}).join(' ')).toLowerCase()}}
@@ -334,6 +440,13 @@ function renderList(){{
  openHash();
 }}
 function proof(p){{if(!p)return '';const u=p.source_url||p.source||'';return u?`<a class="source" href="${{esc(u)}}" target="_blank" rel="noopener">${{esc(u)}}</a>`:esc(p.source||'')}}
+function compareRun(){{
+ const ids=[document.getElementById('compare-a').value,document.getElementById('compare-b').value].filter(Boolean);
+ const selected=data.subjects.filter(s=>ids.includes(s.identifier));
+ const names=[...new Set(selected.flatMap(s=>Object.keys(s.fields||{{}})))].sort();
+ const rows=names.map(name=>`<tr><th>${{esc(name)}}</th>${{selected.map(s=>`<td>${{(s.fields[name]||[]).slice(-3).map(a=>esc(a.value)).join('<br>')||'<span class="empty">No evidence</span>'}}</td>`).join('')}}</tr>`).join('');
+ document.getElementById('compare-out').innerHTML=selected.length?`<table><thead><tr><th>Field</th>${{selected.map(s=>`<th>${{esc(s.identifier)}}`</th>}}</tr></thead><tbody>${{rows}}</tbody></table>`:'';
+}}
 function openHash(){{
  const id=decodeURIComponent(location.hash.slice(1));if(!id)return;
  const s=data.subjects.find(x=>x.identifier===id);if(!s)return;
@@ -348,6 +461,7 @@ function openHash(){{
 }}
 document.getElementById('q').addEventListener('input',renderList);
 document.getElementById('status').addEventListener('change',renderList);
+document.getElementById('compare-run').addEventListener('click',compareRun);
 addEventListener('hashchange',openHash);
 load().catch(e=>{{document.getElementById('detail').innerHTML=`<p class="empty">${{esc(e.message)}}.</p>`}});
 </script></body></html>"""
@@ -364,6 +478,10 @@ def main() -> int:
                         default=ROOT / ".cache" / "observations" / "history.sqlite")
     parser.add_argument("--pages", type=Path,
                         help="Write a searchable static model intelligence directory")
+    parser.add_argument("--editorial", type=Path,
+                        help="Write daily, editorial and chart exports to a directory")
+    parser.add_argument("--compare", nargs="+",
+                        help="Include an exact-ID comparison in the editorial output")
     args = parser.parse_args()
 
     feed = json.loads(args.feed.read_text(encoding="utf-8"))
@@ -381,6 +499,13 @@ def main() -> int:
                            encoding="utf-8")
     if args.pages:
         write_intelligence_pages(args.pages, payload)
+    if args.editorial:
+        stats = write_editorial_exports(args.editorial, payload)
+        if args.compare:
+            comparison = compare_subjects(payload, args.compare)
+            (args.editorial / "comparison.json").write_text(
+                json.dumps(comparison, ensure_ascii=False, sort_keys=True, indent=2), encoding="utf-8")
+        print(f"Editorial exports written: {stats}")
     print(f"Editorial model intelligence written to {args.output}")
     return 0
 

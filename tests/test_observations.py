@@ -28,6 +28,15 @@ def archive(files):
 
 
 class ArtifactTests(unittest.TestCase):
+    def test_bedrock_profile_identifiers_are_structured_not_models(self):
+        body = b"""static readonly CLAUDE = new FoundationModelIdentifier('anthropic.claude-sonnet');
+        inference_profile_id = 'us.anthropic.claude-sonnet'; cross-region-profile: 'global.anthropic.claude'"""
+        rows, proof = parse_artifact("bedrock-cdk", body, lambda url: b"", {})
+        kinds = {row["kind"] for row in rows}
+        self.assertIn("infrastructure_id", kinds)
+        self.assertIn("inference_profile", kinds)
+        self.assertTrue(all(row["scope"] == "bedrock" or row["kind"] == "infrastructure_id" for row in rows))
+        self.assertEqual(proof["verification"], "public_source")
     def test_html_release_notices_are_parsed_as_subject_only(self):
         for source, body, kind in [
             ("xai-releases", b"<html><body><p>grok-voice-3.0 replaces grok-voice-latest</p></body></html>", "alias_transition"),
