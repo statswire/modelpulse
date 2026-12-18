@@ -78,12 +78,12 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git --no-pager diff --quiet -- docs/data/observations.json
+          git add -- docs/data/observations.json
+          git --no-pager diff --cached --quiet -- docs/data/observations.json
           if [ $? -eq 0 ]; then
             echo "Observation export unchanged"
             exit 0
           fi
-          git add -- docs/data/observations.json
           git diff --cached --check
           git commit -m "data: publish source-linked observation export"
           git fetch --quiet origin main
