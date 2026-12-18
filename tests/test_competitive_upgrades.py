@@ -270,7 +270,7 @@ class Phase2ExpansionAndDiffTests(unittest.TestCase):
         )
         with patch.object(sc_mod, "_http_get_text", return_value=rss_2):
             c1, _ = scanner._scan_lab_newsrooms(bl_rss)
-        self.assertEqual(len(c1), 3)  # same mock XML matches all 3 newsroom feeds on step 2
+        self.assertEqual(len(c1), 4)  # same mock XML matches all 4 newsroom feeds on step 2
         self.assertTrue(all(c["scanner"] == "newsroom-rss" for c in c1))
         self.assertTrue(all("gpt-6.2" in c["models"][0]["id"] for c in c1))
 
@@ -758,6 +758,28 @@ class Phase3SyndicationFeedTests(unittest.TestCase):
         self.assertEqual(st["kind"], "release")
         self.assertTrue(st["open_weights"])
         self.assertEqual(st["first_source"], "ModelScope Hub")
+
+    def test_versionless_gemini_quota_and_newsroom_rss_coverage(self) -> None:
+        from tracker.scanners import HighAlphaLeakChannelsScanner
+
+        rss_urls = [item[4] for item in HighAlphaLeakChannelsScanner.NEWSROOM_FEEDS]
+        self.assertIn(
+            "https://blog.google/innovation-and-ai/models-and-research/gemini-models/rss/",
+            rss_urls,
+        )
+        for mid in (
+            "gemini-helium",
+            "gemini-krypton",
+            "gemini-helix",
+            "gemini-titanium",
+            "gemini-live-duplex-1",
+            "gemini-transcribe-1",
+            "lyria-4",
+            "muse-ember-1.1",
+        ):
+            self.assertIsNotNone(HighAlphaLeakChannelsScanner.VERTEX_QUOTA_MODEL_RE.search(mid), f"VERTEX_QUOTA_MODEL_RE missed {mid}")
+        for mid in ("gemini-helium", "gemini-krypton", "gemini-helix"):
+            self.assertIsNotNone(HighAlphaLeakChannelsScanner.SWEBENCH_MODEL_RE.search(mid), f"SWEBENCH_MODEL_RE missed {mid}")
 
 
 if __name__ == "__main__":

@@ -8039,7 +8039,7 @@ class HighAlphaLeakChannelsScanner:
         r"\b("
         r"claude-(?:opus|sonnet|haiku|mythos|fable)-[456](?:\.[0-9]+)?[a-z0-9._-]*|"
         r"gpt-[56](?:\.[0-9]+)?[a-z0-9._-]*|"
-        r"gemini-[34](?:\.[0-9]+)?[a-z0-9._-]*|"
+        r"gemini-(?:[345](?:\.[0-9]+)?|helium|hydrogen|carbon|neon|argon|titanium|krypton|helix|xenon|radon|boron|lithium|silicon|cobalt|nickel)[a-z0-9._-]*|"
         r"deepseek-[vr][345](?:\.[0-9]+)?[a-z0-9._-]*|"
         r"qwen[34](?:\.[0-9]+)?[a-z0-9._-]*|"
         r"glm-[56](?:\.[0-9]+)?[a-z0-9._-]*|"
@@ -8054,6 +8054,7 @@ class HighAlphaLeakChannelsScanner:
         ("openai", "OPENAI", "openai", "#10b981", "https://openai.com/news/rss.xml"),
         ("deepmind", "GOOGLE DEEPMIND", "google", "#eab308", "https://deepmind.google/blog/rss.xml"),
         ("google-ai", "GOOGLE AI", "google", "#eab308", "https://blog.google/technology/ai/rss/"),
+        ("gemini-models", "GOOGLE GEMINI", "google", "#eab308", "https://blog.google/innovation-and-ai/models-and-research/gemini-models/rss/"),
     ]
     OFFICIAL_CHANGELOG_POLL_SECONDS = 900
     # (key, provider_upper, provider_slug, color, fetch_url, display_url, parser_fmt, label)
@@ -12338,6 +12339,9 @@ class HighAlphaLeakChannelsScanner:
         r"\b("
         r"gpt-[567](?:\.[0-9])?[a-z0-9._-]{0,28}"
         r"|gemini-[2345](?:\.[0-9])?[a-z0-9._-]{1,36}"
+        r"|gemini-(?:helium|hydrogen|carbon|neon|argon|titanium|krypton|helix|xenon|radon|boron|lithium|silicon|cobalt|nickel|decision|transcribe|live-duplex|nano-banana)[a-z0-9._-]{0,36}"
+        r"|lyria-[345][a-z0-9._-]{0,24}"
+        r"|muse-(?:ember|spark|wonder)-[a-z0-9._-]{1,24}"
         r"|claude-(?:opus|sonnet|haiku|fable|mythos)-[456][a-z0-9._-]{0,28}"
         r"|deepseek-(?:v[345]|r[12]|ocr)[a-z0-9._-]{0,24}"
         r"|llama-[345][a-z0-9._-]{1,28}"
@@ -13596,7 +13600,7 @@ class HighAlphaLeakChannelsScanner:
                         "sku_samples": sku_samples_by_model.get(m, []),
                         "links": [
                             {"label": "Google Cloud SKUs", "url": f"https://cloud.google.com/skus?currency=USD&filter={urllib.parse.quote(pretty)}"},
-                            {"label": "Vertex AI Pricing", "url": "https://cloud.google.com/vertex-ai/generative-ai/pricing"},
+                            {"label": "Vertex AI Pricing", "url": "https://cloud.google.com/gemini-enterprise-agent-platform/generative-ai/pricing"},
                         ],
                         "detected_at": datetime.now(timezone.utc).isoformat(),
                     }
@@ -13691,7 +13695,7 @@ class HighAlphaLeakChannelsScanner:
                             "sku_samples": new_samples,
                             "links": [
                                 {"label": "Google Cloud SKUs", "url": f"https://cloud.google.com/skus?currency=USD&filter={urllib.parse.quote(pretty)}"},
-                                {"label": "Vertex AI Pricing", "url": "https://cloud.google.com/vertex-ai/generative-ai/pricing"},
+                                {"label": "Vertex AI Pricing", "url": "https://cloud.google.com/gemini-enterprise-agent-platform/generative-ai/pricing"},
                             ],
                             "detected_at": datetime.now(timezone.utc).isoformat(),
                         }
@@ -13741,7 +13745,7 @@ class HighAlphaLeakChannelsScanner:
                             "sku_samples": change_samples,
                             "links": [
                                 {"label": "Google Cloud SKUs", "url": f"https://cloud.google.com/skus?currency=USD&filter={urllib.parse.quote(pretty)}"},
-                                {"label": "Vertex AI Pricing", "url": "https://cloud.google.com/vertex-ai/generative-ai/pricing"},
+                                {"label": "Vertex AI Pricing", "url": "https://cloud.google.com/gemini-enterprise-agent-platform/generative-ai/pricing"},
                             ],
                             "detected_at": datetime.now(timezone.utc).isoformat(),
                         }
