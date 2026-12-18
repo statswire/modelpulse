@@ -255,7 +255,7 @@ def export_editorial(db: sqlite3.Connection, cards: list[dict], quotas: dict) ->
         observations = []
         for record in subject["observations"]:
             observations.append({
-                "source": record["source"], "identifier": record["identifier"],
+                "source": record["source"], "identifier": subject["id"],
                 "scope": record["scope"], "kind": record["kind"],
                 "first_seen": record["first_seen"], "last_seen": record["observed"],
                 "event": record["event"], "metadata": record["metadata"],

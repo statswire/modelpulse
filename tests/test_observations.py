@@ -117,6 +117,12 @@ class ObservationTests(unittest.TestCase):
         self.assertEqual(latest["history"][0]["proof"]["sha256"], hashlib.sha256(go).hexdigest())
         self.assertEqual(report["health"][0]["proof"]["sha256"], hashlib.sha256(updated).hexdigest())
         self.assertEqual(report, observe.report(self.db, [], {}))
+        editorial = observe.export_editorial(self.db, [], {})
+        self.assertEqual(editorial["mode"], "observation_only")
+        self.assertFalse(editorial["promotion"] == "enabled")
+        exported_subject, = editorial["subjects"]
+        self.assertTrue(all(r["identifier"] == exported_subject["identifier"]
+                            for r in exported_subject["observations"]))
 
     def test_unchanged_failure_and_subsequent_observation(self):
         source = "openai-chat"
