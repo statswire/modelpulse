@@ -1,0 +1,540 @@
+name: Verify Gemini Helium Live Availability (Temporary)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify-helium:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install cryptography for GCP SA JWT signing
+        run: pip install -q cryptography
+
+      - name: Run read-only budget-capped Helium & Hydrogen verification probe
+        env:
+          GCP_SA_KEY: ${{ secrets.GCP_SA_KEY }}
+          GCP_PROJECT_ID: ${{ secrets.GCP_PROJECT_ID }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          python - <<'PY'
+          import base64
+          import io
+          import json
+          import os
+          import re
+          import ssl
+          import struct
+          import time
+          import urllib.error
+          import urllib.parse
+          import urllib.request
+          import wave
+          import zlib
+          from datetime import datetime, timezone
+
+          MAX_REQUESTS = 40
+          req_count = 0
+
+          # Collect sensitive values solely for strict output redaction
+          sa_raw = (os.environ.get("GCP_SA_KEY") or "").strip()
+          gemini_key = (os.environ.get("GEMINI_API_KEY") or "").strip()
+          project_override = (os.environ.get("GCP_PROJECT_ID") or "").strip()
+
+          redactions = set()
+          for env_val in (sa_raw, gemini_key, project_override):
+              if env_val and len(env_val) >= 4:
+                  redactions.add(env_val)
+
+          sa_doc = None
+          project_id = project_override
+          if sa_raw:
+              try:
+                  sa_doc = json.loads(sa_raw)
+                  if not project_id:
+                      project_id = str(sa_doc.get("project_id") or "").strip()
+                  for k in ("project_id", "client_email", "client_id", "private_key_id", "private_key", "refresh_token", "client_secret"):
+                      v = sa_doc.get(k)
+                      if isinstance(v, str) and len(v) >= 4:
+                          redactions.add(v)
+              except Exception:
+                  sa_doc = None
+
+          def sanitize(obj):
+              if isinstance(obj, dict):
+                  return {k: sanitize(v) for k, v in obj.items()}
+              if isinstance(obj, list):
+                  return [sanitize(v) for v in obj]
+              if not isinstance(obj, str):
+                  return obj
+              s = obj
+              for tok in sorted(redactions, key=len, reverse=True):
+                  if tok:
+                      s = s.replace(tok, "<REDACTED>")
+              s = re.sub(r"projects/[^/\s\"'&?]+", "projects/<REDACTED_PROJECT>", s)
+              s = re.sub(r"([?&]key=)[^&\s\"']+", r"\1<REDACTED_KEY>", s)
+              s = re.sub(r"Bearer\s+[A-Za-z0-9._\-]+", "Bearer <REDACTED_TOKEN>", s)
+              s = re.sub(r"[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.iam\.gserviceaccount\.com", "<REDACTED_SA>", s)
+              return s
+
+          def utc_now():
+              return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+          def mint_vertex_token():
+              if not sa_doc:
+                  return None, "missing_or_unparseable_GCP_SA_KEY"
+              try:
+                  if sa_doc.get("type") == "authorized_user" or sa_doc.get("refresh_token"):
+                      payload = urllib.parse.urlencode({
+                          "client_id": sa_doc["client_id"],
+                          "client_secret": sa_doc["client_secret"],
+                          "refresh_token": sa_doc["refresh_token"],
+                          "grant_type": "refresh_token",
+                      }).encode("utf-8")
+                      req = urllib.request.Request(
+                          "https://oauth2.googleapis.com/token",
+                          data=payload,
+                          headers={"Content-Type": "application/x-www-form-urlencoded"},
+                      )
+                      with urllib.request.urlopen(req, timeout=15) as resp:
+                          tok_doc = json.loads(resp.read().decode("utf-8", "ignore"))
+                      tok = tok_doc.get("access_token")
+                      if tok:
+                          redactions.add(tok)
+                      return tok, None
+
+                  from cryptography.hazmat.primitives import hashes, serialization
+                  from cryptography.hazmat.primitives.asymmetric import padding
+
+                  def _b64u(data: bytes) -> str:
+                      return base64.urlsafe_b64encode(data).rstrip(b"=").decode("ascii")
+
+                  token_uri = sa_doc.get("token_uri") or "https://oauth2.googleapis.com/token"
+                  now = int(time.time())
+                  hdr = _b64u(json.dumps({"alg": "RS256", "typ": "JWT"}, separators=(",", ":")).encode("utf-8"))
+                  claim = _b64u(json.dumps({
+                      "iss": sa_doc["client_email"],
+                      "scope": "https://www.googleapis.com/auth/cloud-platform",
+                      "aud": token_uri,
+                      "iat": now,
+                      "exp": now + 3600,
+                  }, separators=(",", ":")).encode("utf-8"))
+                  signing_input = f"{hdr}.{claim}".encode("ascii")
+                  pkey = serialization.load_pem_private_key(sa_doc["private_key"].encode("utf-8"), password=None)
+                  sig_bytes = pkey.sign(signing_input, padding.PKCS1v15(), hashes.SHA256())
+                  assertion = f"{hdr}.{claim}.{_b64u(sig_bytes)}"
+                  body = urllib.parse.urlencode({
+                      "grant_type": "urn:ietf:params:oauth:grant-type:jwt-bearer",
+                      "assertion": assertion,
+                  }).encode("utf-8")
+                  req = urllib.request.Request(token_uri, data=body, headers={"Content-Type": "application/x-www-form-urlencoded"})
+                  with urllib.request.urlopen(req, timeout=15) as resp:
+                      tok_doc = json.loads(resp.read().decode("utf-8", "ignore"))
+                  tok = tok_doc.get("access_token")
+                  if tok:
+                      redactions.add(tok)
+                  return tok, None
+              except urllib.error.HTTPError as exc:
+                  err_txt = exc.read(4096).decode("utf-8", "ignore")
+                  return None, sanitize(f"HTTP_{exc.code}: {err_txt[:300]}")
+              except Exception as exc:
+                  return None, sanitize(f"{type(exc).__name__}: {exc}")
+
+          ctx = ssl.create_default_context()
+
+          def http_call(url, method="GET", headers=None, payload=None, timeout=25):
+              global req_count
+              if req_count >= MAX_REQUESTS:
+                  return {"skipped": True, "reason": "budget_exhausted", "utc_timestamp": utc_now()}
+              req_count += 1
+              h = {"User-Agent": "ModelPulse-LiveVerify/1.0"}
+              if payload is not None:
+                  h["Content-Type"] = "application/json"
+              if headers:
+                  h.update(headers)
+              data = json.dumps(payload).encode("utf-8") if payload is not None else None
+              req = urllib.request.Request(url, data=data, headers=h, method=method)
+              ts = utc_now()
+              try:
+                  with urllib.request.urlopen(req, timeout=timeout, context=ctx) as resp:
+                      raw = resp.read(2_000_000).decode("utf-8", "ignore")
+                      return {
+                          "utc_timestamp": ts,
+                          "http_status": resp.status,
+                          "url": sanitize(url),
+                          "json": json.loads(raw) if raw.strip().startswith(("{", "[")) else None,
+                      }
+              except urllib.error.HTTPError as exc:
+                  raw = exc.read(200_000).decode("utf-8", "ignore")
+                  parsed = None
+                  try:
+                      parsed = json.loads(raw)
+                  except Exception:
+                      parsed = None
+                  return {
+                      "utc_timestamp": ts,
+                      "http_status": exc.code,
+                      "url": sanitize(url),
+                      "error_json": sanitize(parsed) if parsed is not None else None,
+                      "error_text": sanitize(raw[:500]) if parsed is None else None,
+                  }
+              except Exception as exc:
+                  return {
+                      "utc_timestamp": ts,
+                      "http_status": f"ERR:{type(exc).__name__}",
+                      "url": sanitize(url),
+                      "error_text": sanitize(str(exc)[:300]),
+                  }
+
+          def summarize_gen(res):
+              st = res.get("http_status")
+              out = {
+                  "utc_timestamp": res.get("utc_timestamp"),
+                  "http_status": st,
+                  "endpoint": res.get("url"),
+              }
+              if res.get("skipped"):
+                  out["skipped"] = res.get("reason")
+                  return out
+              j = res.get("json")
+              if isinstance(j, dict) and st == 200:
+                  out["modelVersion"] = j.get("modelVersion")
+                  out["usageMetadata"] = j.get("usageMetadata")
+                  cands = j.get("candidates") or []
+                  if cands:
+                      c0 = cands[0]
+                      out["finishReason"] = c0.get("finishReason")
+                      parts = (c0.get("content") or {}).get("parts") or []
+                      text_parts = []
+                      thought_parts_count = 0
+                      fn_calls = []
+                      sig_lengths = []
+                      for p in parts:
+                          if p.get("thought") is True:
+                              thought_parts_count += 1
+                          elif "text" in p and p.get("text") is not None:
+                              text_parts.append(p["text"])
+                          if "functionCall" in p:
+                              fn_calls.append(p["functionCall"])
+                          sig = p.get("thoughtSignature") or p.get("thought_signature")
+                          if sig:
+                              sig_lengths.append(len(str(sig)))
+                      out["response_text"] = "".join(text_parts).strip()[:200]
+                      out["thought_parts_count"] = thought_parts_count
+                      out["function_calls"] = fn_calls
+                      out["thought_signature_present"] = bool(sig_lengths)
+                      out["thought_signature_str_lengths"] = sig_lengths
+              else:
+                  ej = res.get("error_json")
+                  if isinstance(ej, dict) and "error" in ej and isinstance(ej["error"], dict):
+                      err = ej["error"]
+                      out["error_status"] = err.get("status")
+                      out["error_message"] = sanitize(str(err.get("message") or "")[:400])
+                  else:
+                      out["error_text"] = sanitize(str(res.get("error_text") or "")[:400])
+              return sanitize(out)
+
+          def make_1x1_red_png_b64():
+              def chunk(tag, data):
+                  return struct.pack(">I", len(data)) + tag + data + struct.pack(">I", zlib.crc32(tag + data) & 0xFFFFFFFF)
+              ihdr = struct.pack(">IIBBBBB", 1, 1, 8, 2, 0, 0, 0)
+              raw = b"\x00\xff\x00\x00"  # filter=0, RGB=(255,0,0)
+              idat = zlib.compress(raw)
+              png = b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", ihdr) + chunk(b"IDAT", idat) + chunk(b"IEND", b"")
+              return base64.b64encode(png).decode("ascii")
+
+          def make_silent_wav_b64():
+              buf = io.BytesIO()
+              with wave.open(buf, "wb") as w:
+                  w.setnchannels(1)
+                  w.setsampwidth(2)
+                  w.setframerate(16000)
+                  w.writeframes(b"\x00\x00" * 2400)  # 0.15s silent 16kHz PCM16
+              return base64.b64encode(buf.getvalue()).decode("ascii")
+
+          report = {
+              "generated_at_utc": utc_now(),
+              "budget_limit": MAX_REQUESTS,
+              "auth_status": {
+                  "gemini_api_key_present": bool(gemini_key),
+                  "gcp_sa_key_present": bool(sa_raw),
+                  "gcp_project_configured": bool(project_id),
+              },
+              "metadata": {},
+              "core_inference": {},
+              "thinking_levels": {},
+              "function_calling_and_prefill": {},
+              "modalities": {},
+              "conclusions": {},
+          }
+
+          vertex_token, vertex_auth_err = (mint_vertex_token() if sa_raw else (None, "no_GCP_SA_KEY"))
+          report["auth_status"]["vertex_token_minted"] = bool(vertex_token)
+          if vertex_auth_err:
+              report["auth_status"]["vertex_auth_error"] = sanitize(vertex_auth_err)
+
+          vertex_hdrs = (
+              {"Authorization": f"Bearer {vertex_token}", "x-goog-user-project": project_id}
+              if (vertex_token and project_id) else None
+          )
+
+          # --- A. Metadata & Registration ---
+          if gemini_key:
+              res = http_call(f"https://generativelanguage.googleapis.com/v1beta/models?pageSize=200&key={gemini_key}")
+              if res.get("http_status") == 200 and isinstance(res.get("json"), dict):
+                  ms = res["json"].get("models") or []
+                  hits = [m.get("name") for m in ms if any(w in (m.get("name") or "").lower() for w in ("helium", "hydrogen", "neon", "carbon", "argon", "titanium", "krypton"))]
+                  report["metadata"]["gemini_api_models_list"] = {
+                      "http_status": 200,
+                      "utc_timestamp": res["utc_timestamp"],
+                      "total_count": len(ms),
+                      "gemini4_and_codename_hits": hits,
+                  }
+              else:
+                  report["metadata"]["gemini_api_models_list"] = summarize_gen(res)
+
+              for mid in ("gemini-helium", "gemini-4-hydrogen"):
+                  r = http_call(f"https://generativelanguage.googleapis.com/v1beta/models/{mid}?key={gemini_key}")
+                  if r.get("http_status") == 200 and isinstance(r.get("json"), dict):
+                      j = r["json"]
+                      report["metadata"][f"gemini_api_get_{mid}"] = {
+                          "http_status": 200,
+                          "utc_timestamp": r["utc_timestamp"],
+                          "name": j.get("name"),
+                          "version": j.get("version"),
+                          "displayName": j.get("displayName"),
+                          "inputTokenLimit": j.get("inputTokenLimit"),
+                          "outputTokenLimit": j.get("outputTokenLimit"),
+                          "supportedGenerationMethods": j.get("supportedGenerationMethods"),
+                          "thinking": j.get("thinking"),
+                      }
+                  else:
+                      report["metadata"][f"gemini_api_get_{mid}"] = summarize_gen(r)
+
+          if vertex_hdrs:
+              for mid in ("gemini-helium", "gemini-4-hydrogen"):
+                  r = http_call(f"https://aiplatform.googleapis.com/v1beta1/publishers/google/models/{mid}", headers=vertex_hdrs)
+                  if r.get("http_status") == 200 and isinstance(r.get("json"), dict):
+                      j = r["json"]
+                      report["metadata"][f"vertex_get_{mid}"] = sanitize({
+                          "http_status": 200,
+                          "utc_timestamp": r["utc_timestamp"],
+                          "keys": sorted(list(j.keys()))[:25],
+                          "name": j.get("name"),
+                          "versionId": j.get("versionId"),
+                          "inputTokenLimit": j.get("inputTokenLimit"),
+                          "outputTokenLimit": j.get("outputTokenLimit"),
+                          "supportedActions": j.get("supportedActions"),
+                          "raw_snippet": json.dumps(j)[:800],
+                      })
+                  else:
+                      report["metadata"][f"vertex_get_{mid}"] = summarize_gen(r)
+
+          # --- B. Core Inference + Positive/Negative Controls ---
+          minimal_payload_gemini = {
+              "contents": [{"parts": [{"text": "Reply with exactly: OK"}]}],
+              "generationConfig": {"maxOutputTokens": 32},
+          }
+          minimal_payload_vertex = {
+              "contents": [{"role": "user", "parts": [{"text": "Reply with exactly: OK"}]}],
+              "generationConfig": {"maxOutputTokens": 32},
+          }
+
+          gemini_blocked = False
+          if gemini_key:
+              for label, mid in (
+                  ("gemini_v1beta_positive_hydrogen", "gemini-4-hydrogen"),
+                  ("gemini_v1beta_negative_control", "gemini-nonexistent-999"),
+                  ("gemini_v1beta_target_helium", "gemini-helium"),
+              ):
+                  if gemini_blocked:
+                      report["core_inference"][label] = {"skipped": "stopped_on_permission_error"}
+                      continue
+                  r = http_call(
+                      f"https://generativelanguage.googleapis.com/v1beta/models/{mid}:generateContent?key={gemini_key}",
+                      method="POST",
+                      payload=minimal_payload_gemini,
+                  )
+                  s = summarize_gen(r)
+                  report["core_inference"][label] = s
+                  if label == "gemini_v1beta_positive_hydrogen" and s.get("http_status") in (401, 403):
+                      gemini_blocked = True
+
+          vertex_blocked = False
+          if vertex_hdrs:
+              vertex_targets = [
+                  ("vertex_global_v1beta1_positive_hydrogen", "https://aiplatform.googleapis.com", "v1beta1", "global", "gemini-4-hydrogen"),
+                  ("vertex_global_v1beta1_negative_control", "https://aiplatform.googleapis.com", "v1beta1", "global", "gemini-nonexistent-999"),
+                  ("vertex_global_v1beta1_target_helium", "https://aiplatform.googleapis.com", "v1beta1", "global", "gemini-helium"),
+                  ("vertex_global_v1_target_helium", "https://aiplatform.googleapis.com", "v1", "global", "gemini-helium"),
+                  ("vertex_us_central1_v1beta1_target_helium", "https://us-central1-aiplatform.googleapis.com", "v1beta1", "us-central1", "gemini-helium"),
+                  ("vertex_global_v1beta1_target_helium_medium", "https://aiplatform.googleapis.com", "v1beta1", "global", "gemini-helium-medium"),
+              ]
+              for label, host, ver, loc, mid in vertex_targets:
+                  if vertex_blocked:
+                      report["core_inference"][label] = {"skipped": "stopped_on_permission_error"}
+                      continue
+                  url = f"{host}/{ver}/projects/{project_id}/locations/{loc}/publishers/google/models/{mid}:generateContent"
+                  r = http_call(url, method="POST", headers=vertex_hdrs, payload=minimal_payload_vertex)
+                  s = summarize_gen(r)
+                  report["core_inference"][label] = s
+                  if label == "vertex_global_v1beta1_positive_hydrogen" and s.get("http_status") in (401, 403):
+                      vertex_blocked = True
+
+          # Determine which surface (if any) succeeded for gemini-helium
+          live_surface = None
+          if report["core_inference"].get("vertex_global_v1beta1_target_helium", {}).get("http_status") == 200:
+              live_surface = "vertex_global_v1beta1"
+          elif report["core_inference"].get("vertex_global_v1_target_helium", {}).get("http_status") == 200:
+              live_surface = "vertex_global_v1"
+          elif report["core_inference"].get("vertex_us_central1_v1beta1_target_helium", {}).get("http_status") == 200:
+              live_surface = "vertex_us_central1_v1beta1"
+          elif report["core_inference"].get("gemini_v1beta_target_helium", {}).get("http_status") == 200:
+              live_surface = "gemini_v1beta"
+
+          report["conclusions"]["helium_live_surface"] = live_surface
+
+          def call_live(mid, payload):
+              if live_surface == "vertex_global_v1beta1":
+                  u = f"https://aiplatform.googleapis.com/v1beta1/projects/{project_id}/locations/global/publishers/google/models/{mid}:generateContent"
+                  return http_call(u, method="POST", headers=vertex_hdrs, payload=payload)
+              if live_surface == "vertex_global_v1":
+                  u = f"https://aiplatform.googleapis.com/v1/projects/{project_id}/locations/global/publishers/google/models/{mid}:generateContent"
+                  return http_call(u, method="POST", headers=vertex_hdrs, payload=payload)
+              if live_surface == "vertex_us_central1_v1beta1":
+                  u = f"https://us-central1-aiplatform.googleapis.com/v1beta1/projects/{project_id}/locations/us-central1/publishers/google/models/{mid}:generateContent"
+                  return http_call(u, method="POST", headers=vertex_hdrs, payload=payload)
+              if live_surface == "gemini_v1beta":
+                  u = f"https://generativelanguage.googleapis.com/v1beta/models/{mid}:generateContent?key={gemini_key}"
+                  return http_call(u, method="POST", payload=payload)
+              return {"skipped": True, "reason": "no_live_surface"}
+
+          if live_surface:
+              # --- C. Thinking Levels ---
+              levels = ["MINIMAL", "LOW", "MEDIUM", "HIGH", "XHIGH", "MAX"]
+              for mid in ("gemini-helium", "gemini-4-hydrogen"):
+                  report["thinking_levels"][mid] = {}
+                  for lvl in levels:
+                      payload = {
+                          "contents": [{"role": "user", "parts": [{"text": "What is 17 * 23? Reply with only the number."}]}],
+                          "generationConfig": {
+                              "maxOutputTokens": 1024,
+                              "thinkingConfig": {"thinkingLevel": lvl},
+                          },
+                      }
+                      report["thinking_levels"][mid][lvl] = summarize_gen(call_live(mid, payload))
+
+              # --- D. Function calling, thoughtSignature & Prefill ---
+              for mid in ("gemini-helium", "gemini-4-hydrogen"):
+                  entry = {}
+                  # 1) Tool call generation
+                  fc_payload = {
+                      "contents": [{"role": "user", "parts": [{"text": "Call get_server_time now."}]}],
+                      "tools": [{
+                          "functionDeclarations": [{
+                              "name": "get_server_time",
+                              "description": "Returns the current UTC server timestamp.",
+                              "parameters": {"type": "object", "properties": {}},
+                          }]
+                      }],
+                      "generationConfig": {"maxOutputTokens": 256},
+                  }
+                  entry["tool_call_request"] = summarize_gen(call_live(mid, fc_payload))
+
+                  # 2) Unsigned functionCall + functionResponse rejection check
+                  unsigned_payload = {
+                      "contents": [
+                          {"role": "user", "parts": [{"text": "Call get_server_time."}]},
+                          {"role": "model", "parts": [{"functionCall": {"name": "get_server_time", "args": {}}}]},
+                          {"role": "user", "parts": [{"functionResponse": {"name": "get_server_time", "response": {"utc": "2026-12-18T00:00:00Z"}}}]},
+                      ],
+                      "tools": [{
+                          "functionDeclarations": [{
+                              "name": "get_server_time",
+                              "description": "Returns current UTC time.",
+                              "parameters": {"type": "object", "properties": {}},
+                          }]
+                      }],
+                      "generationConfig": {"maxOutputTokens": 64},
+                  }
+                  entry["unsigned_function_call_replay"] = summarize_gen(call_live(mid, unsigned_payload))
+
+                  # 3) Trailing assistant/model prefill check
+                  prefill_payload = {
+                      "contents": [
+                          {"role": "user", "parts": [{"text": "Say hello."}]},
+                          {"role": "model", "parts": [{"text": "Hel"}]},
+                      ],
+                      "generationConfig": {"maxOutputTokens": 32},
+                  }
+                  entry["trailing_model_prefill"] = summarize_gen(call_live(mid, prefill_payload))
+                  report["function_calling_and_prefill"][mid] = entry
+
+              # --- E. Input Modalities ---
+              img_b64 = make_1x1_red_png_b64()
+              wav_b64 = make_silent_wav_b64()
+              for mid in ("gemini-helium", "gemini-4-hydrogen"):
+                  img_payload = {
+                      "contents": [{
+                          "role": "user",
+                          "parts": [
+                              {"inlineData": {"mimeType": "image/png", "data": img_b64}},
+                              {"text": "What color is this pixel? Answer in one word."},
+                          ],
+                      }],
+                      "generationConfig": {"maxOutputTokens": 64},
+                  }
+                  wav_payload = {
+                      "contents": [{
+                          "role": "user",
+                          "parts": [
+                              {"inlineData": {"mimeType": "audio/wav", "data": wav_b64}},
+                              {"text": "Is there speech in this audio? Answer Yes or No."},
+                          ],
+                      }],
+                      "generationConfig": {"maxOutputTokens": 64},
+                  }
+                  report["modalities"][mid] = {
+                      "image_png": summarize_gen(call_live(mid, img_payload)),
+                      "audio_wav": summarize_gen(call_live(mid, wav_payload)),
+                  }
+
+          report["requests_used"] = req_count
+          report = sanitize(report)
+
+          out_path = "/tmp/helium-verification-report.json"
+          with open(out_path, "w", encoding="utf-8") as f:
+              json.dump(report, f, indent=2)
+
+          print(f"VERIFICATION COMPLETE | requests_used={req_count}/{MAX_REQUESTS} | live_surface={live_surface}")
+          print("AUTH:", json.dumps(report["auth_status"]))
+          print("CORE INFERENCE:")
+          for k, v in report["core_inference"].items():
+              print(f"  {k}: status={v.get('http_status')} modelVersion={v.get('modelVersion')} text={v.get('response_text')!r} err={v.get('error_status') or ''} {v.get('error_message','')[:120]}")
+          if report["thinking_levels"]:
+              print("THINKING LEVELS:")
+              for mid, lvls in report["thinking_levels"].items():
+                  for lvl, r in lvls.items():
+                      um = r.get("usageMetadata") or {}
+                      print(f"  {mid} [{lvl}]: status={r.get('http_status')} text={r.get('response_text')!r} thoughtsTok={um.get('thoughtsTokenCount')} candTok={um.get('candidatesTokenCount')} err={r.get('error_message','')[:120]}")
+          PY
+
+      - name: Upload sanitized verification report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: helium-verification-report
+          path: /tmp/helium-verification-report.json
+          if-no-files-found: warn
+          retention-days: 3
