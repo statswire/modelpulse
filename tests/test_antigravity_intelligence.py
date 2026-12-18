@@ -200,6 +200,84 @@ Thinking levels include `MINIMAL`, `LOW`, `MEDIUM`, `HIGH`, `EXTRA_HIGH`, `xhigh
         self.assertIn("gemini-4-hydrogen", ids)
         self.assertIn("ThinkingLevel:EXTRA_HIGH", ids)
 
+    def test_insiders_removal_and_branch_cut_blocks_false_graduation(self) -> None:
+        scanner = scanners.AntigravityDesktopScanner()
+        ro_base = b"gemini-4-neon\x00gemini-4-hydrogen-medium\x00"
+        ro_helium = ro_base + b"gemini-helium-medium\x00"
+
+        b_ins_010050 = {"version": "1.0.20261217010050 (Insiders)", "channel": "insiders", "binary_url": "https://ex/010050", "feed_url": "https://ex/yml"}
+        b_ins_110709 = {"version": "1.0.20261217110709 (Insiders)", "channel": "insiders", "binary_url": "https://ex/110709", "feed_url": "https://ex/yml"}
+        b_stable_241 = {"version": "2.41.3", "channel": "stable", "binary_url": "https://ex/2.41.3", "feed_url": "https://ex/rel"}
+        b_stable_242 = {"version": "2.42.0", "channel": "stable", "binary_url": "https://ex/2.42.0", "feed_url": "https://ex/rel"}
+
+        ro_map = {
+            "2.41.3": ro_base,
+            "1.0.20261217010050 (Insiders)": ro_helium,
+            "1.0.20261217110709 (Insiders)": ro_base,
+            "2.42.0": ro_helium,
+        }
+        ts_map = {
+            "1.0.20261217010050 (Insiders)": "2026-12-17T03:22:36+00:00",
+            "1.0.20261217110709 (Insiders)": "2026-12-17T17:07:39+00:00",
+            "2.41.3": "2026-12-17T20:06:47+00:00",
+            "2.42.0": "2026-12-17T21:43:10+00:00",
+        }
+
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = pathlib.Path(tmp)
+            bl_file = tmp_path / "baselines.json"
+            with patch("tracker.scanners.BASELINES_FILE", bl_file), \
+                 patch.object(scanners, "CACHE_DIR", tmp_path / "cache"), \
+                 patch.object(scanner, "get_build_timestamp", side_effect=lambda b: ts_map[b["version"]]), \
+                 patch.object(scanner, "get_rodata_for_build", side_effect=lambda b: ro_map[b["version"]]):
+                # 1. Early Insiders build adds gemini-helium-medium
+                scanner.diff_two_builds(b_stable_241, b_ins_010050)
+                # 2. Newer Insiders build removes it
+                scanner._record_channel_removals(
+                    "insiders",
+                    b_ins_110709,
+                    scanner.get_models_for_build(b_ins_110709),
+                    ts_map[b_ins_110709["version"]],
+                )
+                # 3. Stable v2.42.0 branch-cut carries gemini-helium-medium -> must NOT classify as graduation
+                cards_242 = scanner.diff_two_builds(
+                    b_stable_241,
+                    b_stable_242,
+                    latest_insiders={
+                        "version": b_ins_110709["version"],
+                        "published_at": ts_map[b_ins_110709["version"]],
+                        "binary_url": b_ins_110709["binary_url"],
+                        "models": scanner.get_models_for_build(b_ins_110709),
+                    },
+                )
+                self.assertEqual(len(cards_242), 1)
+                card = cards_242[0]
+                self.assertFalse(card.get("is_channel_graduation"))
+                self.assertEqual(card["id"], "ag-2.41.3-2.42.0-gemini-helium-medium")
+                self.assertEqual(card.get("lifecycle_classification"), "branch_cut_carryover_reverted_in_insiders")
+                self.assertIn("reverted in newer Insiders build", card.get("disclaimer_1", ""))
+
+                bl = json.loads(bl_file.read_text(encoding="utf-8"))
+                entry = bl["antigravity_lifecycle"]["gemini-helium-medium"]
+                self.assertEqual(entry["channels"]["insiders"]["removed_in"]["version"], "1.0.20261217110709 (Insiders)")
+                self.assertEqual(entry["branch_cut_divergence"]["classification"], "branch_cut_carryover_reverted_in_insiders")
+                ev_types = [e["event"] for e in entry.get("events", [])]
+                self.assertIn("added", ev_types)
+                self.assertIn("removed", ev_types)
+                self.assertIn("branch_cut_carryover", ev_types)
+
+    def test_forensic_lifecycle_dataset_integrity(self) -> None:
+        ds_path = pathlib.Path(__file__).resolve().parents[1] / "data" / "antigravity_forensic_lifecycle.json"
+        self.assertTrue(ds_path.is_file())
+        data = json.loads(ds_path.read_text(encoding="utf-8"))
+        for key in ("stable-2.41.3", "insiders-1.0.20261217010050", "insiders-1.0.20261217110709", "stable-2.42.0-linux-x64", "stable-2.42.0-linux-arm64"):
+            self.assertIn(key, data["artifacts"])
+        he = data["helium_forensic_record"]
+        self.assertEqual(he["classification"], "branch_cut_carryover_reverted_in_insiders")
+        self.assertFalse(he["confirmed_release_progression"])
+        self.assertEqual(he["independent_commercialization_signal"]["card_id"], "cloud-billing-vertex-750ab832")
+        self.assertEqual([ev["event"] for ev in he["timeline"]], ["added", "removed", "branch_cut_carryover"])
+
 
 if __name__ == "__main__":
     unittest.main()

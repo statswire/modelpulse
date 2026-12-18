@@ -1006,6 +1006,80 @@ class AntigravityDesktopScanner:
             pass
         return extracted
 
+    @staticmethod
+    def _append_lifecycle_event(
+        entry: Dict[str, Any],
+        event_type: str,
+        channel: str,
+        version: str,
+        observed_at: str,
+        **extra: Any,
+    ) -> bool:
+        events = entry.setdefault("events", [])
+        for ev in events:
+            if (
+                isinstance(ev, dict)
+                and ev.get("event") == event_type
+                and ev.get("channel") == channel
+                and ev.get("version") == version
+            ):
+                return False
+        payload: Dict[str, Any] = {
+            "event": event_type,
+            "channel": channel,
+            "version": version,
+            "observed_at": observed_at,
+        }
+        payload.update({k: v for k, v in extra.items() if v})
+        events.append(payload)
+        return True
+
+    def _record_channel_removals(
+        self,
+        channel: str,
+        build: Dict[str, str],
+        present_models: Set[str],
+        pub_iso: str,
+    ) -> bool:
+        """Record model reference removals for builds newer than a channel's first sighting."""
+        baselines = _load_baselines()
+        lifecycle: Dict[str, Dict[str, Any]] = baselines.get("antigravity_lifecycle") or {}
+        if not isinstance(lifecycle, dict) or not lifecycle:
+            return False
+        pub_dt = timestamp(pub_iso) if pub_iso else None
+        changed = False
+        for mid, entry in lifecycle.items():
+            if not isinstance(entry, dict) or mid in present_models:
+                continue
+            chans = entry.get("channels") or {}
+            rec = chans.get(channel) if isinstance(chans, dict) else None
+            if not isinstance(rec, dict) or rec.get("version") == build["version"]:
+                continue
+            rec_ts = str(rec.get("published_at") or "")
+            rec_dt = timestamp(rec_ts) if rec_ts else None
+            if rec_dt and pub_dt and pub_dt < rec_dt:
+                continue
+            cur_rem = rec.get("removed_in") if isinstance(rec.get("removed_in"), dict) else {}
+            if cur_rem.get("version") != build["version"]:
+                rec["removed_in"] = {
+                    "version": build["version"],
+                    "published_at": pub_iso,
+                    "binary_url": build.get("binary_url", ""),
+                }
+                changed = True
+            if self._append_lifecycle_event(
+                entry,
+                "removed",
+                channel,
+                build["version"],
+                pub_iso,
+                binary_url=build.get("binary_url", ""),
+            ):
+                changed = True
+        if changed:
+            _save_baselines(baselines)
+        return changed
+
     def _record_and_check_graduations(
         self,
         old_build: Dict[str, str],
@@ -1013,9 +1087,12 @@ class AntigravityDesktopScanner:
         old_models: Set[str],
         added: Set[str],
         pub_iso: str,
+        removed: Optional[Set[str]] = None,
+        latest_insiders: Optional[Dict[str, Any]] = None,
     ) -> Dict[str, Dict[str, Any]]:
-        """Persist per-model channel milestones and identify Insiders -> Stable graduations."""
-        if not old_models and not added:
+        """Persist per-model channel milestones, removals, and Insiders -> Stable graduations."""
+        removed_set = set(removed or set())
+        if not old_models and not added and not removed_set:
             return {}
         baselines = _load_baselines()
         lifecycle: Dict[str, Dict[str, Any]] = baselines.setdefault("antigravity_lifecycle", {})
@@ -1034,22 +1111,115 @@ class AntigravityDesktopScanner:
                     "binary_url": old_build.get("binary_url", ""),
                 }
                 changed = True
+            if self._append_lifecycle_event(
+                entry,
+                "added",
+                old_chan,
+                old_build["version"],
+                old_pub,
+                binary_url=old_build.get("binary_url", ""),
+            ):
+                changed = True
+
+        if removed_set and old_chan == new_chan:
+            for mid in removed_set:
+                entry = lifecycle.setdefault(mid, {"channels": {}})
+                chans = entry.setdefault("channels", {})
+                rec = chans.get(new_chan)
+                if isinstance(rec, dict) and rec.get("version") != new_build["version"]:
+                    cur_rem = rec.get("removed_in") if isinstance(rec.get("removed_in"), dict) else {}
+                    if cur_rem.get("version") != new_build["version"]:
+                        rec["removed_in"] = {
+                            "version": new_build["version"],
+                            "published_at": pub_iso,
+                            "binary_url": new_build.get("binary_url", ""),
+                        }
+                        changed = True
+                if self._append_lifecycle_event(
+                    entry,
+                    "removed",
+                    new_chan,
+                    new_build["version"],
+                    pub_iso,
+                    binary_url=new_build.get("binary_url", ""),
+                ):
+                    changed = True
 
         graduations: Dict[str, Dict[str, Any]] = {}
+        li_models = latest_insiders.get("models") if isinstance(latest_insiders, dict) else None
+        li_ver = str((latest_insiders or {}).get("version") or "")
+        li_pub = str((latest_insiders or {}).get("published_at") or "")
+        li_dt = timestamp(li_pub) if li_pub else None
+        li_url = str((latest_insiders or {}).get("binary_url") or "")
+
         for mid in added:
             entry = lifecycle.setdefault(mid, {"channels": {}})
             chans = entry.setdefault("channels", {})
             prior_same = chans.get(new_chan)
             ins_rec = chans.get("insiders") if new_chan == "stable" else None
             # Graduated when an Insiders sighting predates this Stable introduction
-            # (idempotent across repeated scans of the exact same Stable version).
+            # AND a newer Insiders build has not already reverted the reference.
             if isinstance(ins_rec, dict) and (
                 prior_same is None or prior_same.get("version") == new_build["version"]
             ):
                 ins_ts = str(ins_rec.get("published_at") or "")
                 ins_dt = timestamp(ins_ts) if ins_ts else None
                 pub_dt = timestamp(pub_iso) if pub_iso else None
-                if not ins_dt or not pub_dt or ins_dt <= pub_dt:
+                ins_removed = ins_rec.get("removed_in") if isinstance(ins_rec.get("removed_in"), dict) else None
+                if (
+                    ins_removed is None
+                    and li_models is not None
+                    and mid not in li_models
+                    and li_ver
+                    and li_ver != ins_rec.get("version")
+                    and (not ins_dt or not li_dt or li_dt > ins_dt)
+                ):
+                    ins_removed = {
+                        "version": li_ver,
+                        "published_at": li_pub,
+                        "binary_url": li_url,
+                    }
+                    ins_rec["removed_in"] = ins_removed
+                    self._append_lifecycle_event(
+                        entry,
+                        "removed",
+                        "insiders",
+                        li_ver,
+                        li_pub,
+                        binary_url=li_url,
+                    )
+                    changed = True
+
+                reverted_in_insiders = False
+                if isinstance(ins_removed, dict) and ins_removed.get("version"):
+                    rem_ts = str(ins_removed.get("published_at") or "")
+                    rem_dt = timestamp(rem_ts) if rem_ts else None
+                    reverted_in_insiders = not ins_dt or not rem_dt or rem_dt >= ins_dt
+
+                if reverted_in_insiders:
+                    entry["branch_cut_divergence"] = {
+                        "classification": "branch_cut_carryover_reverted_in_insiders",
+                        "insiders_first_seen": {
+                            "version": ins_rec.get("version", ""),
+                            "published_at": ins_ts,
+                        },
+                        "insiders_removed_in": ins_removed,
+                        "stable_observed_in": {
+                            "version": new_build["version"],
+                            "published_at": pub_iso,
+                            "binary_url": new_build.get("binary_url", ""),
+                        },
+                    }
+                    self._append_lifecycle_event(
+                        entry,
+                        "branch_cut_carryover",
+                        new_chan,
+                        new_build["version"],
+                        pub_iso,
+                        reverted_in_insiders=str((ins_removed or {}).get("version") or ""),
+                    )
+                    changed = True
+                elif not ins_dt or not pub_dt or ins_dt <= pub_dt:
                     elapsed_h = (
                         round(max((pub_dt - ins_dt).total_seconds(), 0.0) / 3600.0, 2)
                         if ins_dt and pub_dt
@@ -1089,6 +1259,15 @@ class AntigravityDesktopScanner:
                     "binary_url": new_build.get("binary_url", ""),
                 }
                 changed = True
+            if self._append_lifecycle_event(
+                entry,
+                "added",
+                new_chan,
+                new_build["version"],
+                pub_iso,
+                binary_url=new_build.get("binary_url", ""),
+            ):
+                changed = True
 
         if changed:
             _save_baselines(baselines)
@@ -1100,21 +1279,32 @@ class AntigravityDesktopScanner:
         new_build: Dict[str, str],
         include_feature_rpcs: bool = False,
         include_feature_insights: bool = False,
+        latest_insiders: Optional[Dict[str, Any]] = None,
     ) -> List[Dict[str, Any]]:
         old_models = self.get_models_for_build(old_build)
         new_models = self.get_models_for_build(new_build)
         added = new_models - old_models
+        removed = old_models - new_models
         cards: List[Dict[str, Any]] = []
         pub_iso = self.get_build_timestamp(new_build)
         transition = f"{old_build['version']} -> {new_build['version']}"
         graduations = (
-            self._record_and_check_graduations(old_build, new_build, old_models, added, pub_iso)
-            if (added or old_models)
+            self._record_and_check_graduations(
+                old_build,
+                new_build,
+                old_models,
+                added,
+                pub_iso,
+                removed=removed,
+                latest_insiders=latest_insiders,
+            )
+            if (added or old_models or removed)
             else {}
         )
 
         if added:
             family_groups = group_models_by_family(added)
+            lifecycle_state = _load_baselines().get("antigravity_lifecycle") or {}
 
             priority_order = sorted(
                 family_groups.keys(),
@@ -1170,36 +1360,56 @@ class AntigravityDesktopScanner:
                 else:
                     card_id = f"ag-{old_build['version']}-{new_build['version']}-{fam_key}"
                     card_id = re.sub(r"[^a-zA-Z0-9._-]", "_", card_id)
-
-                    cards.append(
-                        {
-                            "id": card_id,
-                            "category": "desktop-diff",
-                            "scanner": "antigravity",
-                            "header": f"ANTIGRAVITY DESKTOP DIFF · {provider['name']}",
-                            "title": title,
-                            "subtitle": "Verified desktop build comparison",
-                            "build_label": "Build",
-                            "build_transition": transition,
-                            "old_version": old_build["version"],
-                            "new_version": new_build["version"],
-                            "models": [
-                                {"id": mid, "name": humanize_model_id(mid)} for mid in mids
-                            ],
-                            "evidence": "resources/bin/language_server",
-                            "source_text": "official public Linux x64 release archives.",
-                            "disclaimer_1": "Verified differences between existing builds; this is not a newly published release announcement.",
-                            "disclaimer_2": "Compiled-in names and identifiers. This does not confirm model rollout or account access.",
-                            "provider_name": provider["name"],
-                            "provider_slug": provider["slug"],
-                            "accent_color": provider["color"],
-                            "links": [
-                                {"label": "Public release feed", "url": new_build["feed_url"]},
-                                {"label": "Official build", "url": new_build["binary_url"]},
-                            ],
-                            "detected_at": pub_iso,
-                        }
+                    div_meta = next(
+                        (
+                            (lifecycle_state.get(m) or {}).get("branch_cut_divergence")
+                            for m in mids
+                            if isinstance((lifecycle_state.get(m) or {}).get("branch_cut_divergence"), dict)
+                            and (lifecycle_state.get(m) or {}).get("branch_cut_divergence", {}).get("stable_observed_in", {}).get("version") == new_build["version"]
+                        ),
+                        None,
                     )
+                    disclaimer_1 = (
+                        f"Release-branch cut carryover: reference was reverted in newer Insiders build "
+                        f"{div_meta['insiders_removed_in'].get('version', '')}; NOT confirmed release progression."
+                        if div_meta
+                        else "Verified differences between existing builds; this is not a newly published release announcement."
+                    )
+                    non_grad_card: Dict[str, Any] = {
+                        "id": card_id,
+                        "category": "desktop-diff",
+                        "scanner": "antigravity",
+                        "header": f"ANTIGRAVITY DESKTOP DIFF · {provider['name']}",
+                        "title": title,
+                        "subtitle": (
+                            "Release branch-cut carryover (reverted in newer Insiders)"
+                            if div_meta
+                            else "Verified desktop build comparison"
+                        ),
+                        "build_label": "Build",
+                        "build_transition": transition,
+                        "old_version": old_build["version"],
+                        "new_version": new_build["version"],
+                        "models": [
+                            {"id": mid, "name": humanize_model_id(mid)} for mid in mids
+                        ],
+                        "evidence": "resources/bin/language_server",
+                        "source_text": "official public Linux x64 release archives.",
+                        "disclaimer_1": disclaimer_1,
+                        "disclaimer_2": "Compiled-in names and identifiers. This does not confirm model rollout or account access.",
+                        "provider_name": provider["name"],
+                        "provider_slug": provider["slug"],
+                        "accent_color": provider["color"],
+                        "links": [
+                            {"label": "Public release feed", "url": new_build["feed_url"]},
+                            {"label": "Official build", "url": new_build["binary_url"]},
+                        ],
+                        "detected_at": pub_iso,
+                    }
+                    if div_meta:
+                        non_grad_card["lifecycle_classification"] = "branch_cut_carryover_reverted_in_insiders"
+                        non_grad_card["branch_cut_divergence"] = div_meta
+                    cards.append(non_grad_card)
 
         if include_feature_rpcs:
             old_rpcs = self.get_feature_rpcs_for_build(old_build)
@@ -1363,6 +1573,21 @@ class AntigravityDesktopScanner:
 
         stable_builds = [b for b in builds if b.get("channel") == "stable"]
         insiders_builds = [b for b in builds if b.get("channel") == "insiders"]
+        latest_insiders_ctx: Optional[Dict[str, Any]] = None
+        if insiders_builds:
+            latest_ins = insiders_builds[0]
+            try:
+                ins_models = self.get_models_for_build(latest_ins)
+                ins_pub = self.get_build_timestamp(latest_ins)
+                self._record_channel_removals("insiders", latest_ins, ins_models, ins_pub)
+                latest_insiders_ctx = {
+                    "version": latest_ins["version"],
+                    "published_at": ins_pub,
+                    "binary_url": latest_ins.get("binary_url", ""),
+                    "models": ins_models,
+                }
+            except Exception as exc:
+                print(f"[AntigravityScanner] Insiders removal check warning: {exc}")
 
         all_cards: List[Dict[str, Any]] = []
 
@@ -1377,6 +1602,7 @@ class AntigravityDesktopScanner:
                         newer,
                         include_feature_rpcs=(i == 0),
                         include_feature_insights=(i == 0),
+                        latest_insiders=latest_insiders_ctx,
                     )
                 )
             except Exception as exc:
@@ -1391,6 +1617,7 @@ class AntigravityDesktopScanner:
                         insiders_builds[0],
                         include_feature_rpcs=True,
                         include_feature_insights=True,
+                        latest_insiders=latest_insiders_ctx,
                     )
                 )
             except Exception as exc:

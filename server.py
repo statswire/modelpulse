@@ -9,9 +9,11 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 import json
 import os
 import pathlib
+import shutil
 import socket
 import subprocess
 import sys
+import tempfile
 import threading
 import time
 from urllib.parse import parse_qs, urlparse
@@ -93,53 +95,340 @@ def _data_only_conflict(paths) -> bool:
     return all(p in exact or p.startswith(prefixes) for p in paths)
 
 
-def _safe_rebase_push(root: pathlib.Path, attempts: int = 3) -> bool:
-    """Push HEAD:main, auto-resolving data-only rebase conflicts in favour of the
-    freshly scanned local data (`--theirs` during rebase = the local bot commit).
-    Code conflicts abort and return False so the caller can retry next cycle
-    instead of silently discarding either side with `-X theirs`.
+_OBSERVATION_OWNED_PREFIXES = ("docs/data/editorial/",)
+_OBSERVATION_OWNED_EXACT = {
+    "data/history/observations_archive.json.gz",
+    "docs/data/observations.json",
+    "docs/data/model-intelligence.json",
+    "docs/intelligence.html",
+    "docs/data/package-history.json",
+}
+
+
+def _is_observation_owned(path: str) -> bool:
+    """True when path is exclusively maintained by the observations workflow."""
+    norm = str(path or "").replace("\\", "/").lstrip("./")
+    return norm in _OBSERVATION_OWNED_EXACT or norm.startswith(_OBSERVATION_OWNED_PREFIXES)
+
+
+def _git_stage_bytes(wt: pathlib.Path, stage: int, rel_path: str, run_fn) -> bytes | None:
+    res = run_fn(["git", "show", f":{stage}:{rel_path}"], timeout=30)
+    if res.returncode != 0:
+        return None
+    return res.stdout
+
+
+def _merge_feed_payloads(up: dict, loc: dict) -> dict:
+    """Merge upstream and local feed JSON without dropping discoveries or alert marks."""
+    merged = json.loads(json.dumps(loc))
+    up_cards = up.get("cards") if isinstance(up.get("cards"), list) else []
+    loc_cards = merged.get("cards") if isinstance(merged.get("cards"), list) else []
+    loc_cards_by_id = {c["id"]: c for c in loc_cards if isinstance(c, dict) and c.get("id")}
+    for uc in up_cards:
+        if not isinstance(uc, dict) or not uc.get("id"):
+            continue
+        cid = uc["id"]
+        if cid not in loc_cards_by_id:
+            loc_cards.append(uc)
+            loc_cards_by_id[cid] = uc
+        elif uc.get("discord_alerted_at"):
+            existing_ts = loc_cards_by_id[cid].get("discord_alerted_at")
+            if not existing_ts or str(uc["discord_alerted_at"]) < str(existing_ts):
+                loc_cards_by_id[cid]["discord_alerted_at"] = uc["discord_alerted_at"]
+    loc_cards.sort(key=lambda c: str(c.get("detected_at") or ""), reverse=True)
+    merged["cards"] = loc_cards
+
+    up_stories = up.get("stories") if isinstance(up.get("stories"), list) else []
+    loc_stories = merged.get("stories") if isinstance(merged.get("stories"), list) else []
+    loc_stories_by_id = {s["id"]: s for s in loc_stories if isinstance(s, dict) and s.get("id")}
+    for us in up_stories:
+        if not isinstance(us, dict) or not us.get("id"):
+            continue
+        sid = us["id"]
+        if sid not in loc_stories_by_id:
+            loc_stories.append(us)
+            loc_stories_by_id[sid] = us
+        elif us.get("discord_alerted_at"):
+            existing_ts = loc_stories_by_id[sid].get("discord_alerted_at")
+            if not existing_ts or str(us["discord_alerted_at"]) < str(existing_ts):
+                loc_stories_by_id[sid]["discord_alerted_at"] = us["discord_alerted_at"]
+    merged["stories"] = loc_stories
+
+    if isinstance(merged.get("stats"), dict):
+        merged["stats"]["total_cards"] = len(loc_cards)
+        merged["stats"]["stories"] = len(loc_stories)
+    return merged
+
+
+def _merge_baselines_payloads(up: dict, loc: dict) -> dict:
+    """Merge source_baselines.json preserving cumulative SKU, quota, and lifecycle state."""
+    merged = json.loads(json.dumps(up))
+    for key, lval in loc.items():
+        uval = merged.get(key)
+        if key == "cloud_billing_skus" and isinstance(uval, dict) and isinstance(lval, dict):
+            comb = json.loads(json.dumps(uval))
+            for k, v in lval.items():
+                if k in ("skus", "sku_counts") and isinstance(uval.get(k), dict) and isinstance(v, dict):
+                    comb[k] = {**uval[k], **v}
+                elif k == "seen_model_families" and isinstance(uval.get(k), list) and isinstance(v, list):
+                    comb[k] = sorted(set(uval[k]) | set(v))
+                elif v is not None:
+                    comb[k] = v
+            if uval.get("public_complete_at") and not comb.get("public_complete_at"):
+                comb["public_complete_at"] = uval["public_complete_at"]
+            merged[key] = comb
+        elif key == "vertex_ai_quotas" and isinstance(uval, dict) and isinstance(lval, dict):
+            comb = json.loads(json.dumps(uval))
+            for k, v in lval.items():
+                if k == "seen_base_models" and isinstance(uval.get(k), list) and isinstance(v, list):
+                    comb[k] = sorted(set(uval[k]) | set(v))
+                elif isinstance(uval.get(k), dict) and isinstance(v, dict):
+                    comb[k] = {**uval[k], **v}
+                else:
+                    comb[k] = v
+            merged[key] = comb
+        elif key == "antigravity_lifecycle" and isinstance(uval, dict) and isinstance(lval, dict):
+            comb = json.loads(json.dumps(uval))
+            for mid, lentry in lval.items():
+                uentry = comb.get(mid)
+                if not isinstance(uentry, dict) or not isinstance(lentry, dict):
+                    comb[mid] = lentry
+                    continue
+                entry_m = json.loads(json.dumps(uentry))
+                uchans = entry_m.setdefault("channels", {})
+                for ch, lrec in (lentry.get("channels") or {}).items():
+                    if ch not in uchans or not isinstance(uchans[ch], dict):
+                        uchans[ch] = lrec
+                    elif isinstance(lrec, dict):
+                        crec = dict(uchans[ch])
+                        if not crec.get("removed_in") and lrec.get("removed_in"):
+                            crec["removed_in"] = lrec["removed_in"]
+                        uchans[ch] = crec
+                if lentry.get("branch_cut_divergence"):
+                    entry_m["branch_cut_divergence"] = lentry["branch_cut_divergence"]
+                seen_ev = {
+                    (e.get("event"), e.get("channel"), e.get("version"))
+                    for e in (entry_m.get("events") or [])
+                    if isinstance(e, dict)
+                }
+                events_m = list(entry_m.get("events") or [])
+                for ev in (lentry.get("events") or []):
+                    if isinstance(ev, dict):
+                        sig = (ev.get("event"), ev.get("channel"), ev.get("version"))
+                        if sig not in seen_ev:
+                            seen_ev.add(sig)
+                            events_m.append(ev)
+                if events_m:
+                    entry_m["events"] = events_m
+                comb[mid] = entry_m
+            merged[key] = comb
+        else:
+            merged[key] = lval
+    return merged
+
+
+def _resolve_rebased_conflict_file(wt: pathlib.Path, rel_path: str, run_fn) -> bool:
+    """Resolve one data-only rebase conflict inside temporary worktree `wt`.
+
+    During `git rebase origin/main`, stage 2 (--ours) is upstream `origin/main`
+    and stage 3 (--theirs) is the local daemon commit being replayed.
     """
-    env = {**os.environ, "GIT_EDITOR": "true"}
+    norm = str(rel_path or "").replace("\\", "/").lstrip("./")
+    if _is_observation_owned(norm):
+        res = run_fn(["git", "checkout", "--ours", "--", rel_path], timeout=30)
+        if res.returncode != 0:
+            run_fn(["git", "rm", "--ignore-unmatch", "--", rel_path], timeout=30)
+        return run_fn(["git", "add", "--", rel_path], timeout=30).returncode == 0
 
-    def run(cmd, timeout=120):
-        return subprocess.run(cmd, cwd=str(root), capture_output=True, timeout=timeout, env=env)
+    up_raw = _git_stage_bytes(wt, 2, rel_path, run_fn)
+    loc_raw = _git_stage_bytes(wt, 3, rel_path, run_fn)
+    target = wt / rel_path
+    target.parent.mkdir(parents=True, exist_ok=True)
 
-    for _ in range(attempts):
-        if run(["git", "fetch", "-q", "origin", "main"], timeout=60).returncode != 0:
-            return False
-        behind = run(["git", "rev-list", "--count", "HEAD..origin/main"], timeout=30)
+    try:
+        if norm == "data/seen_ids.json" and up_raw is not None and loc_raw is not None:
+            up_list = json.loads(up_raw.decode("utf-8"))
+            loc_list = json.loads(loc_raw.decode("utf-8"))
+            if isinstance(up_list, list) and isinstance(loc_list, list):
+                merged_ids = sorted({str(x) for x in up_list} | {str(x) for x in loc_list})
+                target.write_text(json.dumps(merged_ids, indent=2, ensure_ascii=False), encoding="utf-8")
+                return run_fn(["git", "add", "--", rel_path], timeout=30).returncode == 0
+
+        if norm == "data/discord_receipts.json" and up_raw is not None and loc_raw is not None:
+            up_map = json.loads(up_raw.decode("utf-8"))
+            loc_map = json.loads(loc_raw.decode("utf-8"))
+            if isinstance(up_map, dict) and isinstance(loc_map, dict):
+                merged_map = {**up_map, **loc_map}
+                target.write_text(json.dumps(merged_map, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+                return run_fn(["git", "add", "--", rel_path], timeout=30).returncode == 0
+
+        if norm in ("data/feed.json", "docs/data/feed.json") and up_raw is not None and loc_raw is not None:
+            up_feed = json.loads(up_raw.decode("utf-8"))
+            loc_feed = json.loads(loc_raw.decode("utf-8"))
+            if isinstance(up_feed, dict) and isinstance(loc_feed, dict):
+                merged_feed = _merge_feed_payloads(up_feed, loc_feed)
+                target.write_text(json.dumps(merged_feed, indent=2, ensure_ascii=False), encoding="utf-8")
+                return run_fn(["git", "add", "--", rel_path], timeout=30).returncode == 0
+
+        if norm == "data/source_baselines.json" and up_raw is not None and loc_raw is not None:
+            up_bl = json.loads(up_raw.decode("utf-8"))
+            loc_bl = json.loads(loc_raw.decode("utf-8"))
+            if isinstance(up_bl, dict) and isinstance(loc_bl, dict):
+                merged_bl = _merge_baselines_payloads(up_bl, loc_bl)
+                target.write_text(json.dumps(merged_bl, indent=2), encoding="utf-8")
+                return run_fn(["git", "add", "--", rel_path], timeout=30).returncode == 0
+
+        if norm.startswith("data/history/") and norm.endswith(".jsonl") and up_raw is not None and loc_raw is not None:
+            by_key: dict[str, dict] = {}
+            for raw_blob in (up_raw, loc_raw):
+                for line in raw_blob.decode("utf-8").splitlines():
+                    s = line.strip()
+                    if not s:
+                        continue
+                    row = json.loads(s)
+                    k = str(row.get("date") or json.dumps(row, sort_keys=True, ensure_ascii=False))
+                    by_key[k] = row
+            lines = [json.dumps(by_key[k], ensure_ascii=False) for k in sorted(by_key.keys())]
+            target.write_text("\n".join(lines) + ("\n" if lines else ""), encoding="utf-8")
+            return run_fn(["git", "add", "--", rel_path], timeout=30).returncode == 0
+    except Exception as exc:
+        print(f"::warning::Structured conflict merge failed for {rel_path}: {exc}")
+        return False
+
+    res = run_fn(["git", "checkout", "--theirs", "--", rel_path], timeout=30)
+    if res.returncode != 0:
+        run_fn(["git", "rm", "--ignore-unmatch", "--", rel_path], timeout=30)
+    return run_fn(["git", "add", "--", rel_path], timeout=30).returncode == 0
+
+
+def _safe_rebase_push(root: pathlib.Path, attempts: int = 3) -> bool:
+    """Push HEAD:main using an isolated temporary worktree for rebasing.
+
+    Rebasing inside a detached worktree prevents unstaged/concurrent daemon writes
+    in `root` from blocking `git rebase` or needing `--autostash`. Data-only
+    conflicts merge structurally (preserving upstream observations, receipts,
+    seen marks, and cards); code conflicts abort cleanly and never force-push.
+    """
+    env = {**os.environ, "GIT_EDITOR": "true", "GIT_TERMINAL_PROMPT": "0"}
+
+    def run(cmd, cwd=root, timeout=120):
+        return subprocess.run(cmd, cwd=str(cwd), capture_output=True, timeout=timeout, env=env)
+
+    head_res = run(["git", "rev-parse", "HEAD"], timeout=30)
+    if head_res.returncode != 0:
+        return False
+    local_head = head_res.stdout.decode("utf-8", "replace").strip()
+
+    for _attempt in range(max(1, attempts)):
+        fetch_res = run(["git", "fetch", "-q", "origin", "main"], timeout=60)
+        if fetch_res.returncode != 0:
+            err = fetch_res.stderr.decode("utf-8", "replace").strip()
+            print(f"::warning::git fetch origin main failed: {err}")
+            continue
+        behind = run(["git", "rev-list", "--count", f"{local_head}..origin/main"], timeout=30)
         behind_n = (behind.stdout.decode("utf-8", "replace").strip() if behind.returncode == 0 else "0")
         if behind_n in ("0", ""):
-            return run(["git", "push", "-q", "origin", "HEAD:main"], timeout=120).returncode == 0
-        reb = run(["git", "rebase", "origin/main"], timeout=120)
-        if reb.returncode == 0:
-            if run(["git", "push", "-q", "origin", "HEAD:main"], timeout=120).returncode == 0:
+            push_res = run(["git", "push", "-q", "origin", f"{local_head}:refs/heads/main"], timeout=120)
+            if push_res.returncode == 0:
                 return True
+            err = push_res.stderr.decode("utf-8", "replace").strip()
+            print(f"::warning::Fast-forward push failed (will retry with rebase): {err}")
             continue
-        conflicts = run(["git", "diff", "--name-only", "--diff-filter=U"], timeout=30)
-        conflict_paths = [ln.strip() for ln in conflicts.stdout.decode("utf-8", "replace").splitlines() if ln.strip()]
-        if conflict_paths and _data_only_conflict(conflict_paths):
-            resolved = True
-            for _round in range(3):
-                for p in conflict_paths:
-                    run(["git", "checkout", "--theirs", "--", p], timeout=30)
-                    run(["git", "add", "--", p], timeout=30)
-                cont = run(["git", "rebase", "--continue"], timeout=120)
-                if cont.returncode == 0:
-                    break
-                remaining = run(["git", "diff", "--name-only", "--diff-filter=U"], timeout=30)
-                conflict_paths = [ln.strip() for ln in remaining.stdout.decode("utf-8", "replace").splitlines() if ln.strip()]
+
+        tmp_dir = pathlib.Path(tempfile.mkdtemp(prefix="mp-rebase-"))
+        try:
+            wt_add = run(["git", "worktree", "add", "--detach", "-q", str(tmp_dir), local_head], timeout=60)
+            if wt_add.returncode != 0:
+                err = wt_add.stderr.decode("utf-8", "replace").strip()
+                print(f"::warning::git worktree add failed: {err}")
+                return False
+
+            def run_wt(cmd, timeout=120):
+                return run(cmd, cwd=tmp_dir, timeout=timeout)
+
+            reb = run_wt(["git", "rebase", "origin/main"], timeout=120)
+            if reb.returncode != 0:
+                conflicts = run_wt(["git", "diff", "--name-only", "--diff-filter=U"], timeout=30)
+                conflict_paths = [
+                    ln.strip()
+                    for ln in conflicts.stdout.decode("utf-8", "replace").splitlines()
+                    if ln.strip()
+                ]
                 if not conflict_paths or not _data_only_conflict(conflict_paths):
+                    err = reb.stderr.decode("utf-8", "replace").strip()
+                    print(f"::warning::Rebase aborted (non-data conflict or error): {conflict_paths or err}")
+                    run_wt(["git", "rebase", "--abort"], timeout=30)
+                    return False
+
+                resolved = True
+                for _round in range(5):
+                    for p in conflict_paths:
+                        if not _resolve_rebased_conflict_file(tmp_dir, p, run_wt):
+                            resolved = False
+                            break
+                    if not resolved:
+                        break
+                    cont = run_wt(["git", "rebase", "--continue"], timeout=120)
+                    if cont.returncode == 0:
+                        break
+                    remaining = run_wt(["git", "diff", "--name-only", "--diff-filter=U"], timeout=30)
+                    conflict_paths = [
+                        ln.strip()
+                        for ln in remaining.stdout.decode("utf-8", "replace").splitlines()
+                        if ln.strip()
+                    ]
+                    if not conflict_paths or not _data_only_conflict(conflict_paths):
+                        resolved = False
+                        break
+                else:
                     resolved = False
-                    break
-            else:
-                resolved = False
-            if resolved:
-                if run(["git", "push", "-q", "origin", "HEAD:main"], timeout=120).returncode == 0:
-                    return True
+
+                if not resolved:
+                    run_wt(["git", "rebase", "--abort"], timeout=30)
+                    return False
+
+            rebased_res = run_wt(["git", "rev-parse", "HEAD"], timeout=30)
+            if rebased_res.returncode != 0:
+                return False
+            rebased_sha = rebased_res.stdout.decode("utf-8", "replace").strip()
+
+            push_res = run_wt(["git", "push", "-q", "origin", f"{rebased_sha}:refs/heads/main"], timeout=120)
+            if push_res.returncode != 0:
+                err = push_res.stderr.decode("utf-8", "replace").strip()
+                print(f"::warning::Rebased push failed (will retry): {err}")
                 continue
-        run(["git", "rebase", "--abort"], timeout=30)
-        return False
+
+            # Sync root branch ref and index to the pushed commit without clobbering
+            # any concurrent unstaged daemon writes already sitting in root's worktree.
+            unstaged = run(["git", "diff", "--name-only"], timeout=30)
+            staged = run(["git", "diff", "--cached", "--name-only"], timeout=30)
+            dirty_now = {
+                ln.strip().replace("\\", "/")
+                for res in (unstaged, staged)
+                for ln in res.stdout.decode("utf-8", "replace").splitlines()
+                if ln.strip()
+            }
+            changed = run(["git", "diff", "--name-only", local_head, rebased_sha], timeout=30)
+            rebased_changed = {
+                ln.strip().replace("\\", "/")
+                for ln in changed.stdout.decode("utf-8", "replace").splitlines()
+                if ln.strip()
+            }
+
+            run(["git", "reset", "--mixed", "-q", rebased_sha], timeout=30)
+            for p in sorted(rebased_changed - dirty_now):
+                exists_in_target = run(["git", "cat-file", "-e", f"{rebased_sha}:{p}"], timeout=15).returncode == 0
+                if exists_in_target:
+                    run(["git", "checkout", rebased_sha, "--", p], timeout=30)
+                else:
+                    target_p = root / p
+                    if target_p.is_file():
+                        target_p.unlink()
+            return True
+        finally:
+            run(["git", "worktree", "remove", "--force", str(tmp_dir)], timeout=30)
+            shutil.rmtree(tmp_dir, ignore_errors=True)
+            run(["git", "worktree", "prune"], timeout=30)
     return False
 
 
@@ -295,11 +584,32 @@ def run_ci_daemon(
             return False
 
         with git_lock:
-            paths = ["data/feed.json", "data/seen_ids.json", "data/source_baselines.json", "data/hints.json", "docs/data/feed.json"]
-            for extra in ("data/discord_receipts.json", "data/gcp_quota_metadata.json", "data/history", "docs/feed.xml", "docs/feed.json", "docs/feeds", "docs/data/feed-manifest.json", "docs/models", "docs/outcomes.html", "docs/sitemap.xml", "docs/insights-outliers.json"):
+            paths = [
+                "data/feed.json",
+                "data/feed-manifest.json",
+                "data/seen_ids.json",
+                "data/source_baselines.json",
+                "data/hints.json",
+                "docs/data/feed.json",
+            ]
+            for extra in (
+                "data/discord_receipts.json",
+                "data/gcp_quota_metadata.json",
+                "data/history/benchmarks_daily.jsonl",
+                "data/history/openrouter_daily.jsonl",
+                "data/history/pricing_daily.jsonl",
+                "docs/feed.xml",
+                "docs/feed.json",
+                "docs/feeds",
+                "docs/data/feed-manifest.json",
+                "docs/models",
+                "docs/outcomes.html",
+                "docs/sitemap.xml",
+                "docs/insights-outliers.json",
+            ):
                 if (ROOT_DIR / extra).exists():
                     paths.append(extra)
-            existing_paths = [p for p in paths if (ROOT_DIR / p).exists()]
+            existing_paths = [p for p in paths if (ROOT_DIR / p).exists() and not _is_observation_owned(p)]
             if not existing_paths:
                 return False
             # Substantive-change gate: scans rewrite generated_at/last_checked on
@@ -331,9 +641,24 @@ def run_ci_daemon(
                 return False
 
             pre_sha = _git_out(["git", "rev-parse", "HEAD"])
-            subprocess.run(["git", "commit", "-q", "-m", "chore(feed): update detected model diffs"], cwd=str(ROOT_DIR), timeout=30, check=False)
+            commit_res = subprocess.run(
+                ["git", "commit", "-q", "-m", "chore(feed): update detected model diffs"],
+                cwd=str(ROOT_DIR),
+                capture_output=True,
+                timeout=30,
+                check=False,
+            )
+            if commit_res.returncode != 0:
+                err = commit_res.stderr.decode("utf-8", "replace").strip()
+                subprocess.run(["git", "reset", "--mixed", "-q", pre_sha], cwd=str(ROOT_DIR), capture_output=True, timeout=15)
+                with state_lock:
+                    state["pending_publish"] = True
+                print(f"::warning::Feed commit failed: {err}")
+                return False
             if not _safe_rebase_push(ROOT_DIR):
                 subprocess.run(["git", "reset", "--mixed", "-q", pre_sha], cwd=str(ROOT_DIR), capture_output=True, timeout=15)
+                with state_lock:
+                    state["pending_publish"] = True
                 print("::warning::Feed push failed; will retry next cycle.")
                 return False
 

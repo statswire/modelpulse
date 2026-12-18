@@ -8,6 +8,13 @@
 
 ## 1. Completed & Deployed Capabilities
 
+### Production Publishing Fix, Discovery Reconciliation & Forensic Lifecycle (`server.py`, `tracker/scanners.py`, `data/antigravity_forensic_lifecycle.json`)
+- **Isolated Worktree Rebase & Path Ownership (`server.py`):** Replaced in-place `git rebase origin/main` in `_safe_rebase_push()` with an isolated detached temporary `git worktree` (no `--autostash`, no force-push to `main`), resolving the production stall caused by tracked unstaged `data/feed-manifest.json` and concurrent dual-lane writes.
+  - `_publish_if_needed()` now explicitly stages `data/feed-manifest.json` and daemon-only daily history files (`data/history/{benchmarks,openrouter,pricing}_daily.jsonl`), excludes all `observations.yml`-owned files (`_is_observation_owned()`), checks `git commit` return codes, and keeps `state["pending_publish"] = True` on commit/push failure.
+  - `_resolve_rebased_conflict_file()` enforces `--ours` upstream preservation for observation-owned paths (`docs/data/observations.json`, `data/history/observations_archive.json.gz`, `docs/data/editorial/*`, `docs/data/model-intelligence.json`, `docs/intelligence.html`, `docs/data/package-history.json`) and performs structured JSON merges for `data/seen_ids.json`, `data/discord_receipts.json`, `data/feed.json`, `docs/data/feed.json`, `data/source_baselines.json`, and daemon `.jsonl` history files.
+- **Pending Discovery Reconciliation (`origin/status` -> `main`):** Reconciled `865` cards (`552` stories, `generated_at` `2026-12-18T08:23:46Z`) onto `main`, including 8 authenticated Cloud Billing discoveries (`cloud-billing-vertex-750ab832` Gemini Helium `36` Vertex AI SKUs, Titanium, Neon/Carbon/Argon Cyber Permissive, 3.8 Flash Cyber, and Embedding/Embedding 2 Memory Bank) while preserving `269/269` existing Discord receipts and adding their `_story_alert_marks` into `data/seen_ids.json` so restart emits zero duplicate Discord alerts.
+- **Antigravity Forensic Lifecycle & Branch-Cut Guard (`data/antigravity_forensic_lifecycle.json`, `tracker/scanners.py`):** Recorded exact build hashes, `autorun.resolveModelKey` addresses (`0x99651f5` in `010050`, `0x99f2a23` in `110709`, `0x99874e0` in `v2.42.0`), and placeholder deltas. Added `_record_channel_removals()` and branch-cut divergence guards in `AntigravityDesktopScanner` so `gemini-helium-medium` in Stable `v2.42.0` is persisted as `branch_cut_carryover_reverted_in_insiders` (`removed_in` `1.0.20261217110709`) rather than confirmed release progression.
+
 ### Core Feed, Intelligence & Editorial Pipeline
 - Exact source-linked model intelligence directory ([docs/intelligence.html](docs/intelligence.html)) and structured exports ([docs/data/model-intelligence.json](docs/data/model-intelligence.json)).
 - Editorial exports ([docs/data/editorial/editorial-discoveries.json](docs/data/editorial/editorial-discoveries.json), [daily-releases.json](docs/data/editorial/daily-releases.json), [historical-chart-data.json](docs/data/editorial/historical-chart-data.json), [follow-ups.json](docs/data/editorial/follow-ups.json)).
@@ -69,7 +76,7 @@
 ## 2. Measured Verification & Benchmarks (Pre-Push)
 - **Full Regression Test Suites:**
   - `node --test tests/feed-selection.test.js`: **1/1 passed** (`0` failed, `0` skipped).
-  - `python -m unittest discover -s tests`: **386 tests run**, **385 passed**, **0 failures**, **1 skipped** (`tests/test_intelligence.py` line 512 opt-in `MODEL_TRACKER_REPLAY=1`).
+  - `python -m unittest discover -s tests`: **393 tests run**, **392 passed**, **0 failures**, **1 skipped** (`tests/test_intelligence.py` line 512 opt-in `MODEL_TRACKER_REPLAY=1`). Includes 5 new real-git regression tests in [tests/test_server_publish.py](tests/test_server_publish.py) and 2 new forensic/branch-cut tests in [tests/test_antigravity_intelligence.py](tests/test_antigravity_intelligence.py).
 - **Live Antigravity Isolated Smoke Verification:**
   - `antigravity-releases` (`status: ok`, `20` records, `1.75s`), `antigravity-models` (`status: ok`, `11` records, `1.05s`), `antigravity.google/docs/changelog.md` (`HTTP 200`, `60` unique entries across 5 surfaces), `google-antigravity` `0.1.24` Range `.whl` extraction (`101,250` bytes `.py` fetched, extracted `gemini-4-hydrogen`, `gemini-3.1-flash-lite-image`, `ThinkingLevel:{MINIMAL,LOW,MEDIUM,HIGH,EXTRA_HIGH}`).
 - **Live Adapter Smoke Check (isolated temp DB, 7 fixed/new sources):**
