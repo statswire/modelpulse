@@ -277,6 +277,84 @@ Thinking levels include `MINIMAL`, `LOW`, `MEDIUM`, `HIGH`, `EXTRA_HIGH`, `xhigh
         self.assertFalse(he["confirmed_release_progression"])
         self.assertEqual(he["independent_commercialization_signal"]["card_id"], "cloud-billing-vertex-750ab832")
         self.assertEqual([ev["event"] for ev in he["timeline"]], ["added", "removed", "branch_cut_carryover"])
+        self.assertEqual(he["independent_commercialization_signal"]["public_sku_count"], 81)
+        self.assertEqual(data["geminimodels_catalog_bindings_242"]["M465"], "gemini-4-neon-low")
+
+    def test_extract_and_diff_antigravity_embedded_config_emits_slot_and_flag_insights(self) -> None:
+        cfg_old = {
+            "base": {
+                "computer-subagent-default-model": "inherit",
+                "enable-browser-site-data-controls": True,
+                "unrelated-ui-padding": 4,
+            },
+            "models": {
+                "MODEL_PLACEHOLDER_M465": "MODEL_PLACEHOLDER_M465",
+            },
+            "model_profiles": {
+                "MODEL_PLACEHOLDER_M465": {"retry_model_capacity_exhausted": True},
+                "MODEL_PLACEHOLDER_M537": {
+                    "plan-execute-config": "{\"executionModel\": \"MODEL_PLACEHOLDER_M669\"}"
+                },
+            },
+            "subclients": {
+                "CLI": {"cli-enable-transcript-mode": True},
+            },
+        }
+        cfg_new = {
+            "base": {
+                **cfg_old["base"],
+                "local-machine-webchannel-url": "aicode-webchannel.googleapis.com:443",
+            },
+            "models": {
+                **cfg_old["models"],
+                "MODEL_PLACEHOLDER_M568": "MODEL_PLACEHOLDER_M465",
+                "MODEL_PLACEHOLDER_M573": "MODEL_PLACEHOLDER_M537",
+            },
+            "model_profiles": cfg_old["model_profiles"],
+            "subclients": {
+                "CLI": {"cli-enable-transcript-mode": True, "cli-enable-agent-view": True},
+            },
+        }
+        ro_old = b"\x00" + json.dumps(cfg_old).encode("utf-8") + b"\x00"
+        ro_new = b"\x00" + json.dumps(cfg_new).encode("utf-8") + b"\x00"
+
+        parsed_old = scanners.extract_antigravity_embedded_config(ro_old)
+        parsed_new = scanners.extract_antigravity_embedded_config(ro_new)
+        self.assertEqual(parsed_old["plan_execute_targets"].get("MODEL_PLACEHOLDER_M537"), "MODEL_PLACEHOLDER_M669")
+        self.assertNotIn("unrelated-ui-padding", parsed_old["base"])
+
+        diff = scanners.diff_antigravity_embedded_configs(parsed_old, parsed_new)
+        self.assertEqual(
+            diff["added_placeholder_slots"],
+            {"MODEL_PLACEHOLDER_M568": "MODEL_PLACEHOLDER_M465", "MODEL_PLACEHOLDER_M573": "MODEL_PLACEHOLDER_M537"},
+        )
+        self.assertEqual(
+            diff["added_base_flags"],
+            {"local-machine-webchannel-url": "aicode-webchannel.googleapis.com:443"},
+        )
+        self.assertEqual(diff["added_subclient_flags"], {"CLI": ["cli-enable-agent-view"]})
+
+        scanner = scanners.AntigravityDesktopScanner()
+        b_old = {"version": "2.42.0", "channel": "stable", "binary_url": "https://ex/2.42.0", "feed_url": "https://ex/rel"}
+        b_new = {"version": "1.0.20261217110709 (Insiders)", "channel": "insiders", "binary_url": "https://ex/ins", "feed_url": "https://ex/yml"}
+        ro_map = {"2.42.0": ro_old, "1.0.20261217110709 (Insiders)": ro_new}
+        ts_map = {"2.42.0": "2026-12-17T21:43:10+00:00", "1.0.20261217110709 (Insiders)": "2026-12-17T17:07:39+00:00"}
+
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = pathlib.Path(tmp)
+            bl_file = tmp_path / "baselines.json"
+            with patch("tracker.scanners.BASELINES_FILE", bl_file), \
+                 patch.object(scanners, "CACHE_DIR", tmp_path / "cache"), \
+                 patch.object(scanner, "get_build_timestamp", side_effect=lambda b: ts_map[b["version"]]), \
+                 patch.object(scanner, "get_rodata_for_build", side_effect=lambda b: ro_map[b["version"]]), \
+                 patch.object(scanner, "get_full_rodata_for_build", side_effect=lambda b: ro_map[b["version"]]):
+                cards = scanner.diff_two_builds(b_old, b_new, include_feature_insights=True)
+                ins = next(c for c in cards if c.get("cli_insights"))
+                topics = {row["topic"]: row["text"] for row in ins["cli_insights"]}
+                self.assertIn("Model Slot Config", topics)
+                self.assertIn("M568", topics["Model Slot Config"])
+                self.assertIn("Feature Config", topics)
+                self.assertIn("local-machine-webchannel-url", topics["Feature Config"])
 
 
 if __name__ == "__main__":

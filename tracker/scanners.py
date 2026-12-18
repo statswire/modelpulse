@@ -804,6 +804,114 @@ def extract_antigravity_proto_signals(full_rodata: bytes) -> Dict[str, List[str]
     }
 
 
+_AG_CFG_HIGH_SIGNAL_RE = re.compile(
+    r"(?:model|agent|subagent|swarm|orchestrat|thinking|reason|quota|fallback|"
+    r"routing|webchannel|browser|computer|context|cache|plan|tier|exec)",
+    re.I,
+)
+
+
+def extract_antigravity_embedded_config(full_rodata: bytes) -> Dict[str, Any]:
+    """Decode embedded `{"base":{...}, "models":{...}, "model_profiles":{...}}` JSON from .rodata."""
+    empty = {
+        "sha256_16": "",
+        "len": 0,
+        "models": {},
+        "model_profiles": [],
+        "plan_execute_targets": {},
+        "base": {},
+        "subclients": {},
+    }
+    if not full_rodata:
+        return empty
+    pos = full_rodata.find(b'{"base":{')
+    if pos == -1:
+        m = re.search(rb'\{\s*"base"\s*:\s*\{', full_rodata)
+        pos = m.start() if m else -1
+    if pos == -1:
+        return empty
+    raw_slice = full_rodata[pos : pos + 524_288].decode("utf-8", "replace")
+    try:
+        obj, end = json.JSONDecoder().raw_decode(raw_slice)
+    except Exception:
+        return empty
+    if not isinstance(obj, dict):
+        return empty
+    raw_bytes = raw_slice[:end].encode("utf-8")
+    models_raw = obj.get("models") if isinstance(obj.get("models"), dict) else {}
+    profiles_raw = obj.get("model_profiles") if isinstance(obj.get("model_profiles"), dict) else {}
+    base_raw = obj.get("base") if isinstance(obj.get("base"), dict) else {}
+    subclients_raw = obj.get("subclients") if isinstance(obj.get("subclients"), dict) else {}
+
+    plan_exec: Dict[str, str] = {}
+    for pname, pval in profiles_raw.items():
+        if isinstance(pval, dict) and pval.get("plan-execute-config"):
+            try:
+                pe_val = pval["plan-execute-config"]
+                pe_obj = json.loads(pe_val) if isinstance(pe_val, str) else pe_val
+                if isinstance(pe_obj, dict) and pe_obj.get("executionModel"):
+                    plan_exec[str(pname)] = str(pe_obj["executionModel"])
+            except Exception:
+                pass
+
+    filtered_base: Dict[str, Any] = {}
+    for bk, bv in base_raw.items():
+        if _AG_CFG_HIGH_SIGNAL_RE.search(str(bk)):
+            if isinstance(bv, (str, int, float, bool)) or bv is None:
+                filtered_base[str(bk)] = bv
+            else:
+                filtered_base[str(bk)] = json.dumps(bv, sort_keys=True, ensure_ascii=False)[:180]
+
+    subclients = {
+        str(sc): sorted(str(k) for k in sv.keys())
+        for sc, sv in subclients_raw.items()
+        if isinstance(sv, dict)
+    }
+    return {
+        "sha256_16": hashlib.sha256(raw_bytes).hexdigest()[:16],
+        "len": len(raw_bytes),
+        "models": {str(k): str(v) for k, v in models_raw.items()},
+        "model_profiles": sorted(str(k) for k in profiles_raw.keys()),
+        "plan_execute_targets": plan_exec,
+        "base": filtered_base,
+        "subclients": subclients,
+    }
+
+
+def diff_antigravity_embedded_configs(old_cfg: Dict[str, Any], new_cfg: Dict[str, Any]) -> Dict[str, Any]:
+    """Compare two decoded embedded Antigravity JSON configs for slot/profile/flag changes."""
+    old_models = old_cfg.get("models") or {}
+    new_models = new_cfg.get("models") or {}
+    added_slots = {k: new_models[k] for k in sorted(new_models.keys()) if k not in old_models}
+    changed_slots = {
+        k: {"before": old_models[k], "after": new_models[k]}
+        for k in sorted(new_models.keys())
+        if k in old_models and old_models[k] != new_models[k]
+    }
+    old_profiles = set(old_cfg.get("model_profiles") or [])
+    new_profiles = sorted(set(new_cfg.get("model_profiles") or []) - old_profiles)
+
+    old_base = old_cfg.get("base") or {}
+    new_base = new_cfg.get("base") or {}
+    added_base = {k: new_base[k] for k in sorted(new_base.keys()) if k not in old_base}
+
+    old_sub = old_cfg.get("subclients") or {}
+    new_sub = new_cfg.get("subclients") or {}
+    added_sub: Dict[str, List[str]] = {}
+    for sc, keys in sorted(new_sub.items()):
+        extra = sorted(set(keys) - set(old_sub.get(sc) or []))
+        if extra:
+            added_sub[sc] = extra
+
+    return {
+        "added_placeholder_slots": added_slots,
+        "changed_placeholder_slots": changed_slots,
+        "added_model_profiles": new_profiles,
+        "added_base_flags": added_base,
+        "added_subclient_flags": added_sub,
+    }
+
+
 def extract_antigravity_feature_rpcs(rodata: bytes) -> Dict[str, List[str]]:
     """Extract clean, high-signal Google Antigravity gRPC feature routes from ELF .rodata bytes."""
     if not rodata:
@@ -999,6 +1107,28 @@ class AntigravityDesktopScanner:
             except Exception:
                 pass
         extracted = extract_antigravity_proto_signals(ro)
+        try:
+            CACHE_DIR.mkdir(parents=True, exist_ok=True)
+            cache_p.write_text(json.dumps(extracted), encoding="utf-8")
+        except Exception:
+            pass
+        return extracted
+
+    def get_embedded_config_for_build(self, build: Dict[str, str]) -> Dict[str, Any]:
+        ro = self.get_full_rodata_for_build(build)
+        if not ro:
+            return extract_antigravity_embedded_config(b"")
+        ver_slug = re.sub(r"[^0-9A-Za-z._-]", "_", build["version"])
+        ro_digest = hashlib.sha256(ro[:4096] + ro[-4096:]).hexdigest()[:16]
+        cache_p = CACHE_DIR / f"ag_parsed_cfg_{ver_slug}_{len(ro)}_{ro_digest}.json"
+        if cache_p.is_file():
+            try:
+                cached = json.loads(cache_p.read_bytes())
+                if isinstance(cached, dict) and "models" in cached and "base" in cached:
+                    return cached
+            except Exception:
+                pass
+        extracted = extract_antigravity_embedded_config(ro)
         try:
             CACHE_DIR.mkdir(parents=True, exist_ok=True)
             cache_p.write_text(json.dumps(extracted), encoding="utf-8")
@@ -1466,6 +1596,8 @@ class AntigravityDesktopScanner:
 
                 old_proto = self.get_proto_signals_for_build(old_build)
                 new_proto = self.get_proto_signals_for_build(new_build)
+                old_cfg = self.get_embedded_config_for_build(old_build)
+                new_cfg = self.get_embedded_config_for_build(new_build)
 
                 is_insiders = new_build.get("channel") == "insiders"
                 baselines = _load_baselines()
@@ -1473,6 +1605,7 @@ class AntigravityDesktopScanner:
                 seen_state = baselines.setdefault(seen_key, {})
                 prev_seen: Set[str] = set(seen_state.get("tokens") or [])
                 prev_proto_seen: Set[str] = set(seen_state.get("proto_tokens") or [])
+                prev_cfg_seen: Set[str] = set(seen_state.get("cfg_tokens") or [])
                 prev_card = seen_state.get("latest_card")
 
                 known_rpcs = set(old_feats.get("rpcs") or []) | prev_seen | set(new_feats.get("rpcs") or [])
@@ -1504,7 +1637,45 @@ class AntigravityDesktopScanner:
                         f"Added named protobuf model enum(s): {', '.join(fresh_enum_models[:4])} in {new_build['version']}."
                     )
 
-                if fresh_rpcs or fresh_flags or proto_bullets:
+                cfg_bullets: List[Dict[str, str]] = []
+                fresh_cfg_tokens: List[str] = []
+                if (old_cfg.get("models") or {}) and (new_cfg.get("models") or {}):
+                    cfg_diff = diff_antigravity_embedded_configs(old_cfg, new_cfg)
+                    new_slots = {
+                        k: v for k, v in (cfg_diff.get("added_placeholder_slots") or {}).items()
+                        if f"slot:{k}" not in prev_cfg_seen
+                    }
+                    new_profs = [
+                        p for p in (cfg_diff.get("added_model_profiles") or [])
+                        if f"profile:{p}" not in prev_cfg_seen
+                    ]
+                    new_bflags = {
+                        k: v for k, v in (cfg_diff.get("added_base_flags") or {}).items()
+                        if f"flag:{k}" not in prev_cfg_seen
+                    }
+                    if new_slots or new_profs:
+                        by_target: Dict[str, List[str]] = {}
+                        for sk, tv in new_slots.items():
+                            by_target.setdefault(tv, []).append(sk.replace("MODEL_PLACEHOLDER_", ""))
+                            fresh_cfg_tokens.append(f"slot:{sk}")
+                        summary_parts = [f"{', '.join(v[:8])}{'…' if len(v) > 8 else ''} -> {tgt}" for tgt, v in sorted(by_target.items())]
+                        if new_profs:
+                            fresh_cfg_tokens.extend(f"profile:{p}" for p in new_profs)
+                            summary_parts.append(f"profiles: {', '.join(new_profs[:4])}")
+                        cfg_bullets.append({
+                            "topic": "Model Slot Config",
+                            "text": f"Configured {len(new_slots)} embedded model placeholder slot(s) in {new_build['version']} ({'; '.join(summary_parts)}). Unannounced internal slot mapping.",
+                        })
+                    if new_bflags:
+                        for fk in new_bflags:
+                            fresh_cfg_tokens.append(f"flag:{fk}")
+                        flag_pairs = [f"`{fk}={new_bflags[fk]}`" for fk in list(new_bflags.keys())[:4]]
+                        cfg_bullets.append({
+                            "topic": "Feature Config",
+                            "text": f"Added embedded model/agent config flag(s) in {new_build['version']}: {', '.join(flag_pairs)}.",
+                        })
+
+                if fresh_rpcs or fresh_flags or proto_bullets or cfg_bullets:
                     tool_name = "Antigravity Insiders" if is_insiders else "Antigravity Hub"
                     tool_slug = "antigravity-insiders" if is_insiders else "antigravity-hub"
                     insights = []
@@ -1512,6 +1683,9 @@ class AntigravityDesktopScanner:
                         for pb in proto_bullets[:2]:
                             topic = "Thinking Level" if "ThinkingLevel" in pb else "Proto Model Enum"
                             insights.append({"topic": topic, "text": pb})
+                    for cb in cfg_bullets:
+                        if len(insights) < 4:
+                            insights.append(cb)
                     extra_ins = summarize_cli_insights(
                         tool_name=tool_name,
                         old_ver=old_build["version"],
@@ -1548,6 +1722,7 @@ class AntigravityDesktopScanner:
                         )
                         seen_state["tokens"] = sorted(prev_seen | set(fresh_rpcs) | set(fresh_flags))
                         seen_state["proto_tokens"] = sorted(prev_proto_seen | set(fresh_tl) | set(fresh_enum_models))
+                        seen_state["cfg_tokens"] = sorted(prev_cfg_seen | set(fresh_cfg_tokens))
                         seen_state["latest_version"] = new_build["version"]
                         seen_state["latest_card"] = card
                         _save_baselines(baselines)

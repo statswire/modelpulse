@@ -148,8 +148,48 @@
     "independent_commercialization_signal": {
       "card_id": "cloud-billing-vertex-750ab832",
       "detected_at": "2026-12-18T08:02:56+00:00",
-      "source": "cloudbilling.googleapis.com (Vertex AI)",
-      "sku_count": 36
+      "source": "cloudbilling.googleapis.com (Vertex AI) + public cloud.google.com/skus jBDUmc",
+      "sku_count": 36,
+      "public_sku_count": 81,
+      "public_breakdown": {
+        "gemini_api_generate_content": 45,
+        "vertex_ai_predictions": 30,
+        "codemender_gemini_helium": 6
+      },
+      "pricing_usd_per_1m": {
+        "global_online": {
+          "input": 1.5,
+          "output": 7.5,
+          "cache_read": 0.075
+        },
+        "regional_online": {
+          "input": 1.65,
+          "output": 8.25,
+          "cache_read": 0.0825
+        },
+        "global_batch_flex_deferred_offpeak": {
+          "input": 0.75,
+          "output": 3.75,
+          "cache_read": 0.0375
+        },
+        "regional_batch_flex": {
+          "input": 0.825,
+          "output": 4.125,
+          "cache_read": 0.04125
+        },
+        "global_priority": {
+          "input": 2.7,
+          "output": 13.5,
+          "cache_read": 0.135
+        },
+        "regional_priority": {
+          "input": 2.97,
+          "output": 14.85,
+          "cache_read": 0.1485
+        }
+      },
+      "price_parity_family": "gemini-4-hydrogen",
+      "skus_naming_structure": "Unified Multimodal Input on Vertex AI (matching Gemini Titanium pattern); split audio/image/text/video Generate content SKUs on Gemini Developer API; dedicated CodeMender Gemini Helium SKUs."
     }
   },
   "model_config_deltas": {
@@ -190,5 +230,96 @@
     "other_new_models_110709": [
       "gemini-transcribe-1"
     ]
+  },
+  "geminimodels_catalog_bindings_242": {
+    "M21": "OpenAI / Gemini split",
+    "M36": "gemini-3.1-pro-low / gemini-3.1-pro-preview",
+    "M37": "gemini-3.1-pro-high / gemini-3.1-pro-preview-customtools",
+    "M50": "gemini-3.1-flash-lite",
+    "M71": "gemini-3.6-flash-high",
+    "M72": "gemini-3.6-flash-medium",
+    "M73": "gemini-3.6-flash-low",
+    "M298": "gemini-3.7-flash-high",
+    "M299": "gemini-3.7-flash-medium",
+    "M300": "gemini-3.7-flash-low",
+    "M318": "gemini-3.8-flash-high",
+    "M319": "gemini-3.8-flash-medium",
+    "M320": "gemini-3.8-flash-low",
+    "M417": "gemini-4-argon-high",
+    "M418": "gemini-4-argon-medium",
+    "M419": "gemini-4-argon-low",
+    "M427": "gemini-4-carbon-high",
+    "M437": "gemini-4-carbon-medium",
+    "M438": "gemini-4-carbon-low",
+    "M461": "gemini-4-hydrogen-high",
+    "M462": "gemini-4-hydrogen-medium",
+    "M463": "gemini-4-hydrogen-low",
+    "M464": "gemini-4-hydrogen-xhigh",
+    "M465": "gemini-4-neon-low",
+    "M466": "gemini-4-neon-medium",
+    "M467": "gemini-4-neon-high",
+    "M468": "gemini-4-neon-xhigh"
+  },
+  "cross_surface_checks_2026_12_18": {
+    "antigravity_cli_1_6_0": {
+      "version": "1.6.0",
+      "execution_id": "6289397793030144",
+      "linux_x64_url": "https://storage.googleapis.com/antigravity-public/antigravity-cli/1.6.0-6289397793030144/linux-x64/cli_linux_x64.tar.gz",
+      "linux_x64_bytes": 129748436,
+      "linux_x64_crc32c": "zZdESA==",
+      "win_x64_url": "https://storage.googleapis.com/antigravity-public/antigravity-cli/1.6.0-6289397793030144/windows-x64/cli_windows_x64.exe",
+      "win_x64_bytes": 322088240,
+      "win_x64_crc32c": "bRPwlg==",
+      "last_modified": "2026-12-17T12:17:34+00:00",
+      "findings": [
+        "gemini-transcribe-1",
+        "THINKING_LEVEL_MAX",
+        "GE_ESSENTIALS_TIER"
+      ],
+      "has_gemini_helium": false
+    },
+    "antigravity_ide_stable": {
+      "version": "2.10.0",
+      "execution_id": "5643617398816768"
+    },
+    "antigravity_ide_insiders": {
+      "version": "1.0.20261217120800-5322616962154496",
+      "manifest_updated_pst": "2026-12-17T19:45:30.918608-08:00"
+    },
+    "antigravity_acp_registry": {
+      "version": "1.5.32",
+      "platforms": 6,
+      "gemini_cli_acp_version": "0.74.1"
+    },
+    "google_antigravity_pypi": {
+      "version": "0.1.24",
+      "uploaded_at": "2026-11-19T15:44:26.497736+00:00",
+      "thinking_levels": [
+        "MINIMAL",
+        "LOW",
+        "MEDIUM",
+        "HIGH",
+        "EXTRA_HIGH"
+      ]
+    },
+    "marketplace_plugins": {
+      "official_count": 34,
+      "partner_count": 127,
+      "helium_hits": 0
+    },
+    "antigravity_web_astro_js_count": 26,
+    "generativelanguage_discovery": {
+      "revision": "20261218",
+      "v1beta_schemas": 255,
+      "v1alpha_schemas": 228,
+      "thinking_level_enum": [
+        "THINKING_LEVEL_UNSPECIFIED",
+        "MINIMAL",
+        "LOW",
+        "MEDIUM",
+        "HIGH",
+        "XHIGH"
+      ]
+    }
   }
 }
