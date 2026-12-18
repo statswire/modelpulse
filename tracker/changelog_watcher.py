@@ -42,6 +42,21 @@ OFFICIAL_API_CHANGELOGS: List[Dict[str, str]] = [
         "link_label": "Google AI Studio Changelog",
     },
     {
+        "key": "antigravity-changelog",
+        "parser": "antigravity",
+        "url": "https://antigravity.google/docs/changelog.md",
+        "page_url": "https://antigravity.google/docs/changelog",
+        "tool_slug": "antigravity-changelog",
+        "tool_name": "Google Antigravity Changelog",
+        "provider_slug": "google",
+        "provider_name": "Google",
+        "icon_slug": "antigravity",
+        "accent_color": "#4285F4",
+        "evidence": "antigravity.google/docs/changelog.md",
+        "source_text": "official Google Antigravity multi-surface changelog.",
+        "link_label": "Antigravity Changelog",
+    },
+    {
         "key": "openai-api-changelog",
         "parser": "openai",
         "url": "https://developers.openai.com/api/docs/changelog.md",
@@ -938,8 +953,149 @@ def parse_anthropic_deprecations(md_text: str, max_entries: int = 50) -> List[Di
     return entries
 
 
+_AG_REL_HDR_RE = re.compile(
+    r"^###\s+\[([^\]]+)\]\(([^)\s\"]+)(?:\s+\"[^\"]*\")?\)\s*$"
+)
+_AG_DATE_RE = re.compile(
+    r"^(January|February|March|April|May|June|July|August|September|October|November|December)\s+\d{1,2},\s+20\d{2}$"
+)
+
+
+def parse_antigravity_changelog(md_text: str, max_entries: int = 60) -> List[Dict[str, str]]:
+    """Parse versioned releases and unique model-launch blurbs from antigravity.google/docs/changelog.md."""
+    body_md = _strip_frontmatter(md_text)
+    if not body_md.strip():
+        return []
+
+    raw_items: List[Tuple[str, Dict[str, str]]] = []
+    seen_dedupe: Set[str] = set()
+    lines = body_md.splitlines()
+    surface = "Antigravity"
+
+    i = 0
+    while i < len(lines):
+        stripped = lines[i].strip()
+        m_tab = re.match(r"^##\s+(.+?)\s*$", stripped)
+        if m_tab and not stripped.startswith("###"):
+            surface = _clean_markdown(m_tab.group(1))
+            i += 1
+            continue
+
+        m_rel = _AG_REL_HDR_RE.match(stripped)
+        if m_rel:
+            version = m_rel.group(1).strip()
+            rel_href = m_rel.group(2).strip()
+            j = i + 1
+            date_label = ""
+            headline = ""
+            body_parts: List[str] = []
+            while j < len(lines):
+                s2 = lines[j].strip()
+                if s2 == "---" or re.match(r"^##\s+", s2) or _AG_REL_HDR_RE.match(s2):
+                    break
+                if s2 in ("Latest", ""):
+                    j += 1
+                    continue
+                if not date_label and _AG_DATE_RE.match(s2):
+                    date_label = s2
+                    j += 1
+                    continue
+                if s2.startswith("### ") and not headline:
+                    cand = _clean_markdown(s2[4:].strip())
+                    if cand:
+                        headline = cand
+                    j += 1
+                    continue
+                if s2.startswith("### "):
+                    # Reached next sub-header (e.g., repeated model card inside tab)
+                    break
+                if s2.startswith(("*", "-")):
+                    clean_b = _clean_markdown(re.sub(r"^(?:\*|-)\s+", "", s2, count=1))
+                    if clean_b and len(body_parts) < 3:
+                        body_parts.append(clean_b)
+                elif not s2.startswith("**Improvements") and not s2.startswith("**Fixes"):
+                    clean_p = _clean_markdown(s2)
+                    if clean_p and not headline:
+                        headline = clean_p
+                    elif clean_p and len(body_parts) < 1:
+                        body_parts.append(clean_p)
+                j += 1
+
+            date_label = date_label or "Unknown date"
+            title = f"{surface} {version}" + (f": {headline}" if headline else "")
+            body = " ".join(body_parts[:2])
+            norm = _norm_key(f"{surface} {version} {headline}")
+            if norm and norm not in seen_dedupe:
+                seen_dedupe.add(norm)
+                anchor = rel_href.split("#", 1)[1] if "#" in rel_href else ""
+                try:
+                    sort_key = datetime.strptime(date_label, "%B %d, %Y").strftime("%Y-%m-%d")
+                except ValueError:
+                    sort_key = "0000-00-00"
+                raw_items.append(
+                    (
+                        sort_key,
+                        {
+                            "id": _make_entry_id(date_label, f"{surface}|{version}", headline or body[:90]),
+                            "norm_title": norm,
+                            "date": date_label,
+                            "anchor": anchor,
+                            "title": title,
+                            "body": body,
+                            "topic": classify_changelog_entry(headline or title, body),
+                            "text": _truncate_bullet(
+                                f"{title} — {body}" if body else title,
+                                max_len=185,
+                            ),
+                        },
+                    )
+                )
+            i = j
+            continue
+
+        # Capture unique standalone model launch blurbs (e.g., `### Gemini 4 Neon`) once globally
+        if stripped.startswith("### ") and re.search(r"\b(?:Gemini|Claude|Orchestrator)\b", stripped):
+            title = _clean_markdown(stripped[4:].strip())
+            norm = _norm_key(f"model-callout {title}")
+            j = i + 1
+            blurbs: List[str] = []
+            while j < len(lines):
+                s2 = lines[j].strip()
+                if s2 == "---" or s2.startswith("## ") or s2.startswith("### "):
+                    break
+                if s2 and not s2.startswith("[ Read on") and not s2.startswith("[Read on"):
+                    blurbs.append(_clean_markdown(s2))
+                j += 1
+            body = " ".join(b for b in blurbs if b)
+            if title and norm not in seen_dedupe and body:
+                seen_dedupe.add(norm)
+                raw_items.append(
+                    (
+                        "0000-00-01",
+                        {
+                            "id": _make_entry_id("antigravity-model", title, ""),
+                            "norm_title": norm,
+                            "date": "Antigravity Models",
+                            "anchor": re.sub(r"[^a-z0-9-]+", "-", title.lower()).strip("-"),
+                            "title": title,
+                            "body": body,
+                            "topic": classify_changelog_entry(title, body),
+                            "text": _truncate_bullet(f"{title} — {body}", max_len=185),
+                        },
+                    )
+                )
+            i = j
+            continue
+
+        i += 1
+
+    raw_items.sort(key=lambda pair: pair[0], reverse=True)
+    return [item for _, item in raw_items[:max_entries]]
+
+
 _PARSERS = {
     "aistudio": parse_aistudio_changelog,
+    "antigravity": parse_antigravity_changelog,
     "openai": parse_openai_changelog,
     "anthropic": parse_anthropic_changelog,
     "xai": parse_xai_release_notes,

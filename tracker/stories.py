@@ -320,7 +320,13 @@ def _card_keys(card: Dict[str, Any]) -> List[Tuple[str, Dict[str, Any]]]:
         fam_key = story_key(card["family"]) or card["family"]
         return [(fam_key, model) for model in card.get("models", [])]
     key_prefix = ""
-    if card.get("is_metadata_diff"):
+    key_suffix = ""
+    if card.get("is_channel_graduation"):
+        key_prefix = "graduation-"
+        to_ver = re.sub(r"[^a-zA-Z0-9._-]", "-", str(card.get("new_version") or "").strip()).strip("-")
+        if to_ver:
+            key_suffix = f"-{to_ver}"
+    elif card.get("is_metadata_diff"):
         key_prefix = "diff-"
     elif card.get("is_removal") and card.get("scanner") == "openrouter-removal":
         key_prefix = "removed-"
@@ -340,10 +346,10 @@ def _card_keys(card: Dict[str, Any]) -> List[Tuple[str, Dict[str, Any]]]:
         elif role == "model_variant" and not m.get("release_identity"):
             k = normalize(str(m.get("id") or k))
         if k:
-            out.append((key_prefix + k, m))
+            out.append((f"{key_prefix}{k}{key_suffix}", m))
     if not out:
         k = story_key(str(card.get("title", ""))) or f"card-{card.get('id')}"
-        out.append((key_prefix + k, {"id": card.get("title", ""), "name": card.get("title", ""),
+        out.append((f"{key_prefix}{k}{key_suffix}", {"id": card.get("title", ""), "name": card.get("title", ""),
                                      "subject_type": identity.subject(card, {})}))
     return out
 
@@ -411,6 +417,7 @@ def _is_special_story(story: Dict[str, Any]) -> bool:
         or story.get("cli_insights")
         or story.get("is_billing")
         or story.get("is_cli_insights")
+        or story.get("is_channel_graduation")
     )
 
 
@@ -566,7 +573,7 @@ def _sanitize_story(story: Dict[str, Any]) -> None:
 
         # Prefer the active-source observation so headline and source pill agree
         # after merges (e.g. OpenRouter listing + OpenCode Zen -> Zen headline).
-        obs = observation_headline(story) if not (is_rpc or story.get("is_metadata_diff")) else ""
+        obs = observation_headline(story) if not (is_rpc or story.get("is_metadata_diff") or story.get("is_channel_graduation")) else ""
         story["card_headline"] = obs or resolve_card_headline(story)
     except Exception:
         pass
@@ -981,7 +988,16 @@ def _make_story(
         provider_name = next((card["provider_name"] for card in cards if card.get("provider_slug") == provider_slug), "Unattributed") if provider_slug != "unknown" else "Unattributed"
 
     is_billing_story = bool(cards) and all(c.get("scanner") == "cloud-billing" for c in cards)
-    title_key = key[len("billing-"):] if (is_billing_story and key.startswith("billing-")) else key
+    is_graduation_story = bool(cards) and all(bool(c.get("is_channel_graduation")) for c in cards)
+    if is_billing_story and key.startswith("billing-"):
+        title_key = key[len("billing-"):]
+    elif is_graduation_story and key.startswith("graduation-"):
+        title_key = key[len("graduation-"):]
+        to_v = re.sub(r"[^a-zA-Z0-9._-]", "-", str(first.get("new_version") or "").strip()).strip("-")
+        if to_v and title_key.endswith(f"-{to_v}"):
+            title_key = title_key[: -len(f"-{to_v}")]
+    else:
+        title_key = key
 
     # Display name: the most-used clean catalog name that maps back to this story
     names: Counter = Counter()
@@ -1369,6 +1385,17 @@ def _make_story(
         story_out["card_headline"] = explicit_headline
     if is_benchmark:
         story_out["is_benchmark"] = True
+    if is_graduation_story:
+        story_out["is_channel_graduation"] = True
+        story_out["event_label"] = "Channel graduation"
+        story_out["header"] = str(updated_at_src.get("header") or f"CHANNEL GRADUATION · {provider_name.upper()}").strip(" ·")
+        if updated_at_src.get("first_seen_at"):
+            story_out["first_seen_at"] = str(updated_at_src["first_seen_at"])
+        if isinstance(updated_at_src.get("lifecycle_progression"), dict):
+            story_out["lifecycle_progression"] = dict(updated_at_src["lifecycle_progression"])
+        for gfield in ("build_transition", "old_version", "new_version"):
+            if updated_at_src.get(gfield):
+                story_out[gfield] = str(updated_at_src[gfield])
     if is_billing_story:
         story_out["is_billing"] = True
         story_out["header"] = f"CLOUD BILLING PRICING · {provider_name.upper()}".strip(" ·")
@@ -1412,6 +1439,26 @@ def _make_story(
 
 def story_x_text(story: Dict[str, Any]) -> str:
     """Post copy that fits X's 280-character limit (optional lines are dropped until it fits)."""
+    if story.get("is_channel_graduation"):
+        title = str(story.get("title") or "Model").strip()
+        lp = story.get("lifecycle_progression") if isinstance(story.get("lifecycle_progression"), dict) else {}
+        from_ver = str(lp.get("from_version") or "Insiders").strip()
+        to_ver = str(lp.get("to_version") or story.get("new_version") or "Stable").strip()
+        elapsed = lp.get("elapsed_hours")
+        elapsed_str = f" ({elapsed:.1f}h after Insiders)" if isinstance(elapsed, (int, float)) else ""
+        first_dt = _parse(str(story.get("first_seen_at") or story.get("detected_at") or "")).strftime("%d %b %H:%M UTC")
+        ids = ", ".join(v["id"] for v in displayed_models(story)[:2] if v.get("id"))
+        lines = [
+            f"🚀 Graduated to Antigravity Stable: {title}",
+            "",
+            f"• Insiders ({from_ver}) -> Stable ({to_ver}){elapsed_str}",
+            f"First seen in Insiders: {first_dt}",
+        ]
+        if ids:
+            lines.append(f"ID: {ids}")
+        lines.extend(["", "via @StatsWire"])
+        draft = "\n".join(lines)
+        return draft if len(draft) <= 280 else draft[:277].rstrip() + "..."
     if story.get("is_billing"):
         title = str(story.get("title") or "Cloud Billing Listing").strip()
         bp = story.get("billing_pricing") if isinstance(story.get("billing_pricing"), dict) else {}

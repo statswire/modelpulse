@@ -179,6 +179,7 @@ CARD_RETENTION = timedelta(days=14)
 NOTIFY_MAX_AGE = timedelta(hours=48)
 STORY_ALERT_VERSION = "alerts:evidence:v1"
 FOLLOWUP_ALERT_VERSION = "alerts:followups:v1"
+AG_GRADUATION_ALERT_VERSION = "alerts:ag-graduation:v1"
 _ENGINE_WRITE_LOCK = threading.RLock()
 _RETRACTED_MODEL_IDS = {"gemini-cw-1", "gemini-cw-200", "gemini-4-caching-pricing-changes"}
 
@@ -1034,6 +1035,11 @@ class TrackerEngine:
                     if previous_id in seen_ids:
                         seen_ids.update(_story_alert_marks(previous_story) - {previous_id, previous_id + "#release"})
                 seen_ids.add(STORY_ALERT_VERSION)
+            if AG_GRADUATION_ALERT_VERSION not in seen_ids:
+                for previous_story in previous_stories:
+                    if previous_story.get("is_channel_graduation"):
+                        seen_ids.update(_story_alert_marks(previous_story))
+                seen_ids.add(AG_GRADUATION_ALERT_VERSION)
             _carry_identity_marks(stories, previous_stories, seen_ids)
             intel_ids_in_feed = {c["id"] for c in all_cards if c.get("intelligence")}
             skip_discord_ids_in_feed = {c["id"] for c in all_cards if c.get("skip_discord")}

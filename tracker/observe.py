@@ -348,6 +348,18 @@ SOURCE_DISCOVERY_PROFILES: dict[str, dict[str, str]] = {
         "evidence_quality": "high_first_party_sdk",
         "discovery_advantage": "Firebase Genkit GoogleAI & VertexAI adapter routes",
     },
+    "antigravity-releases": {
+        "role": "alert_candidate",
+        "event_category": "official_announcement",
+        "evidence_quality": "high_first_party_json",
+        "discovery_advantage": "Official antigravity.google/api/releases.json tracks App, CLI, IDE, SDK & model launches",
+    },
+    "antigravity-models": {
+        "role": "alert_candidate",
+        "event_category": "availability_change",
+        "evidence_quality": "high_first_party_docs",
+        "discovery_advantage": "Official antigravity.google/docs/models.md plan tiers & thinking levels",
+    },
     "xai-models": {
         "role": "alert_candidate",
         "event_category": "pricing_change",

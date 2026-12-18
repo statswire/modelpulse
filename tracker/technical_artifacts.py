@@ -29,6 +29,7 @@ PACKAGE_HISTORY = {
     "anthropic-node": ("https://registry.npmjs.org/@anthropic-ai/sdk", "npm"),
     "google-genai-node": ("https://registry.npmjs.org/@google/genai", "npm"),
     "mistralai-node": ("https://registry.npmjs.org/@mistralai/mistralai", "npm"),
+    "google-antigravity": ("https://pypi.org/pypi/google-antigravity/json", "pypi"),
     "openai-go": ("https://proxy.golang.org/github.com/openai/openai-go/@v/list", "go"),
 }
 TYPES = {"openai-chat": "ChatModel", "openai-responses": "ResponsesModel",
@@ -56,6 +57,8 @@ ARTIFACTS = {
     "meta-models": ("https://dev.meta.ai/docs/overview", 24),
     "mistral-releases": ("https://docs.mistral.ai/llms/resources/release-notes/llms.txt", 12),
     "mistral-models": ("https://docs.mistral.ai/llms/models/llms.txt", 6),
+    "antigravity-releases": ("https://antigravity.google/api/releases.json", 1),
+    "antigravity-models": ("https://antigravity.google/docs/models.md", 6),
 }
 
 
@@ -433,6 +436,110 @@ def _parse_mistral_models(body: bytes) -> list[dict]:
     return rows
 
 
+def _parse_antigravity_releases(body: bytes) -> list[dict]:
+    doc = json.loads(body.decode("utf-8", "replace"))
+    if not isinstance(doc, dict) or not isinstance(doc.get("latest"), dict):
+        raise ValueError("Invalid antigravity releases.json payload")
+    content_hash = str(doc.get("contentHash") or "")
+    by_key: dict[tuple[str, str, str], dict] = {}
+
+    for prod, meta in doc["latest"].items():
+        if not isinstance(meta, dict) or not meta.get("version"):
+            continue
+        ver = str(meta["version"]).strip()
+        ident = f"antigravity-{prod}" if prod != "models" else ver
+        kind = "official_announcement" if prod == "models" else "client_build"
+        row = _row(
+            ident,
+            f"antigravity:{prod}",
+            kind,
+            product=str(prod),
+            version=ver,
+            published_at=str(meta.get("date") or ""),
+            url=str(meta.get("url") or ""),
+            content_hash=content_hash,
+        )
+        by_key[(row["id"], row["scope"], row["kind"])] = row
+
+    for rel in (doc.get("releases") or []):
+        if not isinstance(rel, dict) or not rel.get("version"):
+            continue
+        if not (rel.get("isModelLaunch") or rel.get("product") == "models"):
+            continue
+        ident = str(rel["version"]).strip()
+        row = _row(
+            ident,
+            "antigravity:models",
+            "official_announcement",
+            product=str(rel.get("product") or "models"),
+            version=ident,
+            published_at=str(rel.get("date") or ""),
+            url=str(rel.get("url") or ""),
+            description=str(rel.get("description") or "")[:240],
+            is_model_launch=bool(rel.get("isModelLaunch")),
+        )
+        by_key[(row["id"], row["scope"], row["kind"])] = row
+
+    if not by_key:
+        raise ValueError("Missing Antigravity release entries")
+    return list(by_key.values())
+
+
+def _parse_antigravity_models(body: bytes) -> list[dict]:
+    text = html.unescape(body.decode("utf-8", "replace"))
+    by_key: dict[tuple[str, str, str], dict] = {}
+    has_ok = lambda c: "✅" in c
+    has_no = lambda c: "❌" in c
+
+    for line in text.splitlines():
+        s = line.strip()
+        if not s.startswith("|"):
+            continue
+        cols = [c.strip() for c in s.strip("|").split("|")]
+        if len(cols) < 5:
+            continue
+        first_col = re.sub(r"!\[[^\]]*\]\([^)]+\)", "", cols[0])
+        first_col = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", first_col)
+        first_col = re.sub(r"\*+", "", first_col).strip()
+        low = first_col.lower()
+        if not first_col or low == "model" or set(first_col) <= {"-", ":"}:
+            continue
+        if not any(has_ok(c) or has_no(c) for c in cols[1:5]):
+            continue
+        slug = re.sub(r"\s*\([^)]*\)\s*", " ", first_col).strip()
+        ident = re.sub(r"[^a-z0-9.]+", "-", slug.lower()).strip("-")
+        if not ident:
+            continue
+        tiers = {
+            "free_plus": has_ok(cols[1]),
+            "ai_pro": has_ok(cols[2]),
+            "ai_ultra": has_ok(cols[3]),
+            "enterprise": has_ok(cols[4]),
+        }
+        eligible = [t for t, v in tiers.items() if v]
+        row = _row(
+            ident,
+            "antigravity:models-doc",
+            "model_availability",
+            display_name=first_col,
+            tiers=tiers,
+            eligible_plans=eligible,
+        )
+        by_key[(row["id"], row["scope"], row["kind"])] = row
+
+    # Capture documented Thinking levels & CLI effort tokens
+    doc_levels = sorted(
+        {m.lower() for m in re.findall(r"\b(MINIMAL|LOW|MEDIUM|HIGH|EXTRA_HIGH|XHIGH|MAX)\b", text)}
+    )
+    if by_key and doc_levels:
+        row = _row("antigravity-thinking-levels", "antigravity:models-doc", "reasoning_capability", levels=doc_levels)
+        by_key[(row["id"], row["scope"], row["kind"])] = row
+
+    if not by_key:
+        raise ValueError("Missing Antigravity model matrix rows")
+    return list(by_key.values())
+
+
 def parse_artifact(source: str, body: bytes, download: Callable[[str], bytes],
                    previous: dict) -> tuple[list[dict] | None, dict]:
     """None means a previously verified immutable payload is still selected."""
@@ -448,6 +555,10 @@ def parse_artifact(source: str, body: bytes, download: Callable[[str], bytes],
         return _parse_xai_releases(body), proof
     if source == "xai-models":
         return _parse_xai_models(body), proof
+    if source == "antigravity-releases":
+        return _parse_antigravity_releases(body), proof
+    if source == "antigravity-models":
+        return _parse_antigravity_models(body), proof
     if source == "meta-models":
         text = body.decode("utf-8", "ignore")
         by_id: dict[str, dict] = {}

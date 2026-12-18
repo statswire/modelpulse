@@ -26,15 +26,36 @@
   - `google-genai-js` (`@google/genai` npm tarball — `ThinkingLevel` enum + `gemini-*` literals, SHA-512 verified without code execution)
 
 ### Historical SDK Package Backfill & Bisection (`tracker/package_history.py`)
-- Expanded from 4 to **9 official SDK packages**: `openai-python`, `anthropic-python`, `google-genai-python`, `xai-sdk-python`, `mistralai-python`, `openai-node`, `anthropic-node`, `google-genai-node`, `mistralai-node`.
-- Preserves real npm SHA-512 / SHA-1 digests alongside PyPI SHA-256 digests and tarball URLs.
-- Includes safe static archive identifier extraction (`extract_identifiers_from_archive()`), chronological `identifier_first_seen` index (`first_appeared_at`, `first_appeared_version`, `first_appeared_digest`), and $O(\log N)$ binary-search version bisection (`bisect_package_versions()`).
+- Expanded to **10 official SDK packages**: `openai-python`, `anthropic-python`, `google-genai-python`, `xai-sdk-python`, `mistralai-python`, `openai-node`, `anthropic-node`, `google-genai-node`, `mistralai-node`, and `google-antigravity`.
+- Preserves real npm SHA-512 / SHA-1 digests alongside PyPI SHA-256 digests and tarball/wheel URLs.
+- Includes safe static archive identifier extraction (`extract_identifiers_from_archive()`), HTTP `Range` ZIP extraction (`_extract_wheel_members_via_range()`, fetching ~101 KB of `.py` modules out of ~43 MB `.whl` binaries with CRC-32 checks), chronological `identifier_first_seen` index, and $O(\log N)$ binary-search version bisection (`bisect_package_versions()`).
+
+### Deep Antigravity Intelligence (`tracker/scanners.py`, `tracker/stories.py`, `tracker/notifiers.py`, `tracker/changelog_watcher.py`)
+- **Verified Helium (`gemini-helium-medium`) & `v2.42.0` Binary Findings:**
+  - `v2.41.3` (`2026-12-17T20:06:47Z`, `.rodata` `13,218,752` B, `sha256[:16]=1c05c90f7634d26d`): NO `gemini-helium-medium`.
+  - `v2.42.0` (`2026-12-17T21:43:10Z`, `.rodata` `13,391,104` B, `sha256[:16]=a4b3c52f832b06d3`): `gemini-helium-medium` appears as a Go string literal in `.rodata`; no hardcoded context window, output limit, pricing, or named `MODEL_*` enum (`358` named `MODEL_*` enums unchanged).
+  - `1.0.20261217110709` Insiders (`2026-12-17T17:07:39Z`, `sha256[:16]=3756a84d9aaeb3dd`): `gemini-helium-medium` absent in mid-day build (present in early `03:27 UTC` Insiders and Stable `v2.42.0`).
+  - `GDP_HELIUM` and `GOOGLE_ONE_HELIUM` exist across all three builds as subscription tier enums (not model capabilities).
+- **`THINKING_LEVEL_MAX` Public Graduation & New Protos (`v2.42.0`):**
+  - In `v2.41.3`, `THINKING_LEVEL_MAX` was gated inside `"GOOGLE_INTERNAL,THINKING_LEVEL_MAX"`; in `v2.42.0`, it promoted out of `GOOGLE_INTERNAL` into the public `ThinkingLevel` enum (`MINIMAL`, `LOW`, `MEDIUM`, `HIGH`, `XHIGH`, `MAX`). Added 5 clean `.proto` files including `learning/genai/api/interactions/proto/interaction_config_update.proto` and `third_party/oneharness/internal/tasks/*`.
+- **Historical Antigravity Lead-Time Backtest (43 available builds `v2.15.0`–`v2.42.0`):**
+  - `gemini-4-argon`: First Stable `v2.23.0` (`2026-10-12 19:28 UTC`, absent `v2.22.0`) vs launch `2026-10-13` (~1 day pre-launch).
+  - `gemini-4-carbon`: Earliest ACP `v1.4.3` (`2026-10-23 19:51 UTC`, 18 days pre-launch); First Stable `v2.31.2` (`2026-11-11 22:01 UTC`, absent `v2.31.1`) vs launch `2026-11-10`.
+  - `THINKING_LEVEL_XHIGH`: First Stable `v2.32.0` (`2026-11-13 00:31 UTC`, absent `v2.31.2`) vs Neon `Extra`/`xhigh` launch `2026-11-18` (5 days pre-launch — historical precedent for `THINKING_LEVEL_MAX`).
+  - `gemini-4-hydrogen`: First Stable `v2.32.1` (`2026-11-13 23:00 UTC`, absent `v2.32.0`) vs launch `2026-11-12`.
+  - `gemini-4-neon`: First Stable `v2.33.1` (`2026-11-20 01:40 UTC`, absent `v2.33.0`) vs launch `2026-11-18`.
+  - `gemini-helium-medium`: Insiders `2026-12-17 03:27 UTC` -> Stable `v2.42.0` `2026-12-17 21:43 UTC` (detected `22:56 UTC`; 18h 16m pub delta / 19h 29m detect delta); unannounced.
+- **Deployed Antigravity Capabilities:**
+  - `extract_antigravity_proto_signals()` (gates `GOOGLE_INTERNAL,*` tokens and `MODEL_PLACEHOLDER_*`, captures public `ThinkingLevel`, named `MODEL_*`, tier enums, and `.proto` paths) + SHA-256 disk memoization for upcoming features & proto signals.
+  - Channel-progression lifecycle tracking (`antigravity_lifecycle` in baselines): detects `Insiders -> Stable` graduations, emits dedicated `ag-grad-*` cards & `story-graduation-*` Discord embeds (`alerts:ag-graduation:v1`), and preserves original Insiders leak stories.
+  - Official `antigravity-changelog` (`https://antigravity.google/docs/changelog.md`) watcher with cross-tab deduplication.
+  - Public observation adapters `antigravity-releases` (`https://antigravity.google/api/releases.json`) and `antigravity-models` (`https://antigravity.google/docs/models.md`).
 
 ### Durable Observation History & Promotion Bridge (`tracker/observe.py`, `tracker/engine.py`, `tracker/notifiers.py`)
 - Tracks every live poll attempt (including HTTP 304 and unchanged 200 responses) and latency in SQLite `poll_runs`.
 - Persists cumulative SQLite state to deterministic Git-tracked `data/history/observations_archive.json.gz` via `--restore-archive` / `--archive` in `.github/workflows/observations.yml` so GitHub Actions cache eviction cannot lose cycle history.
-- Enforces per-source `SOURCE_DISCOVERY_PROFILES` across all **30 observation adapters** (**23 `alert_candidate`**, **5 `enrichment_only`**, **2 `observation_only`**):
-  - `alert_candidate` (`anthropic-models`, `anthropic-js-models`, `openai-chat`, `openai-responses`, `openai-go-chat`, `openai-js-chat`, `openai-reasoning`, `google-genai-js`, `edge-gallery`, `genkit`, `xai-models`, `xai-releases`, `xai-ts-models`, `mistral-models`, `mistral-releases`, `meta-models`, `s05`, `s08`, `s09`, `s11`, `p16`, `p17`, `p18`) promote to `alert_enabled` automatically once `status == 'ok'`, `observing_hours >= 3` (spanning 3 distinct live hours), `real_changes >= 1` (`event IN ('first_observed', 'changed')`, never `'seed'`), and independent card corroboration are met. Only post-seed deltas enter `promotable_events` -> `TrackerEngine._load_promoted_observation_cards()`.
+- Enforces per-source `SOURCE_DISCOVERY_PROFILES` across all **32 observation adapters** (**25 `alert_candidate`**, **5 `enrichment_only`**, **2 `observation_only`**):
+  - `alert_candidate` (`anthropic-models`, `anthropic-js-models`, `openai-chat`, `openai-responses`, `openai-go-chat`, `openai-js-chat`, `openai-reasoning`, `google-genai-js`, `edge-gallery`, `genkit`, `antigravity-releases`, `antigravity-models`, `xai-models`, `xai-releases`, `xai-ts-models`, `mistral-models`, `mistral-releases`, `meta-models`, `s05`, `s08`, `s09`, `s11`, `p16`, `p17`, `p18`) promote to `alert_enabled` automatically once `status == 'ok'`, `observing_hours >= 3` (spanning 3 distinct live hours), `real_changes >= 1` (`event IN ('first_observed', 'changed')`, never `'seed'`), and independent card corroboration are met. Only post-seed deltas enter `promotable_events` -> `TrackerEngine._load_promoted_observation_cards()`.
   - `enrichment_only` (`bedrock-cdk`, `workers`, `s07`, `s13`, `p03`) remain non-alerting enrichment to avoid multi-tenant reseller churn.
   - `observation_only` (`tiktoken`, `whisper`) remain non-model reference mappings (tokenizer/checkpoint tables).
 - Wired `notify_verified_follow_ups()` with anti-flood migration marker (`alerts:followups:v1`) and category-specific Discord embeds (`build_verified_follow_up_embed`) + suppressed duplicate Discord re-alerts when an already-released story (`#release` + model marks seen) gains secondary aggregator cards.
@@ -48,7 +69,9 @@
 ## 2. Measured Verification & Benchmarks (Pre-Push)
 - **Full Regression Test Suites:**
   - `node --test tests/feed-selection.test.js`: **1/1 passed** (`0` failed, `0` skipped).
-  - `python -m unittest discover -s tests`: **380 tests run**, **379 passed**, **0 failures**, **1 skipped** (`tests/test_intelligence.py` line 512 opt-in `MODEL_TRACKER_REPLAY=1`).
+  - `python -m unittest discover -s tests`: **386 tests run**, **385 passed**, **0 failures**, **1 skipped** (`tests/test_intelligence.py` line 512 opt-in `MODEL_TRACKER_REPLAY=1`).
+- **Live Antigravity Isolated Smoke Verification:**
+  - `antigravity-releases` (`status: ok`, `20` records, `1.75s`), `antigravity-models` (`status: ok`, `11` records, `1.05s`), `antigravity.google/docs/changelog.md` (`HTTP 200`, `60` unique entries across 5 surfaces), `google-antigravity` `0.1.24` Range `.whl` extraction (`101,250` bytes `.py` fetched, extracted `gemini-4-hydrogen`, `gemini-3.1-flash-lite-image`, `ThinkingLevel:{MINIMAL,LOW,MEDIUM,HIGH,EXTRA_HIGH}`).
 - **Live Adapter Smoke Check (isolated temp DB, 7 fixed/new sources):**
   - `xai-releases` (`28` records, `2.36s`), `mistral-releases` (`110` records, `2.08s`), `xai-models` (`21` records, `6.99s`), `mistral-models` (`120` records, `1.19s`), `anthropic-js-models` (`19` records, `1.94s`), `xai-ts-models` (`9` records, `1.28s`), `google-genai-js` (`8` records, `5.48s`) — all `status: ok`.
 - **Live Package History Check:** 9 SDKs fetched, 27 latest releases, 12/12 npm releases with SHA-512 digests, 139 identifiers indexed.
@@ -63,6 +86,6 @@
 | Item | Priority | Status | Notes |
 | :--- | :---: | :--- | :--- |
 | Public Cloud Billing `public_complete_at` convergence | P0 | **Monitoring in CI** | Checkpoint durability & `always()` artifact persistence deployed; needs live CI cycles to finish remaining pages cleanly without `catalog_changed`. |
-| Authenticated GCP Cloud Billing Catalog API (`cloudbilling.googleapis.com`) | P0 | **External blocker** | `SERVICE_DISABLED` / permission error on configured GCP project; requires enabling Cloud Billing API on the authorized GCP project. |
+| Authenticated GCP Cloud Billing & Quotas APIs (`cloudbilling`, `cloudquotas`) | P0 | **Monitoring in CI** | User enabled both APIs on GCP project; waiting on active `ModelPulse Automated Diff Scanner` CI cycle to confirm `HTTP 200` convergence. |
 | Promoted adapter live transition | P1 | **Waiting on 3h cycle accumulation** | Promotion bridge deployed; healthy `alert_candidate` adapters need 3 distinct live hours + 1 post-seed delta in CI `observations.yml` (backed by `observations_archive.json.gz`). |
 | Full historical SDK archive backfill (older than latest 25 releases) | P2 | **Incremental** | `observations.yml` progressively inspects uninspected tarballs (`--inspect-archives --max-archives 12` per cycle). |

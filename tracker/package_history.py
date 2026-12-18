@@ -8,9 +8,11 @@ from datetime import datetime, timezone
 import json
 import pathlib
 import re
+import struct
 from typing import Callable, Iterable, Sequence
 from urllib.parse import urlsplit
 import urllib.request
+import zlib
 
 from tracker.intelligence import archive_members, verify_digest
 
@@ -26,6 +28,7 @@ PUBLIC_PACKAGES = {
     "anthropic-node": ("https://registry.npmjs.org/@anthropic-ai/sdk", "npm"),
     "google-genai-node": ("https://registry.npmjs.org/@google/genai", "npm"),
     "mistralai-node": ("https://registry.npmjs.org/@mistralai/mistralai", "npm"),
+    "google-antigravity": ("https://pypi.org/pypi/google-antigravity/json", "pypi"),
 }
 
 ARCHIVE_HOSTS = {"files.pythonhosted.org", "registry.npmjs.org"}
@@ -44,6 +47,11 @@ _MEMBER_SUFFIXES: dict[str, tuple[str, ...]] = {
     "anthropic-node": ("resources/messages/messages.d.ts", "resources/messages/messages.ts"),
     "google-genai-node": ("dist/vertex_internal/index.d.ts", "dist/node/index.d.ts"),
     "mistralai-node": ("models/components/",),
+    "google-antigravity": (
+        "google/antigravity/models.py",
+        "google/antigravity/types.py",
+        "google/antigravity/workflows.py",
+    ),
 }
 
 _SAFE_MODEL_RE = re.compile(
@@ -89,8 +97,8 @@ def _extract_python_literals(body: bytes) -> set[str]:
     text = body.decode("utf-8", "replace")
     tl_m = re.search(r"class\s+ThinkingLevel\b[\s\S]{0,1200}?(?=\nclass\s|\Z)", text)
     if tl_m:
-        for val in re.findall(r"""=\s*['"]([A-Z0-9_]+)['"]""", tl_m.group(0)):
-            found.add(f"ThinkingLevel:{val}")
+        for sym, _val in re.findall(r"""^\s*([A-Z][A-Z0-9_]+)\s*=\s*['"]([A-Za-z0-9_]+)['"]""", tl_m.group(0), re.M):
+            found.add(f"ThinkingLevel:{sym}")
     for m in _SAFE_MODEL_RE.finditer(text):
         found.add(m.group(1))
     return found
@@ -319,7 +327,11 @@ def fetch_public_releases(limit_per_package: int = 25) -> list[dict]:
                     continue
                 valid_dists = [d for d in dist if not d.get("yanked")] or dist
                 sdists = [d for d in valid_dists if d.get("packagetype") == "sdist"]
-                chosen = max(sdists or valid_dists, key=lambda r: str(r.get("upload_time_iso_8601") or ""))
+                if not sdists:
+                    linux_whls = [d for d in valid_dists if "manylinux" in str(d.get("filename") or "") and "x86_64" in str(d.get("filename") or "")]
+                    chosen = max(linux_whls or valid_dists, key=lambda r: str(r.get("upload_time_iso_8601") or ""))
+                else:
+                    chosen = max(sdists, key=lambda r: str(r.get("upload_time_iso_8601") or ""))
                 version_rows.append((str(chosen.get("upload_time_iso_8601") or ""), version, chosen))
             for uploaded, version, chosen in sorted(version_rows, key=lambda r: (r[0], r[1]), reverse=True)[:limit_per_package]:
                 digest = chosen.get("digests") or {}
@@ -368,6 +380,111 @@ def _download_verified_archive(archive_url: str) -> bytes:
         return data
 
 
+def _http_head_size(archive_url: str) -> int:
+    parsed = urlsplit(archive_url)
+    if parsed.scheme != "https" or parsed.netloc not in ARCHIVE_HOSTS:
+        raise ValueError("Unexpected package archive origin")
+    req = urllib.request.Request(archive_url, method="HEAD", headers={"User-Agent": "ModelPulse-PackageHistory/1.0"})
+    with urllib.request.urlopen(req, timeout=15) as resp:
+        return int(resp.headers.get("Content-Length") or "0")
+
+
+def _http_range_bytes(archive_url: str, start: int, end: int) -> bytes:
+    parsed = urlsplit(archive_url)
+    if parsed.scheme != "https" or parsed.netloc not in ARCHIVE_HOSTS:
+        raise ValueError("Unexpected package archive origin")
+    req = urllib.request.Request(
+        archive_url,
+        headers={"User-Agent": "ModelPulse-PackageHistory/1.0", "Range": f"bytes={start}-{end}"},
+    )
+    with urllib.request.urlopen(req, timeout=20) as resp:
+        if resp.status not in (200, 206):
+            raise ValueError(f"HTTP {resp.status}")
+        return resp.read()
+
+
+def _extract_wheel_members_via_range(
+    archive_url: str,
+    suffixes: tuple[str, ...],
+    *,
+    head_size_fn: Callable[[str], int] = _http_head_size,
+    range_fetcher: Callable[[str, int, int], bytes] = _http_range_bytes,
+) -> list[tuple[str, bytes]]:
+    """Fetch only targeted small `.py` members from a `.whl` ZIP archive via HTTP Range."""
+    if not suffixes:
+        return []
+    total_size = head_size_fn(archive_url)
+    if total_size <= 22:
+        raise ValueError("Invalid wheel size")
+    tail_len = min(total_size, 65536)
+    tail_start = total_size - tail_len
+    tail = range_fetcher(archive_url, tail_start, total_size - 1)
+    eocd_rel = tail.rfind(b"PK\x05\x06")
+    if eocd_rel < 0 or eocd_rel + 22 > len(tail):
+        raise ValueError("Missing ZIP EOCD")
+    cd_size, cd_offset = struct.unpack_from("<II", tail, eocd_rel + 12)
+    if cd_size > (8 << 20):
+        raise ValueError("Central directory too large")
+    if cd_offset >= tail_start and cd_offset + cd_size <= total_size:
+        cd = tail[cd_offset - tail_start : cd_offset - tail_start + cd_size]
+    else:
+        cd = range_fetcher(archive_url, cd_offset, cd_offset + cd_size - 1)
+
+    extracted: list[tuple[str, bytes]] = []
+    pos = 0
+    while pos + 46 <= len(cd):
+        if cd[pos : pos + 4] != b"PK\x01\x02":
+            break
+        # Unpack Central Directory fields starting at offset +10 (36 bytes):
+        # comp_method(H), mtime(H), mdate(H), crc32(I), comp_size(I), uncomp_size(I),
+        # fname_len(H), extra_len(H), cmt_len(H), disk(H), iattr(H), eattr(I), lfh_off(I)
+        (
+            comp_method,
+            _mtime,
+            _mdate,
+            expected_crc,
+            comp_size,
+            uncomp_size,
+            fname_len,
+            extra_len,
+            cmt_len,
+            _disk,
+            _iattr,
+            _eattr,
+            lfh_off,
+        ) = struct.unpack_from("<HHHIIIHHHHHII", cd, pos + 10)
+        if 0xFFFFFFFF in (comp_size, uncomp_size, lfh_off):
+            raise ValueError("ZIP64 unsupported")
+        fname = cd[pos + 46 : pos + 46 + fname_len].decode("utf-8", "replace")
+        pos += 46 + fname_len + extra_len + cmt_len
+
+        norm = fname.replace("\\", "/")
+        if not any(norm.endswith(s) for s in suffixes):
+            continue
+        if comp_size > (4 << 20) or uncomp_size > (8 << 20):
+            raise ValueError("Wheel member size exceeded")
+        # Fetch Local File Header + compressed payload in one Range call (assume max 512B extra)
+        fetch_end = min(total_size - 1, lfh_off + 30 + fname_len + 512 + comp_size)
+        chunk = range_fetcher(archive_url, lfh_off, fetch_end)
+        if len(chunk) < 30 or chunk[:4] != b"PK\x03\x04":
+            raise ValueError("Invalid ZIP local header")
+        l_fname_len, l_extra_len = struct.unpack_from("<HH", chunk, 26)
+        data_start = 30 + l_fname_len + l_extra_len
+        comp_bytes = chunk[data_start : data_start + comp_size]
+        if len(comp_bytes) < comp_size:
+            comp_bytes = range_fetcher(archive_url, lfh_off + data_start, lfh_off + data_start + comp_size - 1)
+        if comp_method == 0:
+            raw = comp_bytes
+        elif comp_method == 8:
+            raw = zlib.decompress(comp_bytes, -zlib.MAX_WBITS)
+        else:
+            raise ValueError(f"Unsupported ZIP compression method: {comp_method}")
+        if (zlib.crc32(raw) & 0xFFFFFFFF) != expected_crc:
+            raise ValueError(f"CRC mismatch for {norm}")
+        extracted.append((norm, raw))
+    return extracted
+
+
 def inspect_unprocessed_archives(
     path: pathlib.Path,
     *,
@@ -383,7 +500,10 @@ def inspect_unprocessed_archives(
         r for r in releases
         if not r.get("identifiers_inspected")
         and r.get("name") in _MEMBER_SUFFIXES
-        and (r.get("archive_url") or (str(r.get("source_url") or "").endswith((".tgz", ".tar.gz"))))
+        and (
+            r.get("archive_url")
+            or str(r.get("source_url") or "").endswith((".tgz", ".tar.gz", ".whl"))
+        )
     ]
     candidates.sort(key=lambda r: (_timestamp(str(r.get("published_at") or "")), str(r.get("version") or "")), reverse=True)
     inspected = 0
@@ -392,14 +512,37 @@ def inspect_unprocessed_archives(
         if not a_url:
             continue
         try:
-            raw = downloader(a_url)
-            rel["identifiers"] = extract_identifiers_from_archive(
-                str(rel["name"]),
-                a_url,
-                raw,
-                expected_digest=rel.get("digest"),
-                digest_algorithm=rel.get("digest_algorithm"),
-            )
+            if a_url.endswith(".whl"):
+                suffixes = _MEMBER_SUFFIXES.get(str(rel["name"]), ())
+                if downloader is _download_verified_archive:
+                    members = _extract_wheel_members_via_range(a_url, suffixes)
+                    found: set[str] = set()
+                    for _, body in members:
+                        found.update(_extract_python_literals(body))
+                    rel["identifiers"] = sorted(found)
+                else:
+                    import zipfile
+                    import io as _io
+
+                    raw = downloader(a_url)
+                    if rel.get("digest") and rel.get("digest_algorithm") in {"sha256", "sha512", "sha1"}:
+                        verify_digest(raw, rel["digest"], rel["digest_algorithm"])
+                    with zipfile.ZipFile(_io.BytesIO(raw)) as zf:
+                        found = set()
+                        for zi in zf.infolist():
+                            norm = zi.filename.replace("\\", "/")
+                            if any(norm.endswith(s) for s in suffixes) and zi.file_size <= (8 << 20):
+                                found.update(_extract_python_literals(zf.read(zi)))
+                        rel["identifiers"] = sorted(found)
+            else:
+                raw = downloader(a_url)
+                rel["identifiers"] = extract_identifiers_from_archive(
+                    str(rel["name"]),
+                    a_url,
+                    raw,
+                    expected_digest=rel.get("digest"),
+                    digest_algorithm=rel.get("digest_algorithm"),
+                )
             rel["identifiers_inspected"] = True
             inspected += 1
         except Exception:

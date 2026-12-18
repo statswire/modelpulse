@@ -1,0 +1,205 @@
+"""Regression tests for Deep Antigravity Intelligence (protobuf enums, graduation lifecycle, changelogs, Range wheel inspection)."""
+
+import io
+import json
+import pathlib
+import tempfile
+import unittest
+from unittest.mock import Mock, patch
+import zipfile
+
+from tracker import observe, scanners, stories
+from tracker.changelog_watcher import parse_antigravity_changelog
+from tracker.engine import AG_GRADUATION_ALERT_VERSION, _story_alert_marks
+from tracker.notifiers import build_story_embed
+from tracker.package_history import _extract_python_literals, _extract_wheel_members_via_range
+from tracker.technical_artifacts import parse_artifact
+
+
+class DeepAntigravityTests(unittest.TestCase):
+    def test_extract_antigravity_proto_signals_gates_google_internal_and_placeholders(self) -> None:
+        ro_old = (
+            b'THINKING_LEVEL_UNSPECIFIED\x00THINKING_LEVEL_MINIMAL\x00THINKING_LEVEL_LOW\x00'
+            b'THINKING_LEVEL_MEDIUM\x00THINKING_LEVEL_HIGH\x00THINKING_LEVEL_XHIGH\x00'
+            b'GOOGLE_INTERNAL,THINKING_LEVEL_MAX\x00'
+            b'MODEL_GOOGLE_GEMINI_2_5_PRO\x00MODEL_PLACEHOLDER_M1650\x00'
+            b'GOOGLE_ONE_HELIUM\x00GDP_HELIUM\x00USER_TIER_UNSPECIFIED\x00'
+            b'headergoogle/gca/aicode/v1main/prediction_service.proto\x00'
+        )
+        old_sig = scanners.extract_antigravity_proto_signals(ro_old)
+        self.assertNotIn("THINKING_LEVEL_MAX", old_sig["thinking_levels"])
+        self.assertIn("THINKING_LEVEL_XHIGH", old_sig["thinking_levels"])
+        self.assertEqual(old_sig["named_model_enums"], ["MODEL_GOOGLE_GEMINI_2_5_PRO"])
+        self.assertEqual(old_sig["tier_enums"], ["GDP_HELIUM", "GOOGLE_ONE_HELIUM"])
+        self.assertEqual(old_sig["proto_files"], ["google/gca/aicode/v1main/prediction_service.proto"])
+
+        # Promote THINKING_LEVEL_MAX out of GOOGLE_INTERNAL into the public enum
+        ro_new = ro_old + b'THINKING_LEVEL_XHIGH\x10\x04\x12\x12THINKING_LEVEL_MAX\x00'
+        new_sig = scanners.extract_antigravity_proto_signals(ro_new)
+        self.assertIn("THINKING_LEVEL_MAX", new_sig["thinking_levels"])
+
+    def test_insiders_to_stable_graduation_preserves_original_leak_story_and_renders_embed(self) -> None:
+        scanner = scanners.AntigravityDesktopScanner()
+        ro_base = b"gemini-4-neon\x00THINKING_LEVEL_XHIGH\x00"
+        ro_ins = ro_base + b"gemini-helium-medium\x00"
+        ro_stable_old = ro_base
+        ro_stable_new = ro_base + b"gemini-helium-medium\x00THINKING_LEVEL_MAX\x00"
+
+        b_stable_241 = {"version": "2.41.3", "channel": "stable", "binary_url": "https://ex/2.41.3", "feed_url": "https://ex/rel"}
+        b_insiders = {"version": "1.0.202612170327 (Insiders)", "channel": "insiders", "binary_url": "https://ex/ins", "feed_url": "https://ex/yml"}
+        b_stable_242 = {"version": "2.42.0", "channel": "stable", "binary_url": "https://ex/2.42.0", "feed_url": "https://ex/rel"}
+
+        ro_map = {
+            "2.41.3": ro_stable_old,
+            "1.0.202612170327 (Insiders)": ro_ins,
+            "2.42.0": ro_stable_new,
+        }
+        ts_map = {
+            "2.41.3": "2026-12-17T01:00:00+00:00",
+            "1.0.202612170327 (Insiders)": "2026-12-17T03:27:00+00:00",
+            "2.42.0": "2026-12-17T22:56:00+00:00",
+        }
+
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = pathlib.Path(tmp)
+            bl_file = tmp_path / "baselines.json"
+            with patch("tracker.scanners.BASELINES_FILE", bl_file), \
+                 patch.object(scanners, "CACHE_DIR", tmp_path / "cache"), \
+                 patch.object(scanner, "get_build_timestamp", side_effect=lambda b: ts_map[b["version"]]), \
+                 patch.object(scanner, "get_rodata_for_build", side_effect=lambda b: ro_map[b["version"]]), \
+                 patch.object(scanner, "get_full_rodata_for_build", side_effect=lambda b: ro_map[b["version"]]):
+                # 1. Insiders detection emits normal leak card (never alters standard New Model format)
+                ins_cards = scanner.diff_two_builds(b_stable_241, b_insiders)
+                self.assertEqual(len(ins_cards), 1)
+                self.assertFalse(ins_cards[0].get("is_channel_graduation"))
+
+                # 2. Stable v2.42.0 graduation emits dedicated graduation card + ThinkingLevel insight
+                grad_cards = scanner.diff_two_builds(b_stable_241, b_stable_242, include_feature_insights=True)
+                grad = next(c for c in grad_cards if c.get("is_channel_graduation"))
+                self.assertEqual(grad["id"], "ag-grad-gemini-helium-medium-stable-2.42.0")
+                self.assertEqual(grad["first_seen_at"], "2026-12-17T03:27:00+00:00")
+                self.assertAlmostEqual(grad["lifecycle_progression"]["elapsed_hours"], 19.48, places=2)
+
+                ins_card = next(c for c in grad_cards if c.get("cli_insights"))
+                self.assertTrue(any("THINKING_LEVEL_MAX" in row["text"] for row in ins_card["cli_insights"]))
+
+                # 3. Authoritative re-scan of exact same Stable build remains idempotent
+                grad_cards_repeat = scanner.diff_two_builds(b_stable_241, b_stable_242)
+                grad2 = next(c for c in grad_cards_repeat if c.get("is_channel_graduation"))
+                self.assertEqual(grad2["id"], grad["id"])
+
+                # 4. Separate graduation story preserves original Insiders leak story untouched
+                built = stories.build_stories([ins_cards[0], grad])
+                by_id = {s["id"]: s for s in built}
+                self.assertIn("story-gemini-helium", by_id)
+                self.assertIn("story-graduation-gemini-helium-2.42.0", by_id)
+                grad_story = by_id["story-graduation-gemini-helium-2.42.0"]
+                self.assertTrue(grad_story["is_channel_graduation"])
+                self.assertEqual(grad_story["detected_at"], "2026-12-17T22:56:00+00:00")
+                self.assertEqual(grad_story["first_seen_at"], "2026-12-17T03:27:00+00:00")
+
+                embed = build_story_embed(grad_story)
+                self.assertIn("Antigravity Channel Graduation", embed["title"])
+                self.assertIn("19.5h", embed["description"])
+                x_copy = stories.story_x_text(grad_story)
+                self.assertIn("Graduated to Antigravity Stable", x_copy)
+                self.assertIn(grad_story["id"], _story_alert_marks(grad_story))
+                self.assertTrue(AG_GRADUATION_ALERT_VERSION.startswith("alerts:"))
+
+    def test_parse_antigravity_changelog_deduplicates_across_tabs(self) -> None:
+        md = """
+# Changelog
+
+## Antigravity App
+
+### [v2.42.0](/releases?tab=hub&version=2.42.0 "View release 2.42.0")
+
+Latest
+
+December 17, 2026
+
+### Sectioned settings and pinch zoom
+
+This release reorganizes desktop settings.
+
+**Improvements:**
+
+* Added cursor-anchored zoom in lightbox previews.
+
+### Gemini 4 Neon
+
+Gemini 4 Neon is now available on Google AI Pro.
+[ Read on the Antigravity blog](/blog/gemini-4-neon)
+
+## Antigravity CLI
+
+### Gemini 4 Neon
+
+Gemini 4 Neon is now available on Google AI Pro.
+[ Read on the Antigravity blog](/blog/gemini-4-neon)
+"""
+        entries = parse_antigravity_changelog(md)
+        titles = [e["title"] for e in entries]
+        self.assertIn("Antigravity App v2.42.0: Sectioned settings and pinch zoom", titles)
+        self.assertEqual(titles.count("Gemini 4 Neon"), 1)
+        self.assertEqual(entries[0]["date"], "December 17, 2026")
+
+    def test_antigravity_release_and_model_adapters_in_observe(self) -> None:
+        releases_json = json.dumps({
+            "contentHash": "sha256:abc",
+            "latest": {
+                "hub": {"version": "2.42.0", "date": "2026-12-17", "url": "/docs/changelog/#rel-hub-2.42.0"},
+                "models": {"version": "gemini-4-neon", "date": "2026-11-18", "url": "/docs/changelog/#rel-models-gemini-4-neon"},
+            },
+            "releases": [
+                {"product": "models", "version": "gemini-4-neon", "date": "2026-11-18", "isModelLaunch": True, "url": "/m"},
+                {"product": "hub", "version": "2.42.0", "date": "2026-12-17", "isModelLaunch": False, "url": "/h"},
+            ],
+        }).encode()
+        models_md = """
+| Model | Free & Google AI Plus | Google AI Pro | Google AI Ultra | Enterprise |
+| --- | --- | --- | --- | --- |
+| ![](/img.png)[Gemini 4 Neon](/blog/neon) | ❌ | ✅† | ✅ | ✅ |
+| Gemini 4 Hydrogen | ✅ | ✅ | ✅ | ✅ |
+
+Thinking levels include `MINIMAL`, `LOW`, `MEDIUM`, `HIGH`, `EXTRA_HIGH`, `xhigh`, `MAX`.
+""".encode()
+
+        with tempfile.TemporaryDirectory() as tmp:
+            db = observe._open_store(pathlib.Path(tmp))
+            try:
+                r1 = observe.poll(db, "antigravity-releases", Mock(return_value=(releases_json, "e1")))
+                r2 = observe.poll(db, "antigravity-models", Mock(return_value=(models_md, "e2")))
+                self.assertEqual(r1["status"], "ok")
+                self.assertEqual(r2["status"], "ok")
+                rep = observe.report(db, [], {})
+                ids = {s["id"] for s in rep["subjects"]}
+                self.assertIn("antigravity-hub", ids)
+                self.assertIn("gemini-4-neon", ids)
+                self.assertIn("antigravity-models:antigravity-thinking-levels", ids)
+            finally:
+                db.close()
+
+    def test_wheel_range_extractor_fetches_only_target_py_files_with_crc_check(self) -> None:
+        buf = io.BytesIO()
+        with zipfile.ZipFile(buf, "w", compression=zipfile.ZIP_DEFLATED) as zf:
+            zf.writestr("google/antigravity/huge_native.so", b"X" * 4096)
+            zf.writestr(
+                "google/antigravity/models.py",
+                b'DEFAULT_MODEL = "gemini-4-hydrogen"\nclass ThinkingLevel:\n    EXTRA_HIGH = "xhigh"\n',
+            )
+        whl = buf.getvalue()
+        members = _extract_wheel_members_via_range(
+            "https://files.pythonhosted.org/packages/google_antigravity-0.1.24-py3-none-any.whl",
+            ("google/antigravity/models.py",),
+            head_size_fn=lambda _u: len(whl),
+            range_fetcher=lambda _u, s, e: whl[s : e + 1],
+        )
+        self.assertEqual([m[0] for m in members], ["google/antigravity/models.py"])
+        ids = _extract_python_literals(members[0][1])
+        self.assertIn("gemini-4-hydrogen", ids)
+        self.assertIn("ThinkingLevel:EXTRA_HIGH", ids)
+
+
+if __name__ == "__main__":
+    unittest.main()

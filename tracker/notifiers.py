@@ -386,6 +386,51 @@ def build_story_embed(story: Dict[str, Any], github_user: str = "statswire") -> 
 
     from tracker.stories import displayed_models
     models = displayed_models(story)
+    if story.get("is_channel_graduation"):
+        slug = str(story.get("provider_slug") or "google").lower().strip()
+        lp = story.get("lifecycle_progression") if isinstance(story.get("lifecycle_progression"), dict) else {}
+        from_chan = str(lp.get("from_channel") or "insiders").title()
+        to_chan = str(lp.get("to_channel") or "stable").title()
+        from_ver = str(lp.get("from_version") or "Insiders").strip()
+        to_ver = str(lp.get("to_version") or story.get("new_version") or "Stable").strip()
+        elapsed = lp.get("elapsed_hours")
+        elapsed_note = f" · `{elapsed:.1f}h` after first detection" if isinstance(elapsed, (int, float)) else ""
+        ins_ep = _epoch(str(story.get("first_seen_at") or lp.get("first_seen_at") or ""))
+        grad_ep = _epoch(str(story.get("updated_at") or story.get("detected_at") or ""))
+        grad_lines: List[str] = [
+            f"**Progression:** `{from_chan} ({from_ver})` -> `{to_chan} ({to_ver})`{elapsed_note}",
+        ]
+        if ins_ep > 0:
+            grad_lines.append(f"**First seen in {from_chan}:** <t:{ins_ep}:F>")
+        if grad_ep > 0:
+            grad_lines.append(f"**Graduated to {to_chan}:** <t:{grad_ep}:F> (<t:{grad_ep}:R>)")
+        grad_lines.append("")
+        for v in models[:10]:
+            mid = str(v.get("id") or v.get("name") or "").strip()
+            if mid:
+                grad_lines.append(f"• **`{mid}`**")
+        grad_lines.extend([
+            "",
+            "**Evidence:** `resources/bin/language_server`",
+            "**Verification:** Stable distribution — official API availability and pricing remain unconfirmed.",
+        ])
+        srcs = [f"[{s['label']}]({s['url']})" if s.get("url") else s["label"] for s in (story.get("sources") or [])[:4]]
+        if srcs:
+            grad_lines.append(f"**Source:** {' · '.join(srcs)}")
+        grad_lines.extend([
+            "",
+            f"Developed by [@StatsWire](https://x.com/StatsWire) on X · Join Discord: [discord.gg/UAxbnVZBTV](https://discord.gg/UAxbnVZBTV) · [Live Tracker]({tracker_url})",
+        ])
+        color = PROVIDER_DISCORD_COLORS.get(slug, hex_to_discord_color(str(story.get("accent_color") or "#4285F4")))
+        embed: Dict[str, Any] = {
+            "title": f"Antigravity Channel Graduation: {story.get('title') or 'Model'}"[:256],
+            "description": "\n".join(grad_lines)[:4000],
+            "color": color,
+            "thumbnail": {"url": _provider_logo_url(slug, github_user=github_user)},
+            "timestamp": story.get("updated_at") or story.get("detected_at"),
+            "url": source.get("url") or tracker_url,
+        }
+        return embed
     ckpt_items = [v for v in models[:6] if v.get("uuid")]
     slug = str(story.get("provider_slug") or "opensource").lower().strip()
     prov_name = str(story.get("provider_name") or slug.title() or "AI").strip()

@@ -758,6 +758,52 @@ def extract_antigravity_upcoming_features(full_rodata: bytes) -> Dict[str, List[
     return {"rpcs": sorted(rpcs), "flags": sorted(flags)}
 
 
+_AG_PROTO_THINKING_RE = re.compile(rb"\bTHINKING_LEVEL_[A-Z0-9_]{2,30}\b")
+_AG_PROTO_MODEL_ENUM_RE = re.compile(
+    rb"\bMODEL_(?:GOOGLE_GEMINI|CLAUDE|OPENAI|ANTHROPIC|DEEPSEEK|XAI|META|MISTRAL)_[A-Z0-9_]{2,55}\b"
+)
+_AG_PROTO_TIER_ENUM_RE = re.compile(rb"\b(?:GOOGLE_ONE|GDP|USER_TIER|PLAN_TIER)_[A-Z0-9_]{2,40}\b")
+_AG_PROTO_FILE_RE = re.compile(rb"(?:google|learning|third_party|cloud|devtools)/[a-z0-9_/.-]{4,90}\.proto\b")
+
+
+def extract_antigravity_proto_signals(full_rodata: bytes) -> Dict[str, List[str]]:
+    """Extract structured protobuf enum/schema signals from Antigravity ELF .rodata."""
+    if not full_rodata:
+        return {"thinking_levels": [], "named_model_enums": [], "tier_enums": [], "proto_files": []}
+
+    thinking_positions: Dict[str, List[int]] = {}
+    for m in _AG_PROTO_THINKING_RE.finditer(full_rodata):
+        tok = m.group(0).decode("ascii", "ignore")
+        if tok and not tok.endswith("_UNSPECIFIED"):
+            thinking_positions.setdefault(tok, []).append(m.start())
+    thinking_levels = sorted(
+        tok
+        for tok, starts in thinking_positions.items()
+        if any(b"GOOGLE_INTERNAL," not in full_rodata[max(0, pos - 18) : pos] for pos in starts)
+    )
+
+    named_model_enums = sorted(
+        {m.group(0).decode("ascii", "ignore") for m in _AG_PROTO_MODEL_ENUM_RE.finditer(full_rodata)}
+    )
+    tier_enums = sorted(
+        {
+            tok
+            for m in _AG_PROTO_TIER_ENUM_RE.finditer(full_rodata)
+            for tok in (m.group(0).decode("ascii", "ignore"),)
+            if tok and not tok.endswith("_UNSPECIFIED")
+        }
+    )
+    proto_files = sorted(
+        {m.group(0).decode("ascii", "ignore") for m in _AG_PROTO_FILE_RE.finditer(full_rodata)}
+    )
+    return {
+        "thinking_levels": thinking_levels,
+        "named_model_enums": named_model_enums,
+        "tier_enums": tier_enums,
+        "proto_files": proto_files,
+    }
+
+
 def extract_antigravity_feature_rpcs(rodata: bytes) -> Dict[str, List[str]]:
     """Extract clean, high-signal Google Antigravity gRPC feature routes from ELF .rodata bytes."""
     if not rodata:
@@ -917,7 +963,136 @@ class AntigravityDesktopScanner:
         return extracted
 
     def get_upcoming_features_for_build(self, build: Dict[str, str]) -> Dict[str, List[str]]:
-        return extract_antigravity_upcoming_features(self.get_full_rodata_for_build(build))
+        ro = self.get_full_rodata_for_build(build)
+        if not ro:
+            return {"rpcs": [], "flags": []}
+        ver_slug = re.sub(r"[^0-9A-Za-z._-]", "_", build["version"])
+        ro_digest = hashlib.sha256(ro[:4096] + ro[-4096:]).hexdigest()[:16]
+        cache_p = CACHE_DIR / f"ag_parsed_upcoming_{ver_slug}_{len(ro)}_{ro_digest}.json"
+        if cache_p.is_file():
+            try:
+                cached = json.loads(cache_p.read_bytes())
+                if isinstance(cached, dict) and "rpcs" in cached and "flags" in cached:
+                    return cached
+            except Exception:
+                pass
+        extracted = extract_antigravity_upcoming_features(ro)
+        try:
+            CACHE_DIR.mkdir(parents=True, exist_ok=True)
+            cache_p.write_text(json.dumps(extracted), encoding="utf-8")
+        except Exception:
+            pass
+        return extracted
+
+    def get_proto_signals_for_build(self, build: Dict[str, str]) -> Dict[str, List[str]]:
+        ro = self.get_full_rodata_for_build(build)
+        if not ro:
+            return {"thinking_levels": [], "named_model_enums": [], "tier_enums": [], "proto_files": []}
+        ver_slug = re.sub(r"[^0-9A-Za-z._-]", "_", build["version"])
+        ro_digest = hashlib.sha256(ro[:4096] + ro[-4096:]).hexdigest()[:16]
+        cache_p = CACHE_DIR / f"ag_parsed_protos_{ver_slug}_{len(ro)}_{ro_digest}.json"
+        if cache_p.is_file():
+            try:
+                cached = json.loads(cache_p.read_bytes())
+                if isinstance(cached, dict) and "thinking_levels" in cached:
+                    return cached
+            except Exception:
+                pass
+        extracted = extract_antigravity_proto_signals(ro)
+        try:
+            CACHE_DIR.mkdir(parents=True, exist_ok=True)
+            cache_p.write_text(json.dumps(extracted), encoding="utf-8")
+        except Exception:
+            pass
+        return extracted
+
+    def _record_and_check_graduations(
+        self,
+        old_build: Dict[str, str],
+        new_build: Dict[str, str],
+        old_models: Set[str],
+        added: Set[str],
+        pub_iso: str,
+    ) -> Dict[str, Dict[str, Any]]:
+        """Persist per-model channel milestones and identify Insiders -> Stable graduations."""
+        if not old_models and not added:
+            return {}
+        baselines = _load_baselines()
+        lifecycle: Dict[str, Dict[str, Any]] = baselines.setdefault("antigravity_lifecycle", {})
+        old_chan = str(old_build.get("channel") or "stable").lower()
+        new_chan = str(new_build.get("channel") or "stable").lower()
+        old_pub = self.get_build_timestamp(old_build) if old_models else ""
+        changed = False
+
+        for mid in old_models:
+            entry = lifecycle.setdefault(mid, {"channels": {}})
+            chans = entry.setdefault("channels", {})
+            if old_chan not in chans:
+                chans[old_chan] = {
+                    "version": old_build["version"],
+                    "published_at": old_pub,
+                    "binary_url": old_build.get("binary_url", ""),
+                }
+                changed = True
+
+        graduations: Dict[str, Dict[str, Any]] = {}
+        for mid in added:
+            entry = lifecycle.setdefault(mid, {"channels": {}})
+            chans = entry.setdefault("channels", {})
+            prior_same = chans.get(new_chan)
+            ins_rec = chans.get("insiders") if new_chan == "stable" else None
+            # Graduated when an Insiders sighting predates this Stable introduction
+            # (idempotent across repeated scans of the exact same Stable version).
+            if isinstance(ins_rec, dict) and (
+                prior_same is None or prior_same.get("version") == new_build["version"]
+            ):
+                ins_ts = str(ins_rec.get("published_at") or "")
+                ins_dt = timestamp(ins_ts) if ins_ts else None
+                pub_dt = timestamp(pub_iso) if pub_iso else None
+                if not ins_dt or not pub_dt or ins_dt <= pub_dt:
+                    elapsed_h = (
+                        round(max((pub_dt - ins_dt).total_seconds(), 0.0) / 3600.0, 2)
+                        if ins_dt and pub_dt
+                        else None
+                    )
+                    milestones = [
+                        {
+                            "stage": "insiders_distribution",
+                            "channel": "insiders",
+                            "version": ins_rec.get("version", ""),
+                            "observed_at": ins_ts,
+                            "url": ins_rec.get("binary_url", ""),
+                        },
+                        {
+                            "stage": "stable_distribution",
+                            "channel": "stable",
+                            "version": new_build["version"],
+                            "observed_at": pub_iso,
+                            "url": new_build.get("binary_url", ""),
+                        },
+                    ]
+                    graduations[mid] = {
+                        "from_channel": "insiders",
+                        "to_channel": "stable",
+                        "from_version": ins_rec.get("version", ""),
+                        "to_version": new_build["version"],
+                        "first_seen_at": ins_ts or pub_iso,
+                        "graduated_at": pub_iso,
+                        "elapsed_hours": elapsed_h,
+                        "verification_status": "stable_distribution_unannounced",
+                        "milestones": milestones,
+                    }
+            if new_chan not in chans:
+                chans[new_chan] = {
+                    "version": new_build["version"],
+                    "published_at": pub_iso,
+                    "binary_url": new_build.get("binary_url", ""),
+                }
+                changed = True
+
+        if changed:
+            _save_baselines(baselines)
+        return graduations
 
     def diff_two_builds(
         self,
@@ -932,6 +1107,11 @@ class AntigravityDesktopScanner:
         cards: List[Dict[str, Any]] = []
         pub_iso = self.get_build_timestamp(new_build)
         transition = f"{old_build['version']} -> {new_build['version']}"
+        graduations = (
+            self._record_and_check_graduations(old_build, new_build, old_models, added, pub_iso)
+            if (added or old_models)
+            else {}
+        )
 
         if added:
             family_groups = group_models_by_family(added)
@@ -948,17 +1128,24 @@ class AntigravityDesktopScanner:
                 mids = sorted(family_groups[fam_key])
                 provider = infer_provider(mids[0])
                 title = infer_family_title(mids)
-                card_id = f"ag-{old_build['version']}-{new_build['version']}-{fam_key}"
-                card_id = re.sub(r"[^a-zA-Z0-9._-]", "_", card_id)
-
-                cards.append(
-                    {
+                grad_meta = next((graduations[m] for m in mids if m in graduations), None)
+                if grad_meta:
+                    card_id = re.sub(
+                        r"[^a-zA-Z0-9._-]",
+                        "_",
+                        f"ag-grad-{fam_key}-stable-{new_build['version']}",
+                    )
+                    card_payload: Dict[str, Any] = {
                         "id": card_id,
                         "category": "desktop-diff",
                         "scanner": "antigravity",
-                        "header": f"ANTIGRAVITY DESKTOP DIFF · {provider['name']}",
+                        "header": f"CHANNEL GRADUATION · {provider['name']}",
+                        "card_headline": "Graduated to Antigravity Stable",
+                        "is_channel_graduation": True,
+                        "first_seen_at": grad_meta["first_seen_at"],
+                        "lifecycle_progression": grad_meta,
                         "title": title,
-                        "subtitle": "Verified desktop build comparison",
+                        "subtitle": f"Graduated from Antigravity Insiders -> Stable {new_build['version']}",
                         "build_label": "Build",
                         "build_transition": transition,
                         "old_version": old_build["version"],
@@ -968,8 +1155,8 @@ class AntigravityDesktopScanner:
                         ],
                         "evidence": "resources/bin/language_server",
                         "source_text": "official public Linux x64 release archives.",
-                        "disclaimer_1": "Verified differences between existing builds; this is not a newly published release announcement.",
-                        "disclaimer_2": "Compiled-in names and identifiers. This does not confirm model rollout or account access.",
+                        "disclaimer_1": "Model identifier progressed from Antigravity Insiders into Stable build distribution.",
+                        "disclaimer_2": "Compiled-in binary reference; official API availability and pricing remain unconfirmed.",
                         "provider_name": provider["name"],
                         "provider_slug": provider["slug"],
                         "accent_color": provider["color"],
@@ -979,7 +1166,40 @@ class AntigravityDesktopScanner:
                         ],
                         "detected_at": pub_iso,
                     }
-                )
+                    cards.append(card_payload)
+                else:
+                    card_id = f"ag-{old_build['version']}-{new_build['version']}-{fam_key}"
+                    card_id = re.sub(r"[^a-zA-Z0-9._-]", "_", card_id)
+
+                    cards.append(
+                        {
+                            "id": card_id,
+                            "category": "desktop-diff",
+                            "scanner": "antigravity",
+                            "header": f"ANTIGRAVITY DESKTOP DIFF · {provider['name']}",
+                            "title": title,
+                            "subtitle": "Verified desktop build comparison",
+                            "build_label": "Build",
+                            "build_transition": transition,
+                            "old_version": old_build["version"],
+                            "new_version": new_build["version"],
+                            "models": [
+                                {"id": mid, "name": humanize_model_id(mid)} for mid in mids
+                            ],
+                            "evidence": "resources/bin/language_server",
+                            "source_text": "official public Linux x64 release archives.",
+                            "disclaimer_1": "Verified differences between existing builds; this is not a newly published release announcement.",
+                            "disclaimer_2": "Compiled-in names and identifiers. This does not confirm model rollout or account access.",
+                            "provider_name": provider["name"],
+                            "provider_slug": provider["slug"],
+                            "accent_color": provider["color"],
+                            "links": [
+                                {"label": "Public release feed", "url": new_build["feed_url"]},
+                                {"label": "Official build", "url": new_build["binary_url"]},
+                            ],
+                            "detected_at": pub_iso,
+                        }
+                    )
 
         if include_feature_rpcs:
             old_rpcs = self.get_feature_rpcs_for_build(old_build)
@@ -1034,11 +1254,15 @@ class AntigravityDesktopScanner:
                 added_up_rpcs = sorted(set(new_feats.get("rpcs") or []) - set(old_feats.get("rpcs") or []))
                 added_up_flags = sorted(set(new_feats.get("flags") or []) - set(old_feats.get("flags") or []))
 
+                old_proto = self.get_proto_signals_for_build(old_build)
+                new_proto = self.get_proto_signals_for_build(new_build)
+
                 is_insiders = new_build.get("channel") == "insiders"
                 baselines = _load_baselines()
                 seen_key = "ag_insiders_seen_features" if is_insiders else "ag_stable_seen_features"
                 seen_state = baselines.setdefault(seen_key, {})
                 prev_seen: Set[str] = set(seen_state.get("tokens") or [])
+                prev_proto_seen: Set[str] = set(seen_state.get("proto_tokens") or [])
                 prev_card = seen_state.get("latest_card")
 
                 known_rpcs = set(old_feats.get("rpcs") or []) | prev_seen | set(new_feats.get("rpcs") or [])
@@ -1050,10 +1274,35 @@ class AntigravityDesktopScanner:
                 ]
                 fresh_flags = [f for f in added_up_flags if f not in prev_seen]
 
-                if fresh_rpcs or fresh_flags:
+                fresh_tl = [
+                    t for t in sorted(set(new_proto.get("thinking_levels") or []) - set(old_proto.get("thinking_levels") or []))
+                    if t not in prev_proto_seen
+                ]
+                fresh_enum_models = [
+                    m for m in sorted(set(new_proto.get("named_model_enums") or []) - set(old_proto.get("named_model_enums") or []))
+                    if m not in prev_proto_seen
+                ]
+                proto_bullets: List[str] = []
+                if fresh_tl:
+                    prev_tl_s = ", ".join(old_proto.get("thinking_levels") or []) or "none"
+                    proto_bullets.append(
+                        f"Promoted public ThinkingLevel enum value(s): {', '.join(fresh_tl)} "
+                        f"in {new_build['version']} (prev: {prev_tl_s}). Verified binary schema diff; rollout unconfirmed."
+                    )
+                if fresh_enum_models:
+                    proto_bullets.append(
+                        f"Added named protobuf model enum(s): {', '.join(fresh_enum_models[:4])} in {new_build['version']}."
+                    )
+
+                if fresh_rpcs or fresh_flags or proto_bullets:
                     tool_name = "Antigravity Insiders" if is_insiders else "Antigravity Hub"
                     tool_slug = "antigravity-insiders" if is_insiders else "antigravity-hub"
-                    insights = summarize_cli_insights(
+                    insights = []
+                    if proto_bullets:
+                        for pb in proto_bullets[:2]:
+                            topic = "Thinking Level" if "ThinkingLevel" in pb else "Proto Model Enum"
+                            insights.append({"topic": topic, "text": pb})
+                    extra_ins = summarize_cli_insights(
                         tool_name=tool_name,
                         old_ver=old_build["version"],
                         new_ver=new_build["version"],
@@ -1062,8 +1311,11 @@ class AntigravityDesktopScanner:
                             "feature_rpcs": fresh_rpcs,
                             "feature_flags": fresh_flags,
                         },
-                        max_items=4,
-                    )
+                        max_items=max(1, 4 - len(insights)),
+                    ) or []
+                    for row in extra_ins:
+                        if len(insights) < 4:
+                            insights.append(row)
                     if insights:
                         card = build_cli_insights_card(
                             tool_slug=tool_slug,
@@ -1085,6 +1337,7 @@ class AntigravityDesktopScanner:
                             scanner_name="antigravity",
                         )
                         seen_state["tokens"] = sorted(prev_seen | set(fresh_rpcs) | set(fresh_flags))
+                        seen_state["proto_tokens"] = sorted(prev_proto_seen | set(fresh_tl) | set(fresh_enum_models))
                         seen_state["latest_version"] = new_build["version"]
                         seen_state["latest_card"] = card
                         _save_baselines(baselines)
@@ -1113,6 +1366,23 @@ class AntigravityDesktopScanner:
 
         all_cards: List[Dict[str, Any]] = []
 
+        stable_diffs: List[Dict[str, Any]] = []
+        for i in range(len(stable_builds) - 2, -1, -1):
+            newer = stable_builds[i]
+            older = stable_builds[i + 1]
+            try:
+                stable_diffs.extend(
+                    self.diff_two_builds(
+                        older,
+                        newer,
+                        include_feature_rpcs=(i == 0),
+                        include_feature_insights=(i == 0),
+                    )
+                )
+            except Exception as exc:
+                print(f"[AntigravityScanner] Stable diff error ({older['version']} -> {newer['version']}): {exc}")
+        all_cards.extend(stable_diffs)
+
         if insiders_builds and stable_builds:
             try:
                 all_cards.extend(
@@ -1125,21 +1395,6 @@ class AntigravityDesktopScanner:
                 )
             except Exception as exc:
                 print(f"[AntigravityScanner] Insiders diff error: {exc}")
-
-        for i in range(len(stable_builds) - 1):
-            newer = stable_builds[i]
-            older = stable_builds[i + 1]
-            try:
-                all_cards.extend(
-                    self.diff_two_builds(
-                        older,
-                        newer,
-                        include_feature_rpcs=(i == 0),
-                        include_feature_insights=(i == 0),
-                    )
-                )
-            except Exception as exc:
-                print(f"[AntigravityScanner] Stable diff error ({older['version']} -> {newer['version']}): {exc}")
 
         return all_cards
 
