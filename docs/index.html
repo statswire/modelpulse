@@ -1526,7 +1526,7 @@
         const hDot = document.getElementById("health-dot");
         const hTxt = document.getElementById("health-pill-text");
         if (hDot) hDot.className = "live-dot" + (issues > 0 ? " bad" : "");
-        if (hTxt) hTxt.textContent = `${okCnt}/${active.length} sources ok`;
+        if (hTxt) hTxt.textContent = `${okCnt}/${active.length} checks OK`;
         if (hPill) {
           const failing = entries.filter(([, st]) => (st.status !== "ok" && st.status !== "skipped" && st.status !== "disabled") || st.stale).map(([n]) => n);
           hPill.title = failing.length ? `Needs attention: ${failing.join(", ")}` : "All sources reporting ok";

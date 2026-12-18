@@ -58,6 +58,10 @@ Run offline regression cases with `python -m unittest discover -s tests -p test_
 
 ### Observation-only technical sources
 
+The 22 adapters include OpenAI Python, Go and JavaScript declarations. SDK parity is not independent confirmation of availability. Keep pricing, quota, lifecycle and region tables enrichment-only. Before promoting any discovery adapter require at least three successful live cycles, a real non-seed change, historical novelty and alias checks, independent publisher evidence, and a reviewed notification replay with no duplicates. Promotion is never automatic.
+
+The production public billing scan checkpoints non-authoritative pages under `.cache`, rechecks the first page on resume and permits 32 pages per pass, including rechecks. A lost checkpoint restarts collection; the authoritative baseline stays intact. An unfinished query is reported as collecting. The first complete public sweep reconciles historical SKUs without notifications.
+
 `python -m tracker.observe` checks due public sources once, outside the normal scanner and delivery loops. Use `--source genkit` for one adapter, `--help` for identifiers and `--offline` to rebuild only the local report. No webhook or provider credentials are needed.
 
 The [hourly observation workflow](.github/workflows/observations.yml) has read-only repository permissions and no delivery credentials. Each run restores the last successful main run's cumulative `observation-history` artifact and saves a checked SQLite snapshot for 30 days. A missing prior artifact stops collection rather than silently resetting history. Partial source outages raise Actions warnings and preserve cooldowns. Only public observation data enters this artifact; the local correlation report is not uploaded. To pause collection, disable this workflow independently of the production scanner. Archive the latest checkpoint before a prolonged pause.

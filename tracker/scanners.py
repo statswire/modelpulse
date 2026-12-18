@@ -4281,19 +4281,24 @@ class KimiCodeAndRouterScanner:
             fe_doc = _http_get_json(self.OPENROUTER_FRONTEND_URL, timeout=10)
             fe_rows = fe_doc.get("data", []) if isinstance(fe_doc, dict) else []
             self.source_health["frontend"] = {"status": "failed", "reason": "short_listing"}
-            if len(fe_rows) >= 50:
-                self.source_health["frontend"] = {"status": "ok"}
+            if isinstance(fe_rows, list) and len(fe_rows) >= 50:
                 fe_by_slug: Dict[str, Dict[str, Any]] = {}
                 for row in fe_rows:
-                    if not isinstance(row, dict):
+                    # Public v1 IDs are not observations of frontend slugs.
+                    if not isinstance(row, dict) or not isinstance(row.get("slug"), str):
                         continue
-                    slug = str(row.get("slug") or row.get("id") or "").strip()
+                    slug = row["slug"].strip()
                     name = str(row.get("name") or slug).strip()
-                    if slug and not self.COMMUNITY_RE.search(f"{slug} {name}"):
+                    if re.fullmatch(r"[\w.-]+/[\w.:-]+", slug) and not self.COMMUNITY_RE.search(f"{slug} {name}"):
                         fe_by_slug[slug] = row
+                if len(fe_by_slug) < 50:
+                    return cards
+                self.source_health["frontend"] = {"status": "ok"}
+                seeded = bool(baselines.get("openrouter_frontend_models"))
+                fe_prev = baselines.get("openrouter_frontend_last_checked_at", "")
                 fe_added = self._new_ids(baselines, "openrouter_frontend_models", set(fe_by_slug))
                 v1_seen = set(baselines.get("openrouter_models_v2") or []) | set(by_id)
-                if fe_added:
+                if seeded and fe_added:
                     for slug in (s for s in fe_added if s not in v1_seen and not is_legacy_model_id(s.split("/")[-1])):
                         row = fe_by_slug[slug]
                         mname = str(row.get("name") or slug).strip()
@@ -4329,10 +4334,10 @@ class KimiCodeAndRouterScanner:
                             "accent_color": prov_meta["color"],
                             "links": [{"label": "OpenRouter Model Page", "url": f"https://openrouter.ai/{slug}"}],
                             "detected_at": now_iso,
-                            **({"prior_absent_at": prev_checked_at} if prev_checked_at else {}),
+                            **({"prior_absent_at": fe_prev} if fe_prev else {}),
                             "evidence_diff": _format_evidence_diff(
                                 "openrouter.ai/api/frontend/models",
-                                prev_checked_at,
+                                fe_prev,
                                 now_iso,
                                 [f"slug: {slug}", f"name: {mname}"],
                             ),
@@ -4347,12 +4352,18 @@ class KimiCodeAndRouterScanner:
                             card["pricing"] = price_str
                         cards.append(card)
         except Exception as exc:
-            print(f"[OpenRouterScanner] Frontend snapshot discarded: {type(exc).__name__}")
-            self.source_health["frontend"] = {"status": "failed", "reason": type(exc).__name__}
+            reason = type(exc).__name__
+            if isinstance(exc, urllib.error.HTTPError):
+                reason = f"HTTP {exc.code}"
+            elif isinstance(exc, urllib.error.URLError) and "Tunnel connection failed: 403" in str(exc.reason):
+                reason = "proxy_tunnel_403"
+            print(f"[OpenRouterScanner] Frontend snapshot discarded: {reason}")
+            self.source_health["frontend"] = {"status": "failed", "reason": reason}
             del cards[primary_count:]
         else:
-            if "openrouter_frontend_models" in baselines:
+            if self.source_health["frontend"]["status"] == "ok":
                 original["openrouter_frontend_models"] = baselines["openrouter_frontend_models"]
+                original["openrouter_frontend_last_checked_at"] = now_iso
 
         return cards
 
@@ -12221,13 +12232,19 @@ class HighAlphaLeakChannelsScanner:
         query: str,
         target_services: Set[str],
         max_pages: int = 25,
+        *,
+        progress: Optional[Dict[str, Any]] = None,
     ) -> List[Dict[str, str]]:
         """Fetch paginated keyless jBDUmc results for a single search query, deduplicated by SKU ID."""
-        by_sku: Dict[str, Dict[str, str]] = {}
-        rows_out: List[Dict[str, str]] = []
+        state = progress if progress is not None else {}
+        rows_out: List[Dict[str, str]] = list(state.get("rows", []))
+        by_sku = {row["skuId"]: row for row in rows_out}
+        visited_tokens = set(state.get("tokens", []))
+        resume = state.get("cursor", "")
         next_tok = ""
-        visited_tokens: Set[str] = set()
         for _ in range(max_pages):
+            if progress is not None:
+                time.sleep(0.35)
             inner = [query, "USD", next_tok] if next_tok else [query, "USD"]
             freq = json.dumps([[["jBDUmc", json.dumps(inner), None, "generic"]]])
             body = urllib.parse.urlencode({"f.req": freq}).encode("utf-8")
@@ -12253,6 +12270,15 @@ class HighAlphaLeakChannelsScanner:
                         continue
                     raise
             payload = _billing_frame(raw)
+            if not next_tok:
+                head = hashlib.sha256(json.dumps(payload[1], sort_keys=True).encode()).hexdigest()
+                if resume:
+                    if head != state["head"] or not payload[0]:
+                        raise IncompleteBilling("catalog_changed")
+                    next_tok = resume
+                    resume = ""
+                    continue
+                state["head"] = head
             for svc_group in payload[1]:
                 if not isinstance(svc_group, list) or len(svc_group) < 3:
                     raise IncompleteBilling("service_shape")
@@ -12282,11 +12308,65 @@ class HighAlphaLeakChannelsScanner:
                         raise IncompleteBilling("conflicting_sku")
             next_tok = payload[0] or ""
             if not next_tok:
+                state.update(done=True, cursor="", rows=rows_out)
                 return rows_out
             if next_tok in visited_tokens or not next_tok.strip():
                 raise IncompleteBilling("invalid_or_repeated_cursor")
             visited_tokens.add(next_tok)
+            if progress is not None:
+                if len(visited_tokens) >= 512:
+                    raise IncompleteBilling("cursor_limit")
+                state.update(cursor=next_tok, tokens=sorted(visited_tokens), rows=rows_out)
         raise IncompleteBilling("page_budget")
+
+    def _resume_public_catalog(self, rpc_url: str, ua: str, queries: List[str],
+                               services: Set[str], path: pathlib.Path, budget: int = 32) -> List[Dict[str, str]]:
+        """Checkpoint only uncommitted public observations, never authoritative scanner state."""
+        signature = hashlib.sha256(json.dumps([queries, sorted(services), "USD"]).encode()).hexdigest()
+        with exclusive(path):
+            now = time.time()
+            saved = json.loads(path.read_bytes()) if path.exists() else {}
+            if saved.get("retry_at", 0) > now:
+                raise IncompleteBilling("cooldown")
+            if saved.get("plan") != signature or not 0 <= now - saved.get("start", 0) < 4 * 3600:
+                saved = {"plan": signature, "start": now, "parts": {}}
+            parts = saved["parts"]
+            indexed: Dict[str, Dict[str, str]] = {}
+            try:
+                for query in queries:
+                    part = parts.setdefault(query, {})
+                    if not part.get("done"):
+                        if budget < 2:
+                            raise IncompleteBilling("page_budget")
+                        before = len(part.get("tokens", []))
+                        self._fetch_keyless_query_pages(rpc_url, ua, query, services, budget, progress=part)
+                        budget -= len(part.get("tokens", [])) - before + 1 + int(before > 0)
+                    for item in part["rows"]:
+                        if indexed.setdefault(item["skuId"], item) != item:
+                            raise IncompleteBilling("conflicting_queries")
+                if not indexed:
+                    raise IncompleteBilling("empty_catalog")
+            except IncompleteBilling as exc:
+                if str(exc) == "page_budget":
+                    replace_text(path, json.dumps(saved, separators=(",", ":")))
+                    pages = sum(len(p.get("tokens", [])) + int(p.get("done", False)) for p in parts.values())
+                    raise IncompleteBilling(f"collecting:{pages}_pages") from exc
+                replace_text(path, "{}")
+                raise
+            except urllib.error.HTTPError as exc:
+                if exc.code == 429 or (exc.headers or {}).get("Retry-After"):
+                    delay = str((exc.headers or {}).get("Retry-After", "600"))
+                    saved["retry_at"] = max(now + 600, now + int(delay) if delay.isdecimal()
+                                            else parsedate_to_datetime(delay).timestamp())
+                elif exc.code in (400, 410):
+                    saved = {}
+                replace_text(path, json.dumps(saved, separators=(",", ":")))
+                raise
+            except (OSError, TimeoutError):
+                replace_text(path, json.dumps(saved, separators=(",", ":")))
+                raise
+            replace_text(path, "{}")
+            return list(indexed.values())
 
     def _fetch_keyless_public_skus(self, custom_queries: Optional[List[str]] = None) -> List[Dict[str, str]]:
         """
@@ -12325,6 +12405,9 @@ class HighAlphaLeakChannelsScanner:
             return []
 
         target_services = {self.VERTEX_BILLING_SERVICE_ID, self.GEMINI_API_BILLING_SERVICE_ID}
+        if custom_queries is None and getattr(self, "_billing_checkpoint", None) is not None:
+            return self._resume_public_catalog(rpc_url, ua, [q for q, _ in query_plan],
+                                               target_services, self._billing_checkpoint)
         per_query_results: List[List[Dict[str, str]]] = [[] for _ in query_plan]
         errors: List[Exception] = []
 
@@ -12956,7 +13039,7 @@ class HighAlphaLeakChannelsScanner:
         Poll the official Vertex AI billing catalog (cloudbilling.googleapis.com/v1/services/C7E2-9256-1C43/skus)
         for model-family listings. Does not issue network requests when GCP/API credentials are missing.
         """
-        token, _ = self._mint_gcp_bearer_token()
+        token, project = self._mint_gcp_bearer_token()
         api_key = (os.environ.get("GCP_BILLING_API_KEY") or os.environ.get("GEMINI_API_KEY") or "").strip()
         if not token and not api_key:
             self._record_source_health("cloud-billing", "disabled", "missing_credentials")
@@ -12965,6 +13048,8 @@ class HighAlphaLeakChannelsScanner:
         hdrs: Dict[str, str] = {"Accept": "application/json", "User-Agent": "ModelPulse-Tracker/2.0"}
         if token:
             hdrs["Authorization"] = f"Bearer {token}"
+            if project and os.environ.get("GCP_PROJECT_ID") == project:
+                hdrs["x-goog-user-project"] = project
         elif api_key:
             hdrs["x-goog-api-key"] = api_key
 
@@ -12985,6 +13070,18 @@ class HighAlphaLeakChannelsScanner:
                 doc = _http_get_json(url, timeout=25, extra_headers=hdrs)
             except Exception as exc:
                 reason = f"HTTP {exc.code}" if isinstance(exc, urllib.error.HTTPError) else type(exc).__name__
+                if isinstance(exc, urllib.error.HTTPError) and exc.code == 403 and exc.fp is not None:
+                    try:
+                        details = json.loads(exc.read(16384)).get("error", {}).get("details", [])
+                        for detail in details:
+                            code = detail.get("reason") if isinstance(detail, dict) else None
+                            if code in {"SERVICE_DISABLED", "IAM_PERMISSION_DENIED", "USER_PROJECT_DENIED",
+                                        "ACCESS_TOKEN_SCOPE_INSUFFICIENT", "API_KEY_SERVICE_BLOCKED",
+                                        "CONSUMER_INVALID", "BILLING_DISABLED"}:
+                                reason += f":{code}"
+                                break
+                    except (ValueError, AttributeError, TypeError, OSError):
+                        reason += ":unclassified"
                 self._record_source_health("cloud-billing", "failed", reason)
                 print(f"[HighAlphaScanner] Cloud Billing SKU API failed: {reason}")
                 return [], False
@@ -13049,7 +13146,8 @@ class HighAlphaLeakChannelsScanner:
         try:
             pub_skus = self._fetch_keyless_public_skus()
         except IncompleteBilling as exc:
-            self._record_source_health("cloud-billing-public", "failed", f"IncompleteBilling:{exc}")
+            status = "collecting" if str(exc).startswith("collecting:") else "failed"
+            self._record_source_health("cloud-billing-public", status, f"IncompleteBilling:{exc}")
             print(f"[HighAlphaScanner] Incomplete public Cloud Billing catalog: {exc}")
             return [], False
         except Exception as exc:
@@ -13072,8 +13170,14 @@ class HighAlphaLeakChannelsScanner:
         if not sku_counts_by_model:
             self._record_source_health("cloud-billing-public", "failed", "empty_model_catalog")
             return [], False
+        # The old capped search did not cover the tail. First full coverage is
+        # historical reconciliation, not a burst of newly listed products.
+        reconcile = (getattr(self, "_billing_checkpoint", None) is not None
+                     and not (baselines.get("cloud_billing_skus") or {}).get("public_complete_at"))
+        if reconcile:
+            known_canon = known_canon | {_canonical_model_slug(f) for f in sku_counts_by_model}
         self._record_source_health("cloud-billing-public", "ok")
-        return self._finalize_cloud_billing_skus(
+        cards, changed = self._finalize_cloud_billing_skus(
             baselines,
             known_canon,
             sku_counts_by_model,
@@ -13082,6 +13186,10 @@ class HighAlphaLeakChannelsScanner:
             sku_records_by_model=sku_records_by_model,
             observed_skus=observed_skus,
         )
+        if reconcile and self.source_health["cloud-billing-public"]["status"] == "ok":
+            baselines["cloud_billing_skus"]["public_complete_at"] = datetime.now(timezone.utc).isoformat()
+            return [], True
+        return cards, changed
 
     @staticmethod
     def _classify_build_model_transitions(
@@ -14264,6 +14372,7 @@ class HighAlphaLeakChannelsScanner:
             return self._deep_poll()
 
     def _deep_poll(self) -> List[Dict[str, Any]]:
+        self._billing_checkpoint = BASELINES_FILE.parent.parent / ".cache" / "public-billing-v1.json"
         baselines = _load_baselines()
         known_canon = (
             {_canonical_model_slug(k) for k in baselines.get("litellm_keys", [])}

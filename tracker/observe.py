@@ -5,7 +5,9 @@ from datetime import datetime, timedelta, timezone
 from email.utils import parsedate_to_datetime
 import hashlib
 from http.client import HTTPException
+from itertools import groupby
 import json
+from operator import itemgetter
 from pathlib import Path
 import sqlite3
 import tarfile
@@ -112,6 +114,7 @@ def _retry_time(exc: HTTPError, now: datetime, due: datetime) -> datetime:
 
 
 def poll(db: sqlite3.Connection, source: str, fetch=public_get, now: datetime | None = None) -> dict:
+    supplied_time = now
     now = now or datetime.now(timezone.utc)
     url, interval = SOURCES[source]
     due = now + timedelta(hours=interval)
@@ -151,7 +154,7 @@ def poll(db: sqlite3.Connection, source: str, fetch=public_get, now: datetime | 
         else:
             rows = parse_table(source, body)
             proof = {"url": url, "sha256": hashlib.sha256(body).hexdigest(), "verification": "public_table"}
-        observed = datetime.now(timezone.utc).isoformat()
+        observed = (supplied_time or datetime.now(timezone.utc)).isoformat()
         proof = {**proof, "source_url": url}
         with db:
             count = _save_rows(db, source, rows, observed, proof) if rows is not None else 0
@@ -172,6 +175,41 @@ def poll(db: sqlite3.Connection, source: str, fetch=public_get, now: datetime | 
         return {"status": "failed", "detail": detail}
 
 
+def _status(kind: str, metadata: dict) -> str:
+    """Describe the evidence itself, never infer service state from a sighting."""
+    if kind == "sdk_literal":
+        return "sdk_deprecated" if metadata.get("deprecated") is True else "sdk_declared"
+    return {
+        "adapter_route": "adapter_referenced", "hosted_offer": "binding_declared",
+        "client_build": "client_listed", "infrastructure_id": "infrastructure_declared",
+        "reasoning_capability": "option_declared", "checkpoint_alias": "alias_mapped",
+        "tokenizer": "encoding_mapped", "tokenizer_prefix": "prefix_mapped",
+    }.get(kind, f"{kind}_documented" if kind in {
+        "quota", "pricing", "lifecycle", "availability", "capability", "integration", "weights", "metadata"
+    } else "observed")
+
+
+def _histories(db: sqlite3.Connection):
+    records = db.execute("SELECT * FROM evidence ORDER BY source,identifier,scope,kind,seq")
+    for (source, identifier, scope, kind), versions in groupby(
+            records, itemgetter("source", "identifier", "scope", "kind")):
+        history = []
+        for record in versions:
+            metadata = json.loads(record["metadata"])
+            snapshot = {"seq": record["seq"], "observed": record["observed"], "event": record["event"],
+                        "metadata": metadata, "proof": json.loads(record["proof"]),
+                        "evidence_status": _status(record["kind"], metadata)}
+            if history:
+                before = history[-1]["metadata"]
+                snapshot["changed_fields"] = sorted(k for k in before.keys() | metadata.keys()
+                                                    if k not in before or k not in metadata
+                                                    or json.dumps(before[k]) != json.dumps(metadata[k]))
+            history.append(snapshot)
+        latest = history[-1]
+        yield {"source": source, "identifier": identifier, "scope": scope, "kind": kind,
+               **latest, "first_seen": history[0]["observed"], "history": history[:-1]}
+
+
 def report(db: sqlite3.Connection, cards: list[dict], quotas: dict) -> dict:
     """Correlate exact identifiers without transferring claims across adapters or providers."""
     evidence: dict[str, list[dict]] = {}
@@ -180,16 +218,12 @@ def report(db: sqlite3.Connection, cards: list[dict], quotas: dict) -> dict:
             mid = model.get("id")
             if mid:
                 evidence.setdefault(mid, []).append({
-                    "card_id": card["id"], "origin": provenance_group(card.get("scanner", "")),
+                    "card_id": card["id"], "scanner": card.get("scanner"), "source_url": card.get("source_url"),
+                    "origin": provenance_group(card.get("scanner", "")),
                     "detected_at": card.get("detected_at"), "tracker_observed_at": card.get("tracker_observed_at"),
                 })
     groups: dict[str, list[dict]] = {}
-    for record in db.execute("""SELECT e.*,f.first_seen FROM evidence e JOIN (
-            SELECT max(seq) AS latest, min(observed) AS first_seen FROM evidence
-            GROUP BY source,identifier,scope,kind) f ON f.latest=e.seq ORDER BY e.seq"""):
-        row = dict(record)
-        for key in ("metadata", "proof"):
-            row[key] = json.loads(row[key])
+    for row in _histories(db):
         mid = row.pop("identifier")
         if row["kind"] in {"reasoning_capability", "tokenizer_prefix", "checkpoint_alias"}:
             mid = f"{row['source']}:{mid}"
@@ -198,6 +232,7 @@ def report(db: sqlite3.Connection, cards: list[dict], quotas: dict) -> dict:
     for mid, records in sorted(groups.items()):
         matches = evidence.get(mid, [])
         entry = {"id": mid, "observations": records, "matching_cards": matches,
+                 "evidence_statuses": sorted({r["evidence_status"] for r in records}),
                  "origins": sorted({r["origin"] for r in matches} |
                                    {"openai-sdk" if r["source"].startswith("openai-") else r["source"]
                                     for r in records})}
@@ -205,8 +240,10 @@ def report(db: sqlite3.Connection, cards: list[dict], quotas: dict) -> dict:
             entry["quota_profile"] = {k: quotas[mid][k] for k in ("tiers", "regions", "endpoints", "last_seen_at")
                                       if k in quotas[mid]}
         subjects.append(entry)
-    return {"mode": "observation_only", "basis": "Last known fields per source; exact ID overlap is not verification of availability.",
-            "health": [dict(r) for r in db.execute("SELECT source,status,checked,last_ok,next_due,detail FROM polls")],
+    health = db.execute("SELECT source,status,checked,last_ok,next_due,detail,proof FROM polls ORDER BY source")
+    return {"mode": "observation_only", "basis": "Last known fields per scope; history excludes latest. "
+            "First seen is local observation, not launch. Exact ID overlap does not verify availability.",
+            "health": [{**dict(r), "proof": json.loads(r["proof"]) if r["proof"] else None} for r in health],
             "subjects": subjects}
 
 

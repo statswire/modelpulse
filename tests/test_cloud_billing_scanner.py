@@ -44,6 +44,38 @@ class _FakeHttpResponse:
 
 
 class PublicBillingWireTests(unittest.TestCase):
+    def test_resume_across_restarts_without_publishing_intermediate_pages(self):
+        cls = HighAlphaLeakChannelsScanner
+        service = cls.VERTEX_BILLING_SERVICE_ID
+        calls = []
+
+        def fetch(req, timeout):
+            freq = json.loads(urllib.parse.parse_qs(req.data.decode())["f.req"][0])
+            params = json.loads(freq[0][0][1])
+            n = int(params[2]) if len(params) == 3 else 0
+            calls.append(n)
+            row = [str(n), "Gemini Helium Input", [], ["$1"]]
+            return _FakeHttpResponse(_wrap_jbdumc_response(
+                str(n + 1) if n < 75 else "", [[service, "Vertex", [row]]]))
+
+        with tempfile.TemporaryDirectory() as tmp, patch("urllib.request.urlopen", fetch), patch("time.sleep"):
+            path = pathlib.Path(tmp) / "cursor.json"
+            args = ("https://example.invalid", "test", ["Gemini"], {service}, path)
+            for count in (32, 63):
+                with self.assertRaisesRegex(IncompleteBilling, f"collecting:{count}_pages"):
+                    cls()._resume_public_catalog(*args)
+                self.assertEqual(len(json.loads(path.read_bytes())["parts"]["Gemini"]["rows"]), count)
+            result = cls()._resume_public_catalog(*args)
+            self.assertEqual({r["skuId"] for r in result}, {str(i) for i in range(76)})
+            self.assertEqual(calls.count(0), 3)
+            self.assertEqual(json.loads(path.read_bytes()), {})
+            with self.assertRaisesRegex(IncompleteBilling, "collecting"):
+                cls()._resume_public_catalog(*args, budget=2)
+            with patch("urllib.request.urlopen", return_value=_FakeHttpResponse(_wrap_jbdumc_response("1", []))):
+                with self.assertRaisesRegex(IncompleteBilling, "catalog_changed"):
+                    cls()._resume_public_catalog(*args)
+            self.assertEqual(json.loads(path.read_bytes()), {})
+
     def test_counted_frames_include_both_lf_bytes_and_end_with_total_wire_size(self):
         def chunk(parts):
             line = json.dumps(parts, ensure_ascii=False, separators=(",", ":"))
@@ -63,6 +95,17 @@ class PublicBillingWireTests(unittest.TestCase):
 
 
 class CloudBillingUpgradeTests(unittest.TestCase):
+    def test_first_complete_public_reconciliation_is_silent(self):
+        scanner = HighAlphaLeakChannelsScanner()
+        scanner._billing_checkpoint = pathlib.Path("unused.json")
+        state = {"cloud_billing_skus": {"seen_model_families": ["prior"]}}
+        with patch.object(scanner, "_fetch_keyless_public_skus", return_value=self.cached_skus):
+            self.assertEqual(scanner._scan_public_cloud_billing_skus(state, set()), ([], True))
+            self.assertIn("public_complete_at", state["cloud_billing_skus"])
+            self.assertIn("prior", state["cloud_billing_skus"]["seen_model_families"])
+            self.assertIn("gemini-titanium", state["cloud_billing_skus"]["seen_model_families"])
+            self.assertEqual(scanner._scan_public_cloud_billing_skus(state, set())[0], [])
+
     def setUp(self):
         self.cached_skus = _load_cached_skus()
 

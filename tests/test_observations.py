@@ -79,6 +79,32 @@ class ObservationTests(unittest.TestCase):
         self.db = observe._open_store(Path(directory.name))
         self.addCleanup(self.db.close)
 
+    def test_sdk_provenance_across_checkpoint_and_failed_refresh(self):
+        go = b'type ChatModel = string\nconst (\nChatModelA ChatModel = "gpt-a"\n)\n'
+        js = b"export type ChatModel =\n | 'gpt-a';\nexport type Other = 'ignore';"
+        source = "openai-go-chat"
+        for name, payload in [(source, go), ("openai-js-chat", js)]:
+            result = observe.poll(self.db, name, Mock(return_value=(payload, "")), NOW)
+            self.assertEqual(result["records"], 1)
+        directory = Path(self.db.execute("PRAGMA database_list").fetchone()["file"]).parent
+        self.db.close()
+        self.db = observe._open_store(directory)
+        self.addCleanup(self.db.close)
+        updated = go.replace(b"ChatModelA", b"// Deprecated: old\nChatModelA")
+        for hour, body, status in [(6, updated, "ok"), (12, go.replace(b")", b""), "failed")]:
+            result = observe.poll(self.db, source, Mock(return_value=(body, "")), NOW + timedelta(hours=hour))
+            self.assertEqual(result["status"], status)
+        report = observe.report(self.db, [], {})
+        subject, = report["subjects"]
+        self.assertEqual(subject["origins"], ["openai-sdk"])
+        self.assertEqual(subject["evidence_statuses"], ["sdk_declared", "sdk_deprecated"])
+        latest = next(r for r in subject["observations"] if r["source"] == source)
+        self.assertEqual(latest["changed_fields"], ["deprecated"])
+        self.assertEqual(latest["first_seen"], NOW.isoformat())
+        self.assertEqual(latest["history"][0]["proof"]["sha256"], hashlib.sha256(go).hexdigest())
+        self.assertEqual(report["health"][0]["proof"]["sha256"], hashlib.sha256(updated).hexdigest())
+        self.assertEqual(report, observe.report(self.db, [], {}))
+
     def test_unchanged_failure_and_subsequent_observation(self):
         source = "openai-chat"
         responses = Mock(side_effect=[

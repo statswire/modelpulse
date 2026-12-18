@@ -20,6 +20,8 @@ ARTIFACTS = {
     "edge-gallery": (GALLERY, 1),
     "bedrock-cdk": (RAW + "aws/aws-cdk/main/packages/aws-cdk-lib/aws-bedrock/lib/foundation-model.ts", 6),
     "openai-chat": (OPENAI + "chat_model.py", 1),
+    "openai-go-chat": (RAW + "openai/openai-go/main/shared/shared.go", 6),
+    "openai-js-chat": (RAW + "openai/openai-node/master/src/resources/shared.ts", 6),
     "openai-responses": (OPENAI + "responses_model.py", 1),
     "openai-reasoning": (OPENAI + "reasoning_effort.py", 1),
     "anthropic-models": (RAW + "anthropics/anthropic-sdk-python/main/src/anthropic/types/model_param.py", 1),
@@ -31,6 +33,34 @@ ARTIFACTS = {
 
 def _row(identifier: str, scope: str, kind: str, **metadata: Any) -> dict:
     return {"id": identifier, "scope": scope, "kind": kind, "metadata": metadata}
+
+
+def _chat_literals(source: str, body: bytes) -> list[dict]:
+    text = body.decode()
+    if source == "openai-go-chat":
+        block = re.search(r"^type ChatModel = string\s+const \(\s*(.*?)^\)", text, re.M | re.S)
+        declarations = block[1].splitlines() if block else []
+        pattern = r'ChatModel\w+\s+ChatModel\s*=\s*"([\w.-]+)"'
+    else:
+        block = re.search(r"^export type ChatModel\s*=\s*\|?([^;]+);", text, re.M)
+        declarations = block[1].split("|") if block else []
+        pattern = r"'([\w.-]+)'"
+    rows = []
+    deprecated = False
+    for declaration in declarations:
+        if source == "openai-go-chat" and declaration.strip().startswith("//"):
+            deprecated |= declaration.strip().startswith("// Deprecated:")
+            continue
+        match = re.fullmatch(pattern, declaration.strip())
+        if not match:
+            raise ValueError("Unexpected ChatModel declaration")
+        rows.append(_row(match[1], "ChatModel", "sdk_literal", sdk_type="ChatModel"))
+        if deprecated:
+            rows[-1]["metadata"]["deprecated"] = True
+            deprecated = False
+    if not rows:
+        raise ValueError("Missing ChatModel declarations")
+    return rows
 
 
 def _assignments(payload: bytes) -> dict[str, ast.expr]:
@@ -134,6 +164,8 @@ def parse_artifact(source: str, body: bytes, download: Callable[[str], bytes],
     proof = {"url": url, "sha256": hashlib.sha256(body).hexdigest(), "verification": "public_source"}
     if source in TYPES:
         return _python_rows(source, body), proof
+    if source in {"openai-go-chat", "openai-js-chat"}:
+        return _chat_literals(source, body), proof
     if source == "bedrock-cdk":
         symbols = re.findall(r"""static\s+(?:readonly\s+)?(\w+)\s*(?::[^=;]+)?=\s*new\s+FoundationModelIdentifier\(\s*['"]([\w.:-]+)['"]""",
                              body.decode())

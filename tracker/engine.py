@@ -746,7 +746,8 @@ class TrackerEngine:
                 if tag in AUTHORITATIVE_SCANNERS and not pc.get("cli_insights"):
                     if tag not in ran_ok_tags or tag not in fresh_tags:
                         carried.append(pc)
-                elif (pc.get("detected_at") or "") >= cutoff_iso:
+                elif tag == "git-forensics" or (pc.get("detected_at") or "") >= cutoff_iso:
+                    # Commit evidence predates the rolling window even on its first observation.
                     carried.append(pc)
 
             # Deduplicate by card ID and by (scanner, header, model_ids); fresh cards win over carried ones

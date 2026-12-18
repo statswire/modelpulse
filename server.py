@@ -24,6 +24,7 @@ if hasattr(sys.stderr, "reconfigure"):
     sys.stderr.reconfigure(encoding="utf-8", errors="replace")
 
 from tracker.engine import DOCS_FEED_FILE, FEED_FILE, ROOT_DIR, TrackerEngine
+from tracker.model_pages import write_feed_manifest
 from tracker.scanners import BASELINES_FILE
 
 DOCS_DIR = ROOT_DIR / "docs"
@@ -225,6 +226,16 @@ def _build_status_summary(feed: dict) -> str:
     )
 
 
+def _heartbeat_files(feed_bytes: bytes) -> dict[str, bytes]:
+    feed = json.loads(feed_bytes)
+    manifest = write_feed_manifest(feed_bytes, feed, [])
+    return {
+        "status.json": _build_status_summary(feed).encode("utf-8"),
+        "feed.json": feed_bytes,
+        "feed-manifest.json": json.dumps(manifest).encode("utf-8"),
+    }
+
+
 def run_ci_daemon(
     github_user: str,
     loop_minutes: float = 335.0,
@@ -255,15 +266,16 @@ def run_ci_daemon(
     except Exception:
         start_sha = ""
 
-    def _push_heartbeat(feed: dict) -> None:
+    def _push_heartbeat() -> None:
         if not FEED_FILE.is_file():
             return
         with git_lock:
             try:
-                status_bytes = _build_status_summary(feed).encode("utf-8")
-                blob_status = _git_out(["git", "hash-object", "-w", "--stdin"], input_bytes=status_bytes)
-                blob_feed = _git_out(["git", "hash-object", "-w", str(FEED_FILE.relative_to(ROOT_DIR).as_posix())])
-                tree_spec = f"100644 blob {blob_status}\tstatus.json\n100644 blob {blob_feed}\tfeed.json\n".encode("utf-8")
+                entries = []
+                for name, content in _heartbeat_files(FEED_FILE.read_bytes()).items():
+                    blob = _git_out(["git", "hash-object", "-w", "--stdin"], input_bytes=content)
+                    entries.append(f"100644 blob {blob}\t{name}\n")
+                tree_spec = "".join(entries).encode("utf-8")
                 tree_sha = _git_out(["git", "mktree"], input_bytes=tree_spec)
                 commit_sha = _git_out(["git", "commit-tree", tree_sha, "-m", "scanner heartbeat"])
                 subprocess.run(
@@ -363,7 +375,7 @@ def run_ci_daemon(
                 feed = full_engine.run_all_scans(notify_discord=True, fast_only=False)
                 quota_mtime_after = quota_meta_file.stat().st_mtime if quota_meta_file.is_file() else 0.0
                 print(f"[ModelPulse:daemon] Deep scan completed in {time.monotonic() - t0:.1f}s ({feed['stats']['new_in_this_scan']} new)", flush=True)
-                _push_heartbeat(feed)
+                _push_heartbeat()
                 # Baselines mtime alone no longer triggers publishes: every scan
                 # rewrites last_checked timestamps, which caused near-empty
                 # commits every tick. Baselines flush on new-card publishes, real
@@ -388,7 +400,7 @@ def run_ci_daemon(
             try:
                 feed_fast = fast_engine.run_all_scans(notify_discord=True, fast_only=True)
                 if feed_fast["stats"]["new_in_this_scan"] > 0:
-                    _push_heartbeat(feed_fast)
+                    _push_heartbeat()
                     with state_lock:
                         state["pending_publish"] = True
                 if _publish_if_needed():
