@@ -10,7 +10,7 @@
       "url": "https://x.com/StatsWire"
     }
   ],
-  "_generated_at": "2026-12-18T02:08:51.902049+00:00",
+  "_generated_at": "2026-12-18T02:39:42.906946+00:00",
   "items": [
     {
       "id": "story-diff-qwen-3-5",
@@ -19,7 +19,7 @@
       "title": "Qwen3.5 9B",
       "content_text": "Source: OpenRouter Spec Diff\nModels: qwen3.5-9b\nContext: 262,144\nPrior absent at: 2026-12-11T11:08:21.348700+00:00\nChange pricing: $0.18 / $1.50 per 1M ($0.02 cached) -> $0.18 / $1.50 per 1M ($0.04 cached)\nChange pricing: $0.15 / $1.00 per 1M ($0.05 cached) -> $0.07 / $0.75 per 1M ($0.03 cached)\nChange pricing: $0.60 / $3.60 per 1M ($0.12 cached) -> $0.45 / $3.00 per 1M ($0.22 cached)\nChange pricing: $0.08 / $0.11 per 1M ($0.07 cached) -> $0.09 / $0.12 per 1M ($0.08 cached)\nDiff:\n--- openrouter.ai/api/v1/models (qwen/qwen3.5-27b:tee) (2026-12-11T11:08:21.348700+00:00)\n+++ openrouter.ai/api/v1/models (qwen/qwen3.5-27b:tee) (2026-12-11T11:18:04.813217+00:00)\n- pricing: $0.18 / $1.50 per 1M ($0.02 cached)\n+ pricing: $0.18 / $1.50 per 1M ($0.04 cached)",
       "date_published": "2026-12-11T11:18:04.813217+00:00",
-      "date_modified": "2026-12-18T02:07:28.392035+00:00",
+      "date_modified": "2026-12-18T02:39:10.735279+00:00",
       "tags": [
         "registry",
         "qwen",
@@ -76,6 +76,11 @@
             "field": "pricing",
             "before": "$0.08 / $0.11 per 1M ($0.07 cached)",
             "after": "$0.09 / $0.12 per 1M ($0.08 cached)"
+          },
+          {
+            "field": "pricing",
+            "before": "$0.09 / $0.12 per 1M ($0.08 cached)",
+            "after": "$0.08 / $0.11 per 1M ($0.07 cached)"
           }
         ],
         "evidence_diffs": [
@@ -106,6 +111,123 @@
             "detected_at": "2026-12-18T02:07:28.392035+00:00",
             "prior_absent_at": "2026-12-18T01:59:19.193556+00:00",
             "diff": "--- openrouter.ai/api/v1/models (qwen/qwen3.5-9b) (2026-12-18T01:59:19.193556+00:00)\n+++ openrouter.ai/api/v1/models (qwen/qwen3.5-9b) (2026-12-18T02:07:28.392035+00:00)\n- pricing: $0.08 / $0.11 per 1M ($0.07 cached)\n+ pricing: $0.09 / $0.12 per 1M ($0.08 cached)"
+          },
+          {
+            "source": "OpenRouter Spec Diff",
+            "scanner": "openrouter-diff",
+            "detected_at": "2026-12-18T02:39:10.735279+00:00",
+            "prior_absent_at": "2026-12-18T02:30:16.739131+00:00",
+            "diff": "--- openrouter.ai/api/v1/models (qwen/qwen3.5-9b) (2026-12-18T02:30:16.739131+00:00)\n+++ openrouter.ai/api/v1/models (qwen/qwen3.5-9b) (2026-12-18T02:39:10.735279+00:00)\n- pricing: $0.09 / $0.12 per 1M ($0.08 cached)\n+ pricing: $0.08 / $0.11 per 1M ($0.07 cached)"
+          }
+        ]
+      }
+    },
+    {
+      "id": "story-diff-gemma-4",
+      "url": "https://statswire.github.io/modelpulse/#model/diff-gemma-4",
+      "external_url": "https://openrouter.ai/google/gemma-4-31b-it",
+      "title": "Google: Gemma 4 31B Spec Diff",
+      "content_text": "Source: OpenRouter Spec Diff\nModels: gemma-4-31b-it\nContext: 262,144\nPrior absent at: 2026-12-10T04:03:40.317350+00:00\nChange pricing: $0.10 / $0.34 per 1M ($0.10 cached) -> $0.20 / $0.40 per 1M\nChange pricing: $0.11 / $0.30 per 1M ($0.07 cached) -> $0.10 / $0.30 per 1M ($0.06 cached)\nChange pricing: $0.04 / $0.16 per 1M ($0.01 cached) -> $0.03 / $0.12 per 1M ($0.0086 cached)\nChange pricing: $0.09 / $0.27 per 1M ($0.04 cached) -> $0.08 / $0.23 per 1M ($0.04 cached)\nDiff:\n--- openrouter.ai/api/v1/models (google/gemma-4-31b-it) (2026-12-10T04:03:40.317350+00:00)\n+++ openrouter.ai/api/v1/models (google/gemma-4-31b-it) (2026-12-10T04:08:33.324809+00:00)\n- pricing: $0.10 / $0.34 per 1M ($0.10 cached)\n+ pricing: $0.20 / $0.40 per 1M",
+      "date_published": "2026-12-10T04:08:33.324809+00:00",
+      "date_modified": "2026-12-18T02:39:10.735279+00:00",
+      "tags": [
+        "registry",
+        "google",
+        "spec-diff"
+      ],
+      "authors": [
+        {
+          "name": "Google"
+        }
+      ],
+      "_modelpulse": {
+        "group": "diff-gemma-4",
+        "kind": "registry",
+        "provider_slug": "google",
+        "provider_name": "Google",
+        "models": [
+          "gemma-4-31b-it"
+        ],
+        "context_length": 262144,
+        "pricing": "",
+        "prior_absent_at": "2026-12-10T04:03:40.317350+00:00",
+        "is_removal": false,
+        "is_metadata_diff": true,
+        "is_benchmark": false,
+        "sources": [
+          {
+            "label": "OpenRouter Spec Diff",
+            "scanner": "openrouter-diff",
+            "detected_at": "2026-12-10T04:08:33.324809+00:00",
+            "title": "Google: Gemma 4 31B Spec Diff",
+            "url": "https://openrouter.ai/google/gemma-4-31b-it",
+            "backfill": false,
+            "build": "",
+            "evidence_path": ""
+          }
+        ],
+        "metadata_changes": [
+          {
+            "field": "pricing",
+            "before": "$0.10 / $0.34 per 1M ($0.10 cached)",
+            "after": "$0.20 / $0.40 per 1M"
+          },
+          {
+            "field": "pricing",
+            "before": "$0.11 / $0.30 per 1M ($0.07 cached)",
+            "after": "$0.10 / $0.30 per 1M ($0.06 cached)"
+          },
+          {
+            "field": "pricing",
+            "before": "$0.04 / $0.16 per 1M ($0.01 cached)",
+            "after": "$0.03 / $0.12 per 1M ($0.0086 cached)"
+          },
+          {
+            "field": "pricing",
+            "before": "$0.09 / $0.27 per 1M ($0.04 cached)",
+            "after": "$0.08 / $0.23 per 1M ($0.04 cached)"
+          },
+          {
+            "field": "pricing",
+            "before": "$0.20 / $0.40 per 1M",
+            "after": "$0.08 / $0.25 per 1M ($0.07 cached)"
+          }
+        ],
+        "evidence_diffs": [
+          {
+            "source": "OpenRouter Spec Diff",
+            "scanner": "openrouter-diff",
+            "detected_at": "2026-12-10T04:08:33.324809+00:00",
+            "prior_absent_at": "2026-12-10T04:03:40.317350+00:00",
+            "diff": "--- openrouter.ai/api/v1/models (google/gemma-4-31b-it) (2026-12-10T04:03:40.317350+00:00)\n+++ openrouter.ai/api/v1/models (google/gemma-4-31b-it) (2026-12-10T04:08:33.324809+00:00)\n- pricing: $0.10 / $0.34 per 1M ($0.10 cached)\n+ pricing: $0.20 / $0.40 per 1M"
+          },
+          {
+            "source": "OpenRouter Spec Diff",
+            "scanner": "openrouter-diff",
+            "detected_at": "2026-12-10T04:08:33.324809+00:00",
+            "prior_absent_at": "2026-12-10T04:03:40.317350+00:00",
+            "diff": "--- openrouter.ai/api/v1/models (google/gemma-4-31b-it:tee) (2026-12-10T04:03:40.317350+00:00)\n+++ openrouter.ai/api/v1/models (google/gemma-4-31b-it:tee) (2026-12-10T04:08:33.324809+00:00)\n- pricing: $0.11 / $0.30 per 1M ($0.07 cached)\n+ pricing: $0.10 / $0.30 per 1M ($0.06 cached)"
+          },
+          {
+            "source": "OpenRouter Spec Diff",
+            "scanner": "openrouter-diff",
+            "detected_at": "2026-12-11T11:30:17.725003+00:00",
+            "prior_absent_at": "2026-12-11T11:23:45.776847+00:00",
+            "diff": "--- openrouter.ai/api/v1/models (google/gemma-4-26b-a4b-it:tee) (2026-12-11T11:23:45.776847+00:00)\n+++ openrouter.ai/api/v1/models (google/gemma-4-26b-a4b-it:tee) (2026-12-11T11:30:17.725003+00:00)\n- pricing: $0.04 / $0.16 per 1M ($0.01 cached)\n+ pricing: $0.03 / $0.12 per 1M ($0.0086 cached)"
+          },
+          {
+            "source": "OpenRouter Spec Diff",
+            "scanner": "openrouter-diff",
+            "detected_at": "2026-12-17T19:04:21.738620+00:00",
+            "prior_absent_at": "2026-12-17T18:59:55.772804+00:00",
+            "diff": "--- openrouter.ai/api/v1/models (google/gemma-4-26b-a4b-it) (2026-12-17T18:59:55.772804+00:00)\n+++ openrouter.ai/api/v1/models (google/gemma-4-26b-a4b-it) (2026-12-17T19:04:21.738620+00:00)\n- pricing: $0.09 / $0.27 per 1M ($0.04 cached)\n+ pricing: $0.08 / $0.23 per 1M ($0.04 cached)"
+          },
+          {
+            "source": "OpenRouter Spec Diff",
+            "scanner": "openrouter-diff",
+            "detected_at": "2026-12-18T02:39:10.735279+00:00",
+            "prior_absent_at": "2026-12-18T02:30:16.739131+00:00",
+            "diff": "--- openrouter.ai/api/v1/models (google/gemma-4-31b-it) (2026-12-18T02:30:16.739131+00:00)\n+++ openrouter.ai/api/v1/models (google/gemma-4-31b-it) (2026-12-18T02:39:10.735279+00:00)\n- pricing: $0.20 / $0.40 per 1M\n+ pricing: $0.08 / $0.25 per 1M ($0.07 cached)"
           }
         ]
       }
@@ -115,9 +237,9 @@
       "url": "https://statswire.github.io/modelpulse/#model/diff-qwen-3-8",
       "external_url": "https://openrouter.ai/qwen/qwen3.8-27b:tee",
       "title": "Qwen3.8 27B",
-      "content_text": "Source: OpenRouter Spec Diff\nModels: qwen3.8-27b\nContext: 1,024,000\nPrior absent at: 2026-12-11T14:23:38.971205+00:00\nChange pricing: $0.03 / $1.25 per 1M ($0.02 cached) -> $0.06 / $1.25 per 1M ($0.02 cached)\nChange pricing: $0.45 / $3.00 per 1M ($0.10 cached) -> $0.04 / $1.35 per 1M ($0.02 cached)\nDiff:\n--- openrouter.ai/api/v1/models (qwen/qwen3.8-27b:tee) (2026-12-11T14:23:38.971205+00:00)\n+++ openrouter.ai/api/v1/models (qwen/qwen3.8-27b:tee) (2026-12-11T14:38:13.080151+00:00)\n- pricing: $0.03 / $1.25 per 1M ($0.02 cached)\n+ pricing: $0.06 / $1.25 per 1M ($0.02 cached)",
+      "content_text": "Source: OpenRouter Spec Diff\nModels: qwen3.8-27b\nContext: 1,024,000\nPrior absent at: 2026-12-11T14:23:38.971205+00:00\nChange pricing: $0.03 / $1.25 per 1M ($0.02 cached) -> $0.06 / $1.25 per 1M ($0.02 cached)\nChange pricing: $0.45 / $3.00 per 1M ($0.10 cached) -> $0.04 / $1.35 per 1M ($0.02 cached)\nChange pricing: $0.04 / $1.35 per 1M ($0.02 cached) -> $0.45 / $3.00 per 1M ($0.10 cached)\nDiff:\n--- openrouter.ai/api/v1/models (qwen/qwen3.8-27b:tee) (2026-12-11T14:23:38.971205+00:00)\n+++ openrouter.ai/api/v1/models (qwen/qwen3.8-27b:tee) (2026-12-11T14:38:13.080151+00:00)\n- pricing: $0.03 / $1.25 per 1M ($0.02 cached)\n+ pricing: $0.06 / $1.25 per 1M ($0.02 cached)",
       "date_published": "2026-12-11T14:38:13.080151+00:00",
-      "date_modified": "2026-12-18T01:59:19.193556+00:00",
+      "date_modified": "2026-12-18T02:27:28.220809+00:00",
       "tags": [
         "registry",
         "qwen",
@@ -164,6 +286,11 @@
             "field": "pricing",
             "before": "$0.45 / $3.00 per 1M ($0.10 cached)",
             "after": "$0.04 / $1.35 per 1M ($0.02 cached)"
+          },
+          {
+            "field": "pricing",
+            "before": "$0.04 / $1.35 per 1M ($0.02 cached)",
+            "after": "$0.45 / $3.00 per 1M ($0.10 cached)"
           }
         ],
         "evidence_diffs": [
@@ -180,6 +307,13 @@
             "detected_at": "2026-12-18T01:59:19.193556+00:00",
             "prior_absent_at": "2026-12-18T01:53:31.361965+00:00",
             "diff": "--- openrouter.ai/api/v1/models (qwen/qwen3.8-27b) (2026-12-18T01:53:31.361965+00:00)\n+++ openrouter.ai/api/v1/models (qwen/qwen3.8-27b) (2026-12-18T01:59:19.193556+00:00)\n- pricing: $0.45 / $3.00 per 1M ($0.10 cached)\n+ pricing: $0.04 / $1.35 per 1M ($0.02 cached)"
+          },
+          {
+            "source": "OpenRouter Spec Diff",
+            "scanner": "openrouter-diff",
+            "detected_at": "2026-12-18T02:27:28.220809+00:00",
+            "prior_absent_at": "2026-12-18T02:07:28.392035+00:00",
+            "diff": "--- openrouter.ai/api/v1/models (qwen/qwen3.8-27b) (2026-12-18T02:07:28.392035+00:00)\n+++ openrouter.ai/api/v1/models (qwen/qwen3.8-27b) (2026-12-18T02:27:28.220809+00:00)\n- pricing: $0.04 / $1.35 per 1M ($0.02 cached)\n+ pricing: $0.45 / $3.00 per 1M ($0.10 cached)"
           }
         ]
       }
@@ -189,9 +323,9 @@
       "url": "https://statswire.github.io/modelpulse/#model/diff-qwen-3-6",
       "external_url": "https://openrouter.ai/qwen/qwen3.6-27b:tee",
       "title": "Qwen3.6 27B",
-      "content_text": "Source: OpenRouter Spec Diff\nModels: qwen3.6-27b\nContext: 262,144\nPrior absent at: 2026-12-09T02:25:17.294003+00:00\nChange pricing: $0.25 / $2.43 per 1M ($0.02 cached) -> $0.25 / $2.43 per 1M ($0.09 cached)\nChange pricing: $0.25 / $2.43 per 1M ($0.09 cached) -> $0.32 / $3.20 per 1M\nChange pricing: $0.12 / $0.88 per 1M ($0.10 cached) -> $0.12 / $0.90 per 1M ($0.11 cached)\nDiff:\n--- openrouter.ai/api/v1/models (qwen/qwen3.6-27b:tee) (2026-12-09T02:25:17.294003+00:00)\n+++ openrouter.ai/api/v1/models (qwen/qwen3.6-27b:tee) (2026-12-09T02:28:10.843971+00:00)\n- pricing: $0.25 / $2.43 per 1M ($0.02 cached)\n+ pricing: $0.25 / $2.43 per 1M ($0.09 cached)",
+      "content_text": "Source: OpenRouter Spec Diff\nModels: qwen3.6-27b\nContext: 262,144\nPrior absent at: 2026-12-09T02:25:17.294003+00:00\nChange pricing: $0.25 / $2.43 per 1M ($0.02 cached) -> $0.25 / $2.43 per 1M ($0.09 cached)\nChange pricing: $0.25 / $2.43 per 1M ($0.09 cached) -> $0.32 / $3.20 per 1M\nChange pricing: $0.12 / $0.88 per 1M ($0.10 cached) -> $0.12 / $0.90 per 1M ($0.11 cached)\nChange pricing: $0.12 / $0.90 per 1M ($0.11 cached) -> $0.12 / $0.88 per 1M ($0.10 cached)\nDiff:\n--- openrouter.ai/api/v1/models (qwen/qwen3.6-27b:tee) (2026-12-09T02:25:17.294003+00:00)\n+++ openrouter.ai/api/v1/models (qwen/qwen3.6-27b:tee) (2026-12-09T02:28:10.843971+00:00)\n- pricing: $0.25 / $2.43 per 1M ($0.02 cached)\n+ pricing: $0.25 / $2.43 per 1M ($0.09 cached)",
       "date_published": "2026-12-09T02:28:10.843971+00:00",
-      "date_modified": "2026-12-18T01:59:19.193556+00:00",
+      "date_modified": "2026-12-18T02:27:28.220809+00:00",
       "tags": [
         "registry",
         "qwen",
@@ -243,6 +377,11 @@
             "field": "pricing",
             "before": "$0.12 / $0.88 per 1M ($0.10 cached)",
             "after": "$0.12 / $0.90 per 1M ($0.11 cached)"
+          },
+          {
+            "field": "pricing",
+            "before": "$0.12 / $0.90 per 1M ($0.11 cached)",
+            "after": "$0.12 / $0.88 per 1M ($0.10 cached)"
           }
         ],
         "evidence_diffs": [
@@ -264,8 +403,15 @@
             "source": "OpenRouter Spec Diff",
             "scanner": "openrouter-diff",
             "detected_at": "2026-12-18T01:59:19.193556+00:00",
-            "prior_absent_at": "2026-12-18T01:53:31.361965+00:00",
-            "diff": "--- openrouter.ai/api/v1/models (qwen/qwen3.6-35b-a3b) (2026-12-18T01:53:31.361965+00:00)\n+++ openrouter.ai/api/v1/models (qwen/qwen3.6-35b-a3b) (2026-12-18T01:59:19.193556+00:00)\n- pricing: $0.12 / $0.88 per 1M ($0.10 cached)\n+ pricing: $0.12 / $0.90 per 1M ($0.11 cached)"
+            "prior_absent_at": "2026-12-18T02:27:28.220809+00:00",
+            "diff": "--- openrouter.ai/api/v1/models (qwen/qwen3.6-35b-a3b) (2026-12-18T02:27:28.220809+00:00)\n+++ openrouter.ai/api/v1/models (qwen/qwen3.6-35b-a3b) (2026-12-18T02:30:16.739131+00:00)\n- pricing: $0.12 / $0.88 per 1M ($0.10 cached)\n+ pricing: $0.12 / $0.90 per 1M ($0.11 cached)"
+          },
+          {
+            "source": "OpenRouter Spec Diff",
+            "scanner": "openrouter-diff",
+            "detected_at": "2026-12-18T02:27:28.220809+00:00",
+            "prior_absent_at": "2026-12-18T02:07:28.392035+00:00",
+            "diff": "--- openrouter.ai/api/v1/models (qwen/qwen3.6-35b-a3b) (2026-12-18T02:07:28.392035+00:00)\n+++ openrouter.ai/api/v1/models (qwen/qwen3.6-35b-a3b) (2026-12-18T02:27:28.220809+00:00)\n- pricing: $0.12 / $0.90 per 1M ($0.11 cached)\n+ pricing: $0.12 / $0.88 per 1M ($0.10 cached)"
           }
         ]
       }
@@ -275,7 +421,7 @@
       "url": "https://statswire.github.io/modelpulse/#model/mistral-5-flash",
       "external_url": "https://openrouter.ai/mistralai/mistral-5-flash",
       "title": "[Listed on Design Arena] Mistral 5 Flash",
-      "content_text": "Source: OpenRouter\nModels: Mistral 5 Flash\nPrior absent at: 2026-12-17T15:58:11.912832+00:00\nDiff:\n--- openrouter.ai/api/v1/models (2026-12-17T15:58:11.912832+00:00)\n+++ openrouter.ai/api/v1/models (2026-12-17T15:58:31.916137+00:00)\n+ id: mistralai/mistral-5-flash\n+ context_length: 1,048,576\n+ pricing: $0.10 / $0.30 per 1M ($0.01 cached)\n+ modalities: text+image -> text",
+      "content_text": "Source: OpenRouter\nModels: Mistral 5 Flash, NemoChonk-Flash-422B-A24B-Preview\nPrior absent at: 2026-12-17T15:58:11.912832+00:00\nDiff:\n--- openrouter.ai/api/v1/models (2026-12-17T15:58:11.912832+00:00)\n+++ openrouter.ai/api/v1/models (2026-12-17T15:58:31.916137+00:00)\n+ id: mistralai/mistral-5-flash\n+ context_length: 1,048,576\n+ pricing: $0.10 / $0.30 per 1M ($0.01 cached)\n+ modalities: text+image -> text",
       "date_published": "2026-12-17T15:58:31.916137+00:00",
       "date_modified": "2026-12-18T01:39:35.522522+00:00",
       "tags": [
@@ -294,7 +440,8 @@
         "provider_slug": "mistral",
         "provider_name": "Mistral",
         "models": [
-          "Mistral 5 Flash"
+          "Mistral 5 Flash",
+          "NemoChonk-Flash-422B-A24B-Preview"
         ],
         "context_length": null,
         "pricing": "",
@@ -309,6 +456,16 @@
             "detected_at": "2026-12-17T15:58:31.916137+00:00",
             "title": "Mistral: Mistral 5 Flash",
             "url": "https://openrouter.ai/mistralai/mistral-5-flash",
+            "backfill": false,
+            "build": "",
+            "evidence_path": ""
+          },
+          {
+            "label": "Hugging Face",
+            "scanner": "huggingface",
+            "detected_at": "2026-12-17T16:36:39.921490+00:00",
+            "title": "NemoChonk Flash 422B A24B Preview",
+            "url": "https://huggingface.co/mistralai/NemoChonk-Flash-422B-A24B-Preview",
             "backfill": false,
             "build": "",
             "evidence_path": ""
@@ -362,6 +519,13 @@
             "detected_at": "2026-12-17T15:58:31.916137+00:00",
             "prior_absent_at": "2026-12-17T15:58:11.912832+00:00",
             "diff": "--- openrouter.ai/api/v1/models (2026-12-17T15:58:11.912832+00:00)\n+++ openrouter.ai/api/v1/models (2026-12-17T15:58:31.916137+00:00)\n+ id: mistralai/mistral-5-flash\n+ context_length: 1,048,576\n+ pricing: $0.10 / $0.30 per 1M ($0.01 cached)\n+ modalities: text+image -> text"
+          },
+          {
+            "source": "Hugging Face",
+            "scanner": "huggingface",
+            "detected_at": "2026-12-17T16:36:39.921490+00:00",
+            "prior_absent_at": "2026-12-17T16:15:51.067398+00:00",
+            "diff": "--- huggingface.co/mistralai (2026-12-17T16:15:51.067398+00:00)\n+++ huggingface.co/mistralai (2026-12-17T16:36:39.921490+00:00)\n+ repo: mistralai/NemoChonk-Flash-422B-A24B-Preview\n+ pipeline: model\n+ createdAt: 2026-12-16T13:27:53.000Z"
           }
         ]
       }
@@ -371,7 +535,7 @@
       "url": "https://statswire.github.io/modelpulse/#model/mistral-5-nano",
       "external_url": "https://openrouter.ai/mistralai/mistral-5-nano",
       "title": "[Listed on Design Arena] Mistral 5 Nano",
-      "content_text": "Source: OpenRouter\nModels: Mistral 5 Nano\nPrior absent at: 2026-12-17T15:58:11.912832+00:00\nDiff:\n--- openrouter.ai/api/v1/models (2026-12-17T15:58:11.912832+00:00)\n+++ openrouter.ai/api/v1/models (2026-12-17T15:58:31.916137+00:00)\n+ id: mistralai/mistral-5-nano\n+ context_length: 1,048,576\n+ pricing: $0.05 / $0.15 per 1M ($0.0063 cached)\n+ modalities: text+image -> text",
+      "content_text": "Source: OpenRouter\nModels: Mistral 5 Nano, NemoChonk-Nano-95B-A7B-Preview\nPrior absent at: 2026-12-17T15:58:11.912832+00:00\nDiff:\n--- openrouter.ai/api/v1/models (2026-12-17T15:58:11.912832+00:00)\n+++ openrouter.ai/api/v1/models (2026-12-17T15:58:31.916137+00:00)\n+ id: mistralai/mistral-5-nano\n+ context_length: 1,048,576\n+ pricing: $0.05 / $0.15 per 1M ($0.0063 cached)\n+ modalities: text+image -> text",
       "date_published": "2026-12-17T15:58:31.916137+00:00",
       "date_modified": "2026-12-18T01:39:35.522522+00:00",
       "tags": [
@@ -390,7 +554,8 @@
         "provider_slug": "mistral",
         "provider_name": "Mistral",
         "models": [
-          "Mistral 5 Nano"
+          "Mistral 5 Nano",
+          "NemoChonk-Nano-95B-A7B-Preview"
         ],
         "context_length": null,
         "pricing": "",
@@ -405,6 +570,26 @@
             "detected_at": "2026-12-17T15:58:31.916137+00:00",
             "title": "Mistral: Mistral 5 Nano",
             "url": "https://openrouter.ai/mistralai/mistral-5-nano",
+            "backfill": false,
+            "build": "",
+            "evidence_path": ""
+          },
+          {
+            "label": "Hugging Face",
+            "scanner": "huggingface",
+            "detected_at": "2026-12-17T16:36:39.921490+00:00",
+            "title": "NemoChonk Nano 95B A7B Preview",
+            "url": "https://huggingface.co/mistralai/NemoChonk-Nano-95B-A7B-Preview",
+            "backfill": false,
+            "build": "",
+            "evidence_path": ""
+          },
+          {
+            "label": "llama.cpp pull request",
+            "scanner": "engine-pr-leak",
+            "detected_at": "2026-12-17T17:23:19Z",
+            "title": "mistralai/NemoChonk-Nano-95B-A7B-Preview (llama.cpp PR #35025)",
+            "url": "https://github.com/ggml-org/llama.cpp/pull/35025",
             "backfill": false,
             "build": "",
             "evidence_path": ""
@@ -458,6 +643,13 @@
             "detected_at": "2026-12-17T15:58:31.916137+00:00",
             "prior_absent_at": "2026-12-17T15:58:11.912832+00:00",
             "diff": "--- openrouter.ai/api/v1/models (2026-12-17T15:58:11.912832+00:00)\n+++ openrouter.ai/api/v1/models (2026-12-17T15:58:31.916137+00:00)\n+ id: mistralai/mistral-5-nano\n+ context_length: 1,048,576\n+ pricing: $0.05 / $0.15 per 1M ($0.0063 cached)\n+ modalities: text+image -> text"
+          },
+          {
+            "source": "Hugging Face",
+            "scanner": "huggingface",
+            "detected_at": "2026-12-17T16:36:39.921490+00:00",
+            "prior_absent_at": "2026-12-17T16:15:51.067398+00:00",
+            "diff": "--- huggingface.co/mistralai (2026-12-17T16:15:51.067398+00:00)\n+++ huggingface.co/mistralai (2026-12-17T16:36:39.921490+00:00)\n+ repo: mistralai/NemoChonk-Nano-95B-A7B-Preview\n+ pipeline: model\n+ createdAt: 2026-12-16T13:29:19.000Z"
           }
         ]
       }
@@ -1183,7 +1375,7 @@
       "url": "https://statswire.github.io/modelpulse/#model/gemini-decision-2",
       "external_url": "https://console.cloud.google.com/iam-admin/quotas",
       "title": "[New model ID in Google AI Studio Js Bundle] Gemini Decision 2",
-      "content_text": "Source: Vertex AI Quotas registry\nLead: 18 h before detection on Official Changelog\nModels: m7v4xp9k2q, gemini-decision-2\nPrior absent at: 2026-12-15T17:00:17.591941+00:00\nDiff:\n--- generativelanguage.googleapis.com/v1alpha/models (2026-12-15T17:00:17.591941+00:00)\n+++ generativelanguage.googleapis.com/v1alpha/models (2026-12-15T20:00:05.887037+00:00)\n+ id: gemini-decision-2",
+      "content_text": "Source: Vertex AI Quotas registry\nModels: m7v4xp9k2q, gemini-decision-2\nPrior absent at: 2026-12-15T17:00:17.591941+00:00\nDiff:\n--- generativelanguage.googleapis.com/v1alpha/models (2026-12-15T17:00:17.591941+00:00)\n+++ generativelanguage.googleapis.com/v1alpha/models (2026-12-15T20:00:05.887037+00:00)\n+ id: gemini-decision-2",
       "date_published": "2026-12-15T03:47:31.990579+00:00",
       "date_modified": "2026-12-17T21:28:05.007228+00:00",
       "tags": [
@@ -1437,104 +1629,6 @@
         ],
         "metadata_changes": [],
         "evidence_diffs": []
-      }
-    },
-    {
-      "id": "story-diff-gemma-4",
-      "url": "https://statswire.github.io/modelpulse/#model/diff-gemma-4",
-      "external_url": "https://openrouter.ai/google/gemma-4-31b-it",
-      "title": "Google: Gemma 4 31B Spec Diff",
-      "content_text": "Source: OpenRouter Spec Diff\nModels: gemma-4-31b-it\nContext: 262,144\nPrior absent at: 2026-12-10T04:03:40.317350+00:00\nChange pricing: $0.10 / $0.34 per 1M ($0.10 cached) -> $0.20 / $0.40 per 1M\nChange pricing: $0.11 / $0.30 per 1M ($0.07 cached) -> $0.10 / $0.30 per 1M ($0.06 cached)\nChange pricing: $0.04 / $0.16 per 1M ($0.01 cached) -> $0.03 / $0.12 per 1M ($0.0086 cached)\nChange pricing: $0.09 / $0.27 per 1M ($0.04 cached) -> $0.08 / $0.23 per 1M ($0.04 cached)\nDiff:\n--- openrouter.ai/api/v1/models (google/gemma-4-31b-it) (2026-12-10T04:03:40.317350+00:00)\n+++ openrouter.ai/api/v1/models (google/gemma-4-31b-it) (2026-12-10T04:08:33.324809+00:00)\n- pricing: $0.10 / $0.34 per 1M ($0.10 cached)\n+ pricing: $0.20 / $0.40 per 1M",
-      "date_published": "2026-12-10T04:08:33.324809+00:00",
-      "date_modified": "2026-12-17T19:04:21.738620+00:00",
-      "tags": [
-        "registry",
-        "google",
-        "spec-diff"
-      ],
-      "authors": [
-        {
-          "name": "Google"
-        }
-      ],
-      "_modelpulse": {
-        "group": "diff-gemma-4",
-        "kind": "registry",
-        "provider_slug": "google",
-        "provider_name": "Google",
-        "models": [
-          "gemma-4-31b-it"
-        ],
-        "context_length": 262144,
-        "pricing": "",
-        "prior_absent_at": "2026-12-10T04:03:40.317350+00:00",
-        "is_removal": false,
-        "is_metadata_diff": true,
-        "is_benchmark": false,
-        "sources": [
-          {
-            "label": "OpenRouter Spec Diff",
-            "scanner": "openrouter-diff",
-            "detected_at": "2026-12-10T04:08:33.324809+00:00",
-            "title": "Google: Gemma 4 31B Spec Diff",
-            "url": "https://openrouter.ai/google/gemma-4-31b-it",
-            "backfill": false,
-            "build": "",
-            "evidence_path": ""
-          }
-        ],
-        "metadata_changes": [
-          {
-            "field": "pricing",
-            "before": "$0.10 / $0.34 per 1M ($0.10 cached)",
-            "after": "$0.20 / $0.40 per 1M"
-          },
-          {
-            "field": "pricing",
-            "before": "$0.11 / $0.30 per 1M ($0.07 cached)",
-            "after": "$0.10 / $0.30 per 1M ($0.06 cached)"
-          },
-          {
-            "field": "pricing",
-            "before": "$0.04 / $0.16 per 1M ($0.01 cached)",
-            "after": "$0.03 / $0.12 per 1M ($0.0086 cached)"
-          },
-          {
-            "field": "pricing",
-            "before": "$0.09 / $0.27 per 1M ($0.04 cached)",
-            "after": "$0.08 / $0.23 per 1M ($0.04 cached)"
-          }
-        ],
-        "evidence_diffs": [
-          {
-            "source": "OpenRouter Spec Diff",
-            "scanner": "openrouter-diff",
-            "detected_at": "2026-12-10T04:08:33.324809+00:00",
-            "prior_absent_at": "2026-12-10T04:03:40.317350+00:00",
-            "diff": "--- openrouter.ai/api/v1/models (google/gemma-4-31b-it) (2026-12-10T04:03:40.317350+00:00)\n+++ openrouter.ai/api/v1/models (google/gemma-4-31b-it) (2026-12-10T04:08:33.324809+00:00)\n- pricing: $0.10 / $0.34 per 1M ($0.10 cached)\n+ pricing: $0.20 / $0.40 per 1M"
-          },
-          {
-            "source": "OpenRouter Spec Diff",
-            "scanner": "openrouter-diff",
-            "detected_at": "2026-12-10T04:08:33.324809+00:00",
-            "prior_absent_at": "2026-12-10T04:03:40.317350+00:00",
-            "diff": "--- openrouter.ai/api/v1/models (google/gemma-4-31b-it:tee) (2026-12-10T04:03:40.317350+00:00)\n+++ openrouter.ai/api/v1/models (google/gemma-4-31b-it:tee) (2026-12-10T04:08:33.324809+00:00)\n- pricing: $0.11 / $0.30 per 1M ($0.07 cached)\n+ pricing: $0.10 / $0.30 per 1M ($0.06 cached)"
-          },
-          {
-            "source": "OpenRouter Spec Diff",
-            "scanner": "openrouter-diff",
-            "detected_at": "2026-12-11T11:30:17.725003+00:00",
-            "prior_absent_at": "2026-12-11T11:23:45.776847+00:00",
-            "diff": "--- openrouter.ai/api/v1/models (google/gemma-4-26b-a4b-it:tee) (2026-12-11T11:23:45.776847+00:00)\n+++ openrouter.ai/api/v1/models (google/gemma-4-26b-a4b-it:tee) (2026-12-11T11:30:17.725003+00:00)\n- pricing: $0.04 / $0.16 per 1M ($0.01 cached)\n+ pricing: $0.03 / $0.12 per 1M ($0.0086 cached)"
-          },
-          {
-            "source": "OpenRouter Spec Diff",
-            "scanner": "openrouter-diff",
-            "detected_at": "2026-12-17T19:04:21.738620+00:00",
-            "prior_absent_at": "2026-12-17T18:59:55.772804+00:00",
-            "diff": "--- openrouter.ai/api/v1/models (google/gemma-4-26b-a4b-it) (2026-12-17T18:59:55.772804+00:00)\n+++ openrouter.ai/api/v1/models (google/gemma-4-26b-a4b-it) (2026-12-17T19:04:21.738620+00:00)\n- pricing: $0.09 / $0.27 per 1M ($0.04 cached)\n+ pricing: $0.08 / $0.23 per 1M ($0.04 cached)"
-          }
-        ]
       }
     },
     {
@@ -1907,53 +2001,6 @@
       }
     },
     {
-      "id": "story-mistral-5",
-      "url": "https://statswire.github.io/modelpulse/#model/mistral-5",
-      "external_url": "https://docs.mistral.ai/models",
-      "title": "[New model ID in Mistral AI Docs] Mistral 5",
-      "content_text": "Source: Mistral AI Docs\nModels: mistral-5",
-      "date_published": "2026-12-17T17:44:01.544170+00:00",
-      "date_modified": "2026-12-17T17:44:01.544170+00:00",
-      "tags": [
-        "release",
-        "mistral"
-      ],
-      "authors": [
-        {
-          "name": "Mistral"
-        }
-      ],
-      "_modelpulse": {
-        "group": "mistral-5",
-        "kind": "release",
-        "provider_slug": "mistral",
-        "provider_name": "Mistral",
-        "models": [
-          "mistral-5"
-        ],
-        "context_length": null,
-        "pricing": "",
-        "prior_absent_at": null,
-        "is_removal": false,
-        "is_metadata_diff": false,
-        "is_benchmark": false,
-        "sources": [
-          {
-            "label": "Mistral AI Docs",
-            "scanner": "docs-radar",
-            "detected_at": "2026-12-17T17:44:01.544170+00:00",
-            "title": "New Model Spotted in Mistral AI Official Models",
-            "url": "https://docs.mistral.ai/models",
-            "backfill": false,
-            "build": "",
-            "evidence_path": ""
-          }
-        ],
-        "metadata_changes": [],
-        "evidence_diffs": []
-      }
-    },
-    {
       "id": "story-diff-deepseek-4-1-flash",
       "url": "https://statswire.github.io/modelpulse/#model/diff-deepseek-4-1-flash",
       "external_url": "https://openrouter.ai/deepseek/deepseek-v4.1-flash",
@@ -2052,71 +2099,6 @@
       }
     },
     {
-      "id": "story-nemochonk-nano",
-      "url": "https://statswire.github.io/modelpulse/#model/nemochonk-nano",
-      "external_url": "https://huggingface.co/mistralai/NemoChonk-Nano-95B-A7B-Preview",
-      "title": "[Model ID in llama.cpp pull request] NemoChonk Nano 95B A7B Preview",
-      "content_text": "Source: Hugging Face\nModels: NemoChonk-Nano-95B-A7B-Preview\nPrior absent at: 2026-12-17T16:15:51.067398+00:00\nDiff:\n--- huggingface.co/mistralai (2026-12-17T16:15:51.067398+00:00)\n+++ huggingface.co/mistralai (2026-12-17T16:36:39.921490+00:00)\n+ repo: mistralai/NemoChonk-Nano-95B-A7B-Preview\n+ pipeline: model\n+ createdAt: 2026-12-16T13:29:19.000Z",
-      "date_published": "2026-12-17T16:36:39.921490+00:00",
-      "date_modified": "2026-12-17T17:23:19+00:00",
-      "tags": [
-        "release",
-        "mistral"
-      ],
-      "authors": [
-        {
-          "name": "Mistral"
-        }
-      ],
-      "_modelpulse": {
-        "group": "nemochonk-nano",
-        "kind": "release",
-        "provider_slug": "mistral",
-        "provider_name": "Mistral",
-        "models": [
-          "NemoChonk-Nano-95B-A7B-Preview"
-        ],
-        "context_length": null,
-        "pricing": "",
-        "prior_absent_at": "2026-12-17T16:15:51.067398+00:00",
-        "is_removal": false,
-        "is_metadata_diff": false,
-        "is_benchmark": false,
-        "sources": [
-          {
-            "label": "Hugging Face",
-            "scanner": "huggingface",
-            "detected_at": "2026-12-17T16:36:39.921490+00:00",
-            "title": "NemoChonk Nano 95B A7B Preview",
-            "url": "https://huggingface.co/mistralai/NemoChonk-Nano-95B-A7B-Preview",
-            "backfill": false,
-            "build": "",
-            "evidence_path": ""
-          },
-          {
-            "label": "llama.cpp pull request",
-            "scanner": "engine-pr-leak",
-            "detected_at": "2026-12-17T17:23:19Z",
-            "title": "mistralai/NemoChonk-Nano-95B-A7B-Preview (llama.cpp PR #35025)",
-            "url": "https://github.com/ggml-org/llama.cpp/pull/35025",
-            "backfill": false,
-            "build": "",
-            "evidence_path": ""
-          }
-        ],
-        "metadata_changes": [],
-        "evidence_diffs": [
-          {
-            "source": "Hugging Face",
-            "scanner": "huggingface",
-            "detected_at": "2026-12-17T16:36:39.921490+00:00",
-            "prior_absent_at": "2026-12-17T16:15:51.067398+00:00",
-            "diff": "--- huggingface.co/mistralai (2026-12-17T16:15:51.067398+00:00)\n+++ huggingface.co/mistralai (2026-12-17T16:36:39.921490+00:00)\n+ repo: mistralai/NemoChonk-Nano-95B-A7B-Preview\n+ pipeline: model\n+ createdAt: 2026-12-16T13:29:19.000Z"
-          }
-        ]
-      }
-    },
-    {
       "id": "story-embeddinggemma-biomed",
       "url": "https://statswire.github.io/modelpulse/#model/embeddinggemma-biomed",
       "external_url": "https://huggingface.co/google/embeddinggemma-biomed",
@@ -2168,62 +2150,6 @@
             "detected_at": "2026-12-17T16:56:25.723440+00:00",
             "prior_absent_at": "2026-12-17T16:36:39.921490+00:00",
             "diff": "--- huggingface.co/google (2026-12-17T16:36:39.921490+00:00)\n+++ huggingface.co/google (2026-12-17T16:56:25.723440+00:00)\n+ repo: google/embeddinggemma-biomed\n+ pipeline: feature-extraction\n+ createdAt: 2026-11-20T23:42:26.000Z"
-          }
-        ]
-      }
-    },
-    {
-      "id": "story-nemochonk-flash",
-      "url": "https://statswire.github.io/modelpulse/#model/nemochonk-flash",
-      "external_url": "https://huggingface.co/mistralai/NemoChonk-Flash-422B-A24B-Preview",
-      "title": "[Listed on Hugging Face] NemoChonk Flash 422B A24B Preview",
-      "content_text": "Source: Hugging Face\nModels: NemoChonk-Flash-422B-A24B-Preview\nPrior absent at: 2026-12-17T16:15:51.067398+00:00\nDiff:\n--- huggingface.co/mistralai (2026-12-17T16:15:51.067398+00:00)\n+++ huggingface.co/mistralai (2026-12-17T16:36:39.921490+00:00)\n+ repo: mistralai/NemoChonk-Flash-422B-A24B-Preview\n+ pipeline: model\n+ createdAt: 2026-12-16T13:27:53.000Z",
-      "date_published": "2026-12-17T16:36:39.921490+00:00",
-      "date_modified": "2026-12-17T16:36:39.921490+00:00",
-      "tags": [
-        "release",
-        "mistral",
-        "open-weights"
-      ],
-      "authors": [
-        {
-          "name": "Mistral"
-        }
-      ],
-      "_modelpulse": {
-        "group": "nemochonk-flash",
-        "kind": "release",
-        "provider_slug": "mistral",
-        "provider_name": "Mistral",
-        "models": [
-          "NemoChonk-Flash-422B-A24B-Preview"
-        ],
-        "context_length": null,
-        "pricing": "",
-        "prior_absent_at": "2026-12-17T16:15:51.067398+00:00",
-        "is_removal": false,
-        "is_metadata_diff": false,
-        "is_benchmark": false,
-        "sources": [
-          {
-            "label": "Hugging Face",
-            "scanner": "huggingface",
-            "detected_at": "2026-12-17T16:36:39.921490+00:00",
-            "title": "NemoChonk Flash 422B A24B Preview",
-            "url": "https://huggingface.co/mistralai/NemoChonk-Flash-422B-A24B-Preview",
-            "backfill": false,
-            "build": "",
-            "evidence_path": ""
-          }
-        ],
-        "metadata_changes": [],
-        "evidence_diffs": [
-          {
-            "source": "Hugging Face",
-            "scanner": "huggingface",
-            "detected_at": "2026-12-17T16:36:39.921490+00:00",
-            "prior_absent_at": "2026-12-17T16:15:51.067398+00:00",
-            "diff": "--- huggingface.co/mistralai (2026-12-17T16:15:51.067398+00:00)\n+++ huggingface.co/mistralai (2026-12-17T16:36:39.921490+00:00)\n+ repo: mistralai/NemoChonk-Flash-422B-A24B-Preview\n+ pipeline: model\n+ createdAt: 2026-12-16T13:27:53.000Z"
           }
         ]
       }
@@ -2577,15 +2503,15 @@
       }
     },
     {
-      "id": "story-thinking-level",
-      "url": "https://statswire.github.io/modelpulse/#model/thinking-level",
+      "id": "story-reasoning_capability-google-thinking-level-max",
+      "url": "https://statswire.github.io/modelpulse/#model/reasoning_capability-google-thinking-level-max",
       "external_url": "https://generativelanguage.googleapis.com/$discovery/rest?version=v1alpha",
-      "title": "[New thinking level in Gemini Interactions API Wire] Thinking Level: MAX",
+      "title": "[New thinking level in Gemini Interactions API Wire] Thinking Level: Reasoning_capability Google Thinking Level Max",
       "content_text": "Source: Google Discovery Schema\nModels: thinking-level-max\nPrior absent at: 2026-12-17T10:51:30.804500+00:00\nDiff:\n--- generativelanguage.googleapis.com/$discovery/rest?version=v1alpha (2026-12-17T10:51:30.804500+00:00)\n+++ generativelanguage.googleapis.com/$discovery/rest?version=v1alpha (2026-12-17T11:10:28.280267+00:00)\n+ ThinkingConfig.thinkingLevel enum: MAX",
       "date_published": "2026-12-17T11:10:28.280267+00:00",
       "date_modified": "2026-12-17T12:51:05.610017+00:00",
       "tags": [
-        "leak",
+        "signal",
         "google"
       ],
       "authors": [
@@ -2594,8 +2520,8 @@
         }
       ],
       "_modelpulse": {
-        "group": "thinking-level",
-        "kind": "leak",
+        "group": "reasoning_capability-google-thinking-level-max",
+        "kind": "signal",
         "provider_slug": "google",
         "provider_name": "Google",
         "models": [
@@ -2763,7 +2689,7 @@
       "url": "https://statswire.github.io/modelpulse/#model/gemini-transcribe-1",
       "external_url": "https://console.cloud.google.com/iam-admin/quotas",
       "title": "[New model ID in Antigravity CLI build] Gemini Transcribe 1",
-      "content_text": "Source: Vertex AI Quotas registry\nLead: 15 h before detection on Vercel AI Gateway\nModels: gemini-transcribe-1\nPrior absent at: 2026-12-08T16:00:03.345637+00:00\nDiff:\n--- generativelanguage.googleapis.com/v1alpha/models (2026-12-08T16:00:03.345637+00:00)\n+++ generativelanguage.googleapis.com/v1alpha/models (2026-12-10T16:00:56.615084+00:00)\n+ id: gemini-transcribe-1\n+ id: gemini-transcribe-live-1",
+      "content_text": "Source: Vertex AI Quotas registry\nModels: gemini-transcribe-1\nPrior absent at: 2026-12-08T16:00:03.345637+00:00\nDiff:\n--- generativelanguage.googleapis.com/v1alpha/models (2026-12-08T16:00:03.345637+00:00)\n+++ generativelanguage.googleapis.com/v1alpha/models (2026-12-10T16:00:56.615084+00:00)\n+ id: gemini-transcribe-1\n+ id: gemini-transcribe-live-1",
       "date_published": "2026-12-10T02:14:54.963420+00:00",
       "date_modified": "2026-12-17T12:17:34+00:00",
       "tags": [
@@ -3626,7 +3552,7 @@
       "url": "https://statswire.github.io/modelpulse/#model/muse-image-2",
       "external_url": "https://raw.githubusercontent.com/BerriAI/litellm/dabcc0b8d5feb1d51d2f2d4f2a9f6af1d8223b53/model_prices_and_context_window.json",
       "title": "[Listed on LMArena] Muse Image 2",
-      "content_text": "Source: LiteLLM commit-pinned registry\nLead: 1 h before detection on Vercel AI Gateway\nModels: Muse Image 2\nPrior absent at: 2026-12-16T18:51:55.814168+00:00\nDiff:\n--- ai-gateway.vercel.sh/v1/models (2026-12-16T18:51:55.814168+00:00)\n+++ ai-gateway.vercel.sh/v1/models (2026-12-17T00:23:41.971426+00:00)\n+ id: meta/muse-image-2.0\n+ id: typesafe-ai/jev-1.16.0\n+   context_window: 32,000\n+   pricing: $0.02 / $0.00 per 1M",
+      "content_text": "Source: LiteLLM commit-pinned registry\nModels: Muse Image 2\nPrior absent at: 2026-12-16T18:51:55.814168+00:00\nDiff:\n--- ai-gateway.vercel.sh/v1/models (2026-12-16T18:51:55.814168+00:00)\n+++ ai-gateway.vercel.sh/v1/models (2026-12-17T00:23:41.971426+00:00)\n+ id: meta/muse-image-2.0\n+ id: typesafe-ai/jev-1.16.0\n+   context_window: 32,000\n+   pricing: $0.02 / $0.00 per 1M",
       "date_published": "2026-12-16T23:04:17.854749+00:00",
       "date_modified": "2026-12-17T04:03:54+00:00",
       "tags": [
@@ -4104,7 +4030,7 @@
       "url": "https://statswire.github.io/modelpulse/#model/gemini-live-duplex-1",
       "external_url": "https://console.cloud.google.com/iam-admin/quotas",
       "title": "[New Google Model] Gemini Live Duplex 1",
-      "content_text": "Source: Vertex AI Quotas registry\nLead: 5 h before detection on Official Changelog\nModels: gemini-live-duplex-1\nPrior absent at: 2026-12-15T20:00:05.887037+00:00\nDiff:\n+ base_model:gemini-live-1 [generativelanguage.googleapis.com | endpoints: GenerateContent | tiers: Free, Paid, Priority | 18 metric(s)]\n+ base_model:gemini-live-duplex-1 [generativelanguage.googleapis.com | endpoints: GenerateContent | tiers: Free, Paid, Priority | 18 metric(s)]",
+      "content_text": "Source: Vertex AI Quotas registry\nModels: gemini-live-duplex-1\nPrior absent at: 2026-12-15T20:00:05.887037+00:00\nDiff:\n+ base_model:gemini-live-1 [generativelanguage.googleapis.com | endpoints: GenerateContent | tiers: Free, Paid, Priority | 18 metric(s)]\n+ base_model:gemini-live-duplex-1 [generativelanguage.googleapis.com | endpoints: GenerateContent | tiers: Free, Paid, Priority | 18 metric(s)]",
       "date_published": "2026-12-16T18:46:43.486807+00:00",
       "date_modified": "2026-12-17T00:23:58.231846+00:00",
       "tags": [
@@ -4432,7 +4358,7 @@
       "url": "https://statswire.github.io/modelpulse/#model/raven-1",
       "external_url": "https://models.dev/api.json?type=all",
       "title": "[Listed on Vercel AI Gateway] Raven 1",
-      "content_text": "Source: Registry Update\nLead: 12 min before detection on OpenRouter\nModels: langchain/raven-1:free\nContext: 5,000,000\nPrior absent at: 2026-12-16T15:23:48.413279+00:00\nDiff:\n--- openrouter.ai/api/v1/models (2026-12-16T15:23:48.413279+00:00)\n+++ openrouter.ai/api/v1/models (2026-12-16T18:45:55.600871+00:00)\n+ id: langchain/raven-1\n+ context_length: 5,000,000\n+ pricing: $0.0025 / $0.00 per 1M\n+ modalities: text -> decisions",
+      "content_text": "Source: Registry Update\nModels: langchain/raven-1:free\nContext: 5,000,000\nPrior absent at: 2026-12-16T15:23:48.413279+00:00\nDiff:\n--- openrouter.ai/api/v1/models (2026-12-16T15:23:48.413279+00:00)\n+++ openrouter.ai/api/v1/models (2026-12-16T18:45:55.600871+00:00)\n+ id: langchain/raven-1\n+ context_length: 5,000,000\n+ pricing: $0.0025 / $0.00 per 1M\n+ modalities: text -> decisions",
       "date_published": "2026-12-16T18:32:50.196432+00:00",
       "date_modified": "2026-12-17T00:23:39.741544+00:00",
       "tags": [
@@ -4863,7 +4789,7 @@
       "url": "https://statswire.github.io/modelpulse/#model/gemini-live-1",
       "external_url": "https://console.cloud.google.com/iam-admin/quotas",
       "title": "[New Google Model] Gemini Live 1",
-      "content_text": "Source: Vertex AI Quotas registry\nLead: 1 h before detection on Official Changelog\nModels: gemini-live-1\nPrior absent at: 2026-12-15T20:00:05.887037+00:00\nDiff:\n+ base_model:gemini-live-1 [generativelanguage.googleapis.com | endpoints: GenerateContent | tiers: Free, Paid, Priority | 18 metric(s)]\n+ base_model:gemini-live-duplex-1 [generativelanguage.googleapis.com | endpoints: GenerateContent | tiers: Free, Paid, Priority | 18 metric(s)]",
+      "content_text": "Source: Vertex AI Quotas registry\nModels: gemini-live-1\nPrior absent at: 2026-12-15T20:00:05.887037+00:00\nDiff:\n+ base_model:gemini-live-1 [generativelanguage.googleapis.com | endpoints: GenerateContent | tiers: Free, Paid, Priority | 18 metric(s)]\n+ base_model:gemini-live-duplex-1 [generativelanguage.googleapis.com | endpoints: GenerateContent | tiers: Free, Paid, Priority | 18 metric(s)]",
       "date_published": "2026-12-16T18:46:43.486807+00:00",
       "date_modified": "2026-12-16T20:05:47.884652+00:00",
       "tags": [
@@ -5738,7 +5664,7 @@
       "url": "https://statswire.github.io/modelpulse/#model/deepseek-4-1-flash",
       "external_url": "https://api-docs.deepseek.com/updates",
       "title": "[Listed on Together AI] DeepSeek V4.1 Flash 1214",
-      "content_text": "Source: DeepSeek API News\nLead: 56 min before detection on Hugging Face\nModels: deepseek-ai/DeepSeek-V4.1-Flash-1214\nContext: 1,048,576\nPricing: $0.24 / $0.96 per 1M ($0.0048 cached)\nPrior absent at: 2026-12-14T11:41:28.296853+00:00\nDiff:\n--- huggingface.co/deepseek-ai (2026-12-14T11:41:28.296853+00:00)\n+++ huggingface.co/deepseek-ai (2026-12-14T12:42:59.997737+00:00)\n+ repo: deepseek-ai/DeepSeek-V4.1-Flash-1214\n+ pipeline: image-text-to-text\n+ createdAt: 2026-12-12T15:40:56.000Z",
+      "content_text": "Source: DeepSeek API News\nModels: deepseek-ai/DeepSeek-V4.1-Flash-1214\nContext: 1,048,576\nPricing: $0.24 / $0.96 per 1M ($0.0048 cached)\nPrior absent at: 2026-12-14T11:41:28.296853+00:00\nDiff:\n--- huggingface.co/deepseek-ai (2026-12-14T11:41:28.296853+00:00)\n+++ huggingface.co/deepseek-ai (2026-12-14T12:42:59.997737+00:00)\n+ repo: deepseek-ai/DeepSeek-V4.1-Flash-1214\n+ pipeline: image-text-to-text\n+ createdAt: 2026-12-12T15:40:56.000Z",
       "date_published": "2026-12-14T11:41:00+00:00",
       "date_modified": "2026-12-16T04:14:47.789848+00:00",
       "tags": [
@@ -5965,7 +5891,7 @@
       "url": "https://statswire.github.io/modelpulse/#model/nemotron-3-5-decision",
       "external_url": "https://hub.docker.com/r/vllm/vllm-openai/tags",
       "title": "[Listed on OpenRouter] Nvidia/nemotron 3 5 Decision 8B Free",
-      "content_text": "Source: Docker Hub\nLead: 25 h before detection on OpenRouter\nModels: nvidia/nemotron-3-5-decision-8b-free\nContext: 131,072\nPrior absent at: 2026-12-15T00:24:38.244093+00:00\nDiff:\n--- hub.docker.com/r/vllm/vllm-openai/tags (2026-12-15T00:24:38.244093+00:00)\n+++ hub.docker.com/r/vllm/vllm-openai/tags (2026-12-15T00:40:39.414281+00:00)\n+ tag: nemotron-3.5-decision-8b",
+      "content_text": "Source: Docker Hub\nModels: nvidia/nemotron-3-5-decision-8b-free\nContext: 131,072\nPrior absent at: 2026-12-15T00:24:38.244093+00:00\nDiff:\n--- hub.docker.com/r/vllm/vllm-openai/tags (2026-12-15T00:24:38.244093+00:00)\n+++ hub.docker.com/r/vllm/vllm-openai/tags (2026-12-15T00:40:39.414281+00:00)\n+ tag: nemotron-3.5-decision-8b",
       "date_published": "2026-12-15T00:40:39.414281+00:00",
       "date_modified": "2026-12-16T01:44:08.667700+00:00",
       "tags": [
@@ -6054,7 +5980,7 @@
       "url": "https://statswire.github.io/modelpulse/#model/lyria-4",
       "external_url": "https://console.cloud.google.com/iam-admin/quotas",
       "title": "[Listed on OpenRouter] Lyria 4",
-      "content_text": "Source: Vertex AI Quotas registry\nLead: 13 h before detection on Official Changelog\nModels: google/lyria-4\nContext: 1,048,576\nPrior absent at: 2026-12-11T19:59:10.387678+00:00\nDiff:\n--- generativelanguage.googleapis.com/v1alpha/models (2026-12-11T19:59:10.387678+00:00)\n+++ generativelanguage.googleapis.com/v1alpha/models (2026-12-15T17:00:17.591941+00:00)\n+ id: lyria-4",
+      "content_text": "Source: Vertex AI Quotas registry\nModels: google/lyria-4\nContext: 1,048,576\nPrior absent at: 2026-12-11T19:59:10.387678+00:00\nDiff:\n--- generativelanguage.googleapis.com/v1alpha/models (2026-12-11T19:59:10.387678+00:00)\n+++ generativelanguage.googleapis.com/v1alpha/models (2026-12-15T17:00:17.591941+00:00)\n+ id: lyria-4",
       "date_published": "2026-12-15T03:47:31.990579+00:00",
       "date_modified": "2026-12-16T00:29:35.557254+00:00",
       "tags": [
@@ -6672,6 +6598,185 @@
         ],
         "metadata_changes": [],
         "evidence_diffs": []
+      }
+    },
+    {
+      "id": "story-qwen-38-fn-vr-200",
+      "url": "https://statswire.github.io/modelpulse/#model/qwen-38-fn-vr-200",
+      "external_url": "https://hub.docker.com/r/lmsysorg/sglang/tags",
+      "title": "[New model image tag on Docker Hub] Qwen38 Fn Vr200",
+      "content_text": "Source: Docker Hub\nModels: qwen38-fn-vr200\nPrior absent at: 2026-12-15T18:40:41.305954+00:00\nDiff:\n--- hub.docker.com/r/lmsysorg/sglang/tags (2026-12-15T18:40:41.305954+00:00)\n+++ hub.docker.com/r/lmsysorg/sglang/tags (2026-12-15T18:56:46.636847+00:00)\n+ tag: qwen38-fn-vr200-193b908\n+ tag: qwen38-fn-vr200-193b908-unlabelled",
+      "date_published": "2026-12-15T18:56:46.636847+00:00",
+      "date_modified": "2026-12-15T21:05:49.516767+00:00",
+      "tags": [
+        "leak",
+        "qwen"
+      ],
+      "authors": [
+        {
+          "name": "Qwen"
+        }
+      ],
+      "_modelpulse": {
+        "group": "qwen-38-fn-vr-200",
+        "kind": "leak",
+        "provider_slug": "qwen",
+        "provider_name": "Qwen",
+        "models": [
+          "qwen38-fn-vr200"
+        ],
+        "context_length": null,
+        "pricing": "",
+        "prior_absent_at": "2026-12-15T18:40:41.305954+00:00",
+        "is_removal": false,
+        "is_metadata_diff": false,
+        "is_benchmark": false,
+        "sources": [
+          {
+            "label": "Docker Hub",
+            "scanner": "docker-hub",
+            "detected_at": "2026-12-15T18:56:46.636847+00:00",
+            "title": "SGLang Docker: qwen38-fn-vr200-193b908",
+            "url": "https://hub.docker.com/r/lmsysorg/sglang/tags",
+            "backfill": false,
+            "build": "",
+            "evidence_path": ""
+          }
+        ],
+        "metadata_changes": [],
+        "evidence_diffs": [
+          {
+            "source": "Docker Hub",
+            "scanner": "docker-hub",
+            "detected_at": "2026-12-15T18:56:46.636847+00:00",
+            "prior_absent_at": "2026-12-15T18:40:41.305954+00:00",
+            "diff": "--- hub.docker.com/r/lmsysorg/sglang/tags (2026-12-15T18:40:41.305954+00:00)\n+++ hub.docker.com/r/lmsysorg/sglang/tags (2026-12-15T18:56:46.636847+00:00)\n+ tag: qwen38-fn-vr200-193b908\n+ tag: qwen38-fn-vr200-193b908-unlabelled"
+          },
+          {
+            "source": "Docker Hub",
+            "scanner": "docker-hub",
+            "detected_at": "2026-12-15T20:00:54.567197+00:00",
+            "prior_absent_at": "2026-12-15T19:45:11.190064+00:00",
+            "diff": "--- hub.docker.com/r/lmsysorg/sglang/tags (2026-12-15T19:45:11.190064+00:00)\n+++ hub.docker.com/r/lmsysorg/sglang/tags (2026-12-15T20:00:54.567197+00:00)\n+ tag: qwen38-fn-vr200-3198112\n+ tag: qwen38-fn-vr200-3198112-unlabelled"
+          },
+          {
+            "source": "Docker Hub",
+            "scanner": "docker-hub",
+            "detected_at": "2026-12-15T21:05:49.516767+00:00",
+            "prior_absent_at": "2026-12-15T20:50:02.576824+00:00",
+            "diff": "--- hub.docker.com/r/lmsysorg/sglang/tags (2026-12-15T20:50:02.576824+00:00)\n+++ hub.docker.com/r/lmsysorg/sglang/tags (2026-12-15T21:05:49.516767+00:00)\n+ tag: qwen38-fn-vr200-2778443\n+ tag: qwen38-fn-vr200-2778443-unlabelled"
+          }
+        ]
+      }
+    },
+    {
+      "id": "story-juice-1",
+      "url": "https://statswire.github.io/modelpulse/#model/juice-1",
+      "external_url": "https://openrouter.ai/juice/juice-1",
+      "title": "[Listed on OpenRouter] Juice 1",
+      "content_text": "Source: OpenRouter\nModels: juice/juice-1\nContext: 32,000\nPricing: $4.00 / $22.00 per 1M\nPrior absent at: 2026-12-15T20:53:28.107885+00:00\nDiff:\n--- openrouter.ai/api/v1/models (2026-12-15T20:53:28.107885+00:00)\n+++ openrouter.ai/api/v1/models (2026-12-15T20:58:02.822483+00:00)\n+ id: juice/juice-1\n+ context_length: 32,000\n+ pricing: $4.00 / $22.00 per 1M\n+ modalities: text+image -> text",
+      "date_published": "2026-12-15T20:58:02.822483+00:00",
+      "date_modified": "2026-12-15T20:58:02.822483+00:00",
+      "tags": [
+        "release",
+        "openrouter"
+      ],
+      "authors": [
+        {
+          "name": "Juice"
+        }
+      ],
+      "_modelpulse": {
+        "group": "juice-1",
+        "kind": "release",
+        "provider_slug": "openrouter",
+        "provider_name": "Juice",
+        "models": [
+          "juice-1"
+        ],
+        "context_length": 32000,
+        "pricing": "$4.00 / $22.00 per 1M",
+        "prior_absent_at": "2026-12-15T20:53:28.107885+00:00",
+        "is_removal": false,
+        "is_metadata_diff": false,
+        "is_benchmark": false,
+        "sources": [
+          {
+            "label": "OpenRouter",
+            "scanner": "openrouter",
+            "detected_at": "2026-12-15T20:58:02.822483+00:00",
+            "title": "Juice: Juice 1",
+            "url": "https://openrouter.ai/juice/juice-1",
+            "backfill": false,
+            "build": "",
+            "evidence_path": ""
+          }
+        ],
+        "metadata_changes": [],
+        "evidence_diffs": [
+          {
+            "source": "OpenRouter",
+            "scanner": "openrouter",
+            "detected_at": "2026-12-15T20:58:02.822483+00:00",
+            "prior_absent_at": "2026-12-15T20:53:28.107885+00:00",
+            "diff": "--- openrouter.ai/api/v1/models (2026-12-15T20:53:28.107885+00:00)\n+++ openrouter.ai/api/v1/models (2026-12-15T20:58:02.822483+00:00)\n+ id: juice/juice-1\n+ context_length: 32,000\n+ pricing: $4.00 / $22.00 per 1M\n+ modalities: text+image -> text"
+          }
+        ]
+      }
+    },
+    {
+      "id": "story-gemini-4-hydrogen-fast-qcd",
+      "url": "https://statswire.github.io/modelpulse/#model/gemini-4-hydrogen-fast-qcd",
+      "external_url": "https://console.cloud.google.com/iam-admin/quotas",
+      "title": "[New Google model in cloud quotas] Gemini 4 Hydrogen Fast Qcd",
+      "content_text": "Source: Vertex AI Quotas registry\nModels: gemini-4-hydrogen-fast-qcd\nDiff:\n+ base_model:gemini-4-hydrogen-fast-qcd [aiplatform.googleapis.com | endpoints: GenerateContent | 2 metric(s)]",
+      "date_published": "2026-12-15T20:45:16.186418+00:00",
+      "date_modified": "2026-12-15T20:45:16.186418+00:00",
+      "tags": [
+        "leak",
+        "google"
+      ],
+      "authors": [
+        {
+          "name": "Google"
+        }
+      ],
+      "_modelpulse": {
+        "group": "gemini-4-hydrogen-fast-qcd",
+        "kind": "leak",
+        "provider_slug": "google",
+        "provider_name": "Google",
+        "models": [
+          "gemini-4-hydrogen-fast-qcd"
+        ],
+        "context_length": null,
+        "pricing": "",
+        "prior_absent_at": null,
+        "is_removal": false,
+        "is_metadata_diff": false,
+        "is_benchmark": false,
+        "sources": [
+          {
+            "label": "Vertex AI Quotas registry",
+            "scanner": "vertex-ai-quotas",
+            "detected_at": "2026-12-15T20:45:16.186418+00:00",
+            "title": "New GOOGLE Model(s) on Google Cloud Vertex AI: gemini-4-hydrogen-fast-qcd",
+            "url": "https://console.cloud.google.com/iam-admin/quotas",
+            "backfill": false,
+            "build": "",
+            "evidence_path": ""
+          }
+        ],
+        "metadata_changes": [],
+        "evidence_diffs": [
+          {
+            "source": "Vertex AI Quotas registry",
+            "scanner": "vertex-ai-quotas",
+            "detected_at": "2026-12-15T20:45:16.186418+00:00",
+            "prior_absent_at": "",
+            "diff": "+ base_model:gemini-4-hydrogen-fast-qcd [aiplatform.googleapis.com | endpoints: GenerateContent | 2 metric(s)]"
+          }
+        ]
       }
     }
   ]
