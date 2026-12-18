@@ -11,6 +11,9 @@ on:
       - "tracker/observe.py"
       - "tracker/technical_artifacts.py"
       - "tracker/publisher_tables.py"
+      - "tracker/package_history.py"
+      - "tracker/model_intelligence.py"
+      - "tracker/quota_metadata.py"
 
 permissions:
   actions: read
@@ -60,9 +63,9 @@ jobs:
           fi
           python -m unittest discover -s tests -p 'test_publisher_tables.py'
           python -m unittest discover -s tests -p 'test_observations.py'
-          python -m tracker.observe --checkpoint --export-editorial docs/data/observations.json
+          python -m tracker.observe --checkpoint --restore-archive data/history/observations_archive.json.gz --archive data/history/observations_archive.json.gz --export-editorial docs/data/observations.json
           python -m tracker.model_intelligence --observations .cache/observations/history.sqlite --feed data/feed.json --output docs/data/model-intelligence.json --pages docs/intelligence.html --editorial docs/data/editorial
-          python -m tracker.package_history --output docs/data/package-history.json
+          python -m tracker.package_history --output docs/data/package-history.json --inspect-archives --max-archives 12
           cp .cache/observations/history.sqlite "$RUNNER_TEMP/history.sqlite"
 
       - name: Preserve cumulative history for the next run
@@ -81,12 +84,12 @@ jobs:
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          if [ -z "$(git status --porcelain -- docs/data/observations.json docs/data/model-intelligence.json docs/intelligence.html docs/data/editorial docs/data/package-history.json)" ]; then
+          if [ -z "$(git status --porcelain -- docs/data/observations.json docs/data/model-intelligence.json docs/intelligence.html docs/data/editorial docs/data/package-history.json data/history/observations_archive.json.gz)" ]; then
             echo "Observation exports unchanged"
             exit 0
           fi
-          git add -f -- docs/data/observations.json docs/data/model-intelligence.json docs/intelligence.html docs/data/editorial docs/data/package-history.json
-          if git --no-pager diff --cached --quiet -- docs/data/observations.json docs/data/model-intelligence.json docs/intelligence.html docs/data/editorial docs/data/package-history.json; then
+          git add -f -- docs/data/observations.json docs/data/model-intelligence.json docs/intelligence.html docs/data/editorial docs/data/package-history.json data/history/observations_archive.json.gz
+          if git --no-pager diff --cached --quiet -- docs/data/observations.json docs/data/model-intelligence.json docs/intelligence.html docs/data/editorial docs/data/package-history.json data/history/observations_archive.json.gz; then
             echo "Observation export unchanged"
             exit 0
           fi

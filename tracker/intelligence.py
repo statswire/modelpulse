@@ -1198,6 +1198,16 @@ class ModelsDevGitScanner(ModelRegistryScanner):
     def get_registry(self, build: Dict[str, Any]) -> tuple[Dict[str, Any], str, str]:
         payload = fetch(build["url"], 64 * 1024 * 1024)
         digest = hashlib.sha256(payload).hexdigest()
+        toml_cache_path = ROOT / ".cache" / "models_dev_toml_v1.json.gz"
+        toml_cache: Dict[str, list] = {}
+        toml_cache_dirty = False
+        if toml_cache_path.is_file():
+            try:
+                loaded_tc = json.loads(gzip.decompress(toml_cache_path.read_bytes()).decode("utf-8"))
+                if isinstance(loaded_tc, dict):
+                    toml_cache = loaded_tc
+            except Exception:
+                toml_cache = {}
         records = {}
         with zipfile.ZipFile(io.BytesIO(payload)) as archive:
             total = 0
@@ -1220,6 +1230,18 @@ class ModelsDevGitScanner(ModelRegistryScanner):
                     canonical = ""
                 else:
                     continue
+                cached_entry = toml_cache.get(path)
+                if (
+                    isinstance(cached_entry, list)
+                    and len(cached_entry) == 3
+                    and cached_entry[0] == member.CRC
+                    and cached_entry[1] == member.file_size
+                    and isinstance(cached_entry[2], dict)
+                ):
+                    record = json.loads(json.dumps(cached_entry[2]))
+                    record["definition_url"] = f"https://github.com/anomalyco/models.dev/blob/{build['version']}/{path}"
+                    records[identifier] = record
+                    continue
                 content = archive.read(member)
                 if tomllib is None:
                     raise RuntimeError("models.dev source inspection requires tomli on Python 3.10")
@@ -1232,6 +1254,13 @@ class ModelsDevGitScanner(ModelRegistryScanner):
                     record = catalog_record(identifier, metadata, path, hashlib.sha256(content).hexdigest(), canonical)
                     record["definition_url"] = f"https://github.com/anomalyco/models.dev/blob/{build['version']}/{path}"
                     records[identifier] = record
+                    toml_cache[path] = [member.CRC, member.file_size, record]
+                    toml_cache_dirty = True
+        if toml_cache_dirty:
+            try:
+                _write(toml_cache_path, toml_cache)
+            except Exception:
+                pass
         for identifier, record in records.items():
             meta = record.get("metadata") or {}
             if meta.get("release_date"):

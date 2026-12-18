@@ -61,6 +61,38 @@ jobs:
           restore-keys: |
             modelpulse-cache-
 
+      - name: Restore newer Cloud Billing checkpoint from cancelled or prior runs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p .cache /tmp/billing-cp
+          for rid in $(gh run list --workflow model-tracker.yml --branch main --limit 6 --json databaseId --jq '.[].databaseId' 2>/dev/null || true); do
+            if gh run download "$rid" -n public-billing-checkpoint -D /tmp/billing-cp 2>/dev/null; then
+              break
+            fi
+          done
+          python - <<'PY'
+          import json, pathlib
+          cur_p = pathlib.Path(".cache/public-billing-v1.json")
+          art_p = pathlib.Path("/tmp/billing-cp/public-billing-v1.json")
+          def pages(p):
+              if not p.is_file():
+                  return -1
+              try:
+                  d = json.loads(p.read_bytes())
+                  if not isinstance(d, dict) or d.get("version") != 2 or not d.get("checksum"):
+                      return 0
+                  return sum(len(v.get("tokens", [])) + int(bool(v.get("done"))) for v in (d.get("parts") or {}).values() if isinstance(v, dict))
+              except Exception:
+                  return -1
+          cur_n, art_n = pages(cur_p), pages(art_p)
+          if art_n > cur_n and art_n > 0:
+              cur_p.write_bytes(art_p.read_bytes())
+              print(f"Restored Cloud Billing checkpoint ({art_n} pages > cache {cur_n})")
+          else:
+              print(f"Keeping existing Cloud Billing cache ({cur_n} pages)")
+          PY
+
       - name: Run unit & invariant tests
         run: |
           node --test tests/feed-selection.test.js
@@ -119,6 +151,15 @@ jobs:
           path: data/intelligence/
           if-no-files-found: ignore
           retention-days: 90
+
+      - name: Preserve public Cloud Billing checkpoint across cancellations
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: public-billing-checkpoint
+          path: .cache/public-billing-v1.json
+          if-no-files-found: ignore
+          retention-days: 7
 
       - name: Re-dispatch next scan loop
         if: success() || failure()

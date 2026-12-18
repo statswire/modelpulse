@@ -323,3 +323,91 @@ class ProjectionTests(unittest.TestCase):
         self.assertEqual((stats["sources_ok"], stats["children_ok"], stats["children_total"]), (0, 1, 2))
         self.assertEqual(merged["source"]["status"], "degraded")
         self.assertEqual(merged["source"]["last_success"], STAMP)
+
+    def test_promoted_observations_and_followup_migration_have_zero_flood_and_deliver_new_items(self):
+        import contextlib
+        import os
+
+        with tempfile.TemporaryDirectory() as tmpdir, contextlib.ExitStack() as stack:
+            root = Path(tmpdir)
+            docs_data = root / "docs" / "data"
+            (docs_data / "editorial").mkdir(parents=True, exist_ok=True)
+            now_iso = dt.datetime.now(dt.timezone.utc).isoformat()
+            (docs_data / "observations.json").write_text(json.dumps({
+                "promotable_events": [
+                    {
+                        "source": "anthropic-models",
+                        "identifier": "claude-5-promoted",
+                        "scope": "ModelParam",
+                        "kind": "sdk_literal",
+                        "event": "first_observed",
+                        "event_category": "new_model",
+                        "observed": now_iso,
+                        "metadata": {"sdk_type": "ModelParam"},
+                        "changed_fields": ["sdk_type"],
+                        "source_url": "https://raw.githubusercontent.com/anthropics/anthropic-sdk-python/main/model_param.py",
+                    },
+                    {
+                        "source": "anthropic-models",
+                        "identifier": "claude-seed-ignored",
+                        "scope": "ModelParam",
+                        "kind": "sdk_literal",
+                        "event": "seed",
+                        "observed": now_iso,
+                    },
+                ]
+            }), encoding="utf-8")
+            fu1 = {
+                "identifier": "lab/old-followup",
+                "follow_up_type": "pricing_change",
+                "changed_fields": ["pricing"],
+                "before_value": "$1 / $2",
+                "after_value": "$0.5 / $1",
+                "release_status": "official_release",
+                "sources": ["https://example.test/p"],
+                "observed_at": now_iso,
+            }
+            (docs_data / "editorial" / "follow-ups.json").write_text(json.dumps({"follow_ups": [fu1]}), encoding="utf-8")
+            (root / "seen.json").write_text(json.dumps(["story-bootstrap"]), encoding="utf-8")
+
+            pulse = engine.TrackerEngine()
+            sent_titles = []
+
+            def fake_webhook(items, **kwargs):
+                for it in items:
+                    sent_titles.append(it.get("title") or it.get("identifier"))
+                return {it["id"]: f"msg-{len(sent_titles)}" for it in items}
+
+            stack.enter_context(patch.multiple(
+                engine, DATA_DIR=root, DOCS_DATA_DIR=docs_data,
+                FEED_FILE=root / "feed.json", DOCS_FEED_FILE=docs_data / "feed.json",
+                SEEN_FILE=root / "seen.json", SCANNER_RUNS_FILE=root / "runs.json",
+            ))
+            stack.enter_context(patch.object(pulse, "intelligence_scanners", []))
+            for attr in (
+                "npm_scanner", "ag_acp_scanner", "docs_scanner", "high_alpha_scanner",
+                "ag_scanner", "ag_ide_scanner", "ag_cli_scanner", "cli_insights_scanner",
+                "kimi_router_scanner", "code_ref_scanner", "arena_scanner", "hf_scanner",
+                "openai_spec_scanner", "api_schema_scanner", "official_changelog_scanner",
+                "github_watch_scanner",
+            ):
+                stack.enter_context(patch.object(getattr(pulse, attr), "scan", return_value=[]))
+            stack.enter_context(patch.object(engine, "_public_names_snapshot", return_value=[]))
+            stack.enter_context(patch.object(engine.novelty, "get_catalog", return_value=ReleasedCatalog({})))
+            stack.enter_context(patch.object(engine.pricing_mod, "get_pricing_catalog", return_value=PricingCatalog({})))
+            stack.enter_context(patch.object(engine, "reconcile_identities", return_value={}))
+            stack.enter_context(patch.dict(os.environ, {"DISCORD_WEBHOOK_URL": "https://example.invalid/webhook"}))
+            stack.enter_context(patch.object(engine, "send_discord_webhook", side_effect=fake_webhook))
+            feed1 = pulse.run_all_scans(notify_discord=True, fast_only=False)
+            card_models = {m["id"] for c in feed1["cards"] for m in c.get("models", [])}
+            self.assertIn("claude-5-promoted", card_models)
+            self.assertNotIn("claude-seed-ignored", card_models)
+            self.assertEqual(len(sent_titles), 1)
+            self.assertIn("claude 5 promoted", sent_titles[0].lower())
+
+            # Second run with a brand-new verified follow-up delivers ONLY fu2 and never re-sends the story
+            fu2 = dict(fu1, identifier="lab/new-followup", follow_up_type="context_window_change", changed_fields=["context_length"])
+            (docs_data / "editorial" / "follow-ups.json").write_text(json.dumps({"follow_ups": [fu1, fu2]}), encoding="utf-8")
+            pulse.run_all_scans(notify_discord=True, fast_only=False)
+            self.assertEqual(len(sent_titles), 2)
+            self.assertEqual(sent_titles[1], "lab/new-followup")

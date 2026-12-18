@@ -297,21 +297,78 @@ def verify_subject(subject: dict[str, Any]) -> dict[str, Any]:
     """Return deterministic evidence classifications without inferring service availability."""
     statuses = set(subject.get("evidence_statuses") or [])
     fields = subject.get("fields") or {}
-    release_status = "official_release" if "release_card_observed" in statuses else (
-        "technical_pre_release" if any(s in statuses for s in (
-            "spec_diff_card_observed", "sdk_declared", "client_listed",
-        )) else "unconfirmed_technical_signal"
-    )
-    unresolved = sorted({name for name, assertions in fields.items()
-                         if not assertions or any(not a.get("provenance", {}).get("source") for a in assertions)})
+    timeline = subject.get("timeline") or []
     sources = sorted({p.get("source_url") or p.get("source")
                       for assertions in fields.values() for a in assertions
                       for p in [a.get("provenance") or {}] if p.get("source_url") or p.get("source")})
+    source_names = {
+        str((a.get("provenance") or {}).get("source") or "").lower()
+        for assertions in fields.values() for a in assertions
+    } | {
+        str((ev.get("provenance") or {}).get("source") or "").lower()
+        for ev in timeline if isinstance(ev, dict)
+    }
+
+    has_official_release = "release_card_observed" in statuses
+    has_official_announcement = bool(
+        "product_release_documented" in statuses
+        or any(src in source_names for src in ("official-changelog", "newsroom-rss", "xai-releases", "mistral-releases"))
+    )
+    has_pre_release = any(s in statuses for s in (
+        "spec_diff_card_observed", "sdk_declared", "sdk_deprecated", "client_listed",
+        "adapter_referenced", "infrastructure_declared", "option_declared",
+    ))
+    release_status = (
+        "official_release" if has_official_release
+        else ("technical_pre_release" if has_pre_release else "unconfirmed_technical_signal")
+    )
+
+    unresolved = sorted({name for name, assertions in fields.items()
+                         if not assertions or any(not a.get("provenance", {}).get("source") for a in assertions)})
     conflicts = sorted({name for name, assertions in fields.items()
-                        if len({ _json_key(a.get("value")) for a in assertions }) > 1})
+                        if len({_json_key(a.get("value")) for a in assertions}) > 1})
+
+    classifications: list[str] = []
+    if has_official_release:
+        classifications.append("official_release")
+    if has_official_announcement:
+        classifications.append("official_announcement")
+    if has_pre_release and not has_official_release:
+        classifications.append("technical_pre_release")
+    if not has_official_release and not has_official_announcement and not has_pre_release:
+        classifications.append("unconfirmed_signal")
+    if (
+        "alias_mapped" in statuses
+        or any(k in fields for k in ("alias_transition", "aliases", "checkpoint_alias", "canonical_model_id", "weights_of"))
+        or any(ev.get("category") == "alias" for ev in timeline if isinstance(ev, dict))
+    ):
+        classifications.append("model_alias")
+    if "model_family_documented" in statuses or any(ev.get("kind") == "model_family" for ev in timeline if isinstance(ev, dict)):
+        classifications.append("model_family")
+    if any(k in conflicts or k in fields for k in ("pricing", "pricing.input", "pricing.output", "pricing.pricing_input", "pricing.pricing_output")) and (
+        any(k in conflicts for k in ("pricing", "pricing.input", "pricing.output", "pricing.pricing_input", "pricing.pricing_output"))
+        or any(a.get("phase") for k in ("pricing", "pricing.input", "pricing.output") for a in (fields.get(k) or []))
+    ):
+        classifications.append("pricing_change")
+    if any(k in conflicts for k in ("context_length", "reasoning", "capability", "input_modalities", "output_modalities")) or (
+        "option_declared" in statuses and len(fields) >= 1 and any(k in conflicts for k in fields)
+    ):
+        classifications.append("capability_change")
+    if (
+        "removal_card_observed" in statuses
+        or "sdk_deprecated" in statuses
+        or any(k in conflicts for k in ("availability", "lifecycle", "quota.regions", "regional_availability", "model_metadata.deprecated"))
+    ):
+        classifications.append("availability_change")
+    if "binding_declared" in statuses or any(ev.get("kind") == "hosted_offer" for ev in timeline if isinstance(ev, dict)):
+        classifications.append("hosted_offer")
+
+    primary_classification = classifications[0] if classifications else "unconfirmed_signal"
     return {
         "identifier": subject["identifier"],
         "release_status": release_status,
+        "primary_classification": primary_classification,
+        "classifications": sorted(set(classifications)),
         "availability": "unknown",
         "corroboration": {"source_count": len(sources), "sources": sources},
         "verified_fields": sorted(set(fields) - set(unresolved)),
@@ -320,32 +377,87 @@ def verify_subject(subject: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def _follow_up_category(changed_fields: list[str], lifecycle_events: list[dict], statuses: set[str]) -> str:
+    if any(f in changed_fields for f in ("pricing", "pricing.input", "pricing.output", "pricing.pricing_input", "pricing.pricing_output")):
+        return "pricing_change"
+    if any("context" in f for f in changed_fields):
+        return "context_window_change"
+    if any("reasoning" in f for f in changed_fields):
+        return "reasoning_level_change"
+    if any("region" in f for f in changed_fields):
+        return "regional_availability"
+    if "removal_card_observed" in statuses or "sdk_deprecated" in statuses or any("lifecycle" in f or "deprecated" in f for f in changed_fields):
+        return "model_retirement"
+    if any(f in changed_fields for f in ("capability", "input_modalities", "output_modalities", "quota", "quota.endpoints")):
+        return "capability_change"
+    if "release_card_observed" in statuses:
+        return "official_release_confirmation"
+    return "cross_source_follow_up"
+
+
 def verified_follow_ups(payload: dict[str, Any]) -> list[dict[str, Any]]:
-    """Create only corroborated pricing/context/capability/lifecycle follow-ups."""
+    """Create only corroborated pricing/context/capability/lifecycle/region/release follow-ups."""
     out = []
+    tracked_fields = (
+        "pricing", "pricing.input", "pricing.output", "pricing.pricing_input", "pricing.pricing_output",
+        "context_length", "model_metadata.context_window",
+        "reasoning", "reasoning_capability.sdk_type",
+        "availability", "lifecycle", "model_metadata.deprecated",
+        "capability", "regional_availability", "quota", "quota.regions", "quota.endpoints",
+    )
     for subject in payload.get("subjects", []):
         fields = subject.get("fields") or {}
+        statuses = set(subject.get("evidence_statuses") or [])
+        timeline = subject.get("timeline") or []
         qualifying = []
-        for name in ("pricing", "pricing.input", "pricing.output", "context_length",
-                     "reasoning", "availability", "lifecycle", "capability"):
+        before_val = None
+        after_val = None
+        latest_obs = ""
+        for name in tracked_fields:
             assertions = fields.get(name) or []
+            for a in assertions:
+                ts = str((a.get("provenance") or {}).get("observed_at") or "")
+                if ts > latest_obs:
+                    latest_obs = ts
             if len(assertions) >= 2:
                 values = [_json_key(a.get("value")) for a in assertions]
                 if len(set(values)) > 1:
                     qualifying.append(name)
-        if not qualifying:
-            continue
+                    if before_val is None and after_val is None:
+                        before_val = assertions[0].get("value")
+                        after_val = assertions[-1].get("value")
+
         verification = verify_subject(subject)
+        # Also emit cross-source official release confirmation when pre-release + official release both exist
+        has_release_upgrade = (
+            "release_card_observed" in statuses
+            and any(s in statuses for s in ("spec_diff_card_observed", "sdk_declared", "client_listed", "adapter_referenced"))
+            and verification["corroboration"]["source_count"] >= 2
+        )
+        if not qualifying and not has_release_upgrade:
+            continue
         if verification["corroboration"]["source_count"] == 0:
             continue
-        out.append({
+        if not qualifying and has_release_upgrade:
+            qualifying = ["release_status"]
+        fu_type = _follow_up_category(qualifying, timeline, statuses)
+        row: dict[str, Any] = {
             "identifier": subject["identifier"],
+            "follow_up_type": fu_type,
             "changed_fields": qualifying,
             "release_status": verification["release_status"],
+            "classifications": verification["classifications"],
             "availability": "unknown",
             "sources": verification["corroboration"]["sources"],
             "conflicting_fields": verification["conflicting_fields"],
-        })
+        }
+        if latest_obs:
+            row["observed_at"] = latest_obs
+        if before_val is not None:
+            row["before_value"] = before_val
+        if after_val is not None:
+            row["after_value"] = after_val
+        out.append(row)
     return sorted(out, key=lambda r: r["identifier"])
 
 

@@ -260,6 +260,35 @@ class QuotaMetadataTests(unittest.TestCase):
         self.assertIn("Decisions", classify_endpoints(["decisions_input_token_count"]))
         self.assertIn("Flex", classify_tiers(["GenerateContent-Flex"]))
 
+    def test_profile_captures_limit_kinds_token_types_serving_modes_and_region_deltas(self) -> None:
+        acc = {}
+        collect_quota_metadata_from_json(
+            {
+                "quotaInfos": [
+                    {
+                        "metric": "generativelanguage.googleapis.com/generate_content_paid_tier_input_token_count",
+                        "quotaId": "GenerateContentInputTokensPerModelPerMinute-Priority",
+                        "metricUnit": "1/min/{project}/{model}",
+                        "dimensionsInfos": [
+                            {"dimensions": {"model": "gemini-4-neon", "location": "us-central1"}, "details": {"value": "1000000"}},
+                        ],
+                    }
+                ]
+            },
+            "generativelanguage.googleapis.com",
+            acc,
+        )
+        p1 = build_model_quota_profiles(acc, now_iso="2026-12-18T01:00:00+00:00")
+        neon = p1["gemini-4-neon"]
+        self.assertEqual(neon["limit_kinds"], ["TPM"])
+        self.assertIn("input", neon["token_types"])
+        self.assertIn("priority", neon["serving_modes"])
+        s1, _ = merge_and_diff_quota_store({}, p1, source_mode="cloudquotas-api", now_iso="2026-12-18T01:00:00+00:00")
+        p2 = {"gemini-4-neon": {**neon, "regions": ["europe-west4", "us-central1"]}}
+        _, ch2 = merge_and_diff_quota_store(s1, p2, source_mode="cloudquotas-api", now_iso="2026-12-18T02:00:00+00:00")
+        reg_diff = next(c for c in ch2 if c["type"] == "regions_changed")
+        self.assertEqual(reg_diff["added_regions"], ["europe-west4"])
+
     def test_six_safeguards_privacy_overrides_false_retirement_history_and_explanations(self) -> None:
         # 1. Privacy sanitization strips project IDs & emails
         cleaned = sanitize_quota_text(

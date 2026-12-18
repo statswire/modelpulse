@@ -1,9 +1,29 @@
+import base64
+import hashlib
+import io
 import json
+import tarfile
 import tempfile
 import unittest
 from unittest.mock import Mock, patch
 from pathlib import Path
-from tracker.package_history import append_releases, build_package_history, fetch_public_releases
+from tracker.package_history import (
+    append_releases,
+    bisect_package_versions,
+    build_package_history,
+    extract_identifiers_from_archive,
+    fetch_public_releases,
+)
+
+
+def _tgz(files: dict[str, bytes]) -> bytes:
+    buf = io.BytesIO()
+    with tarfile.open(fileobj=buf, mode="w:gz") as tf:
+        for name, data in files.items():
+            info = tarfile.TarInfo(name)
+            info.size = len(data)
+            tf.addfile(info, io.BytesIO(data))
+    return buf.getvalue()
 
 
 class PackageHistoryTests(unittest.TestCase):
@@ -25,6 +45,70 @@ class PackageHistoryTests(unittest.TestCase):
         self.assertEqual(openai["version"], "2.1.0")
         self.assertEqual(openai["digest"], "a" * 64)
         self.assertTrue(openai["published_at"].endswith("Z"))
+
+    def test_npm_sha512_digest_archive_extraction_and_bisection(self):
+        tar_old = _tgz({"package/resources/messages/messages.d.ts": b"export type Model = 'claude-opus-4-7';"})
+        tar_new = _tgz({"package/resources/messages/messages.d.ts": b"export type Model = 'claude-opus-4-7' | 'claude-mythos-5-2';"})
+        npm_manifest = json.dumps({
+            "name": "@anthropic-ai/sdk",
+            "time": {"1.21.0": "2026-12-01T00:00:00Z", "1.22.0": "2026-12-15T00:00:00Z"},
+            "versions": {
+                "1.21.0": {
+                    "dist": {
+                        "tarball": "https://registry.npmjs.org/@anthropic-ai/sdk/-/sdk-1.21.0.tgz",
+                        "integrity": "sha512-" + base64.b64encode(hashlib.sha512(tar_old).digest()).decode(),
+                    }
+                },
+                "1.22.0": {
+                    "dist": {
+                        "tarball": "https://registry.npmjs.org/@anthropic-ai/sdk/-/sdk-1.22.0.tgz",
+                        "integrity": "sha512-" + base64.b64encode(hashlib.sha512(tar_new).digest()).decode(),
+                    }
+                },
+            },
+        }).encode()
+        resp = Mock(status=200)
+        resp.__enter__ = Mock(return_value=resp)
+        resp.__exit__ = Mock(return_value=False)
+        resp.read = Mock(return_value=npm_manifest)
+        with patch("tracker.package_history.urllib.request.urlopen", return_value=resp):
+            all_rels = fetch_public_releases(limit_per_package=2)
+        ant = [r for r in all_rels if r["name"] == "anthropic-node"]
+        self.assertEqual(len(ant), 2)
+        self.assertEqual(ant[0]["digest_algorithm"], "sha512")
+        self.assertEqual(len(ant[0]["digest"]), 128)
+
+        ids_old = extract_identifiers_from_archive(
+            "anthropic-node", ant[1]["archive_url"], tar_old,
+            expected_digest=ant[1]["digest"], digest_algorithm="sha512",
+        )
+        ids_new = extract_identifiers_from_archive(
+            "anthropic-node", ant[0]["archive_url"], tar_new,
+            expected_digest=ant[0]["digest"], digest_algorithm="sha512",
+        )
+        self.assertEqual(ids_old, ["claude-opus-4-7"])
+        self.assertEqual(ids_new, ["claude-mythos-5-2", "claude-opus-4-7"])
+
+        ant[1]["identifiers"] = ids_old
+        ant[1]["identifiers_inspected"] = True
+        ant[0]["identifiers"] = ids_new
+        ant[0]["identifiers_inspected"] = True
+        history = build_package_history(ant)
+        first = history["identifier_first_seen"]
+        self.assertEqual(first["claude-opus-4-7"]["first_appeared_version"], "1.21.0")
+        self.assertEqual(first["claude-mythos-5-2"]["first_appeared_version"], "1.22.0")
+
+        # Binary-search bisection locates exact introduction version
+        found = bisect_package_versions(
+            [
+                {"name": "anthropic-node", "version": "1.20.0", "published_at": "2026-11-01T00:00:00Z"},
+                {"name": "anthropic-node", "version": "1.21.0", "published_at": "2026-12-01T00:00:00Z"},
+                {"name": "anthropic-node", "version": "1.22.0", "published_at": "2026-12-15T00:00:00Z"},
+            ],
+            "claude-mythos-5-2",
+            lambda r: ["claude-opus-4-7"] if r["version"] != "1.22.0" else ["claude-opus-4-7", "claude-mythos-5-2"],
+        )
+        self.assertEqual(found["version"], "1.22.0")
     def test_publication_hash_and_exact_version_survive_deduplication(self):
         releases = [{
             "name": "openai",

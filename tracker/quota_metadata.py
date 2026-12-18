@@ -55,6 +55,26 @@ _TIER_RULES: Tuple[Tuple[str, re.Pattern[str]], ...] = (
     ("Enterprise", re.compile(r"enterprise", re.I)),
 )
 
+_TOKEN_TYPE_RULES: Tuple[Tuple[str, re.Pattern[str]], ...] = (
+    ("input", re.compile(r"(?<![a-z0-9])input(?![a-z0-9])|prompt", re.I)),
+    ("output", re.compile(r"(?<![a-z0-9])output(?![a-z0-9])|completion|candidate", re.I)),
+    ("cached", re.compile(r"cach(?:e|ed|ing)", re.I)),
+    ("image", re.compile(r"image|imagen", re.I)),
+    ("video", re.compile(r"video|veo", re.I)),
+    ("audio", re.compile(r"audio|speech|voice|music|lyria|tts|stt|transcribe", re.I)),
+    ("search", re.compile(r"grounding|search", re.I)),
+)
+
+_SERVING_MODE_RULES: Tuple[Tuple[str, re.Pattern[str]], ...] = (
+    ("batch", re.compile(r"\bbatch\b|batch[_-]|[_-]batch", re.I)),
+    ("priority", re.compile(r"priority", re.I)),
+    ("flex", re.compile(r"\bflex\b|off[_-]?peak", re.I)),
+    ("live", re.compile(r"\blive\b|live[_-]|[_-]live|bidi|websocket|webrtc", re.I)),
+    ("free", re.compile(r"free[_-]?tier|\bfree\b", re.I)),
+    ("paid", re.compile(r"paid[_-]?tier|tier[_-]?[123]\b", re.I)),
+    ("enterprise", re.compile(r"enterprise", re.I)),
+)
+
 _PROJECT_PATH_RE = re.compile(r"\bprojects/[A-Za-z0-9._-]+\b")
 _EMAIL_RE = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
 
@@ -133,6 +153,16 @@ def classify_endpoints(texts: Iterable[str]) -> List[str]:
 def classify_tiers(texts: Iterable[str]) -> List[str]:
     joined = "\n".join(t for t in texts if t)
     return [label for label, pat in _TIER_RULES if pat.search(joined)]
+
+
+def classify_token_types(texts: Iterable[str]) -> List[str]:
+    joined = "\n".join(t for t in texts if t)
+    return [label for label, pat in _TOKEN_TYPE_RULES if pat.search(joined)]
+
+
+def classify_serving_modes(texts: Iterable[str]) -> List[str]:
+    joined = "\n".join(t for t in texts if t)
+    return [label for label, pat in _SERVING_MODE_RULES if pat.search(joined)]
 
 
 def _record_raw_entry(
@@ -339,12 +369,16 @@ def build_model_quota_profiles(
             metrics_list.append(item)
 
         reg_all = sorted(regions)
+        limit_kinds = sorted({str(m.get("kind") or "") for m in metrics_list if m.get("kind")})
         profiles[model_id] = {
             "first_seen_at": now_iso,
             "last_seen_at": now_iso,
             "services": sorted(services),
             "endpoints": classify_endpoints(label_texts),
             "tiers": classify_tiers(label_texts),
+            "limit_kinds": limit_kinds,
+            "token_types": classify_token_types(label_texts),
+            "serving_modes": classify_serving_modes(label_texts),
             "has_project_overrides": any_override,
             "region_count": len(reg_all),
             "regions": reg_all[:25],
@@ -461,6 +495,40 @@ def merge_and_diff_quota_store(
                         "diffs": changed_lims,
                     }
                 )
+            old_regs = list(old.get("regions") or [])
+            new_regs = list(entry.get("regions") or [])
+            if old_regs and new_regs and old_regs != new_regs:
+                changed_this_model = True
+                new_changes.append(
+                    {
+                        "detected_at": now_iso,
+                        "type": "regions_changed",
+                        "model": mid,
+                        "before": old_regs,
+                        "after": new_regs,
+                        "added_regions": sorted(set(new_regs) - set(old_regs)),
+                        "removed_regions": sorted(set(old_regs) - set(new_regs)),
+                    }
+                )
+            for dim_field, ch_type in (
+                ("limit_kinds", "limit_kinds_changed"),
+                ("serving_modes", "serving_modes_changed"),
+                ("token_types", "token_types_changed"),
+            ):
+                if dim_field in old and dim_field in entry:
+                    ov = list(old.get(dim_field) or [])
+                    nv = list(entry.get(dim_field) or [])
+                    if ov != nv:
+                        changed_this_model = True
+                        new_changes.append(
+                            {
+                                "detected_at": now_iso,
+                                "type": ch_type,
+                                "model": mid,
+                                "before": ov,
+                                "after": nv,
+                            }
+                        )
             if changed_this_model:
                 history.append(_compact_history_point(entry, now_iso))
             entry["history"] = history[-10:]

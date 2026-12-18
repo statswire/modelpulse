@@ -873,10 +873,48 @@ class AntigravityDesktopScanner:
         )
 
     def get_models_for_build(self, build: Dict[str, str]) -> Set[str]:
-        return extract_models_from_bytes(self.get_rodata_for_build(build))
+        ro = self.get_rodata_for_build(build)
+        if not ro:
+            return set()
+        ver_slug = re.sub(r"[^0-9A-Za-z._-]", "_", build["version"])
+        ro_digest = hashlib.sha256(ro[:4096] + ro[-4096:]).hexdigest()[:16]
+        cache_p = CACHE_DIR / f"ag_parsed_models_{ver_slug}_{len(ro)}_{ro_digest}.json"
+        if cache_p.is_file():
+            try:
+                cached = json.loads(cache_p.read_bytes())
+                if isinstance(cached, list):
+                    return set(cached)
+            except Exception:
+                pass
+        extracted = extract_models_from_bytes(ro)
+        try:
+            CACHE_DIR.mkdir(parents=True, exist_ok=True)
+            cache_p.write_text(json.dumps(sorted(extracted)), encoding="utf-8")
+        except Exception:
+            pass
+        return extracted
 
     def get_feature_rpcs_for_build(self, build: Dict[str, str]) -> Dict[str, List[str]]:
-        return extract_antigravity_feature_rpcs(self.get_rodata_for_build(build))
+        ro = self.get_rodata_for_build(build)
+        if not ro:
+            return {}
+        ver_slug = re.sub(r"[^0-9A-Za-z._-]", "_", build["version"])
+        ro_digest = hashlib.sha256(ro[:4096] + ro[-4096:]).hexdigest()[:16]
+        cache_p = CACHE_DIR / f"ag_parsed_rpcs_{ver_slug}_{len(ro)}_{ro_digest}.json"
+        if cache_p.is_file():
+            try:
+                cached = json.loads(cache_p.read_bytes())
+                if isinstance(cached, dict):
+                    return cached
+            except Exception:
+                pass
+        extracted = extract_antigravity_feature_rpcs(ro)
+        try:
+            CACHE_DIR.mkdir(parents=True, exist_ok=True)
+            cache_p.write_text(json.dumps(extracted), encoding="utf-8")
+        except Exception:
+            pass
+        return extracted
 
     def get_upcoming_features_for_build(self, build: Dict[str, str]) -> Dict[str, List[str]]:
         return extract_antigravity_upcoming_features(self.get_full_rodata_for_build(build))
@@ -1530,7 +1568,7 @@ class AntigravityAcpScanner:
                 method="HEAD",
                 headers={"User-Agent": "ModelPulse-Tracker/2.0"},
             )
-            with urllib.request.urlopen(req, timeout=8) as resp:
+            with urllib.request.urlopen(req, timeout=5) as resp:
                 if resp.status != 200:
                     return None
                 cl = int(resp.headers.get("Content-Length", "0") or 0)
@@ -1550,6 +1588,19 @@ class AntigravityAcpScanner:
                     "etag": etag,
                     "detected_at": iso_ts,
                 }
+        except urllib.error.HTTPError as exc:
+            if exc.code == 404 and not override_url:
+                try:
+                    cache_p = CACHE_DIR / "acp_head_404.json"
+                    CACHE_DIR.mkdir(parents=True, exist_ok=True)
+                    neg = json.loads(cache_p.read_bytes()) if cache_p.is_file() else {}
+                    if not isinstance(neg, dict):
+                        neg = {}
+                    neg[ver] = time.time()
+                    cache_p.write_text(json.dumps(neg), encoding="utf-8")
+                except Exception:
+                    pass
+            return None
         except Exception:
             return None
 
@@ -1634,11 +1685,28 @@ class AntigravityAcpScanner:
 
         registry_map = self._fetch_registry_versions()
         candidates = self._candidate_versions(list(acp_releases.keys()), registry_vers=registry_map.keys())
-        with ThreadPoolExecutor(max_workers=4) as pool:
+        neg_cache: Dict[str, float] = {}
+        neg_file = CACHE_DIR / "acp_head_404.json"
+        if neg_file.is_file():
+            try:
+                neg_cache = json.loads(neg_file.read_bytes()) or {}
+            except Exception:
+                neg_cache = {}
+        now_epoch = time.time()
+        # Always probe known versions, registry-listed versions, and the first speculative next patch
+        first_speculative = next((c for c in candidates if c not in acp_releases and c not in registry_map), None)
+        probe_candidates = [
+            v for v in candidates
+            if v in acp_releases
+            or v in registry_map
+            or v == first_speculative
+            or (now_epoch - float(neg_cache.get(v, 0) or 0)) >= 1800
+        ]
+        with ThreadPoolExecutor(max_workers=8) as pool:
             heads = dict(
                 zip(
-                    candidates,
-                    pool.map(lambda v: self._head_release(v, registry_map.get(v, "")), candidates),
+                    probe_candidates,
+                    pool.map(lambda v: self._head_release(v, registry_map.get(v, "")), probe_candidates),
                 )
             )
 
@@ -5231,7 +5299,18 @@ class DocsAndGlobalRegistryScanner:
         }
 
         # 2. Scan Cursor Docs, Anthropic Docs, OpenAI Docs, Google Gemini Docs, GCP Vertex AI, AWS Bedrock, xAI Docs
-        for tgt in self.DOCS_TARGETS:
+        docs_hash_file = CACHE_DIR / "docs_parsed_cache.json"
+        docs_parsed_cache: Dict[str, Any] = {}
+        docs_cache_dirty = False
+        if docs_hash_file.is_file():
+            try:
+                loaded_dc = json.loads(docs_hash_file.read_bytes())
+                if isinstance(loaded_dc, dict):
+                    docs_parsed_cache = loaded_dc
+            except Exception:
+                docs_parsed_cache = {}
+
+        def _fetch_doc_target(tgt: Dict[str, Any]) -> Tuple[str, str, str, str, Optional[Exception]]:
             try:
                 raw_chunks: List[str] = []
                 active_link_url = tgt["link_url"]
@@ -5268,15 +5347,40 @@ class DocsAndGlobalRegistryScanner:
                             active_evidence = sm_urls[0].replace("https://", "")
                     except Exception:
                         pass
-                raw_html = "\n".join(raw_chunks)
+                return tgt["key"], "\n".join(raw_chunks), active_link_url, active_evidence, None
+            except Exception as exc:
+                return tgt["key"], "", tgt["link_url"], tgt["evidence"], exc
+
+        with ThreadPoolExecutor(max_workers=min(6, max(1, len(self.DOCS_TARGETS)))) as doc_pool:
+            fetched_docs = {
+                tkey: (raw_html, a_link, a_ev, exc)
+                for tkey, raw_html, a_link, a_ev, exc in doc_pool.map(_fetch_doc_target, self.DOCS_TARGETS)
+            }
+
+        for tgt in self.DOCS_TARGETS:
+            try:
+                raw_html, active_link_url, active_evidence, fetch_exc = fetched_docs[tgt["key"]]
+                if fetch_exc is not None:
+                    raise fetch_exc
                 if not raw_html:
                     continue
-                found_ids = sorted(_document_model_ids(raw_html))
-                if not found_ids:
-                    continue
-                # v2 keys: switching to the whitelist-free extractor re-seeds silently instead of flooding
                 baselines.pop(tgt["key"], None)
                 bkey = f"docs_v2:{tgt['key']}"
+                content_hash = hashlib.sha256(raw_html.encode("utf-8", "ignore")).hexdigest()
+                cached_entry = docs_parsed_cache.get(tgt["key"])
+                if (
+                    bkey in baselines
+                    and isinstance(cached_entry, dict)
+                    and cached_entry.get("sha256") == content_hash
+                    and isinstance(cached_entry.get("ids"), list)
+                ):
+                    found_ids = list(cached_entry["ids"])
+                else:
+                    found_ids = sorted(_document_model_ids(raw_html))
+                    docs_parsed_cache[tgt["key"]] = {"sha256": content_hash, "ids": found_ids}
+                    docs_cache_dirty = True
+                if not found_ids:
+                    continue
                 prev_ids = set(baselines.get(bkey, []))
                 raw_added = sorted(set(found_ids) - prev_ids) if prev_ids else []
                 added_ids = [
@@ -5508,9 +5612,23 @@ class DocsAndGlobalRegistryScanner:
             },
         ]
 
+        def _fetch_probe_text(probe: Dict[str, Any]) -> Tuple[str, str, Optional[Exception]]:
+            try:
+                return probe["key"], _http_get_text(probe["url"], timeout=14), None
+            except Exception as exc:
+                return probe["key"], "", exc
+
+        with ThreadPoolExecutor(max_workers=min(6, max(1, len(structured_probes)))) as probe_pool:
+            prefetched_probes = {
+                pkey: (txt, exc)
+                for pkey, txt, exc in probe_pool.map(_fetch_probe_text, structured_probes)
+            }
+
         for probe in structured_probes:
             try:
-                txt = _http_get_text(probe["url"], timeout=14)
+                txt, probe_exc = prefetched_probes[probe["key"]]
+                if probe_exc is not None:
+                    raise probe_exc
                 extracted: Set[str] = set()
                 kind = probe["kind"]
 
@@ -5648,11 +5766,15 @@ class DocsAndGlobalRegistryScanner:
                                 pass
 
                     combined_evals = [txt]
-                    for eu in seed_eval_urls[:40]:
-                        try:
-                            combined_evals.append(_http_get_text(eu, timeout=8))
-                        except Exception:
-                            pass
+                    with ThreadPoolExecutor(max_workers=min(8, max(1, len(seed_eval_urls[:40])))) as eval_pool:
+                        def _fetch_eval(u: str) -> str:
+                            try:
+                                return _http_get_text(u, timeout=8)
+                            except Exception:
+                                return ""
+                        for eval_doc in eval_pool.map(_fetch_eval, seed_eval_urls[:40]):
+                            if eval_doc:
+                                combined_evals.append(eval_doc)
                     eval_lines = "\n".join(
                         line
                         for doc in combined_evals
@@ -5854,6 +5976,12 @@ class DocsAndGlobalRegistryScanner:
         except Exception as exc:
             print(f"[DocsScanner] Official pricing radar warning: {exc}")
 
+        if docs_cache_dirty:
+            try:
+                CACHE_DIR.mkdir(parents=True, exist_ok=True)
+                docs_hash_file.write_text(json.dumps(docs_parsed_cache), encoding="utf-8")
+            except Exception:
+                pass
         baselines.pop("ms_copilot_waza_evals", None)
         if baselines_changed:
             _save_baselines(baselines)
@@ -12341,6 +12469,9 @@ class HighAlphaLeakChannelsScanner:
             data["checksum"] = checksum(data)
             replace_text(path, json.dumps(data, separators=(",", ":")))
 
+        def _count_saved_pages(doc: Dict[str, Any]) -> int:
+            return sum(len(p.get("tokens", [])) + int(p.get("done", False)) for p in (doc.get("parts") or {}).values() if isinstance(p, dict))
+
         with exclusive(path):
             now = time.time()
             try:
@@ -12364,7 +12495,7 @@ class HighAlphaLeakChannelsScanner:
                 raise IncompleteBilling("invalid_checkpoint")
             if saved.get("retry_at", 0) > now:
                 raise IncompleteBilling("cooldown")
-            if saved.get("plan") != signature or not 0 <= now - saved.get("start", 0) < 4 * 3600:
+            if saved.get("plan") != signature or not 0 <= now - saved.get("start", 0) < 12 * 3600:
                 saved = {"version": 2, "plan": signature, "start": now, "parts": {}, "verify_index": 0}
             parts = saved["parts"]
             indexed: Dict[str, Dict[str, str]] = {}
@@ -12459,8 +12590,14 @@ class HighAlphaLeakChannelsScanner:
 
         target_services = {self.VERTEX_BILLING_SERVICE_ID, self.GEMINI_API_BILLING_SERVICE_ID}
         if custom_queries is None and getattr(self, "_billing_checkpoint", None) is not None:
-            return self._resume_public_catalog(rpc_url, ua, [q for q, _ in query_plan],
-                                               target_services, self._billing_checkpoint)
+            return self._resume_public_catalog(
+                rpc_url,
+                ua,
+                [q for q, _ in query_plan],
+                target_services,
+                self._billing_checkpoint,
+                budget=64,
+            )
         per_query_results: List[List[Dict[str, str]]] = [[] for _ in query_plan]
         errors: List[Exception] = []
 

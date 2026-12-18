@@ -14,16 +14,29 @@ RAW = "https://raw.githubusercontent.com/"
 OPENAI = RAW + "openai/openai-python/main/src/openai/types/shared/"
 GALLERY = "https://api.github.com/repos/google-ai-edge/gallery/contents/model_allowlists"
 PYPI = {"whisper": "openai-whisper", "tiktoken": "tiktoken"}
-NPM = {"genkit": "@genkit-ai/google-genai", "workers": "@cloudflare/workers-types"}
+NPM = {
+    "genkit": "@genkit-ai/google-genai",
+    "workers": "@cloudflare/workers-types",
+    "google-genai-js": "@google/genai",
+}
 PACKAGE_HISTORY = {
     "openai-python": ("https://pypi.org/pypi/openai/json", "pypi"),
     "anthropic-python": ("https://pypi.org/pypi/anthropic/json", "pypi"),
+    "google-genai-python": ("https://pypi.org/pypi/google-genai/json", "pypi"),
+    "xai-sdk-python": ("https://pypi.org/pypi/xai-sdk/json", "pypi"),
+    "mistralai-python": ("https://pypi.org/pypi/mistralai/json", "pypi"),
     "openai-node": ("https://registry.npmjs.org/openai", "npm"),
     "anthropic-node": ("https://registry.npmjs.org/@anthropic-ai/sdk", "npm"),
+    "google-genai-node": ("https://registry.npmjs.org/@google/genai", "npm"),
+    "mistralai-node": ("https://registry.npmjs.org/@mistralai/mistralai", "npm"),
     "openai-go": ("https://proxy.golang.org/github.com/openai/openai-go/@v/list", "go"),
 }
 TYPES = {"openai-chat": "ChatModel", "openai-responses": "ResponsesModel",
          "anthropic-models": "ModelParam", "openai-reasoning": "ReasoningEffort"}
+TS_TYPES = {
+    "anthropic-js-models": ("Model", "Model"),
+    "xai-ts-models": ("KnownModelId", "KnownModelId"),
+}
 ARTIFACTS = {
     "edge-gallery": (GALLERY, 1),
     "bedrock-cdk": (RAW + "aws/aws-cdk/main/packages/aws-cdk-lib/aws-bedrock/lib/foundation-model.ts", 6),
@@ -33,12 +46,16 @@ ARTIFACTS = {
     "openai-responses": (OPENAI + "responses_model.py", 1),
     "openai-reasoning": (OPENAI + "reasoning_effort.py", 1),
     "anthropic-models": (RAW + "anthropics/anthropic-sdk-python/main/src/anthropic/types/model_param.py", 1),
+    "anthropic-js-models": (RAW + "anthropics/anthropic-sdk-typescript/main/src/resources/messages/messages.ts", 6),
+    "xai-ts-models": (RAW + "xai-org/xai-sdk-ts/main/src/models.ts", 6),
     **{k: (f"https://pypi.org/pypi/{name}/json", 24) for k, name in PYPI.items()},
     **{k: ("https://registry.npmjs.org/" + name.replace("/", "%2f") + "/latest",
-           1 if k == "genkit" else 24) for k, name in NPM.items()},
-    "xai-releases": ("https://docs.grok.com/developers/release-notes", 24),
+           1 if k == "genkit" else (6 if k == "google-genai-js" else 24)) for k, name in NPM.items()},
+    "xai-releases": ("https://docs.grok.com/developers/release-notes.md", 12),
+    "xai-models": ("https://docs.grok.com/developers/models.md", 6),
     "meta-models": ("https://dev.meta.ai/docs/overview", 24),
-    "mistral-releases": ("https://docs.mistral.ai/resources/release-notes", 24),
+    "mistral-releases": ("https://docs.mistral.ai/llms/resources/release-notes/llms.txt", 12),
+    "mistral-models": ("https://docs.mistral.ai/llms/models/llms.txt", 6),
 }
 
 
@@ -130,18 +147,37 @@ def _gallery_rows(payload: bytes) -> list[dict]:
     return rows
 
 
+def _ts_type_literals(source: str, body: bytes) -> list[dict]:
+    symbol, scope = TS_TYPES[source]
+    text = body.decode("utf-8", "replace")
+    match = re.search(rf"export\s+type\s+{re.escape(symbol)}\s*=\s*([\s\S]*?);", text)
+    if not match:
+        raise ValueError(f"Missing TypeScript {symbol} declaration")
+    seen: set[str] = set()
+    rows = []
+    for raw_lit in re.findall(r"""['"]([a-zA-Z0-9][a-zA-Z0-9_./:-]{1,119})['"]""", match[1]):
+        if raw_lit in seen or raw_lit == "string":
+            continue
+        seen.add(raw_lit)
+        rows.append(_row(raw_lit, scope, "sdk_literal", sdk_type=symbol))
+    if not rows:
+        raise ValueError(f"Empty TypeScript {symbol} declaration")
+    return rows
+
+
 def _package_rows(source: str, url: str, payload: bytes) -> list[dict]:
     suffixes = {
         "genkit": ("package/src/googleai/gemini.ts", "package/src/vertexai/gemini.ts",
                    "package/lib/googleai/gemini.js", "package/lib/vertexai/gemini.js"),
         "workers": ("package/index.d.ts",),
+        "google-genai-js": ("package/dist/vertex_internal/index.d.ts",),
         "whisper": ("/whisper/__init__.py",),
         "tiktoken": ("/tiktoken/model.py",),
     }[source]
     rows = []
     files = {}
     for path, body in archive_members(payload, url, download_limit=16 << 20, expanded_limit=128 << 20,
-                                      member_limit=5 << 20, member_suffixes=suffixes):
+                                      member_limit=8 << 20, member_suffixes=suffixes):
         if path in files:
             raise ValueError("Duplicate archive member")
         files[path] = body
@@ -156,6 +192,22 @@ def _package_rows(source: str, url: str, payload: bytes) -> list[dict]:
         elif source == "workers":
             bindings = re.findall(r"""["'](@cf/[\w./:-]+)["']\s*:\s*([\w$]+)""", body.decode())
             records = [_row(route, "AiModels", "hosted_offer", binding=typ) for route, typ in bindings]
+        elif source == "google-genai-js":
+            text = body.decode("utf-8", "replace")
+            records = []
+            seen_keys: set[tuple[str, str, str]] = set()
+            enum_m = re.search(r"enum\s+ThinkingLevel\s*\{([\s\S]*?)\}", text)
+            if enum_m:
+                for val in re.findall(r"""=\s*["']([A-Z0-9_]+)["']""", enum_m.group(1)):
+                    key = (val, "ThinkingLevel", "reasoning_capability")
+                    if key not in seen_keys:
+                        seen_keys.add(key)
+                        records.append(_row(val, "ThinkingLevel", "reasoning_capability", sdk_type="ThinkingLevel"))
+            for mid in sorted(set(re.findall(r"""['"`](gemini-[a-z0-9][a-z0-9.-]{1,80})['"`]""", text))):
+                key = (mid, "google-genai-js", "sdk_literal")
+                if key not in seen_keys:
+                    seen_keys.add(key)
+                    records.append(_row(mid, "google-genai-js", "sdk_literal", sdk_type="string"))
         else:
             adapter = path.split("/")[-2]
             routes = sorted(set(re.findall(r"""['"`](gemini-[\w.-]+)['"`]""", body.decode())))
@@ -168,6 +220,219 @@ def _package_rows(source: str, url: str, payload: bytes) -> list[dict]:
     return rows
 
 
+def _parse_xai_releases(body: bytes) -> list[dict]:
+    raw = body.decode("utf-8", "ignore")
+    plain = html.unescape(re.sub(r"<[^>]+>", " ", raw))
+    section = ""
+    by_id: dict[str, dict] = {}
+    for line in plain.splitlines():
+        clean_line = re.sub(r"\s+", " ", line).strip()
+        if not clean_line:
+            continue
+        if clean_line.startswith("### "):
+            section = clean_line.lstrip("# ").strip()
+        elif clean_line.startswith("## "):
+            section = clean_line.lstrip("# ").strip()
+        for match in re.finditer(r"(?i)\b(grok-(?:[a-z0-9][a-z0-9_.:-]*-)?[a-z0-9][a-z0-9_.:-]*)\b", clean_line):
+            ident = match[1].strip(".,:;()[]{}").lower()
+            if not ident or len(ident) < 6:
+                continue
+            context = clean_line[max(0, match.start() - 180):match.end() + 180]
+            if ident not in by_id:
+                by_id[ident] = _row(
+                    ident,
+                    "xai",
+                    "alias_transition",
+                    evidence_context=context[:600],
+                    release_status="mentioned",
+                    sections=[section] if section else [],
+                )
+            else:
+                meta = by_id[ident]["metadata"]
+                if section and section not in meta["sections"] and len(meta["sections"]) < 5:
+                    meta["sections"].append(section)
+    rows = list(by_id.values())
+    if not rows:
+        raise ValueError("Missing xAI release identifier")
+    return rows
+
+
+def _parse_xai_models(body: bytes) -> list[dict]:
+    text = body.decode("utf-8", "replace")
+    rows: list[dict] = []
+    seen: set[tuple[str, str, str]] = set()
+    section = ""
+    headers: list[str] = []
+    for raw_line in text.splitlines():
+        line = raw_line.strip()
+        if line.startswith("#"):
+            section = line.lstrip("#").strip()
+            headers = []
+            continue
+        if not line.startswith("|"):
+            continue
+        cells = [html.unescape(re.sub(r"<[^>]+>", " ", c)).strip() for c in line.strip("|").split("|")]
+        if not cells or all(set(c) <= {"-", ":", " "} for c in cells):
+            continue
+        first_l = cells[0].lower()
+        if first_l in ("model", "mode"):
+            headers = [c.lower() for c in cells]
+            continue
+        model_cell = cells[0]
+        m_id = re.search(r"(grok-[a-z0-9._-]+)", model_cell, re.I)
+        if not m_id:
+            continue
+        ident = m_id.group(1).lower()
+        tier_m = re.search(r"\(([^)]*prompt tokens[^)]*)\)", model_cell, re.I)
+        tier = tier_m.group(1).strip() if tier_m else ""
+        norm_tier = tier.lower().replace("≥", "ge ").replace(">=", "ge ").replace("≤", "le ").replace("<=", "le ").replace("<", "lt ").replace(">", "gt ")
+        scope = "xai:" + re.sub(r"[^a-z0-9]+", "_", norm_tier).strip("_") if tier else "xai"
+        deprecated = "deprecated" in model_cell.lower()
+        meta: dict[str, Any] = {"section": section}
+        if tier:
+            meta["prompt_tier"] = tier
+        if deprecated:
+            meta["deprecated"] = True
+        for h, val in zip(headers[1:], cells[1:]):
+            clean_val = " ".join(val.split())
+            if not clean_val:
+                continue
+            if "context" in h:
+                meta["context_window"] = clean_val
+            elif h.startswith("input"):
+                meta["pricing_input"] = clean_val
+            elif "cached" in h:
+                meta["pricing_cached"] = clean_val
+            elif h.startswith("output"):
+                meta["pricing_output"] = clean_val
+            elif "cost" in h:
+                meta["cost"] = clean_val
+        key = (ident, scope, "pricing")
+        if key not in seen:
+            seen.add(key)
+            rows.append(_row(ident, scope, "pricing", **meta))
+    if not rows:
+        raise ValueError("Missing xAI model pricing entries")
+    return rows
+
+
+def _parse_mistral_releases(body: bytes) -> list[dict]:
+    raw = body.decode("utf-8", "ignore")
+    rows: list[dict] = []
+    seen: set[tuple[str, str, str]] = set()
+
+    # Format 1: llms.txt structured bullets "- 2026-12-17 — [Title](/llms/resources/release-notes/<slug>/llms.txt) (Category · Area)"
+    llms_pat = re.compile(
+        r"^\s*-\s*(\d{4}-\d{2}-\d{2})\s*[—-]\s*\[([^\]]+)\]\(([^)]+)\)(?:\s*\(([^)]+)\))?"
+    )
+    for line in raw.splitlines():
+        m = llms_pat.match(line)
+        if not m:
+            continue
+        pub_date, title, rel_url, tag_blob = m.group(1), m.group(2).strip(), m.group(3).strip(), (m.group(4) or "").strip()
+        slug = re.sub(r"[^a-z0-9]+", "-", title.lower()).strip("-")
+        if not slug:
+            continue
+        key = (slug, "mistral", "product_release")
+        if key in seen:
+            continue
+        seen.add(key)
+        entry_url = f"https://docs.mistral.ai{rel_url}" if rel_url.startswith("/") else rel_url
+        rows.append(_row(
+            slug,
+            "mistral",
+            "product_release",
+            title=title,
+            published_at=pub_date,
+            category=tag_blob,
+            entry_url=entry_url,
+            evidence_context=line.strip()[:600],
+        ))
+
+    if rows:
+        return rows
+
+    # Format 2: HTML / Markdown headings fallback (preserves offline test fixtures)
+    text = html.unescape(re.sub(r"<[^>]+>", "\n", raw))
+    titles = re.findall(r"(?im)^#{1,3}\s*(.+(?:Studio|General Availability|release|Workflows).*)$", text)
+    if not titles:
+        flat = re.sub(r"\s+", " ", text)
+        titles = re.findall(
+            r"(?i)\b((?:[A-Z][A-Za-z0-9 -]{2,80})?(?:Studio|General Availability|Workflows)\b(?:[A-Z][A-Za-z0-9 -]{0,80}|[a-z0-9 -]{0,80}))",
+            flat,
+        )
+    else:
+        flat = re.sub(r"\s+", " ", text)
+    for title in titles:
+        slug = re.sub(r"[^a-z0-9]+", "-", title.lower()).strip("-")
+        if not slug:
+            continue
+        key = (slug, "mistral", "product_release")
+        if key in seen:
+            continue
+        seen.add(key)
+        idx = flat.find(title.strip())
+        ctx = flat[max(0, idx - 180):idx + 600] if idx >= 0 else title.strip()
+        rows.append(_row(slug, "mistral", "product_release", title=title.strip(), evidence_context=ctx))
+    if not rows:
+        raise ValueError("Missing Mistral release notice")
+    return rows
+
+
+def _parse_mistral_models(body: bytes) -> list[dict]:
+    text = body.decode("utf-8", "replace")
+    rows: list[dict] = []
+    seen: set[tuple[str, str, str]] = set()
+    section = ""
+    line_re = re.compile(r"^\s*-\s*\[([^\]]+)\]\(([^)]+)\)\s*(?:\(([^)]+)\))?\s*:?\s*(.*)$")
+    for raw_line in text.splitlines():
+        if raw_line.startswith("## "):
+            section = raw_line.lstrip("# ").strip()
+            continue
+        m = line_re.match(raw_line)
+        if not m:
+            continue
+        display_name, href, paren_blob, desc = m.group(1).strip(), m.group(2).strip(), (m.group(3) or ""), m.group(4).strip()
+        backticks = [bt.strip().lower() for bt in re.findall(r"`([^`]+)`", paren_blob) if bt.strip()]
+        if not backticks:
+            slug_m = re.search(r"/llms/models/([a-z0-9.-]+)/llms\.txt", href)
+            if slug_m:
+                backticks = [slug_m.group(1).lower()]
+        if not backticks:
+            continue
+        ctx_m = re.search(r"\b(\d+(?:\.\d+)?[KM])\s*context\b", paren_blob + " " + desc, re.I)
+        ver_m = re.match(r"^(v?[0-9]+(?:\.[0-9]+)*(?:-[a-z0-9.-]+)?)\s*·", paren_blob, re.I)
+        param_m = re.search(r"\b(\d+(?:\.\d+)?[BM])\s*\((\d+(?:\.\d+)?[BM])\s*active\)", desc, re.I)
+        arch = "MoE" if ("moe" in desc.lower() or "mixture-of-experts" in desc.lower()) else ""
+        doc_url = f"https://docs.mistral.ai{href}" if href.startswith("/") else href
+        for ident in backticks:
+            key = (ident, "mistral", "model_metadata")
+            if key in seen:
+                continue
+            seen.add(key)
+            meta: dict[str, Any] = {
+                "display_name": display_name,
+                "section": section,
+                "aliases": [a for a in backticks if a != ident],
+                "doc_url": doc_url,
+            }
+            if ctx_m:
+                meta["context_window"] = ctx_m.group(1).upper()
+            if ver_m:
+                meta["version"] = ver_m.group(1)
+            if param_m:
+                meta["total_params"] = param_m.group(1).upper()
+                meta["active_params"] = param_m.group(2).upper()
+            if arch:
+                meta["architecture"] = arch
+            if desc:
+                meta["summary"] = desc[:300]
+            rows.append(_row(ident, "mistral", "model_metadata", **meta))
+    if not rows:
+        raise ValueError("Missing Mistral model catalog entries")
+    return rows
+
+
 def parse_artifact(source: str, body: bytes, download: Callable[[str], bytes],
                    previous: dict) -> tuple[list[dict] | None, dict]:
     """None means a previously verified immutable payload is still selected."""
@@ -175,29 +440,24 @@ def parse_artifact(source: str, body: bytes, download: Callable[[str], bytes],
     proof = {"url": url, "sha256": hashlib.sha256(body).hexdigest(), "verification": "public_source"}
     if source in TYPES:
         return _python_rows(source, body), proof
+    if source in TS_TYPES:
+        return _ts_type_literals(source, body), proof
     if source in {"openai-go-chat", "openai-js-chat"}:
         return _chat_literals(source, body), proof
     if source == "xai-releases":
-        text = html.unescape(re.sub(r"<[^>]+>", " ", body.decode("utf-8", "ignore")))
-        text = re.sub(r"\s+", " ", text)
-        rows = []
-        pattern = r"(?i)\b(grok-(?:[a-z0-9][a-z0-9_.:-]*-)?[a-z0-9][a-z0-9_.:-]*\b)"
-        for match in re.finditer(pattern, text):
-            context = re.sub(r"\s+", " ", text[max(0, match.start()-180):match.end()+180])
-            rows.append(_row(match[1].strip().lower(), "xai", "alias_transition",
-                             evidence_context=context[:600],
-                             release_status="mentioned"))
-        if not rows:
-            raise ValueError("Missing xAI release identifier")
-        return rows, proof
+        return _parse_xai_releases(body), proof
+    if source == "xai-models":
+        return _parse_xai_models(body), proof
     if source == "meta-models":
         text = body.decode("utf-8", "ignore")
-        rows = []
+        by_id: dict[str, dict] = {}
         for edition in re.findall(r"(?i)Muse\s+(Wonder|Spark|Spark\s+Open|Code)", text):
             edition = re.sub(r"\s+", "-", edition)
             edition_lower = edition.lower()
-            rows.append(_row(f"muse-{edition_lower}", "meta", "model_family",
+            ident = f"muse-{edition_lower}"
+            by_id.setdefault(ident, _row(ident, "meta", "model_family",
                              edition=edition, distribution="open_weight" if "spark-open" in edition_lower else "documented"))
+        rows = list(by_id.values())
         if "1M" in text or "1M-token" in text:
             for row in rows:
                 row["metadata"]["context_window"] = "1M"
@@ -205,21 +465,9 @@ def parse_artifact(source: str, body: bytes, download: Callable[[str], bytes],
             raise ValueError("Missing Meta Muse edition")
         return rows, proof
     if source == "mistral-releases":
-        text = html.unescape(re.sub(r"<[^>]+>", " ", body.decode("utf-8", "ignore")))
-        text = re.sub(r"\s+", " ", text)
-        rows = []
-        titles = re.findall(r"(?im)^#{1,3}\s*(.+(?:Studio|General Availability|release|Workflows).*)$", text)
-        if not titles:
-            titles = re.findall(r"(?i)\b((?:[A-Z][A-Za-z0-9 -]{2,80})?(?:Studio|General Availability|Workflows)\b(?:[A-Za-z0-9 -]{0,80}))",
-                                text)
-        for title in titles:
-            slug = re.sub(r"[^a-z0-9]+", "-", title.lower()).strip("-")
-            if slug:
-                rows.append(_row(slug, "mistral", "product_release",
-                                 title=title.strip(), evidence_context=text[max(0, text.find(title)-180):text.find(title)+600]))
-        if not rows:
-            raise ValueError("Missing Mistral release notice")
-        return rows, proof
+        return _parse_mistral_releases(body), proof
+    if source == "mistral-models":
+        return _parse_mistral_models(body), proof
     if source == "bedrock-cdk":
         symbols = re.findall(r"""static\s+(?:readonly\s+)?(\w+)\s*(?::[^=;]+)?=\s*new\s+FoundationModelIdentifier\(\s*['"]([\w.:-]+)['"]""",
                              body.decode())

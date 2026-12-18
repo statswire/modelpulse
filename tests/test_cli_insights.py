@@ -533,6 +533,26 @@ class CliInsightsTests(unittest.TestCase):
         kept = filter_high_signal_commits(commits, "foundry")
         self.assertEqual([c["sha"] for c in kept], ["a1b2c3d000"])
 
+    def test_antigravity_desktop_scanner_memoizes_parsed_rodata_slices(self) -> None:
+        scanner = AntigravityDesktopScanner()
+        rodata = b"gemini-4-helium-medium\x00/google.internal.cloud.code.v1internal.PredictionService/TestNewRpc\x00"
+        build = {"version": "2.42.0", "channel": "stable", "binary_url": "https://example/bin"}
+        with tempfile.TemporaryDirectory() as tmp:
+            with (
+                patch("tracker.scanners.CACHE_DIR", pathlib.Path(tmp)),
+                patch.object(scanner, "get_rodata_for_build", return_value=rodata),
+            ):
+                m1 = scanner.get_models_for_build(build)
+                r1 = scanner.get_feature_rpcs_for_build(build)
+                with (
+                    patch("tracker.scanners.extract_models_from_bytes", side_effect=AssertionError("cache miss")),
+                    patch("tracker.scanners.extract_antigravity_feature_rpcs", side_effect=AssertionError("cache miss")),
+                ):
+                    m2 = scanner.get_models_for_build(build)
+                    r2 = scanner.get_feature_rpcs_for_build(build)
+                self.assertEqual(m1, m2)
+                self.assertEqual(r1, r2)
+
 
 if __name__ == "__main__":
     unittest.main()

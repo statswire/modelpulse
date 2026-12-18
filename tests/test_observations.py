@@ -102,6 +102,76 @@ class ArtifactTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             parse_artifact("edge-gallery", manifest, lambda url: payload + b" ", {})
 
+    def test_fixed_xai_mistral_and_new_early_discovery_adapters_deduplicate_cleanly(self):
+        # 1. Repeated xAI mentions and Mistral llms.txt bullets must deduplicate without Conflicting observations
+        xai_md = (
+            b"## November\n\n### grok-voice-3.0\n`grok-voice-3.0` released.\n"
+            b"### grok-voice-2.0\nUpgrade to `grok-voice-3.0`.\n"
+        )
+        rows, _ = parse_artifact("xai-releases", xai_md, lambda url: b"", {})
+        ids = [r["id"] for r in rows]
+        self.assertEqual(len(ids), len(set(ids)))
+        self.assertIn("grok-voice-3.0", ids)
+
+        mistral_llms = (
+            b"- 2026-12-17 \xe2\x80\x94 [Workflows General Availability](/llms/resources/release-notes/workflows-ga/llms.txt) (Improvement \xc2\xb7 Studio)\n"
+            b"- 2026-12-03 \xe2\x80\x94 [Workflows General Availability](/llms/resources/release-notes/workflows-ga/llms.txt) (Duplicate)\n"
+        )
+        mrows, _ = parse_artifact("mistral-releases", mistral_llms, lambda url: b"", {})
+        self.assertEqual(len(mrows), 1)
+        self.assertEqual(mrows[0]["metadata"]["published_at"], "2026-12-17")
+
+        # 2. xai-models pricing table with long-context tiers avoids duplicate key conflicts
+        xai_models_md = (
+            b"### Text API Pricing\n"
+            b"| Model | Context | Input / 1M tokens | Cached input / 1M tokens | Output / 1M tokens |\n"
+            b"| --- | --- | --- | --- | --- |\n"
+            b"| grok-4.7 (< 200k prompt tokens) | 500k | $2.00 | $0.50 | $6.00 |\n"
+            b"| grok-4.7 (\xe2\x89\xa5 200k prompt tokens) | 500k | $4.00 | $1.00 | $12.00 |\n"
+        )
+        xm_rows, _ = parse_artifact("xai-models", xai_models_md, lambda url: b"", {})
+        self.assertEqual(len(xm_rows), 2)
+        self.assertEqual(len({(r["id"], r["scope"], r["kind"]) for r in xm_rows}), 2)
+
+        # 3. mistral-models llms.txt extracts aliases, context window, and MoE parameter metadata
+        mm_txt = (
+            b"## Featured models\n"
+            b"- [Mistral 5 Flash](/llms/models/mistral-5-flash/llms.txt) "
+            b"(v5.0 \xc2\xb7 `mistral-5-flash`, `mistral-5-0-flash` \xc2\xb7 1M context): "
+            b"422B (24B active) Mixture-of-Experts model.\n"
+        )
+        mm_rows, _ = parse_artifact("mistral-models", mm_txt, lambda url: b"", {})
+        by_mid = {r["id"]: r for r in mm_rows}
+        self.assertIn("mistral-5-flash", by_mid)
+        self.assertIn("mistral-5-0-flash", by_mid)
+        self.assertEqual(by_mid["mistral-5-flash"]["metadata"]["total_params"], "422B")
+        self.assertEqual(by_mid["mistral-5-flash"]["metadata"]["active_params"], "24B")
+        self.assertEqual(by_mid["mistral-5-flash"]["metadata"]["context_window"], "1M")
+
+        # 4. Cross-language TS SDK unions and @google/genai ThinkingLevel enum
+        ts_ant = b"export type Model = 'claude-opus-5-5' | 'claude-mythos-5-2' | (string & {});"
+        ant_rows, _ = parse_artifact("anthropic-js-models", ts_ant, lambda url: b"", {})
+        self.assertEqual({r["id"] for r in ant_rows}, {"claude-opus-5-5", "claude-mythos-5-2"})
+
+        ts_xai = b'export type KnownModelId = "grok-4.7" | "grok-4.6";'
+        xai_ts_rows, _ = parse_artifact("xai-ts-models", ts_xai, lambda url: b"", {})
+        self.assertEqual({r["id"] for r in xai_ts_rows}, {"grok-4.7", "grok-4.6"})
+
+        g_pkg = archive({
+            "package/dist/vertex_internal/index.d.ts":
+            b'enum ThinkingLevel { LOW = "LOW", HIGH = "HIGH", MAX = "MAX" }\nconst M = "gemini-4-helium-medium";'
+        })
+        g_manifest = json.dumps({
+            "name": "@google/genai",
+            "version": "3.12.0",
+            "dist": {
+                "tarball": "https://registry.npmjs.org/@google/genai/-/genai-3.12.0.tgz",
+                "integrity": "sha512-" + base64.b64encode(hashlib.sha512(g_pkg).digest()).decode(),
+            },
+        }).encode()
+        g_rows, _ = parse_artifact("google-genai-js", g_manifest, lambda url: g_pkg, {})
+        self.assertEqual({r["id"] for r in g_rows}, {"LOW", "HIGH", "MAX", "gemini-4-helium-medium"})
+
 
 class ObservationTests(unittest.TestCase):
     def test_promotion_requires_cycles_change_and_independent_card_overlap(self):
@@ -195,3 +265,43 @@ class ObservationTests(unittest.TestCase):
             self.assertEqual(observe.poll(self.db, source, fetch, NOW + timedelta(hours=hour))["status"], "failed")
         fetch.assert_called_once()
         self.assertEqual(self.db.execute("SELECT count(*) FROM evidence").fetchone()[0], 0)
+
+    def test_poll_runs_promotion_export_and_durable_archive_roundtrip(self):
+        source = "anthropic-models"
+        v1 = b'ModelParam = Literal["claude-opus-4-7"]'
+        v2 = b'ModelParam = Literal["claude-opus-4-7", "claude-mythos-5-2"]'
+        responses = Mock(side_effect=[
+            (v1, "e1"),
+            (None, "e1"),
+            (v2, "e2"),
+        ])
+        for hour in (0, 1, 2):
+            res = observe.poll(self.db, source, responses, NOW + timedelta(hours=hour))
+            self.assertEqual(res["status"], "ok")
+        cards = [{"id": "c1", "scanner": "openrouter", "models": [{"id": "claude-opus-4-7"}]}]
+        eval_out = observe.promotion_evaluation(self.db, cards)
+        gate = eval_out["sources"][source]
+        self.assertEqual(gate["mode"], "promote")
+        self.assertEqual(gate["recommended_tier"], "alert_enabled")
+        self.assertEqual(gate["successful_cycles"], 3)
+        self.assertEqual(gate["observing_hours"], 3)
+        self.assertEqual(gate["real_changes"], 1)
+
+        editorial = observe.export_editorial(self.db, cards, {})
+        promoted = editorial["promotable_events"]
+        self.assertEqual(len(promoted), 1)
+        self.assertEqual(promoted[0]["identifier"], "claude-mythos-5-2")
+        self.assertEqual(promoted[0]["event"], "first_observed")
+
+        with tempfile.TemporaryDirectory() as tmp2:
+            arch_path = Path(tmp2) / "obs_archive.json.gz"
+            observe.export_archive(self.db, arch_path)
+            fresh_db = observe._open_store(Path(tmp2) / "recovered")
+            try:
+                restored = observe.restore_archive(fresh_db, arch_path)
+                self.assertEqual(restored["restored_evidence"], 2)
+                self.assertEqual(restored["restored_runs"], 3)
+                ev2 = observe.promotion_evaluation(fresh_db, cards)
+                self.assertEqual(ev2["sources"][source]["mode"], "promote")
+            finally:
+                fresh_db.close()

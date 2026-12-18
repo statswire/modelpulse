@@ -214,27 +214,46 @@ def build_x_post_text(card: Dict[str, Any]) -> str:
     return "\n".join(lines)
 
 
+_FOLLOW_UP_META: Dict[str, Tuple[str, int]] = {
+    "pricing_change": ("Pricing change", 0x10B981),
+    "context_window_change": ("Context window change", 0x6366F1),
+    "reasoning_level_change": ("Reasoning level change", 0xF59E0B),
+    "regional_availability": ("Regional availability update", 0x22C55E),
+    "model_retirement": ("Model deprecation / retirement", 0xEF4444),
+    "capability_change": ("Capability change", 0x38BDF8),
+    "official_release_confirmation": ("Official release confirmation", 0xF97316),
+    "cross_source_follow_up": ("Verified follow-up", 0x38BDF8),
+}
+
+
 def build_verified_follow_up_embed(follow_up: Dict[str, Any], github_user: str = "statswire") -> Dict[str, Any]:
-    """Build a non-launching follow-up embed for verified field changes."""
+    """Build a non-launching follow-up embed for verified field changes and confirmations."""
     identifier = str(follow_up.get("identifier") or "unknown").strip()
+    fu_type = str(follow_up.get("follow_up_type") or "cross_source_follow_up")
+    label, color = _FOLLOW_UP_META.get(fu_type, ("Verified follow-up", 0x38BDF8))
     fields = ", ".join(str(field) for field in follow_up.get("changed_fields") or [])
     sources = follow_up.get("sources") or []
     conflicts = follow_up.get("conflicting_fields") or []
     description = [
         f"**Identifier:** `{identifier}`",
+        f"**Category:** {label}",
         f"**Verified changes:** {fields or 'none'}",
-        "**Availability:** unknown",
-        "**Release status:** " + str(follow_up.get("release_status") or "unconfirmed_technical_signal"),
     ]
+    if "before_value" in follow_up and "after_value" in follow_up:
+        description.append(f"**Change:** `{follow_up['before_value']}` -> `{follow_up['after_value']}`")
+    description.extend([
+        "**Availability:** " + str(follow_up.get("availability") or "unknown"),
+        "**Release status:** " + str(follow_up.get("release_status") or "unconfirmed_technical_signal"),
+    ])
     if conflicts:
         description.append("**Conflicting fields:** " + ", ".join(str(field) for field in conflicts))
     if sources:
         description.append("**Sources:** " + " · ".join(f"[{src}]({src})" for src in sources[:5]))
     repo_name = (os.environ.get("GITHUB_REPOSITORY", "statswire/modelpulse").split("/")[-1] or "modelpulse").strip()
     return {
-        "title": f"Verified follow-up: {identifier}"[:256],
+        "title": f"{label}: {identifier}"[:256],
         "description": "\n".join(description)[:4000],
-        "color": 0x38BDF8,
+        "color": color,
         "timestamp": follow_up.get("observed_at"),
         "url": f"https://{github_user}.github.io/{repo_name}/intelligence.html#{urllib.parse.quote(identifier, safe='')}",
     }

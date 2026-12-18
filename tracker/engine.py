@@ -5,6 +5,7 @@ from __future__ import annotations
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 import gzip
+import hashlib
 import json
 import os
 import pathlib
@@ -19,10 +20,15 @@ from tracker.api_schema_diff import ApiSchemaCapabilityScanner
 from tracker.changelog_watcher import OfficialChangelogScanner
 from tracker.github_watch import GitHubWatchScanner
 from tracker.history import run_daily_history_snapshot
-from tracker.extractor import is_legacy_model_id
+from tracker.extractor import humanize_model_id, infer_provider, is_legacy_model_id
 from tracker.intelligence import DevinCliScanner, DevinDesktopScanner, LiteLlmRegistryScanner, ModelsDevApiScanner, ModelsDevGitScanner, IdentityLedger, classify_known, dedupe_intelligence_cards, intelligence_metrics, reconcile_identities
-from tracker.extractor import is_legacy_model_id
-from tracker.notifiers import build_intelligence_embed, build_story_embed, build_x_post_text, send_discord_webhook
+from tracker.notifiers import (
+    build_intelligence_embed,
+    build_story_embed,
+    build_verified_follow_up_embed,
+    build_x_post_text,
+    send_discord_webhook,
+)
 from tracker.feeds import write_syndication_feeds
 from tracker.health import merge_health, summarize, timestamp
 from tracker.state import exclusive, replace_text
@@ -172,6 +178,7 @@ REFRESH_TIMESTAMP_SCANNERS: Set[str] = {"antigravity", "antigravity-cli", "antig
 CARD_RETENTION = timedelta(days=14)
 NOTIFY_MAX_AGE = timedelta(hours=48)
 STORY_ALERT_VERSION = "alerts:evidence:v1"
+FOLLOWUP_ALERT_VERSION = "alerts:followups:v1"
 _ENGINE_WRITE_LOCK = threading.RLock()
 _RETRACTED_MODEL_IDS = {"gemini-cw-1", "gemini-cw-200", "gemini-4-caching-pricing-changes"}
 
@@ -485,6 +492,149 @@ class TrackerEngine:
             seen.update(existing)
         return seen
 
+    def _load_promoted_observation_cards(self) -> List[Dict[str, Any]]:
+        """Read non-seed delta events from promoted alert_enabled observation adapters only."""
+        obs_path = DOCS_DATA_DIR / "observations.json"
+        if not obs_path.is_file():
+            return []
+        try:
+            payload = json.loads(obs_path.read_text(encoding="utf-8"))
+        except Exception:
+            return []
+        events = payload.get("promotable_events") or []
+        if not isinstance(events, list) or not events:
+            return []
+        source_hints = {
+            "anthropic-models": ("anthropic", "Anthropic", "#f97316", "ANTHROPIC SDK"),
+            "anthropic-js-models": ("anthropic", "Anthropic", "#f97316", "ANTHROPIC TS SDK"),
+            "openai-chat": ("openai", "OpenAI", "#10b981", "OPENAI PYTHON SDK"),
+            "openai-responses": ("openai", "OpenAI", "#10b981", "OPENAI RESPONSES SDK"),
+            "openai-go-chat": ("openai", "OpenAI", "#10b981", "OPENAI GO SDK"),
+            "openai-js-chat": ("openai", "OpenAI", "#10b981", "OPENAI NODE SDK"),
+            "openai-reasoning": ("openai", "OpenAI", "#10b981", "OPENAI REASONING"),
+            "google-genai-js": ("google", "Google", "#38bdf8", "GOOGLE GENAI SDK"),
+            "edge-gallery": ("google", "Google", "#38bdf8", "GOOGLE AI EDGE"),
+            "genkit": ("google", "Google", "#38bdf8", "FIREBASE GENKIT"),
+            "xai-models": ("xai", "xAI", "#e2e8f0", "XAI MODELS DOCS"),
+            "xai-releases": ("xai", "xAI", "#e2e8f0", "XAI RELEASE NOTES"),
+            "xai-ts-models": ("xai", "xAI", "#e2e8f0", "XAI TS SDK"),
+            "mistral-models": ("mistral", "Mistral", "#fa520f", "MISTRAL MODELS DOCS"),
+            "mistral-releases": ("mistral", "Mistral", "#fa520f", "MISTRAL RELEASE NOTES"),
+            "meta-models": ("meta", "Meta", "#3b82f6", "META AI DOCS"),
+            "s05": ("azure", "Azure", "#38bdf8", "AZURE RETIREMENT SCHEDULE"),
+            "s08": ("google", "Google", "#38bdf8", "GCP VERTEX LOCATIONS"),
+            "s09": ("google", "Google", "#38bdf8", "AI STUDIO DEPRECATIONS"),
+            "s11": ("google", "Google", "#38bdf8", "AI STUDIO PRICING"),
+            "p16": ("opensource", "Inception Labs", "#34d399", "INCEPTION MODELS"),
+            "p17": ("opensource", "Liquid AI", "#34d399", "LIQUID AI MODELS"),
+            "p18": ("opensource", "Arcee AI", "#34d399", "ARCEE PRICING"),
+        }
+        cards: List[Dict[str, Any]] = []
+        seen_obs_ids: Set[str] = set()
+        for ev in events:
+            if not isinstance(ev, dict):
+                continue
+            if ev.get("event") not in {"first_observed", "changed"}:
+                continue
+            src = str(ev.get("source") or "").strip()
+            ident = str(ev.get("identifier") or "").strip()
+            observed = str(ev.get("observed") or "").strip()
+            if not src or not ident or not observed:
+                continue
+            sig = hashlib.sha256(f"{src}|{ident}|{ev.get('scope')}|{ev.get('kind')}|{observed}".encode()).hexdigest()[:8]
+            cid = re.sub(r"[^a-zA-Z0-9._-]", "-", f"obs-{src}-{ident}-{sig}")
+            if cid in seen_obs_ids:
+                continue
+            seen_obs_ids.add(cid)
+            p_slug, p_name, accent, hdr_src = source_hints.get(src, ("unknown", "Unknown", "#38bdf8", src.upper()))
+            inferred = infer_provider(ident)
+            if inferred.get("slug") and inferred["slug"] not in {"unknown", "other"} and src not in {"s05"}:
+                p_slug = inferred["slug"]
+                p_name = inferred["name"]
+                accent = inferred["color"]
+            cat = str(ev.get("event_category") or "new_model")
+            meta = ev.get("metadata") or {}
+            if not isinstance(meta, dict):
+                meta = {}
+            ch_fields = ev.get("changed_fields") or []
+            src_url = str(ev.get("source_url") or "")
+            card_obj: Dict[str, Any] = {
+                "id": cid,
+                "category": "cli-sdk-diff",
+                "scanner": f"obs-{src}",
+                "header": f"{hdr_src} · {p_name.upper()}",
+                "title": f"{ident} ({ev.get('event').replace('_', ' ')})" if cat == "new_model" else f"{cat.replace('_', ' ').title()}: {ident}",
+                "subtitle": f"Promoted observation delta ({src}, {', '.join(ch_fields[:4]) or ev.get('kind')})",
+                "build_label": "Observation",
+                "build_transition": str(ev.get("event") or "first_observed"),
+                "models": [{"id": ident, "name": humanize_model_id(ident)}],
+                "evidence": f"{src} ({ev.get('kind')})",
+                "source_text": f"promoted observation adapter {src}",
+                "provider_name": p_name,
+                "provider_slug": p_slug,
+                "accent_color": accent,
+                "links": [{"label": src, "url": src_url}] if src_url else [],
+                "detected_at": observed,
+            }
+            if meta.get("context_window"):
+                card_obj["evidence_diff"] = f"Context: {meta['context_window']}"
+            if ev.get("event") == "changed" and ch_fields:
+                card_obj["metadata_changes"] = [
+                    {
+                        "field": fld,
+                        "before": (ev.get("previous_metadata") or {}).get(fld),
+                        "after": meta.get(fld),
+                    }
+                    for fld in ch_fields[:6]
+                ]
+            if ev.get("kind") == "reasoning_capability" and ident.upper() == "MAX":
+                card_obj["models"] = [{"id": "thinking-level-max", "name": "ThinkingLevel: MAX"}]
+            cards.append(card_obj)
+        return cards
+
+    def notify_verified_follow_ups(self, notify_discord: bool, seen_ids: Set[str], now: datetime) -> None:
+        """Deliver corroborated verified follow-ups without generating historical floods."""
+        fu_path = DOCS_DATA_DIR / "editorial" / "follow-ups.json"
+        if not fu_path.is_file():
+            return
+        try:
+            payload = json.loads(fu_path.read_text(encoding="utf-8"))
+        except Exception:
+            return
+        items = payload.get("follow_ups") or []
+        if not isinstance(items, list):
+            return
+        cutoff = (now - NOTIFY_MAX_AGE).isoformat()
+        first_activation = FOLLOWUP_ALERT_VERSION not in seen_ids
+        if first_activation:
+            # Migration guard: mark existing backlog as already seen so first deployment triggers zero flood
+            seen_ids.add(FOLLOWUP_ALERT_VERSION)
+            for fu in items:
+                if not isinstance(fu, dict) or not fu.get("identifier"):
+                    continue
+                sig = hashlib.sha256(json.dumps(fu, sort_keys=True, default=str).encode()).hexdigest()[:8]
+                seen_ids.add(f"followup:{fu['identifier']}:{fu.get('follow_up_type', 'update')}:{sig}")
+            return
+        if not notify_discord:
+            return
+        delivered = 0
+        for fu in items:
+            if delivered >= 10:
+                break
+            if not isinstance(fu, dict) or not fu.get("identifier"):
+                continue
+            obs = str(fu.get("observed_at") or "")
+            if not obs or obs < cutoff:
+                continue
+            sig = hashlib.sha256(json.dumps(fu, sort_keys=True, default=str).encode()).hexdigest()[:8]
+            mark = f"followup:{fu['identifier']}:{fu.get('follow_up_type', 'update')}:{sig}"
+            if mark in seen_ids:
+                continue
+            deliverable = {**fu, "id": mark, "detected_at": obs}
+            if self._deliver_item(deliverable, {mark}, build_verified_follow_up_embed):
+                seen_ids.add(mark)
+                delivered += 1
+
     def save_seen_ids(self, seen: Set[str]) -> None:
         DATA_DIR.mkdir(parents=True, exist_ok=True)
         with exclusive(SEEN_FILE):
@@ -706,6 +856,12 @@ class TrackerEngine:
                 if cid not in incoming and cid not in previous_cards_by_id:
                     fresh_cards.append(dict(candidate, tracker_observed_at=candidate["detected_at"]))
 
+            if not fast_only:
+                for obs_card in self._load_promoted_observation_cards():
+                    if obs_card["id"] not in incoming and obs_card["id"] not in previous_cards_by_id:
+                        fresh_cards.append(obs_card)
+                        incoming.add(obs_card["id"])
+
             # Ultra-fast exit on quiet fast-lane polls: reuse in-memory feed & skip heavy catalog refreshes
             if fast_only and not fresh_cards and FEED_FILE.exists():
                 existing = previous_feed_data or _load_json(FEED_FILE, None)
@@ -894,6 +1050,14 @@ class TrackerEngine:
                 if _is_duplicate_insights_story(s, previous_stories):
                     continue
                 s_models = s.get("models") or []
+                # Prevent already-released stories from re-alerting Discord when secondary aggregator cards append
+                if (
+                    s.get("kind") == "release"
+                    and f"{s['id']}#release" in seen_ids
+                    and s_models
+                    and all(f"{s['id']}#model:{m['id']}" in seen_ids for m in s_models if m.get("id"))
+                ):
+                    continue
                 if s_models and not s.get("leaderboard_top20") and not s.get("cli_insights"):
                     s_det = novelty._parse_dt(s.get("detected_at") or "")
                     s_cutoff = (s_det - novelty.RELEASE_GRACE).strftime("%Y-%m-%d")
@@ -942,6 +1106,11 @@ class TrackerEngine:
                     retry_ids |= _story_alert_marks(s)
             seen_ids.update(c["id"] for c in all_cards)
             seen_ids.update(story_seen_ids - retry_ids)
+            self.notify_verified_follow_ups(
+                bool(notify_discord and not first_run and not story_migration),
+                seen_ids,
+                now,
+            )
             self.save_seen_ids(seen_ids)
 
             day_ago = (now - timedelta(hours=24)).isoformat()

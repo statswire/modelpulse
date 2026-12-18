@@ -937,6 +937,31 @@ class CloudBillingUpgradeTests(unittest.TestCase):
         self.assertEqual(cards[0]["models"][0]["id"], "gemini-helium")
         self.assertIn("skus", v1_seeded["cloud_billing_skus"])
 
+    def test_checkpoint_survives_ten_hour_restart_window(self):
+        import time as time_mod
+        cls = HighAlphaLeakChannelsScanner
+        service = cls.VERTEX_BILLING_SERVICE_ID
+
+        def fetch(req, timeout):
+            freq = json.loads(urllib.parse.parse_qs(req.data.decode())["f.req"][0])
+            params = json.loads(freq[0][0][1])
+            n = int(params[2]) if len(params) == 3 else 0
+            row = [str(n), "Gemini Helium Input", [], ["$1"]]
+            return _FakeHttpResponse(_wrap_jbdumc_response(
+                str(n + 1) if n < 40 else "", [[service, "Vertex", [row]]]))
+
+        with tempfile.TemporaryDirectory() as tmp, patch("urllib.request.urlopen", fetch), patch("time.sleep"):
+            cp = pathlib.Path(tmp) / "cursor.json"
+            args = ("https://example.invalid", "test", ["Gemini"], {service}, cp)
+            base_t = time_mod.time()
+            with patch("time.time", return_value=base_t):
+                with self.assertRaisesRegex(IncompleteBilling, "collecting:32_pages"):
+                    cls()._resume_public_catalog(*args, budget=32)
+            # 10 hours later (< 12h durability window): resumes instead of resetting to 0
+            with patch("time.time", return_value=base_t + 10 * 3600):
+                result = cls()._resume_public_catalog(*args, budget=32)
+            self.assertEqual(len(result), 41)
+
 
 if __name__ == "__main__":
     unittest.main()

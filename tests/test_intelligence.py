@@ -626,6 +626,24 @@ class RegistryTests(unittest.TestCase):
         self.assertEqual(records["host/ferret-route"]["provider"], "openai")
         self.assertEqual(records["host/ferret-route"]["canonical_id"], "openai/frantic-ferret")
 
+    def test_models_dev_git_crc_cache_skips_unchanged_toml_reparsing(self):
+        import zipfile
+        output = io.BytesIO()
+        with zipfile.ZipFile(output, "w") as archive:
+            archive.writestr("models-dev-sha/models/openai/frantic-ferret.toml", 'schema = 2\nname = "Frantic Ferret"')
+        scanner = ModelsDevGitScanner()
+        with tempfile.TemporaryDirectory() as tmp:
+            fake_root = pathlib.Path(tmp)
+            with (
+                patch("tracker.intelligence.ROOT", fake_root),
+                patch("tracker.intelligence.fetch", return_value=output.getvalue()),
+            ):
+                r1, _, _ = scanner.get_registry({"version": "sha1", "url": "https://codeload.github.com/anomalyco/models.dev/zip/sha1"})
+                self.assertEqual(r1["openai/frantic-ferret"]["definition_url"].split("/blob/")[1].split("/")[0], "sha1")
+                with patch("tracker.intelligence.tomllib.loads", side_effect=AssertionError("should not reparse unchanged TOML")):
+                    r2, _, _ = scanner.get_registry({"version": "sha2", "url": "https://codeload.github.com/anomalyco/models.dev/zip/sha2"})
+                self.assertEqual(r2["openai/frantic-ferret"]["definition_url"].split("/blob/")[1].split("/")[0], "sha2")
+
     def test_unfamiliar_binary_family_is_one_event(self):
         identifiers = ["hyperion", "hyperion-minimal", "hyperion-low", "hyperion-medium", "hyperion-high"]
         registry = extract_registry("\0".join(identifiers).encode(), "bin/devin")

@@ -203,6 +203,45 @@ class ModelIntelligenceTests(unittest.TestCase):
             },
         }])
 
+    def test_verify_subject_covers_all_classification_categories_and_release_follow_up(self):
+        from tracker.model_intelligence import verified_follow_ups
+
+        cards = [
+            {
+                "id": "sdk-1", "scanner": "anthropic-models", "source_url": "https://example.test/sdk",
+                "detected_at": "2026-12-17T00:00:00Z", "kind": "sdk_declared",
+                "models": [{"id": "claude-5-test", "pricing": "$3 / $15"}],
+            },
+            {
+                "id": "rel-1", "scanner": "openrouter", "source_url": "https://example.test/or",
+                "detected_at": "2026-12-18T01:00:00Z", "kind": "release",
+                "models": [{"id": "claude-5-test", "pricing": "$2 / $10"}],
+            },
+        ]
+        obs = {"subjects": [{
+            "id": "claude-5-test",
+            "observations": [{
+                "source": "mistral-models", "scope": "mistral", "kind": "hosted_offer",
+                "observed": "2026-12-18T02:00:00Z", "metadata": {"aliases": ["claude-5-alias"]},
+                "proof": {"source_url": "https://example.test/host"},
+            }],
+        }]}
+        payload = build_model_intelligence(cards, obs)
+        subj = payload["subjects"][0]
+        v = verify_subject(subj)
+        self.assertEqual(v["availability"], "unknown")
+        self.assertIn("official_release", v["classifications"])
+        self.assertIn("pricing_change", v["classifications"])
+        self.assertIn("hosted_offer", v["classifications"])
+        self.assertIn("model_alias", v["classifications"])
+
+        fus = verified_follow_ups(payload)
+        self.assertEqual(len(fus), 1)
+        self.assertEqual(fus[0]["follow_up_type"], "pricing_change")
+        self.assertEqual(fus[0]["before_value"], "$3 / $15")
+        self.assertEqual(fus[0]["after_value"], "$2 / $10")
+        self.assertEqual(fus[0]["observed_at"], "2026-12-18T01:00:00Z")
+
 
 if __name__ == "__main__":
     unittest.main()
