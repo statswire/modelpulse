@@ -9,12 +9,30 @@ from unittest.mock import patch
 
 from tracker.card_renderer import card_filename, render_alert_card_png
 from tracker.extractor import infer_provider, is_legacy_model_id
-from tracker.notifiers import build_multipart_webhook_body, build_story_embed, send_discord_webhook
+from tracker.notifiers import (
+    build_multipart_webhook_body,
+    build_story_embed,
+    build_verified_follow_up_embed,
+    send_discord_webhook,
+)
 from tracker.pricing import PricingCatalog
 from tracker.stories import build_stories, story_key
 
 
 class TestProviderAttributionAndCards(unittest.TestCase):
+    def test_verified_follow_up_embed_never_claims_availability(self):
+        embed = build_verified_follow_up_embed({
+            "identifier": "lab/model",
+            "changed_fields": ["context_length", "pricing"],
+            "release_status": "technical_pre_release",
+            "sources": ["https://example.test/context", "https://example.test/pricing"],
+            "conflicting_fields": ["pricing"],
+            "observed_at": "2026-12-18T00:00:00Z",
+        })
+        self.assertIn("lab/model", embed["title"])
+        self.assertIn("Availability:** unknown", embed["description"])
+        self.assertIn("Conflicting fields:** pricing", embed["description"])
+        self.assertIn("example.test/context", embed["description"])
     def test_story_embed_links_the_source_it_names(self) -> None:
         stale = {"label": "Earlier registry", "url": "https://example.org/registry", "scanner": "litellm"}
         active = {"label": "Vendor catalog", "url": "https://example.org/catalog", "scanner": "live-api-diff"}

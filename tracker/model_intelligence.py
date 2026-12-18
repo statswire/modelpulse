@@ -320,6 +320,35 @@ def verify_subject(subject: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def verified_follow_ups(payload: dict[str, Any]) -> list[dict[str, Any]]:
+    """Create only corroborated pricing/context/capability/lifecycle follow-ups."""
+    out = []
+    for subject in payload.get("subjects", []):
+        fields = subject.get("fields") or {}
+        qualifying = []
+        for name in ("pricing", "pricing.input", "pricing.output", "context_length",
+                     "reasoning", "availability", "lifecycle", "capability"):
+            assertions = fields.get(name) or []
+            if len(assertions) >= 2:
+                values = [_json_key(a.get("value")) for a in assertions]
+                if len(set(values)) > 1:
+                    qualifying.append(name)
+        if not qualifying:
+            continue
+        verification = verify_subject(subject)
+        if verification["corroboration"]["source_count"] == 0:
+            continue
+        out.append({
+            "identifier": subject["identifier"],
+            "changed_fields": qualifying,
+            "release_status": verification["release_status"],
+            "availability": "unknown",
+            "sources": verification["corroboration"]["sources"],
+            "conflicting_fields": verification["conflicting_fields"],
+        })
+    return sorted(out, key=lambda r: r["identifier"])
+
+
 def editorial_discovery(subject: dict[str, Any], verification: dict[str, Any]) -> dict[str, Any]:
     """Create a factual, source-linked StatsWire research summary."""
     timeline = subject.get("timeline") or []
@@ -373,6 +402,7 @@ def write_editorial_exports(output_dir: Path, payload: dict[str, Any]) -> dict[s
                     "context_history": [],
                     "capability_history": [],
                 }}
+    follow_ups = verified_follow_ups(payload)
     for subject in payload.get("subjects", []):
         for name in ("pricing", "context_length", "pricing.input", "pricing.output"):
             assertions = subject.get("fields", {}).get(name) or []
@@ -390,6 +420,9 @@ def write_editorial_exports(output_dir: Path, payload: dict[str, Any]) -> dict[s
         json.dumps(daily, ensure_ascii=False, sort_keys=True, indent=2), encoding="utf-8")
     (output_dir / "historical-chart-data.json").write_text(
         json.dumps(releases, ensure_ascii=False, sort_keys=True, indent=2), encoding="utf-8")
+    (output_dir / "follow-ups.json").write_text(
+        json.dumps({"mode": "editorial_research_only", "follow_ups": follow_ups},
+                   ensure_ascii=False, sort_keys=True, indent=2), encoding="utf-8")
     return {"editorial_count": len(editorials), "verified_count": len(verified),
             "chart_points": sum(len(v) for v in releases["chart"].values())}
 

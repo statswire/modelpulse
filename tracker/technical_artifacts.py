@@ -15,6 +15,13 @@ OPENAI = RAW + "openai/openai-python/main/src/openai/types/shared/"
 GALLERY = "https://api.github.com/repos/google-ai-edge/gallery/contents/model_allowlists"
 PYPI = {"whisper": "openai-whisper", "tiktoken": "tiktoken"}
 NPM = {"genkit": "@genkit-ai/google-genai", "workers": "@cloudflare/workers-types"}
+PACKAGE_HISTORY = {
+    "openai-python": ("https://pypi.org/pypi/openai/json", "pypi"),
+    "anthropic-python": ("https://pypi.org/pypi/anthropic/json", "pypi"),
+    "openai-node": ("https://registry.npmjs.org/openai", "npm"),
+    "anthropic-node": ("https://registry.npmjs.org/@anthropic-ai/sdk", "npm"),
+    "openai-go": ("https://proxy.golang.org/github.com/openai/openai-go/@v/list", "go"),
+}
 TYPES = {"openai-chat": "ChatModel", "openai-responses": "ResponsesModel",
          "anthropic-models": "ModelParam", "openai-reasoning": "ReasoningEffort"}
 ARTIFACTS = {

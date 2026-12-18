@@ -214,6 +214,32 @@ def build_x_post_text(card: Dict[str, Any]) -> str:
     return "\n".join(lines)
 
 
+def build_verified_follow_up_embed(follow_up: Dict[str, Any], github_user: str = "statswire") -> Dict[str, Any]:
+    """Build a non-launching follow-up embed for verified field changes."""
+    identifier = str(follow_up.get("identifier") or "unknown").strip()
+    fields = ", ".join(str(field) for field in follow_up.get("changed_fields") or [])
+    sources = follow_up.get("sources") or []
+    conflicts = follow_up.get("conflicting_fields") or []
+    description = [
+        f"**Identifier:** `{identifier}`",
+        f"**Verified changes:** {fields or 'none'}",
+        "**Availability:** unknown",
+        "**Release status:** " + str(follow_up.get("release_status") or "unconfirmed_technical_signal"),
+    ]
+    if conflicts:
+        description.append("**Conflicting fields:** " + ", ".join(str(field) for field in conflicts))
+    if sources:
+        description.append("**Sources:** " + " · ".join(f"[{src}]({src})" for src in sources[:5]))
+    repo_name = (os.environ.get("GITHUB_REPOSITORY", "statswire/modelpulse").split("/")[-1] or "modelpulse").strip()
+    return {
+        "title": f"Verified follow-up: {identifier}"[:256],
+        "description": "\n".join(description)[:4000],
+        "color": 0x38BDF8,
+        "timestamp": follow_up.get("observed_at"),
+        "url": f"https://{github_user}.github.io/{repo_name}/intelligence.html#{urllib.parse.quote(identifier, safe='')}",
+    }
+
+
 def build_intelligence_embed(card: Dict[str, Any], github_user: str = "statswire") -> Dict[str, Any]:
     evidence = card.get("registry_evidence", [])
     excerpt = evidence[0] if evidence else {}

@@ -14,6 +14,23 @@ from tracker.model_intelligence import (
 
 
 class ModelIntelligenceTests(unittest.TestCase):
+    def test_follow_up_requires_two_correlated_field_values_and_source(self):
+        payload = build_model_intelligence([{
+            "id": "card", "scanner": "catalog", "source_url": "https://example.test/model",
+            "detected_at": "2026-12-18T00:00:00Z",
+            "models": [{"id": "lab/model", "context_length": 32000}],
+        }])
+        subject = payload["subjects"][0]
+        subject["fields"]["context_length"] = [
+            {"value": 32000, "provenance": {"source_url": "https://example.test/a"}},
+            {"value": 64000, "provenance": {"source_url": "https://example.test/b"}},
+        ]
+        subject["timeline"] = []
+        from tracker.model_intelligence import verified_follow_ups
+        follow = verified_follow_ups(payload)
+        self.assertEqual(follow[0]["identifier"], "lab/model")
+        self.assertEqual(follow[0]["availability"], "unknown")
+        self.assertIn("context_length", follow[0]["changed_fields"])
     def test_editorial_verification_and_comparison_never_invent_availability(self):
         payload = build_model_intelligence([{
             "id": "a", "scanner": "catalog", "source_url": "https://example.test/a",
