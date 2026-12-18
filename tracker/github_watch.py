@@ -156,20 +156,6 @@ COMMIT_WATCH_TARGETS: List[Dict[str, Any]] = [
         "evidence_label": "Merged Realtime Integration Commit",
         "skip_discord": True,
     },
-    {
-        "key": "azure_foundry_commits",
-        "repo": "Azure/azure-rest-api-specs",
-        "path": "specification/ai-foundry/data-plane",
-        "mode": "foundry",
-        "tool_slug": "gh-azure-foundry",
-        "tool_name": "Azure AI Foundry Specs",
-        "provider_slug": "microsoft",
-        "provider_name": "Microsoft Azure",
-        "accent_color": "#0078d4",
-        "topic": "Azure AI Foundry Spec Update",
-        "evidence_label": "Merged Foundry TypeSpec Commit",
-        "skip_discord": True,
-    },
 ]
 
 PARTNER_CATALOG_FILES: List[Dict[str, str]] = [

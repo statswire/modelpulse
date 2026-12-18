@@ -214,56 +214,31 @@ class Phase2ExpansionAndDiffTests(unittest.TestCase):
         self.assertEqual(c1[0]["scanner"], "docker-hub")
         self.assertIn("+ tag: qwen4-max-fp8", c1[0]["evidence_diff"])
 
-        # 2. Cloud Model Catalogs (Azure Foundry Retail Prices + AWS Bedrock): seed silently, then detect new
+        # 2. Cloud Model Catalogs (AWS Bedrock active; Azure Foundry disabled): seed silently, then detect new
         bl_cloud: dict = {}
-        az_rows_1 = {
-            "Items": [{"productName": "Azure OpenAI GPT6", "skuName": f"6-m{i} Inp Gl"} for i in range(6)],
-            "NextPageLink": None,
-        }
         bed_json_1 = json.dumps({"products": {f"sku{i}": {"attributes": {"model": f"Model {i}"}} for i in range(6)}}).encode()
-        with patch.object(sc_mod, "_http_get_json", return_value=az_rows_1), \
-             patch.object(sc_mod, "_http_get_bytes", return_value=bed_json_1):
+        with patch.object(sc_mod, "_http_get_bytes", return_value=bed_json_1):
             c0, _ = scanner._scan_cloud_model_catalogs(bl_cloud, set())
         self.assertEqual(c0, [])
-        self.assertIn("cloud_catalog_azure_foundry", bl_cloud)
+        self.assertEqual(scanner.source_health["cloud-catalog-azure"]["status"], "skipped")
         self.assertIn("cloud_catalog_bedrock", bl_cloud)
         expired = (datetime.now(timezone.utc) - timedelta(hours=1)).isoformat()
-        bl_cloud["cloud_catalog_azure_last_checked"] = expired
         bl_cloud["cloud_catalog_bedrock_last_checked"] = expired
-        az_rows_2 = {
-            "Items": [
-                *az_rows_1["Items"],
-                {"productName": "Azure OpenAI GPT6", "skuName": "6.2-astra Inp Gl"},
-            ],
-            "NextPageLink": None,
-        }
         bed_json_2 = json.dumps({"products": {
             **{f"sku{i}": {"attributes": {"model": f"Model {i}"}} for i in range(6)},
             "sku_new": {"attributes": {"model": "Claude Mythos 5.1"}},
         }}).encode()
-        with patch.object(sc_mod, "_http_get_json", return_value=az_rows_2), \
-             patch.object(sc_mod, "_http_get_bytes", return_value=bed_json_2):
+        with patch.object(sc_mod, "_http_get_bytes", return_value=bed_json_2):
             c1, _ = scanner._scan_cloud_model_catalogs(bl_cloud, set())
-        self.assertEqual(len(c1), 2)
+        self.assertEqual(len(c1), 1)
         self.assertEqual({c["scanner"] for c in c1}, {"cloud-catalog"})
         self.assertTrue(all("prior_absent_at" in c and "evidence_diff" in c for c in c1))
 
-        # Independent cooldown check: Azure failure must not be masked by Bedrock success on subsequent cycle
-        bl_split: dict = {}
-        with patch.object(sc_mod, "_http_get_json", side_effect=ValueError("bad azure json")), \
-             patch.object(sc_mod, "_http_get_bytes", return_value=bed_json_1):
-            scanner._scan_cloud_model_catalogs(bl_split, set())
-        self.assertEqual(scanner.source_health["cloud-catalog-azure"]["status"], "failed")
-        self.assertEqual(scanner.source_health["cloud-catalog-bedrock"]["status"], "ok")
-        self.assertNotIn("cloud_catalog_azure_last_checked", bl_split)
-        # Immediately re-run: Bedrock skips on cooldown (0 _http_get_bytes calls), Azure retries and succeeds
-        with patch.object(sc_mod, "_http_get_json", return_value=az_rows_1) as az_fetch, \
-             patch.object(sc_mod, "_http_get_bytes", side_effect=AssertionError("Bedrock cooldown must hold")):
-            c_retry, _ = scanner._scan_cloud_model_catalogs(bl_split, set())
+        # Cooldown check: Bedrock skips on cooldown after success
+        with patch.object(sc_mod, "_http_get_bytes", side_effect=AssertionError("Bedrock cooldown must hold")):
+            c_retry, _ = scanner._scan_cloud_model_catalogs(bl_cloud, set())
         self.assertEqual(c_retry, [])
-        self.assertEqual(az_fetch.call_count, 1)
-        self.assertEqual(scanner.source_health["cloud-catalog-azure"]["status"], "ok")
-        self.assertIn("cloud_catalog_azure_foundry", bl_split)
+        self.assertEqual(scanner.source_health["cloud-catalog-bedrock"]["status"], "skipped")
 
         # 3. Media labs + SWE-bench: seed silently, then emit only new entries
         bl_mb: dict = {}

@@ -126,6 +126,11 @@ _INTERNAL_PLUMBING_PREFIXES = (
     "split ",
     "clean up ",
     "cleanup ",
+    "autocomplete ",
+    "tab-complete ",
+    "tab complete ",
+    "polish ",
+    "tweak ",
 )
 _TELEMETRY_NOISE_RE = re.compile(
     r"\b(?:statsig|telemetry|discovery metrics|metrics exports?|archive download failure|download failures separately)\b",

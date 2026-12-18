@@ -3061,6 +3061,25 @@ class CliInsightsScanner:
                     raw_bullets=eff_bullets,
                     max_items=3,
                 )
+                if slug == "codex" and insights:
+                    # Keep Codex CLI Insights strictly high-signal: drop routine MCP/TUI/UX polish
+                    # and emit only major model, reasoning, agent/orchestration, cloud, voice, or safety upgrades.
+                    _codex_high_impact_topics = {
+                        "Dynamic Reasoning Effort",
+                        "Persistent & Long-Horizon Mode",
+                        "Native Agent Memory",
+                        "Computer Use & Desktop Control",
+                        "Guardian & Agent Safety",
+                        "Cloud Chat & Tasks",
+                        "On-Demand Subagent Models",
+                        "Remote & Voice Control",
+                        "Model & Endpoint Support",
+                        "Agent & Swarm Orchestration",
+                    }
+                    insights = [
+                        it for it in insights
+                        if str(it.get("topic") or "") in _codex_high_impact_topics
+                    ]
                 if not insights:
                     state[slug] = {
                         **(prev if isinstance(prev, dict) else {}),
@@ -5571,28 +5590,6 @@ class DocsAndGlobalRegistryScanner:
             "provider_slug": "xai",
             "accent_color": "#e2e8f0",
             "link_url": "https://docs.x.ai/developers/release-notes",
-        },
-        {
-            "key": "azure-foundry-direct",
-            "url": "https://learn.microsoft.com/en-us/azure/foundry/foundry-models/concepts/models-sold-directly-by-azure",
-            "header": "AZURE AI FOUNDRY DIRECT MODELS · MICROSOFT / OPENAI",
-            "title": "Azure AI Foundry Direct Models Catalog",
-            "evidence": "learn.microsoft.com/en-us/azure/foundry/foundry-models/concepts/models-sold-directly-by-azure",
-            "source_text": "official Microsoft Azure AI Foundry direct models & deployment catalog.",
-            "provider_slug": "openai",
-            "accent_color": "#10b981",
-            "link_url": "https://learn.microsoft.com/en-us/azure/foundry/foundry-models/concepts/models-sold-directly-by-azure",
-        },
-        {
-            "key": "azure-foundry-partners",
-            "url": "https://learn.microsoft.com/en-us/azure/foundry/foundry-models/concepts/models-from-partners",
-            "header": "AZURE AI FOUNDRY PARTNER MODELS · MICROSOFT / ANTHROPIC",
-            "title": "Azure AI Foundry Partner Models Catalog",
-            "evidence": "learn.microsoft.com/en-us/azure/foundry/foundry-models/concepts/models-from-partners",
-            "source_text": "official Microsoft Azure AI Foundry partner models catalog (Anthropic Claude, xAI, Mistral).",
-            "provider_slug": "anthropic",
-            "accent_color": "#f97316",
-            "link_url": "https://learn.microsoft.com/en-us/azure/foundry/foundry-models/concepts/models-from-partners",
         },
         {
             "key": "deepseek-api-news",
@@ -10949,90 +10946,8 @@ class HighAlphaLeakChannelsScanner:
 
         changed = False
 
-        # 1. Azure AI Foundry Retail Prices public JSON catalog (keyless)
-        az_last = str(baselines.get("cloud_catalog_azure_last_checked") or "").strip()
-        if _is_fresh(az_last) and "cloud_catalog_azure_foundry" in baselines:
-            self._record_source_health("cloud-catalog-azure", "skipped", "cooldown")
-        else:
-            try:
-                az_models: Dict[str, Tuple[str, str]] = {}
-                page_url = self.AZURE_FOUNDRY_PRICES_URL
-                for _ in range(8):
-                    doc = _http_get_json(page_url, timeout=15)
-                    items = doc.get("Items") if isinstance(doc, dict) else None
-                    if not isinstance(items, list):
-                        raise ValueError("Invalid Azure Foundry Retail Prices payload")
-                    for item in items:
-                        if not isinstance(item, dict):
-                            continue
-                        prod_name = str(item.get("productName") or "").strip()
-                        sku_name = str(item.get("skuName") or "").strip()
-                        norm_name = self._normalize_azure_foundry_sku(prod_name, sku_name)
-                        if not norm_name:
-                            continue
-                        slug = re.sub(r"[^a-z0-9._-]+", "-", norm_name.lower()).strip("-")
-                        if len(slug) >= 3:
-                            az_models.setdefault(slug, (norm_name, prod_name))
-                    nxt = str(doc.get("NextPageLink") or "").strip()
-                    if not nxt or nxt == page_url:
-                        break
-                    page_url = nxt
-
-                if len(az_models) < 5:
-                    raise ValueError(f"Azure Foundry Retail Prices returned too few models ({len(az_models)})")
-
-                had_seed = "cloud_catalog_azure_foundry" in baselines
-                prev_az = set(baselines.get("cloud_catalog_azure_foundry") or [])
-                curr_az = sorted(az_models.keys())
-                new_az = [
-                    m for m in curr_az
-                    if m not in prev_az and not is_legacy_model_id(m) and _canonical_model_slug(m) not in known_canon
-                ]
-                if not had_seed or set(prev_az | set(curr_az)) != prev_az:
-                    baselines["cloud_catalog_azure_foundry"] = sorted(prev_az | set(curr_az))
-                baselines["cloud_catalog_azure_last_checked"] = now_iso
-                changed = True
-                self._record_source_health("cloud-catalog-azure", "ok")
-
-                if had_seed and new_az:
-                    top_m = new_az[0]
-                    top_name, top_prod = az_models[top_m]
-                    prov_meta = infer_provider(f"{top_prod} {top_m}")
-                    if prov_meta["slug"] in ("unknown", "openrouter", ""):
-                        prov_meta = {"slug": "azure", "name": "AZURE AI FOUNDRY", "color": "#38bdf8"}
-                    sig = hashlib.sha256(",".join(new_az).encode("utf-8")).hexdigest()[:8]
-                    card_az: Dict[str, Any] = {
-                        "id": f"cloud-catalog-azure-{sig}",
-                        "category": "cli-sdk-diff",
-                        "scanner": "cloud-catalog",
-                        "header": f"AZURE AI FOUNDRY BILLING SKUs · {prov_meta['name'].upper()}",
-                        "title": f"Azure Foundry Billing SKU: {top_name}",
-                        "subtitle": "New model entry spotted in public Azure AI Foundry Retail Prices API",
-                        "build_label": "Azure Foundry Prices",
-                        "build_transition": f"+{len(new_az)} model SKU(s)",
-                        "models": [{"id": m, "name": az_models[m][0]} for m in new_az],
-                        "evidence": "prices.azure.com/api/retail/prices (Foundry Models · eastus2)",
-                        "source_text": "public Azure AI Foundry Retail Prices API (eastus2).",
-                        "disclaimer_1": "",
-                        "disclaimer_2": "",
-                        "provider_name": prov_meta["name"],
-                        "provider_slug": prov_meta["slug"],
-                        "accent_color": prov_meta["color"],
-                        "links": [{"label": "Azure Foundry Retail Prices API", "url": self.AZURE_FOUNDRY_PRICES_URL}],
-                        "detected_at": now_iso,
-                        "evidence_diff": _format_evidence_diff(
-                            "prices.azure.com/api/retail/prices (Foundry Models)",
-                            az_last,
-                            now_iso,
-                            added_lines=[f"model: {az_models[m][0]} ({m})" for m in new_az[:8]],
-                        ),
-                    }
-                    if az_last:
-                        card_az["prior_absent_at"] = az_last
-                    cards.append(card_az)
-            except Exception as exc:
-                code = getattr(exc, "code", None)
-                self._record_source_health("cloud-catalog-azure", "failed", f"{type(exc).__name__} (HTTP {code})" if code else type(exc).__name__)
+        # 1. Azure AI Foundry Retail Prices scanner intentionally disabled (noisy legacy armSkuName codenames)
+        self._record_source_health("cloud-catalog-azure", "skipped", "disabled")
 
         # 2. AWS Bedrock public pricing JSON catalog
         bed_last = str(

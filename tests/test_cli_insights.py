@@ -506,32 +506,65 @@ class CliInsightsTests(unittest.TestCase):
         legacy_story.pop("pulled_from_api", None)
         self.assertEqual(resolve_card_headline(legacy_story), "Pulled Google Model")
 
-    def test_azure_foundry_commits_dashboard_only_and_filters_sdk_naming_churn(self) -> None:
-        from tracker.github_watch import COMMIT_WATCH_TARGETS, filter_high_signal_commits
+    def test_azure_foundry_retired_and_codex_filters_mcp_autocomplete_noise(self) -> None:
+        import json
+        from tracker.engine import _is_retired_card
+        from tracker.github_watch import COMMIT_WATCH_TARGETS
+        from tracker.cli_insights import summarize_cli_insights
+        from tracker.scanners import CliInsightsScanner
 
-        az = next(t for t in COMMIT_WATCH_TARGETS if t["key"] == "azure_foundry_commits")
-        self.assertTrue(bool(az.get("skip_discord")))
+        # Azure AI Foundry commit watch removed & all Azure Foundry cards retired
+        self.assertFalse(any(t["key"] == "azure_foundry_commits" for t in COMMIT_WATCH_TARGETS))
+        self.assertTrue(_is_retired_card({"id": "cloud-catalog-azure-d761ffd2"}))
+        self.assertTrue(_is_retired_card({"id": "docs-diff-azure-foundry-direct-1234"}))
+        self.assertTrue(_is_retired_card({"id": "cli-insights-gh-azure-foundry-1-2", "insights_tool_slug": "gh-azure-foundry"}))
 
-        commits = [
-            {
-                "sha": "f91614b00000",
-                "html_url": "https://github.com/Azure/azure-rest-api-specs/commit/f91614b",
-                "commit": {
-                    "message": "Foundry C#: rename newly exposed discriminator enum members to follow .NET naming guidelines (#49022)",
-                    "committer": {"date": "2026-12-15T17:45:00Z"},
-                },
-            },
-            {
-                "sha": "a1b2c3d00000",
-                "html_url": "https://github.com/Azure/azure-rest-api-specs/commit/a1b2c3d",
-                "commit": {
-                    "message": "Add 2026-12-15-preview API version for realtime audio agent responses (#49099)",
-                    "committer": {"date": "2026-12-15T18:00:00Z"},
-                },
-            },
-        ]
-        kept = filter_high_signal_commits(commits, "foundry")
-        self.assertEqual([c["sha"] for c in kept], ["a1b2c3d000"])
+        # Trivial MCP autocomplete line must be dropped by summarize_cli_insights
+        self.assertEqual(
+            summarize_cli_insights(
+                tool_name="OpenAI Codex CLI",
+                old_ver="0.178.0",
+                new_ver="0.179.0",
+                raw_bullets=["Autocomplete MCP server names when using `/mcp login`."],
+                max_items=3,
+                use_llm=False,
+            ),
+            [],
+        )
+
+        # Codex CLI Insights scanner drops routine MCP-only release notes and keeps major model/reasoning releases
+        scanner = CliInsightsScanner()
+        with tempfile.TemporaryDirectory() as tmp:
+            bl_file = pathlib.Path(tmp) / "baselines.json"
+            bl_file.write_text(json.dumps({"cli_insights_baselines": {"codex": {"version": "0.178.0"}}}), encoding="utf-8")
+            with patch("tracker.scanners.BASELINES_FILE", bl_file), \
+                 patch.object(scanner, "_fetch_claude_code_latest", return_value=None), \
+                 patch.object(
+                     scanner,
+                     "_fetch_github_releases_latest",
+                     side_effect=lambda repo: (
+                         ("0.178.0", "0.179.0", ["Added streaming HTTP transport for MCP servers."], "2026-12-18T12:00:00Z", "https://github.com/openai/codex/releases/tag/v0.179.0")
+                         if repo == "openai/codex" else None
+                     ),
+                 ), \
+                 patch.object(scanner, "_scan_cursor_changelog_insights", return_value=(None, False)):
+                cards_mcp_only = scanner.scan()
+            self.assertEqual(cards_mcp_only, [])
+
+            with patch("tracker.scanners.BASELINES_FILE", bl_file), \
+                 patch.object(scanner, "_fetch_claude_code_latest", return_value=None), \
+                 patch.object(
+                     scanner,
+                     "_fetch_github_releases_latest",
+                     side_effect=lambda repo: (
+                         ("0.179.0", "0.180.0", ["Added `gpt-6.3` model support with `xhigh` reasoning effort."], "2026-12-18T13:00:00Z", "https://github.com/openai/codex/releases/tag/v0.180.0")
+                         if repo == "openai/codex" else None
+                     ),
+                 ), \
+                 patch.object(scanner, "_scan_cursor_changelog_insights", return_value=(None, False)):
+                cards_major = scanner.scan()
+            self.assertEqual(len(cards_major), 1)
+            self.assertEqual(cards_major[0]["insights_tool_slug"], "codex")
 
     def test_antigravity_desktop_scanner_memoizes_parsed_rodata_slices(self) -> None:
         scanner = AntigravityDesktopScanner()
