@@ -76,16 +76,20 @@ jobs:
         env:
           GIT_TERMINAL_PROMPT: "0"
         run: |
+          set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -- docs/data/observations.json
-          git --no-pager diff --cached --quiet -- docs/data/observations.json
-          if [ $? -eq 0 ]; then
+          if [ -z "$(git status --porcelain -- docs/data/observations.json)" ]; then
+            echo "Observation export unchanged"
+            exit 0
+          fi
+          git add -f -- docs/data/observations.json
+          if git --no-pager diff --cached --quiet -- docs/data/observations.json; then
             echo "Observation export unchanged"
             exit 0
           fi
           git diff --cached --check
           git commit -m "data: publish source-linked observation export"
           git fetch --quiet origin main
-          git rebase origin/main
+          git pull --rebase --quiet origin main
           git push --quiet origin HEAD:main
