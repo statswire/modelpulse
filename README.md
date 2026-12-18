@@ -46,6 +46,26 @@ GitHub throttles `*/5` cron schedules to one run every few hours, so the workflo
 
 Each scanner is isolated: a failure in one source is logged and its previous cards are kept. Baselines live in `data/source_baselines.json` (atomic writes); Discord alerts are only sent for cards detected within the last 48 h and are retried if the webhook fails.
 
+### Observation and identity contracts
+
+- Cloud Billing needs a complete terminal response and consistent SKU identities before committing a catalog diff. A pagination cap, malformed response or conflicting exact-family lookup is failed coverage, not evidence of removal. Investigate repeated failures before increasing query budgets.
+- Edit the snapshot returned by `_load_baselines()` and save that same object. `_save_baselines()` validates changed keys under a process lock, unions explicitly monotone ID histories and rejects conflicting replacements. On conflict, run a fresh observation, not a blind retry. Locks coordinate one local filesystem, not distributed Git checkouts.
+- OpenRouter IDs and `_pending_discoveries_v1` are written together. The engine acknowledges matching evidence after both feed copies publish. Novelty exclusions are retained separately as `_excluded_discoveries_v1`. Presentation and delivery budgets must never truncate the underlying discovery payload.
+- `subject_type` distinguishes models, variants, families, reasoning, flags, subscriptions, weight repositories, hosted offers and product releases. `kind=signal` is not a model release. A publisher link is a relationship, not a rename: review exact identifiers and source URLs in [publisher evidence](tracker/publisher_evidence.py). Use `valid_from`/`valid_until` to bound observations and `revoked_at` to withdraw a decision. Replay the original cards with an explicit decision set before changing historical links or alert marks.
+- `sources_ok / sources_total` counts eligible parent jobs, not endpoints. Inspect `children_ok / children_total`, `execution_status`, `last_success` (execution), `last_healthy_coverage` and child errors separately. `outcomes.html` uses signed listing-minus-signal propagation with one clock per pair, not announcement lead. Only separately reviewed, timestamped announcements can support the latter; missing evidence means unavailable.
+
+Run offline regression cases with `python -m unittest discover -s tests -p test_correctness.py`. The optional retained CLI replay requires a manifest and matching local archives; never enable it against live state.
+
+### Observation-only technical sources
+
+`python -m tracker.observe` checks due public sources once, outside the normal scanner and delivery loops. Use `--source genkit` for one adapter, `--help` for identifiers and `--offline` to rebuild only the local report. No webhook or provider credentials are needed.
+
+The [hourly observation workflow](.github/workflows/observations.yml) has read-only repository permissions and no delivery credentials. Each run restores the last successful main run's cumulative `observation-history` artifact and saves a checked SQLite snapshot for 30 days. A missing prior artifact stops collection rather than silently resetting history. Partial source outages raise Actions warnings and preserve cooldowns. Only public observation data enters this artifact; the local correlation report is not uploaded. To pause collection, disable this workflow independently of the production scanner. Archive the latest checkpoint before a prolonged pause.
+
+The [artifact readers](tracker/technical_artifacts.py) verify package digests and inspect source text without executing it. The [publisher readers](tracker/publisher_tables.py) preserve table units and scope. The private working directory `.cache/observations/` contains `history.sqlite` (atomic per-source changes and cooldowns) and `review.json` (last known evidence, feed links by exact ID, and quota context). Preserve the database between runs and back it up before cache cleanup. No observations are written to production state, stories or alert marks.
+
+Initial rows are seeds, not releases. A new row means first observed locally, not first published. A missing row does not establish retirement. SDK literals, app settings, and partner routes do not confirm serving access. A digest proves the selected artifact matched the upstream manifest, not that every extracted claim is correct. Failures leave the previous snapshot intact. Check per-source health before relying on the report.
+
 **Reading an alert:** The provider badge identifies the attributed model family; the headline and source link identify what was actually observed. “Listed on OpenCode Zen” describes a gateway catalog entry, not a Google launch or proof that inference works. Context limits, modalities, price, and account visibility on a grouped update refer to the current source, not a different endpoint in its history. The dashboard selects the newest valid scan snapshot, including an empty one after withdrawals.
 
 See the [public correction history](https://statswire.github.io/modelpulse/corrections.html) and [moderator guide](./DISCORD-CORRECTIONS.md). A delivery receipt lets a moderator correct the original Discord message; old messages without a receipt still require manual handling.

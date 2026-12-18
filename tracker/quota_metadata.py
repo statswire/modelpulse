@@ -458,7 +458,7 @@ def merge_and_diff_quota_store(
                         "detected_at": now_iso,
                         "type": "limits_changed",
                         "model": mid,
-                        "diffs": changed_lims[:12],
+                        "diffs": changed_lims,
                     }
                 )
             if changed_this_model:
@@ -617,18 +617,23 @@ def find_similar_quota_profiles(
 
 def load_quota_metadata_store(path: pathlib.Path = QUOTA_METADATA_FILE) -> Dict[str, Any]:
     if path.is_file():
-        try:
-            data = json.loads(path.read_text(encoding="utf-8"))
-            if isinstance(data, dict):
-                return data
-        except Exception:
-            pass
+        data = json.loads(path.read_text(encoding="utf-8"))
+        if not isinstance(data, dict):
+            raise ValueError("Invalid quota metadata store; refusing reset")
+        return data
     return {}
 
 
 def save_quota_metadata_store(store: Mapping[str, Any], path: pathlib.Path = QUOTA_METADATA_FILE) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(store, indent=2, sort_keys=True), encoding="utf-8")
+    from tracker.health import timestamp
+    from tracker.state import exclusive, replace_text
+    with exclusive(path):
+        current = load_quota_metadata_store(path)
+        latest = timestamp(current.get("updated_at"))
+        proposed = timestamp(store.get("updated_at"))
+        if latest and (not proposed or proposed < latest or (latest == proposed and current != store)):
+            raise ValueError("Stale quota metadata update")
+        replace_text(path, json.dumps(store, indent=2, sort_keys=True))
 
 
 def save_sanitized_evidence_snapshot(
@@ -642,7 +647,8 @@ def save_sanitized_evidence_snapshot(
         evidence_dir.mkdir(parents=True, exist_ok=True)
         stamp = re.sub(r"[^0-9T]", "", now_iso[:19]).replace("T", "_") or "snapshot"
         out_path = evidence_dir / f"gcp_quotas_{stamp}.json"
-        out_path.write_text(json.dumps(store, indent=2, sort_keys=True), encoding="utf-8")
+        from tracker.state import replace_text
+        replace_text(out_path, json.dumps(store, indent=2, sort_keys=True))
         # Keep the directory bounded to the latest 30 snapshots
         snaps = sorted(evidence_dir.glob("gcp_quotas_*.json"))
         for old in snaps[:-30]:

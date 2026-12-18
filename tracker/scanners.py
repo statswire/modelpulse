@@ -6,6 +6,7 @@ from collections.abc import MutableMapping
 from concurrent.futures import ThreadPoolExecutor, as_completed
 import copy
 from datetime import datetime, timedelta, timezone
+from email.utils import parsedate_to_datetime
 import gzip
 import hashlib
 import html
@@ -23,7 +24,6 @@ from typing import Any, Callable, Dict, Iterable, List, Optional, Set, Tuple
 import urllib.error
 import urllib.parse
 import urllib.request
-import uuid
 import xml.etree.ElementTree as ET
 import zlib
 
@@ -52,6 +52,8 @@ from tracker.cli_insights import (
     summarize_cli_insights,
 )
 from tracker.novelty import get_catalog, normalize, strip_variants
+from tracker.state import exclusive, replace_text
+from tracker.health import timestamp
 
 ANTIGRAVITY_RELEASES_URL = "https://antigravity-hub-auto-updater-974169037036.us-central1.run.app/releases"
 ANTIGRAVITY_CLI_RELEASES_URL = "https://antigravity-cli-auto-updater-974169037036.us-central1.run.app/releases"
@@ -160,7 +162,7 @@ def _http_get_cached_bytes(
     now_m = time.monotonic()
     with _HTTP_CACHE_LOCK:
         mem_hit = _HTTP_MEM_CACHE.get(ckey)
-        if mem_hit is not None and (now_m - mem_hit[0]) <= _HTTP_MEM_TTL_SECONDS:
+        if mem_hit is not None and (now_m - mem_hit[0]) < _HTTP_MEM_TTL_SECONDS:
             return mem_hit[1]
 
     meta_file = _HTTP_CACHE_DIR / f"{ckey}.json"
@@ -205,6 +207,60 @@ def _http_get_cached_bytes(
         raise
 
 
+class IncompleteBilling(ValueError):
+    """A billing response is not safe for authoritative comparisons."""
+
+
+def _billing_body(response: Any) -> bytes:
+    headers = getattr(response, "headers", None) or {}
+    if getattr(response, "status", 200) != 200 or headers.get("Content-Range"):
+        raise IncompleteBilling("partial_http_response")
+    if headers.get("Retry-After") or str(headers.get("Warning", "")).startswith(("110", "111")):
+        raise IncompleteBilling("stale_or_throttled")
+    if int(headers.get("Age", 0)) > 300:
+        raise IncompleteBilling("stale_cache")
+    if headers.get("Date"):
+        stamp = parsedate_to_datetime(headers["Date"])
+        if stamp.tzinfo is None or abs((datetime.now(timezone.utc) - stamp).total_seconds()) > 300:
+            raise IncompleteBilling("stale_date")
+    body = response.read()
+    if len(body) != int(headers.get("Content-Length", len(body))):
+        raise IncompleteBilling("truncated")
+    return body
+
+
+def _billing_frame(raw: str) -> list:
+    # batchexecute may prefix the JSON frames with XSSI and byte lengths.
+    frames = []
+    length = None
+    for line in raw.removeprefix(")]}'").splitlines():
+        if not line.strip():
+            continue
+        if line.isdecimal() and length is None:
+            length = int(line)
+            continue
+        if length is not None and length not in (len(line.encode()), len(line.encode()) + 1):
+            raise IncompleteBilling("frame_length")
+        length = None
+        batch = json.loads(line)
+        if not isinstance(batch, list):
+            raise IncompleteBilling("frame_shape")
+        for part in batch:
+            if not isinstance(part, list) or not part or part[0] == "er":
+                raise IncompleteBilling("rpc_error")
+            if part[:2] == ["wrb.fr", "jBDUmc"]:
+                if len(part) < 3 or not isinstance(part[2], str):
+                    raise IncompleteBilling("rpc_payload")
+                frames.append(json.loads(part[2]))
+    if length is not None or len(frames) != 1:
+        raise IncompleteBilling("frame_count")
+    result = frames[0]
+    if (not isinstance(result, list) or len(result) < 2 or not isinstance(result[1], list)
+            or (result[0] is not None and not isinstance(result[0], str))):
+        raise IncompleteBilling("payload_shape")
+    return result
+
+
 def _http_get_json(url: str, timeout: int = 12, extra_headers: Optional[Dict[str, str]] = None) -> Any:
     hdrs = {
         "User-Agent": "ModelPulse-Tracker/2.0 (+https://github.com/statswire/modelpulse)",
@@ -212,6 +268,9 @@ def _http_get_json(url: str, timeout: int = 12, extra_headers: Optional[Dict[str
     }
     if extra_headers:
         hdrs.update(extra_headers)
+    if url.startswith("https://cloudbilling.googleapis.com/"):
+        with urllib.request.urlopen(urllib.request.Request(url, headers=hdrs), timeout=timeout) as resp:
+            return json.loads(_billing_body(resp))
     return json.loads(_http_get_cached_bytes(url, timeout=timeout, headers=hdrs).decode("utf-8", "ignore"))
 
 
@@ -364,6 +423,13 @@ def _extract_gateway_modalities(row: Dict[str, Any]) -> Tuple[List[str], List[st
 
 BASELINES_FILE = pathlib.Path(__file__).resolve().parent.parent / "data" / "source_baselines.json"
 _BASELINES_LOCK = threading.RLock()
+_HISTORY_KEYS = frozenset({"openrouter_models_v2", "openrouter_frontend_models", "kimi_migration_ids",
+                           "zai_gateway_models", "vllm_archs"})
+_PENDING = "_pending_discoveries_v1"
+
+
+class BaselineConflict(RuntimeError):
+    """The scanner must observe and diff again, not retry its stale write."""
 
 
 class _BaselineSnapshot(dict):
@@ -393,33 +459,76 @@ def _load_baselines() -> Dict[str, Any]:
 
 
 def _save_baselines(data: Dict[str, Any]) -> None:
-    """Thread-safe delta-merging atomic write so concurrent scanners never clobber disjoint keys."""
-    with _BASELINES_LOCK:
+    """Commit only this snapshot's edits, validating the entire write set first."""
+    with _BASELINES_LOCK, exclusive(BASELINES_FILE):
         target = BASELINES_FILE
-        target.parent.mkdir(parents=True, exist_ok=True)
-        snap = data.digests if isinstance(data, _BaselineSnapshot) and data.path == target else None
-        digests = {k: _json_key_digest(v) for k, v in data.items()} if snap is not None else {}
+        if isinstance(data, _BaselineSnapshot) and data.path != target:
+            raise BaselineConflict("snapshot belongs to another file")
+        original = data.digests if isinstance(data, _BaselineSnapshot) else {}
+        local = {k: _json_key_digest(v) for k, v in data.items()}
+        edited = {k for k in original.keys() | local.keys() if original.get(k) != local.get(k)}
+        if not edited:
+            return
+        disk = json.loads(target.read_bytes()) if target.exists() else {}
+        if not isinstance(disk, dict):
+            raise ValueError(f"{target} must contain a JSON object")
+        if not disk and original and not target.exists():
+            raise BaselineConflict("baseline disappeared during scan")
+        merged_histories = {}
+        for key in edited:
+            current = _json_key_digest(disk[key]) if key in disk else None
+            if current == local.get(key):
+                continue
+            if key.endswith(("_checked_at", "_observed_at", "_updated_at")) and key in local:
+                previous, proposed = timestamp(disk.get(key)), timestamp(data[key])
+                if previous and (not proposed or proposed < previous):
+                    raise BaselineConflict(f"regressing timestamp for {key}")
+            if current != original.get(key):
+                if key in _HISTORY_KEYS and isinstance(disk.get(key), list) and isinstance(data.get(key), list):
+                    disk[key] = merged_histories[key] = sorted(set(disk[key]) | set(data[key]))
+                    continue
+                raise BaselineConflict(f"stale edit of {key}; fresh observation required")
+            if key in local:
+                disk[key] = data[key]
+            else:
+                disk.pop(key, None)
+        replace_text(target, json.dumps(disk, indent=2))
+        if isinstance(data, _BaselineSnapshot):
+            for key, merged in merged_histories.items():
+                data[key] = merged
+                local[key] = _json_key_digest(merged)
+            data.digests = local
 
-        to_write = data
-        if snap is not None and target.exists():
-            disk = json.loads(target.read_text(encoding="utf-8"))
-            if not isinstance(disk, dict):
-                raise ValueError(f"{target} must contain a JSON object")
-            for k in snap.keys() - data.keys():
-                disk.pop(k, None)
-            for k, digest in digests.items():
-                if digest != snap.get(k):
-                    disk[k] = data[k]
-            to_write = disk
 
-        tmp = target.with_name(f"{target.name}.{uuid.uuid4().hex}.tmp")
-        try:
-            tmp.write_text(json.dumps(to_write, indent=2), encoding="utf-8", newline="\n")
-            os.replace(tmp, target)
-        finally:
-            tmp.unlink(missing_ok=True)
-        if isinstance(data, _BaselineSnapshot) and snap is not None:
-            data.digests = digests
+def _commit_router_scan(baselines: Dict[str, Any], cards: List[Dict[str, Any]]) -> None:
+    # The journal and the seen cursor must survive or disappear together.
+    pending = baselines.setdefault(_PENDING, {})
+    for card in cards:
+        if card.get("scanner") in {"openrouter", "openrouter-diff"}:
+            pending.setdefault(card["id"], card)
+    if not pending:
+        baselines.pop(_PENDING, None)
+    _save_baselines(baselines)
+
+
+def pending_discoveries() -> Dict[str, Dict[str, Any]]:
+    return _load_baselines().get(_PENDING, {})
+
+
+def acknowledge_discoveries(published: Dict[str, Dict[str, Any]], *,
+                            excluded: Optional[Dict[str, Dict[str, Any]]] = None) -> None:
+    with exclusive(BASELINES_FILE, "router"):
+        snapshot = _load_baselines()
+        pending = snapshot.get(_PENDING, {})
+        for key, item in published.items():
+            if pending.get(key) == item:
+                del pending[key]
+        for key, item in (excluded or {}).items():
+            if pending.get(key) == item:
+                snapshot.setdefault("_excluded_discoveries_v1", {})[key] = pending.pop(key)
+        if not pending:
+            snapshot.pop(_PENDING, None)
+        _save_baselines(snapshot)
 
 
 def group_models_by_family(model_ids: Set[str]) -> Dict[str, List[str]]:
@@ -1138,9 +1247,9 @@ class AntigravityCliScanner:
             "feature_rpcs": {k: sorted(v) for k, v in feature_rpcs.items()},
             "changelog_sections": changelog_sections,
             "cli_features": {
-                "subcommands": sorted(cli_subcommands)[:250],
-                "slash_commands": sorted(cli_slash_cmds)[:250],
-                "flags": sorted(cli_flags)[:400],
+                "subcommands": sorted(cli_subcommands),
+                "slash_commands": sorted(cli_slash_cmds),
+                "flags": sorted(cli_flags),
             },
         }
         try:
@@ -1236,21 +1345,17 @@ class AntigravityCliScanner:
             # Never-forget registry: a method alerts once ever, not once per
             # build-pair diff (glue variants flip in/out as string tables churn).
             registry_file = CACHE_DIR / "ag_cli_seen_feature_rpcs.json"
-            seen_ever: Set[str] = set(lookback_keys)
-            try:
+            with exclusive(registry_file):
+                seen_ever: Set[str] = set(lookback_keys)
                 if registry_file.is_file():
-                    seen_ever.update(json.loads(registry_file.read_text(encoding="utf-8")) or [])
-            except Exception:
-                pass
-            fresh_rpcs = [m for m in added_rpcs if m not in seen_ever]
-            updated_seen = seen_ever | set(new_rpcs.keys())
-            if updated_seen != seen_ever:
-                try:
-                    CACHE_DIR.mkdir(parents=True, exist_ok=True)
-                    registry_file.write_text(json.dumps(sorted(updated_seen)), encoding="utf-8")
-                except Exception:
-                    pass
-            added_rpcs = fresh_rpcs
+                    recorded = json.loads(registry_file.read_bytes())
+                    if not isinstance(recorded, list):
+                        raise ValueError("Invalid RPC registry")
+                    seen_ever.update(recorded)
+                added_rpcs = [m for m in added_rpcs if m not in seen_ever]
+                updated_seen = seen_ever | set(new_rpcs.keys())
+                if updated_seen != seen_ever:
+                    replace_text(registry_file, json.dumps(sorted(updated_seen)))
             for method in added_rpcs:
                 routes = new_rpcs[method]
                 readable = re.sub(r"(?<=[a-z0-9])(?=[A-Z])", " ", method)
@@ -1294,7 +1399,7 @@ class AntigravityCliScanner:
             cl_ver_label = ""
             if new_cl_vers:
                 cl_ver_label = new_cl_vers[0]
-                for v in new_cl_vers[:2]:
+                for v in new_cl_vers:
                     raw_cl_bullets.extend(new_cl.get(v) or [])
 
             old_feats = old_snap.get("cli_features") or {}
@@ -1970,7 +2075,7 @@ class CliInsightsScanner:
         ns = {"a": "http://www.w3.org/2005/Atom"}
         entries = root.findall("a:entry", ns)
         usable = []
-        for entry in entries[:8]:
+        for entry in entries:
             title = (entry.findtext("a:title", default="", namespaces=ns) or "").strip()
             link_el = entry.find("a:link", ns)
             href = (link_el.attrib.get("href") if link_el is not None else "") or f"https://github.com/{repo}/releases"
@@ -2365,6 +2470,7 @@ class CliInsightsScanner:
                     icon_slug="cursor",
                     scanner_name="cursor-insights",
                 )
+                card["changelog_entries"] = new_entries
                 cstate["latest_version"] = new_v
                 cstate["latest_card"] = card
                 return card, True
@@ -2414,7 +2520,7 @@ class CliInsightsScanner:
 
         if new_keys or promoted:
             raw_bullets: List[str] = []
-            for k in new_keys[:6]:
+            for k in new_keys:
                 meta = specs[k]
                 if meta.get("description"):
                     raw_bullets.append(
@@ -2422,9 +2528,9 @@ class CliInsightsScanner:
                     )
                 else:
                     raw_bullets.append(
-                        f"Added compiled-in Codex feature flag `{k}` ({meta['stage']}) ahead of public release."
+                        f"Added compiled-in Codex feature flag `{k}` ({meta['stage']})."
                     )
-            for k, old_st, new_st in promoted[:4]:
+            for k, old_st, new_st in promoted:
                 meta = specs[k]
                 desc = f": {meta['description']}" if meta.get("description") else ""
                 raw_bullets.append(
@@ -2462,6 +2568,8 @@ class CliInsightsScanner:
                     icon_slug="openai",
                     scanner_name="codex-features-insights",
                 )
+                card["feature_changes"] = {"added": new_keys, "promoted": promoted}
+                card["subject_type"] = "feature_flag"
                 fstate["latest_version"] = ver_tag
                 fstate["latest_card"] = card
                 return card, True
@@ -3732,7 +3840,7 @@ class HuggingFaceOpenSourceScanner:
                 e for rid, e in repos.items()
                 if rid not in seen_set
                 and not self.NOISE_REPO_RE.search(rid)
-                and (e.get("createdAt") or "") >= cutoff
+                and (rid in pending or (e.get("createdAt") or "") >= cutoff)
             ]
             fresh.sort(key=lambda e: e.get("createdAt") or "", reverse=True)
             fresh.sort(key=lambda e: pending.get(e["id"], {}).get("last_attempt", ""))
@@ -3740,7 +3848,7 @@ class HuggingFaceOpenSourceScanner:
             hf_tok = (os.environ.get("HF_TOKEN") or "").strip()
             hf_hdrs = {"Authorization": f"Bearer {hf_tok}"} if hf_tok else None
             if first_run:
-                fresh = [e for e in fresh if e["createdAt"] >= backfill_cutoff][:self.MAX_CARDS_PER_ORG]
+                fresh = [e for e in fresh if e["createdAt"] >= backfill_cutoff]
             attempts = 0
             for e in fresh:
                 rid = e["id"]
@@ -3805,6 +3913,7 @@ class HuggingFaceOpenSourceScanner:
             hf_hdrs_ph = {"Authorization": f"Bearer {hf_tok_ph}"} if hf_tok_ph else None
             expire_iso = (now - timedelta(days=30)).isoformat()
             for ph_rid, ph_info in list(ph_watch.items())[:10]:
+                ph_watch[ph_rid] = ph_watch.pop(ph_rid)
                 if str(ph_info.get("first_seen") or "") < expire_iso:
                     ph_watch.pop(ph_rid, None)
                     continue
@@ -3914,6 +4023,9 @@ class KimiCodeAndRouterScanner:
         cards: List[Dict[str, Any]] = []
         by_id: Dict[str, Dict[str, Any]] = {}
         prev_checked_at = str(baselines.get("openrouter_last_checked_at") or "").strip()
+        original = baselines
+        baselines = dict(original)
+        self.source_health = {}
         try:
             or_key = (os.environ.get("OPENROUTER_API_KEY") or "").strip()
             or_hdrs = {"Authorization": f"Bearer {or_key}"} if or_key else None
@@ -3953,7 +4065,7 @@ class KimiCodeAndRouterScanner:
                     mid for mid in added
                     if (by_id[mid].get("created") or 0) >= recent_cutoff
                 ]
-            for mid in added[:15]:
+            for mid in added:
                 m = by_id[mid]
                 mname = m.get("name", mid)
                 ctx_len = int(m.get("context_length") or 0)
@@ -4021,7 +4133,6 @@ class KimiCodeAndRouterScanner:
 
             # Build compact metadata snapshot & emit metadata diffs (context length, pricing, modalities)
             curr_meta: Dict[str, Dict[str, Any]] = {}
-            diff_cards = 0
             for mid, m in by_id.items():
                 ctx_len = int(m.get("context_length") or 0)
                 in_mods, out_mods = self._extract_openrouter_modalities(m)
@@ -4035,7 +4146,6 @@ class KimiCodeAndRouterScanner:
                 if (
                     not is_meta_seed
                     and not backfill
-                    and diff_cards < 10
                     and mid in prev_meta
                     and not is_legacy_model_id(mid.split("/")[-1])
                 ):
@@ -4060,7 +4170,6 @@ class KimiCodeAndRouterScanner:
                         rem_lines.append(f"output_modalities: {', '.join(old_out)}")
                         add_lines.append(f"output_modalities: {', '.join(out_mods)}")
                     if changes:
-                        diff_cards += 1
                         mname = m.get("name", mid)
                         prov_prefix = mid.split("/")[0].upper() if "/" in mid else "OPENROUTER"
                         prov_meta = infer_provider(mid)
@@ -4146,12 +4255,25 @@ class KimiCodeAndRouterScanner:
                 baselines["openrouter_last_checked_at"] = now_iso
         except Exception as exc:
             print(f"[OpenRouterScanner] Note (cloud-only if behind corporate proxy): {exc}")
+            self.source_health["primary"] = {"status": "failed", "reason": type(exc).__name__}
+            baselines = dict(original)
+            by_id.clear()
+            cards.clear()
+        else:
+            self.source_health["primary"] = {"status": "ok"}
+            for key in ("openrouter_models", "openrouter_missing_counts", "openrouter_removed_seen"):
+                if key not in baselines:
+                    original.pop(key, None)
+            original.update(baselines)
 
         # Secondary early-signal check: OpenRouter frontend catalog (staged / preview slugs)
+        primary_count = len(cards)
         try:
             fe_doc = _http_get_json(self.OPENROUTER_FRONTEND_URL, timeout=10)
             fe_rows = fe_doc.get("data", []) if isinstance(fe_doc, dict) else []
+            self.source_health["frontend"] = {"status": "failed", "reason": "short_listing"}
             if len(fe_rows) >= 50:
+                self.source_health["frontend"] = {"status": "ok"}
                 fe_by_slug: Dict[str, Dict[str, Any]] = {}
                 for row in fe_rows:
                     if not isinstance(row, dict):
@@ -4163,7 +4285,7 @@ class KimiCodeAndRouterScanner:
                 fe_added = self._new_ids(baselines, "openrouter_frontend_models", set(fe_by_slug))
                 v1_seen = set(baselines.get("openrouter_models_v2") or []) | set(by_id)
                 if fe_added:
-                    for slug in [s for s in fe_added if s not in v1_seen and not is_legacy_model_id(s.split("/")[-1])][:10]:
+                    for slug in (s for s in fe_added if s not in v1_seen and not is_legacy_model_id(s.split("/")[-1])):
                         row = fe_by_slug[slug]
                         mname = str(row.get("name") or slug).strip()
                         ctx_len = int(row.get("context_length") or 0)
@@ -4215,8 +4337,13 @@ class KimiCodeAndRouterScanner:
                         if price_str:
                             card["pricing"] = price_str
                         cards.append(card)
-        except Exception:
-            pass
+        except Exception as exc:
+            print(f"[OpenRouterScanner] Frontend snapshot discarded: {type(exc).__name__}")
+            self.source_health["frontend"] = {"status": "failed", "reason": type(exc).__name__}
+            del cards[primary_count:]
+        else:
+            if "openrouter_frontend_models" in baselines:
+                original["openrouter_frontend_models"] = baselines["openrouter_frontend_models"]
 
         return cards
 
@@ -4252,7 +4379,7 @@ class KimiCodeAndRouterScanner:
             if not added:
                 return cards
 
-            for mid in added[:12]:
+            for mid in added:
                 m = by_id[mid]
                 mname = str(m.get("display_name") or humanize_model_id(mid)).strip()
                 caps = m.get("capabilities") if isinstance(m.get("capabilities"), dict) else {}
@@ -4327,11 +4454,12 @@ class KimiCodeAndRouterScanner:
 
     def scan_openrouter_only(self) -> List[Dict[str, Any]]:
         """Fast-lane OpenRouter poll (~1s) without downloading vLLM registry or Kimi CDN."""
-        baselines = _load_baselines()
-        now_iso = datetime.now(timezone.utc).isoformat()
-        cards = self._scan_openrouter(baselines, now_iso)
-        _save_baselines(baselines)
-        return cards
+        with exclusive(BASELINES_FILE, "router"):
+            baselines = _load_baselines()
+            now_iso = datetime.now(timezone.utc).isoformat()
+            cards = self._scan_openrouter(baselines, now_iso)
+            _commit_router_scan(baselines, cards)
+            return cards
 
     @staticmethod
     def _new_ids(baselines: Dict[str, Any], key: str, current: Set[str]) -> Optional[List[str]]:
@@ -4357,7 +4485,7 @@ class KimiCodeAndRouterScanner:
                 ver = (data.get("migration", {}) if isinstance(data, dict) else {}).get("version", "latest")
                 cards.append(
                     {
-                        "id": re.sub(r"[^a-zA-Z0-9._-]", "_", f"kimi-code-config-{ver}-{'-'.join(added)[:60]}"),
+                        "id": f"kimi-code-config-{ver}-" + hashlib.sha256(",".join(added).encode()).hexdigest()[:16],
                         "category": "cli-sdk-diff",
                         "scanner": "kimi-code",
                         "header": "KIMI CODE CONFIG DIFF · MOONSHOT AI",
@@ -4365,7 +4493,7 @@ class KimiCodeAndRouterScanner:
                         "subtitle": "New model IDs referenced in Kimi Code remote migration manifest",
                         "build_label": "Kimi Code Config",
                         "build_transition": f"migration.json @ {ver}",
-                        "models": [{"id": mid, "name": humanize_model_id(mid)} for mid in added[:10]],
+                        "models": [{"id": mid, "name": humanize_model_id(mid)} for mid in added],
                         "evidence": "cdn.kimi.com/kimi-code-tips/kimi_cli/migration.json",
                         "source_text": "official Kimi Code CDN config fetched by Kimi Code CLI at startup.",
                         "disclaimer_1": "Remote model-switching rules often reference models before announcement.",
@@ -4401,7 +4529,7 @@ class KimiCodeAndRouterScanner:
                         "subtitle": "New model_executor/models/registry.py architecture declarations",
                         "build_label": "Registry File",
                         "build_transition": "vllm/model_executor/models/registry.py",
-                        "models": [{"id": readable_arch_id(a), "name": readable_arch_id(a)} for a in added[:10]],
+                        "models": [{"id": readable_arch_id(a), "name": readable_arch_id(a)} for a in added],
                         "evidence": "vllm-project/vllm/main/vllm/model_executor/models/registry.py",
                         "source_text": "official vLLM model architecture registry.",
                         "disclaimer_1": "Tracks only model architecture class registrations in registry.py.",
@@ -4419,17 +4547,17 @@ class KimiCodeAndRouterScanner:
         except Exception as exc:
             print(f"[vLLMRegistryScanner] Warning: {exc}")
 
-        # 3. OpenRouter /api/v1/models?output_modalities=all (+ /api/frontend/models)
-        cards.extend(self._scan_openrouter(baselines, now_iso))
-
         # 4. zAI.is multi-vendor gateway catalog (ByteDance Seedance/Seedream, Sand AI MAGI, Google media, OpenAI image)
         cards.extend(self._scan_zai_gateway(baselines, now_iso))
 
         _save_baselines(baselines)
+        cards.extend(self.scan_openrouter_only())
         return cards
 
 
 def _document_model_ids(text: str) -> Set[str]:
+    # Editorial slugs in hyperlinks and serialized route metadata are not API IDs.
+    text = re.sub(r"""(?i)(?:https?://[^\s/"'<>\\]+)?/(?:news|blog|articles?)/[^\s"'<>\\)]+""", " ", text)
     # A fragment identifies a section within a document, not a model within a catalog.
     text = re.sub(r"#[\w.%-]+", "", text)
     text = re.sub(r"""(?:\{%\s*id\s*=\s*["'][^"']*["']\s*%\}|<(?:h[1-6]|a)\b[^>]*>)""",
@@ -5046,7 +5174,7 @@ class DocsAndGlobalRegistryScanner:
                     baselines_changed = True
 
                 if newly_added_mdev:
-                    sig = hashlib.sha256(",".join(m["id"] for m in newly_added_mdev[:8]).encode("utf-8")).hexdigest()[:8]
+                    sig = hashlib.sha256(",".join(m["id"] for m in newly_added_mdev).encode("utf-8")).hexdigest()[:8]
                     cards.append(
                         {
                             "id": f"models-dev-diff-{sig}",
@@ -5057,7 +5185,7 @@ class DocsAndGlobalRegistryScanner:
                             "subtitle": "Verified newly added canonical model definitions in models.dev/api.json",
                             "build_label": "Registry Diff",
                             "build_transition": f"+{len(newly_added_mdev)} new canonical model(s)",
-                            "models": newly_added_mdev[:8],
+                            "models": newly_added_mdev,
                             "evidence": "models.dev/api.json",
                             "source_text": "official models.dev global AI coding model registry.",
                             "disclaimer_1": "Filtered by canonical_model_id and release_date to exclude 3rd-party reseller re-listings of older models.",
@@ -5148,7 +5276,7 @@ class DocsAndGlobalRegistryScanner:
                             "subtitle": "Verified live API documentation diff",
                             "build_label": "Docs Diff",
                             "build_transition": f"+{len(added_ids)} new identifier(s)",
-                            "models": [{"id": mid, "name": humanize_model_id(mid)} for mid in added_ids[:8]],
+                            "models": [{"id": mid, "name": humanize_model_id(mid)} for mid in added_ids],
                             "evidence": active_evidence,
                             "source_text": tgt["source_text"],
                             "disclaimer_1": "",
@@ -5529,7 +5657,7 @@ class DocsAndGlobalRegistryScanner:
                     baselines_changed = True
 
                 if truly_new:
-                    sig = hashlib.sha256(",".join(truly_new[:8]).encode("utf-8")).hexdigest()[:8]
+                    sig = hashlib.sha256(",".join(truly_new).encode("utf-8")).hexdigest()[:8]
                     inferred = infer_provider(truly_new[0])
                     infer_kinds = {"botocore_bedrock", "bedrock_model_cards", "cursor_doc_routes", "ms_copilot_waza_evals", "xai_grok_llms_routes"}
                     p_slug = inferred["slug"] if kind in infer_kinds and inferred["slug"] != "other" else probe["provider_slug"]
@@ -5544,7 +5672,7 @@ class DocsAndGlobalRegistryScanner:
                             "subtitle": f"Detected in {probe['evidence']} (+{len(truly_new)} new)",
                             "build_label": "Pre-Release Scout",
                             "build_transition": f"+{len(truly_new)} unannounced identifier(s)",
-                            "models": [{"id": m, "name": humanize_model_id(m)} for m in truly_new[:8]],
+                            "models": [{"id": m, "name": humanize_model_id(m)} for m in truly_new],
                             "evidence": probe["evidence"],
                             "source_text": probe["evidence"],
                             "disclaimer_1": "",
@@ -5651,9 +5779,9 @@ class DocsAndGlobalRegistryScanner:
                     baselines_changed = True
 
                 if added_keys:
-                    sig = hashlib.sha256(",".join(added_keys[:10]).encode("utf-8")).hexdigest()[:8]
+                    sig = hashlib.sha256(",".join(added_keys).encode("utf-8")).hexdigest()[:8]
                     litellm_models: List[Dict[str, Any]] = []
-                    for k in added_keys[:8]:
+                    for k in added_keys:
                         m_entry: Dict[str, Any] = {"id": k, "name": k}
                         if _base_model_slug(k) in prev_base_slugs:
                             m_entry["registry_update"] = True
@@ -6743,7 +6871,7 @@ class LmArenaScanner:
                 changed = True
 
             if added_lb:
-                sig = hashlib.sha256(",".join(added_lb[:10]).encode("utf-8")).hexdigest()[:8]
+                sig = hashlib.sha256(",".join(added_lb).encode("utf-8")).hexdigest()[:8]
                 cards.append(
                     {
                         "id": f"lmarena-lb-diff-{sig}",
@@ -6754,7 +6882,7 @@ class LmArenaScanner:
                         "subtitle": "Newly added models in official lmarena-ai/leaderboard-dataset",
                         "build_label": "Arena Diff",
                         "build_transition": f"+{len(added_lb)} new Arena models",
-                        "models": [{"id": m, "name": f"{m} ({all_discovered.get(m, 'Arena')})"} for m in added_lb[:8]],
+                        "models": [{"id": m, "name": f"{m} ({all_discovered.get(m, 'Arena')})"} for m in added_lb],
                         "evidence": "huggingface.co/datasets/lmarena-ai/leaderboard-dataset",
                         "source_text": "official LMArena (arena.ai) Hugging Face dataset.",
                         "disclaimer_1": "",
@@ -6845,7 +6973,7 @@ class OpenAiApiSpecScanner:
             sig = hashlib.sha256(",".join(new_ids).encode("utf-8")).hexdigest()[:8]
             cards.append(self._card(f"openai-spec-ids-{sig}", f"New model ID in OpenAI's API spec: {new_ids[0]}",
                                     f"+{len(new_ids)} model ID(s) in openapi.yaml",
-                                    [{"id": i, "name": humanize_model_id(i)} for i in new_ids[:10]], "", now_iso))
+                                    [{"id": i, "name": humanize_model_id(i)} for i in new_ids], "", now_iso))
 
         baselines["openai_api_spec"] = {
             "etag": etag,
@@ -6906,10 +7034,20 @@ class _TaskBaseline(MutableMapping[str, Any]):
         return len(self._data)
 
     def merge_into(self, target: Dict[str, Any], original: Dict[str, Any]) -> None:
+        # Plain in-memory batches have ordered overlays. Persistable snapshots must
+        # additionally reject two subscanners claiming ownership of the same key.
+        strict = isinstance(target, _BaselineSnapshot)
         for key in original.keys() - self._data.keys():
+            if strict and key in target and _json_key_digest(target[key]) != _json_key_digest(original[key]):
+                raise BaselineConflict(f"parallel delete of {key}")
             target.pop(key, None)
         for key, value in self._data.items():
             if key in self._touched and (key not in original or _json_key_digest(value) != _json_key_digest(original[key])):
+                if strict:
+                    before = _json_key_digest(original[key]) if key in original else None
+                    current = _json_key_digest(target[key]) if key in target else None
+                    if current not in (before, _json_key_digest(value)):
+                        raise BaselineConflict(f"parallel edit of {key}")
                 target[key] = value
 
 
@@ -6952,7 +7090,6 @@ class HighAlphaLeakChannelsScanner:
     )
     MODELSCOPE_POLL_SECONDS = 600
     MODELSCOPE_MAX_AGE_DAYS = 90
-    MODELSCOPE_MAX_CARDS_PER_ORG = 4
     MODELSCOPE_MAX_SEEN_PER_ORG = 300
     MODELSCOPE_ORGS: List[Tuple[str, str, str, str]] = [
         ("Qwen", "QWEN · ALIBABA", "qwen", "#a855f7"),
@@ -7494,7 +7631,7 @@ class HighAlphaLeakChannelsScanner:
 
                 if added_entries:
                     sig = hashlib.sha256(
-                        f"{prov_id}:{','.join(e['id'] for e in added_entries[:8])}".encode("utf-8")
+                        f"{prov_id}:{','.join(e['id'] for e in added_entries)}".encode("utf-8")
                     ).hexdigest()[:8]
                     first_ref = str(
                         (models_dict.get(added_entries[0]["id"]) or {}).get("canonical_model_id")
@@ -7513,7 +7650,7 @@ class HighAlphaLeakChannelsScanner:
                         "subtitle": f"Newly exposed model on {prov_label} (+{len(added_entries)} new)",
                         "build_label": f"{prov_label} Diff",
                         "build_transition": f"+{len(added_entries)} new model(s)",
-                        "models": added_entries[:8],
+                        "models": added_entries,
                         "evidence": f"models.dev/api.json ({prov_id})",
                         "source_text": f"public {prov_label} model catalog definition.",
                         "disclaimer_1": "",
@@ -7626,7 +7763,7 @@ class HighAlphaLeakChannelsScanner:
                     baselines["opencode_zen_models"] = curr_oz
                     changed = True
                 if added_oz:
-                    sig = hashlib.sha256(",".join(added_oz[:8]).encode("utf-8")).hexdigest()[:8]
+                    sig = hashlib.sha256(",".join(added_oz).encode("utf-8")).hexdigest()[:8]
                     inferred = infer_provider(added_oz[0])
                     oz_card: Dict[str, Any] = {
                         "id": f"opencode-zen-diff-{sig}",
@@ -7638,7 +7775,7 @@ class HighAlphaLeakChannelsScanner:
                         "subtitle": f"Newly exposed model / stealth codename in opencode.ai/zen/v1/models (+{len(added_oz)} new)",
                         "build_label": "Gateway Diff",
                         "build_transition": f"+{len(added_oz)} model(s) ({len(curr_oz)} active)",
-                        "models": [{"id": m, "name": humanize_model_id(m)} for m in added_oz[:8]],
+                        "models": [{"id": m, "name": humanize_model_id(m)} for m in added_oz],
                         "evidence": "opencode.ai/zen/v1/models",
                         "source_text": "public OpenCode Zen /v1/models catalog.",
                         "disclaimer_1": "",
@@ -7690,7 +7827,7 @@ class HighAlphaLeakChannelsScanner:
                     vg_in_mods: List[str] = []
                     vg_out_mods: List[str] = []
                     vg_diff_lines: List[str] = []
-                    for m in added_vg[:8]:
+                    for m in added_vg:
                         r = vg_by_id[m]
                         mname = str(r.get("name") or m).strip()
                         ctx_len = int(r.get("context_window") or r.get("context_length") or 0)
@@ -7724,7 +7861,7 @@ class HighAlphaLeakChannelsScanner:
                         if price_str:
                             vg_diff_lines.append(f"  pricing: {price_str}")
 
-                    sig = hashlib.sha256(",".join(added_vg[:8]).encode("utf-8")).hexdigest()[:8]
+                    sig = hashlib.sha256(",".join(added_vg).encode("utf-8")).hexdigest()[:8]
                     inferred = infer_provider(added_vg[0])
                     first_name = str(vg_by_id[added_vg[0]].get("name") or added_vg[0]).strip()
                     vg_card: Dict[str, Any] = {
@@ -7792,7 +7929,7 @@ class HighAlphaLeakChannelsScanner:
                     baselines["deepinfra_models"] = curr_di
                     changed = True
                 if added_di:
-                    sig = hashlib.sha256(",".join(added_di[:8]).encode("utf-8")).hexdigest()[:8]
+                    sig = hashlib.sha256(",".join(added_di).encode("utf-8")).hexdigest()[:8]
                     inferred = infer_provider(added_di[0])
                     di_card: Dict[str, Any] = {
                         "id": f"deepinfra-gateway-diff-{sig}",
@@ -7804,7 +7941,7 @@ class HighAlphaLeakChannelsScanner:
                         "subtitle": f"Detected in api.deepinfra.com/v1/openai/models (+{len(added_di)} new)",
                         "build_label": "Gateway Diff",
                         "build_transition": f"+{len(added_di)} new model(s)",
-                        "models": [{"id": m, "name": humanize_model_id(m.split("/")[-1])} for m in added_di[:8]],
+                        "models": [{"id": m, "name": humanize_model_id(m.split("/")[-1])} for m in added_di],
                         "evidence": "api.deepinfra.com/v1/openai/models",
                         "source_text": "public DeepInfra /v1/openai/models catalog.",
                         "disclaimer_1": "",
@@ -7869,7 +8006,7 @@ class HighAlphaLeakChannelsScanner:
                     ch_in_mods: List[str] = []
                     ch_out_mods: List[str] = []
                     ch_diff_lines: List[str] = []
-                    for m in added_ch[:8]:
+                    for m in added_ch:
                         r = ch_by_id[m]
                         ctx_len = int(r.get("context_length") or r.get("max_model_len") or 0)
                         max_out = int(r.get("max_output_length") or r.get("max_tokens") or 0)
@@ -7901,7 +8038,7 @@ class HighAlphaLeakChannelsScanner:
                         ch_entries.append(m_entry)
                         ch_diff_lines.append(f"id: {m}" + (f" ({price_str})" if price_str else ""))
 
-                    sig = hashlib.sha256(",".join(added_ch[:8]).encode("utf-8")).hexdigest()[:8]
+                    sig = hashlib.sha256(",".join(added_ch).encode("utf-8")).hexdigest()[:8]
                     inferred = infer_provider(added_ch[0])
                     ch_card: Dict[str, Any] = {
                         "id": f"chutes-gateway-diff-{sig}",
@@ -8081,7 +8218,6 @@ class HighAlphaLeakChannelsScanner:
             seen_canon = {_canonical_model_slug(x) for x in seen_set}
 
             if had_seed:
-                emitted = 0
                 for entry in items:
                     repo_id = entry["id"]
                     short_name = entry["name"]
@@ -8157,12 +8293,9 @@ class HighAlphaLeakChannelsScanner:
                     if org_flip:
                         ms_card["org_listing_flip"] = True
                     cards.append(ms_card)
-                    emitted += 1
                     seen_list.append(repo_id)
                     seen_set.add(repo_id)
                     seen_canon.add(_canonical_model_slug(short_name))
-                    if emitted >= self.MODELSCOPE_MAX_CARDS_PER_ORG:
-                        break
 
             for entry in items:
                 rid = entry["id"]
@@ -8319,7 +8452,7 @@ class HighAlphaLeakChannelsScanner:
                                 "subtitle": f"Verified Cursor official build model table diff ({track} track)",
                                 "build_label": "Cursor Build",
                                 "build_transition": f"{prev_ver} -> {ver}",
-                                "models": [{"id": m, "name": humanize_model_id(m)} for m in added[:8]],
+                                "models": [{"id": m, "name": humanize_model_id(m)} for m in added],
                                 "evidence": f"Cursor {ver} (vscode-reh-linux-x64.tar.gz)",
                                 "source_text": "official Cursor Linux x64 release bundle.",
                                 "disclaimer_1": "",
@@ -8381,7 +8514,7 @@ class HighAlphaLeakChannelsScanner:
                                 "subtitle": f"Verified Devin / Windsurf {track.title()} official build comparison",
                                 "build_label": f"Devin {track.title()}",
                                 "build_transition": f"{prev_ver} -> {ver}",
-                                "models": [{"id": m, "name": humanize_model_id(m)} for m in added[:8]],
+                                "models": [{"id": m, "name": humanize_model_id(m)} for m in added],
                                 "evidence": f"Devin Desktop / Windsurf {track} ({ver})",
                                 "source_text": f"official Devin Desktop (Windsurf {track}) Linux x64 release archive.",
                                 "disclaimer_1": "",
@@ -8482,7 +8615,7 @@ class HighAlphaLeakChannelsScanner:
                                         "subtitle": "Verified Devin CLI (bin/devin) compiled model table diff",
                                         "build_label": "Devin CLI",
                                         "build_transition": f"{prev_ver} -> {cli_ver}",
-                                        "models": [{"id": m, "name": humanize_model_id(m)} for m in pmodels[:12]],
+                                        "models": [{"id": m, "name": humanize_model_id(m)} for m in pmodels],
                                         "evidence": f"static.devin.ai/cli/{cli_ver} (bin/devin)",
                                         "source_text": "official Devin CLI Linux x64 binary release archive.",
                                         "disclaimer_1": "",
@@ -8561,7 +8694,7 @@ class HighAlphaLeakChannelsScanner:
                             "subtitle": "Newly referenced model identifier in github/copilot-cli release notes",
                             "build_label": "Copilot CLI",
                             "build_transition": tag,
-                            "models": [{"id": m, "name": humanize_model_id(m)} for m in new_mids[:8]],
+                            "models": [{"id": m, "name": humanize_model_id(m)} for m in new_mids],
                             "evidence": f"github/copilot-cli releases ({tag})",
                             "source_text": "official GitHub Copilot CLI release feed.",
                             "disclaimer_1": "",
@@ -8762,7 +8895,7 @@ class HighAlphaLeakChannelsScanner:
                                 "subtitle": title[:140],
                                 "build_label": repo_label,
                                 "build_transition": f"PR #{num} ({pr_state.lower()})",
-                                "models": [{"id": h, "name": h.split("/")[-1]} for h in fresh_hits[:6]],
+                                "models": [{"id": h, "name": h.split("/")[-1]} for h in fresh_hits],
                                 "evidence": f"{repo}/pull/{num}",
                                 "source_text": f"public GitHub pull request #{num} on {repo}.",
                                 "disclaimer_1": "",
@@ -8851,7 +8984,7 @@ class HighAlphaLeakChannelsScanner:
                     api_pulled_seen.add(pull_key)
                     changed = True
             if pulled:
-                sig = hashlib.sha256(f"pull:{pkey}:{','.join(pulled[:8])}".encode("utf-8")).hexdigest()[:8]
+                sig = hashlib.sha256(f"pull:{pkey}:{','.join(pulled)}".encode("utf-8")).hexdigest()[:8]
                 ev_str = url.replace("https://", "").split("?")[0]
                 card_p: Dict[str, Any] = {
                     "id": f"live-api-pull-{pkey}-{sig}",
@@ -8862,7 +8995,7 @@ class HighAlphaLeakChannelsScanner:
                     "subtitle": f"Model vanished from live {url.split('?')[0]} response (transient staging ID)",
                     "build_label": "API Pull Diff",
                     "build_transition": f"-{len(pulled)} model(s) pulled",
-                    "models": [{"id": m, "name": humanize_model_id(m)} for m in pulled[:8]],
+                    "models": [{"id": m, "name": humanize_model_id(m)} for m in pulled],
                     "evidence": ev_str,
                     "source_text": f"official {p_upper} live /models API endpoint.",
                     "disclaimer_1": "",
@@ -9115,7 +9248,7 @@ class HighAlphaLeakChannelsScanner:
                     changed = True
                 _detect_transient_pulls(pkey, curr_ids, p_upper, p_slug, p_color, url, docs_url, prior_at=prior_p_at)
                 if added_ids:
-                    sig = hashlib.sha256(",".join(added_ids[:8]).encode("utf-8")).hexdigest()[:8]
+                    sig = hashlib.sha256(",".join(added_ids).encode("utf-8")).hexdigest()[:8]
                     ev_str = url.replace("https://", "").split("?")[0]
                     card_b: Dict[str, Any] = {
                         "id": f"live-api-{pkey}-{sig}",
@@ -9126,7 +9259,7 @@ class HighAlphaLeakChannelsScanner:
                         "subtitle": f"Account-visible listing in live {url.split('?')[0]} response",
                         "build_label": "Live API Diff",
                         "build_transition": f"+{len(added_ids)} new model(s)",
-                        "models": [{"id": m, "name": id_map.get(m, m)} for m in added_ids[:8]],
+                        "models": [{"id": m, "name": id_map.get(m, m)} for m in added_ids],
                         "evidence": ev_str,
                         "source_text": f"official {p_upper} live /models API endpoint.",
                         "disclaimer_1": "",
@@ -9142,7 +9275,7 @@ class HighAlphaLeakChannelsScanner:
                             ev_str,
                             prior_p_at,
                             now_iso,
-                            added_lines=[f"id: {m}" for m in added_ids[:8]],
+                            added_lines=[f"id: {m}" for m in added_ids],
                         ),
                     }
                     if prior_p_at:
@@ -9536,8 +9669,8 @@ class HighAlphaLeakChannelsScanner:
                         "header": "DESIGN ARENA STEALTH SLOT · ANONYMOUS",
                         "title": f"Design Arena Stealth Slot: {', '.join(r['display_name'] for r in added_recs[:4])}",
                         "subtitle": "New private.png provider slot staged in Design Arena /api/registry ahead of model listing.",
-                        "models": [{"id": r["id"], "name": r["display_name"]} for r in added_recs[:8]],
-                        "codenames": added_slugs[:8],
+                        "models": [{"id": r["id"], "name": r["display_name"]} for r in added_recs],
+                        "codenames": added_slugs,
                         "card_notes": slot_notes,
                         "evidence": "designarena.ai/api/registry",
                         "source_text": "official Design Arena live /api/registry JSON.",
@@ -10059,7 +10192,7 @@ class HighAlphaLeakChannelsScanner:
                     prov_meta = infer_provider(f"{top_prod} {top_m}")
                     if prov_meta["slug"] in ("unknown", "openrouter", ""):
                         prov_meta = {"slug": "azure", "name": "AZURE AI FOUNDRY", "color": "#38bdf8"}
-                    sig = hashlib.sha256(",".join(new_az[:8]).encode("utf-8")).hexdigest()[:8]
+                    sig = hashlib.sha256(",".join(new_az).encode("utf-8")).hexdigest()[:8]
                     card_az: Dict[str, Any] = {
                         "id": f"cloud-catalog-azure-{sig}",
                         "category": "cli-sdk-diff",
@@ -10069,7 +10202,7 @@ class HighAlphaLeakChannelsScanner:
                         "subtitle": "New model entry spotted in public Azure AI Foundry Retail Prices API",
                         "build_label": "Azure Foundry Prices",
                         "build_transition": f"+{len(new_az)} model SKU(s)",
-                        "models": [{"id": m, "name": az_models[m][0]} for m in new_az[:8]],
+                        "models": [{"id": m, "name": az_models[m][0]} for m in new_az],
                         "evidence": "prices.azure.com/api/retail/prices (Foundry Models · eastus2)",
                         "source_text": "public Azure AI Foundry Retail Prices API (eastus2).",
                         "disclaimer_1": "",
@@ -10135,7 +10268,7 @@ class HighAlphaLeakChannelsScanner:
                     prov_meta = infer_provider(top_m)
                     if prov_meta["slug"] in ("unknown", "openrouter", ""):
                         prov_meta = {"slug": "amazon", "name": "AWS BEDROCK", "color": "#f59e0b"}
-                    sig = hashlib.sha256(",".join(new_b[:8]).encode("utf-8")).hexdigest()[:8]
+                    sig = hashlib.sha256(",".join(new_b).encode("utf-8")).hexdigest()[:8]
                     card_b: Dict[str, Any] = {
                         "id": f"cloud-catalog-bedrock-{sig}",
                         "category": "cli-sdk-diff",
@@ -10145,7 +10278,7 @@ class HighAlphaLeakChannelsScanner:
                         "subtitle": "New model entry spotted in official AWS Bedrock pricing catalog",
                         "build_label": "AWS Bedrock Catalog",
                         "build_transition": f"+{len(new_b)} model SKU(s)",
-                        "models": [{"id": m, "name": bed_models.get(m, m)} for m in new_b[:8]],
+                        "models": [{"id": m, "name": bed_models.get(m, m)} for m in new_b],
                         "evidence": "pricing.us-east-1.amazonaws.com/.../AmazonBedrock/current/us-east-1/index.json",
                         "source_text": "public AWS Bedrock US-East-1 pricing JSON catalog.",
                         "disclaimer_1": "",
@@ -10219,7 +10352,7 @@ class HighAlphaLeakChannelsScanner:
                     media_seen[lab_key] = sorted(prev_set | set(found))
                     changed = True
                 if had_seed and new_mids:
-                    sig = hashlib.sha256(f"{lab_key}:{','.join(new_mids[:6])}".encode("utf-8")).hexdigest()[:8]
+                    sig = hashlib.sha256(f"{lab_key}:{','.join(new_mids)}".encode("utf-8")).hexdigest()[:8]
                     card_m: Dict[str, Any] = {
                         "id": f"media-lab-{lab_key}-{sig}",
                         "category": "cli-sdk-diff",
@@ -10229,7 +10362,7 @@ class HighAlphaLeakChannelsScanner:
                         "subtitle": f"New model identifier spotted in official {build_lbl} ({url.replace('https://', '')})",
                         "build_label": build_lbl,
                         "build_transition": f"+{len(new_mids)} model(s)",
-                        "models": [{"id": m, "name": humanize_model_id(m)} for m in new_mids[:8]],
+                        "models": [{"id": m, "name": humanize_model_id(m)} for m in new_mids],
                         "evidence": url.replace("https://", ""),
                         "source_text": f"official {p_upper} public API docs / OpenAPI schema.",
                         "disclaimer_1": "",
@@ -10291,7 +10424,7 @@ class HighAlphaLeakChannelsScanner:
             if had_sb_seed and new_sb:
                 top_s = new_sb[0]
                 inferred = infer_provider(top_s)
-                sig = hashlib.sha256(",".join(new_sb[:6]).encode("utf-8")).hexdigest()[:8]
+                sig = hashlib.sha256(",".join(new_sb).encode("utf-8")).hexdigest()[:8]
                 card_sb: Dict[str, Any] = {
                     "id": f"benchmark-swebench-{sig}",
                     "category": "cli-sdk-diff",
@@ -10301,7 +10434,7 @@ class HighAlphaLeakChannelsScanner:
                     "subtitle": "New model identifier detected in official SWE-bench leaderboards.json",
                     "build_label": "SWE-bench",
                     "build_transition": sb_found.get(top_s, top_s),
-                    "models": [{"id": m, "name": sb_found.get(m, m)} for m in new_sb[:6]],
+                    "models": [{"id": m, "name": sb_found.get(m, m)} for m in new_sb],
                     "evidence": "github.com/SWE-bench/swe-bench.github.io",
                     "source_text": "official SWE-bench GitHub leaderboard JSON.",
                     "disclaimer_1": "",
@@ -10369,14 +10502,14 @@ class HighAlphaLeakChannelsScanner:
                 root = ET.fromstring(xml_txt.strip())
                 entries: List[Tuple[str, str, str]] = []
                 # Support RSS 2.0 (<item>) and Atom (<entry>)
-                for item in root.findall(".//item")[:25]:
+                for item in root.findall(".//item"):
                     t = (item.findtext("title") or "").strip()
                     l = (item.findtext("link") or item.findtext("guid") or "").strip()
                     d = (item.findtext("pubDate") or "").strip()
                     if t and l:
                         entries.append((t, l, d))
                 atom_ns = "{http://www.w3.org/2005/Atom}"
-                for entry in root.findall(f".//{atom_ns}entry")[:25]:
+                for entry in root.findall(f".//{atom_ns}entry"):
                     t = (entry.findtext(f"{atom_ns}title") or "").strip()
                     lnk_el = entry.find(f"{atom_ns}link")
                     l = (lnk_el.attrib.get("href", "") if lnk_el is not None else "") or (entry.findtext(f"{atom_ns}id") or "").strip()
@@ -10395,7 +10528,7 @@ class HighAlphaLeakChannelsScanner:
                     changed = True
                 if not had_seed:
                     continue
-                for title, link, pub_raw in new_items[:5]:
+                for title, link, pub_raw in new_items:
                     m_hit = self.NEWSROOM_MODEL_RE.search(title)
                     if not m_hit:
                         continue
@@ -10600,7 +10733,7 @@ class HighAlphaLeakChannelsScanner:
                     changed = True
                 if not had_seed:
                     continue
-                for entry_text, h in new_items[:5]:
+                for entry_text, h in new_items:
                     mids = self._match_official_changelog_models(entry_text)
                     if not mids:
                         continue
@@ -10615,7 +10748,7 @@ class HighAlphaLeakChannelsScanner:
                         "subtitle": f"Official {p_upper} changelog / release-notes update ({display_url.replace('https://', '')})",
                         "build_label": label,
                         "build_transition": title_short[:80],
-                        "models": [{"id": mid, "name": humanize_model_id(mid)} for mid in mids[:6]],
+                        "models": [{"id": mid, "name": humanize_model_id(mid)} for mid in mids],
                         "evidence": display_url.replace("https://", ""),
                         "source_text": f"official {p_upper} {label.lower()} page.",
                         "disclaimer_1": "",
@@ -10750,7 +10883,7 @@ class HighAlphaLeakChannelsScanner:
                             if m not in prev_models and not is_legacy_model_id(m)
                         ]
                         if added_models:
-                            sig = hashlib.sha256(f"{build_key}:m:{','.join(added_models[:8])}".encode("utf-8")).hexdigest()[:8]
+                            sig = hashlib.sha256(f"{build_key}:m:{','.join(added_models)}".encode("utf-8")).hexdigest()[:8]
                             cards.append(
                                 {
                                     "id": f"web-bundle-aistudio-models-{sig}",
@@ -10761,7 +10894,7 @@ class HighAlphaLeakChannelsScanner:
                                     "subtitle": f"New model / Mendel flag in boq-makersuite ({old_hash} -> {new_hash})",
                                     "build_label": "MakerSuite Build",
                                     "build_transition": f"{old_hash} -> {new_hash} (+{len(added_models)} model)",
-                                    "models": [{"id": m, "name": model_labels.get(m, humanize_model_id(m))} for m in added_models[:10]],
+                                    "models": [{"id": m, "name": model_labels.get(m, humanize_model_id(m))} for m in added_models],
                                     "evidence": f"gstatic.com/_/mss/boq-makersuite ({new_hash})",
                                     "source_text": "public Google AI Studio (aistudio.google.com) Boq JavaScript bundle.",
                                     "disclaimer_1": "Extracted from client-side MakerSuite JS bundle & Mendel experiment flags.",
@@ -10815,7 +10948,7 @@ class HighAlphaLeakChannelsScanner:
                     if added_gem:
                         old_bh = self._short_boq_hash(prev_bard_key) if prev_bard_key else "prev"
                         new_bh = self._short_boq_hash(bard_key) if bard_key else "latest"
-                        sig = hashlib.sha256(",".join(added_gem[:8]).encode("utf-8")).hexdigest()[:8]
+                        sig = hashlib.sha256(",".join(added_gem).encode("utf-8")).hexdigest()[:8]
                         cards.append(
                             {
                                 "id": f"web-bundle-gemini-web-{sig}",
@@ -10826,7 +10959,7 @@ class HighAlphaLeakChannelsScanner:
                                 "subtitle": f"Newly embedded model identifier in gemini.google.com/app ({old_bh} -> {new_bh})",
                                 "build_label": "BardChatUi Build",
                                 "build_transition": f"{old_bh} -> {new_bh} (+{len(added_gem)} model)",
-                                "models": [{"id": m, "name": humanize_model_id(m)} for m in added_gem[:10]],
+                                "models": [{"id": m, "name": humanize_model_id(m)} for m in added_gem],
                                 "evidence": f"gemini.google.com/app WIZ_global_data ({new_bh})",
                                 "source_text": "public Google Gemini web app (gemini.google.com/app) embedded model configuration.",
                                 "disclaimer_1": "",
@@ -10895,7 +11028,7 @@ class HighAlphaLeakChannelsScanner:
                             if added_flow:
                                 old_fh = self._short_boq_hash(prev_flow_key) if prev_flow_key else "prev"
                                 new_fh = self._short_boq_hash(flow_build_key) if flow_build_key else "latest"
-                                sig = hashlib.sha256(",".join(added_flow[:8]).encode("utf-8")).hexdigest()[:8]
+                                sig = hashlib.sha256(",".join(added_flow).encode("utf-8")).hexdigest()[:8]
                                 cards.append(
                                     {
                                         "id": f"web-bundle-google-flow-{sig}",
@@ -10906,7 +11039,7 @@ class HighAlphaLeakChannelsScanner:
                                         "subtitle": f"New model enum entry in labs.google/fx/tools/flow ({old_fh} -> {new_fh})",
                                         "build_label": "AiSandbox Build",
                                         "build_transition": f"{old_fh} -> {new_fh} (+{len(added_flow)} model)",
-                                        "models": [{"id": m, "name": humanize_model_id(m)} for m in added_flow[:10]],
+                                        "models": [{"id": m, "name": humanize_model_id(m)} for m in added_flow],
                                         "evidence": f"gstatic.com/_/mss/boq-labs-ai-sandbox ({new_fh})",
                                         "source_text": "public Google Flow (labs.google/fx/tools/flow) Boq JavaScript model enum.",
                                         "disclaimer_1": "Extracted from client-side Google Flow JS bundle.",
@@ -11269,6 +11402,7 @@ class HighAlphaLeakChannelsScanner:
                     ev_ref = surl.replace("https://", "")
                     card_lv: Dict[str, Any] = {
                         "id": f"google-schema-thinking-{skey}-{sig}",
+                        "subject_type": "reasoning_capability",
                         "category": "cli-sdk-diff",
                         "scanner": "docs-radar",
                         "header": f"GOOGLE DISCOVERY SCHEMA DIFF · {slbl.upper()}",
@@ -11277,7 +11411,7 @@ class HighAlphaLeakChannelsScanner:
                         "subtitle": f"Newly un-gated ThinkingLevel enum value(s) in {ev_ref}",
                         "build_label": slbl,
                         "build_transition": f"{rev_trans} (+{', '.join(added_lvls)})",
-                        "models": [{"id": f"thinking-level-{lv.lower()}", "name": f"ThinkingLevel: {lv}"} for lv in added_lvls[:6]],
+                        "models": [{"id": f"thinking-level-{lv.lower()}", "name": f"ThinkingLevel: {lv}"} for lv in added_lvls],
                         "evidence": ev_ref,
                         "source_text": f"official Google public Discovery schema ({ev_ref}).",
                         "disclaimer_1": "",
@@ -11335,6 +11469,7 @@ class HighAlphaLeakChannelsScanner:
                         cards.append(
                             {
                                 "id": f"google-schema-thinking-{dkey}-{sig}",
+                                "subject_type": "reasoning_capability",
                                 "category": "cli-sdk-diff",
                                 "scanner": "docs-radar",
                                 "header": "GEMINI THINKING DOCS DIFF · GOOGLE",
@@ -11343,7 +11478,7 @@ class HighAlphaLeakChannelsScanner:
                                 "subtitle": "Newly documented thinking_level tier in ai.google.dev/gemini-api/docs/thinking",
                                 "build_label": "Gemini Thinking Docs",
                                 "build_transition": f"+{', '.join(added_dl)}",
-                                "models": [{"id": f"thinking-level-{lv}", "name": f"thinking_level: {lv}"} for lv in added_dl[:6]],
+                                "models": [{"id": f"thinking-level-{lv}", "name": f"thinking_level: {lv}"} for lv in added_dl],
                                 "evidence": "ai.google.dev/gemini-api/docs/thinking.md.txt",
                                 "source_text": "official Google Gemini API thinking levels documentation.",
                                 "disclaimer_1": "",
@@ -11384,6 +11519,7 @@ class HighAlphaLeakChannelsScanner:
                         cards.append(
                             {
                                 "id": f"google-schema-thinking-{wkey}-{sig}",
+                                "subject_type": "reasoning_capability",
                                 "category": "cli-sdk-diff",
                                 "scanner": "docs-radar",
                                 "header": "GEMINI INTERACTIONS API WIRE DIFF · GOOGLE",
@@ -11392,7 +11528,7 @@ class HighAlphaLeakChannelsScanner:
                                 "subtitle": "New supported generation_config.thinking_level value on /v1beta/interactions validator",
                                 "build_label": "Interactions API",
                                 "build_transition": f"+{', '.join(added_wl)}",
-                                "models": [{"id": f"thinking-level-{lv}", "name": f"thinking_level: '{lv}'"} for lv in added_wl[:6]],
+                                "models": [{"id": f"thinking-level-{lv}", "name": f"thinking_level: '{lv}'"} for lv in added_wl],
                                 "evidence": "generativelanguage.googleapis.com/v1beta/interactions",
                                 "source_text": "live Google Gemini Interactions API generation_config.thinking_level validator.",
                                 "disclaimer_1": "",
@@ -11428,7 +11564,7 @@ class HighAlphaLeakChannelsScanner:
                 inferred = infer_provider(added_mods[0])
                 if inferred["slug"] == "openrouter":
                     inferred = {"name": "GOOGLE", "slug": "google", "color": "#38bdf8"}
-                sig = hashlib.sha256(",".join(added_mods[:8]).encode("utf-8")).hexdigest()[:8]
+                sig = hashlib.sha256(",".join(added_mods).encode("utf-8")).hexdigest()[:8]
                 card_m: Dict[str, Any] = {
                     "id": f"google-schema-models-{sig}",
                     "category": "cli-sdk-diff",
@@ -11438,7 +11574,7 @@ class HighAlphaLeakChannelsScanner:
                     "subtitle": f"Newly referenced model ID in official Google Discovery / Thinking schema (+{len(added_mods)} new)",
                     "build_label": "Google API Schema",
                     "build_transition": f"+{len(added_mods)} model(s)",
-                    "models": [{"id": m, "name": humanize_model_id(m)} for m in added_mods[:8]],
+                    "models": [{"id": m, "name": humanize_model_id(m)} for m in added_mods],
                     "evidence": "googleapis.com/$discovery/rest",
                     "source_text": "official Google public Discovery REST schema and Gemini API documentation.",
                     "disclaimer_1": "",
@@ -11832,7 +11968,7 @@ class HighAlphaLeakChannelsScanner:
                 diff_lines: List[str] = []
                 if live_quota_profiles:
                     from tracker.quota_metadata import summarize_model_quota_evidence as _fmt_q_ev
-                    for mid in p_models[:25]:
+                    for mid in p_models:
                         prof = live_quota_profiles.get(mid)
                         if prof:
                             card_quota_meta[mid] = {
@@ -11854,7 +11990,7 @@ class HighAlphaLeakChannelsScanner:
                     "subtitle": f"Detected in `{svc_label}` quota dimensions ({len(p_models)} new; not confirmation of public rollout)",
                     "build_label": "Gemini API Quotas" if from_gemini_api else "Vertex AI Quotas",
                     "build_transition": f"{svc_label} (+{len(p_models)} model quota)",
-                    "models": [{"id": m, "name": f"base_model:{m}"} for m in p_models[:25]],
+                    "models": [{"id": m, "name": f"base_model:{m}"} for m in p_models],
                     "evidence": f"console.cloud.google.com/iam-admin/quotas ({svc_label})",
                     "source_text": f"{surface_title} `{svc_label}` quota dimension registry.",
                     "disclaimer_1": "",
@@ -12078,7 +12214,7 @@ class HighAlphaLeakChannelsScanner:
         max_pages: int = 25,
     ) -> List[Dict[str, str]]:
         """Fetch paginated keyless jBDUmc results for a single search query, deduplicated by SKU ID."""
-        seen_sku_ids: Set[str] = set()
+        by_sku: Dict[str, Dict[str, str]] = {}
         rows_out: List[Dict[str, str]] = []
         next_tok = ""
         visited_tokens: Set[str] = set()
@@ -12095,10 +12231,10 @@ class HighAlphaLeakChannelsScanner:
             for attempt in range(2):
                 try:
                     with urllib.request.urlopen(req, timeout=12) as r:
-                        raw = r.read().decode("utf-8", "ignore")
+                        raw = _billing_body(r).decode("utf-8")
                     break
                 except urllib.error.HTTPError as exc:
-                    if attempt == 0 and exc.code in {429, 500, 502, 503, 504}:
+                    if attempt == 0 and exc.code in {500, 502, 503, 504} and not (exc.headers or {}).get("Retry-After"):
                         time.sleep(0.8)
                         continue
                     raise
@@ -12107,49 +12243,41 @@ class HighAlphaLeakChannelsScanner:
                         time.sleep(0.8)
                         continue
                     raise
-            m = re.search(r'\["wrb\.fr"\s*,\s*"jBDUmc"\s*,\s*"((?:\\.|[^"\\])*)"', raw)
-            if not m:
-                break
-            payload = json.loads(json.loads('"' + m.group(1) + '"'))
-            if not isinstance(payload, list) or len(payload) < 2 or not isinstance(payload[1], list):
-                break
-            page_new = 0
+            payload = _billing_frame(raw)
             for svc_group in payload[1]:
                 if not isinstance(svc_group, list) or len(svc_group) < 3:
-                    continue
+                    raise IncompleteBilling("service_shape")
                 svc_id = str(svc_group[0] or "")
                 svc_name = str(svc_group[1] or "")
+                if not svc_id:
+                    raise IncompleteBilling("missing_service")
                 if svc_id not in target_services:
                     continue
                 rows = svc_group[2]
                 if not isinstance(rows, list):
-                    continue
+                    raise IncompleteBilling("missing_rows")
                 for row in rows:
-                    if not isinstance(row, list) or len(row) < 2:
-                        continue
-                    sku_id = str(row[0] or "").strip()
-                    desc = str(row[1] or "").strip()
-                    prices = row[3] if len(row) > 3 and isinstance(row[3], list) else []
-                    price_str = str(prices[0]).strip() if prices else ""
-                    if sku_id and sku_id not in seen_sku_ids:
-                        seen_sku_ids.add(sku_id)
-                        page_new += 1
-                        rows_out.append(
-                            {
-                                "skuId": sku_id,
-                                "serviceId": svc_id,
-                                "serviceName": svc_name,
-                                "description": f"{desc} ({price_str})" if price_str else desc,
-                                "rawDescription": desc,
-                                "price": price_str,
-                            }
-                        )
-            cand_tok = str(payload[0] or "").strip() if isinstance(payload[0], str) else ""
-            if not cand_tok or cand_tok in visited_tokens or page_new == 0:
-                break
-            visited_tokens.add(cand_tok)
-            next_tok = cand_tok
-        return rows_out
+                    if (not isinstance(row, list) or len(row) < 4 or not isinstance(row[3], list)
+                            or not all(isinstance(v, str) and v.strip() for v in row[:2])
+                            or not all(isinstance(v, str) for v in row[3])):
+                        raise IncompleteBilling("sku_shape")
+                    sku_id, desc = row[0].strip(), row[1].strip()
+                    price_str = row[3][0].strip() if row[3] else ""
+                    item = {"skuId": sku_id, "serviceId": svc_id, "serviceName": svc_name,
+                            "description": f"{desc} ({price_str})" if price_str else desc,
+                            "rawDescription": desc, "price": price_str}
+                    if sku_id not in by_sku:
+                        by_sku[sku_id] = item
+                        rows_out.append(item)
+                    elif by_sku[sku_id] != item:
+                        raise IncompleteBilling("conflicting_sku")
+            next_tok = payload[0] or ""
+            if not next_tok:
+                return rows_out
+            if next_tok in visited_tokens or not next_tok.strip():
+                raise IncompleteBilling("invalid_or_repeated_cursor")
+            visited_tokens.add(next_tok)
+        raise IncompleteBilling("page_budget")
 
     def _fetch_keyless_public_skus(self, custom_queries: Optional[List[str]] = None) -> List[Dict[str, str]]:
         """
@@ -12161,7 +12289,7 @@ class HighAlphaLeakChannelsScanner:
         ua = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"
         html_req = urllib.request.Request("https://cloud.google.com/skus", headers={"User-Agent": ua})
         with urllib.request.urlopen(html_req, timeout=12) as resp:
-            html = resp.read().decode("utf-8", "ignore")
+            html = _billing_body(resp).decode("utf-8")
         bl_m = re.search(r'"cfb2h":"([^"]+)"', html)
         bl = bl_m.group(1) if bl_m else ""
         rpc_url = (
@@ -12195,11 +12323,16 @@ class HighAlphaLeakChannelsScanner:
             q, mp = query_plan[0]
             per_query_results[0] = self._fetch_keyless_query_pages(rpc_url, ua, q, target_services, max_pages=mp)
         else:
+            stop = threading.Event()
+
             def _run_one(idx_item: Tuple[int, Tuple[str, int]]) -> Tuple[int, Optional[List[Dict[str, str]]], Optional[Exception]]:
                 idx, (q, mp) = idx_item
+                if stop.is_set():
+                    return idx, [], None
                 try:
                     return idx, self._fetch_keyless_query_pages(rpc_url, ua, q, target_services, max_pages=mp), None
                 except Exception as exc:
+                    stop.set()
                     return idx, None, exc
 
             with ThreadPoolExecutor(max_workers=min(2, len(query_plan))) as pool:
@@ -12212,17 +12345,14 @@ class HighAlphaLeakChannelsScanner:
             if errors:
                 raise errors[0]
 
-        seen_sku_ids: Set[str] = set()
-        out_skus: List[Dict[str, str]] = []
+        indexed: Dict[str, Dict[str, str]] = {}
         for rows in per_query_results:
             for item in rows:
-                sku_id = item.get("skuId", "")
-                if sku_id and sku_id not in seen_sku_ids:
-                    seen_sku_ids.add(sku_id)
-                    out_skus.append(item)
-        if not out_skus and errors:
-            raise errors[0]
-        return out_skus
+                if indexed.setdefault(item["skuId"], item) != item:
+                    raise IncompleteBilling("conflicting_queries")
+        if not indexed and custom_queries is None:
+            raise IncompleteBilling("empty_catalog")
+        return list(indexed.values())
 
     @classmethod
     def _fmt_usd_price(cls, val: float) -> str:
@@ -12495,10 +12625,14 @@ class HighAlphaLeakChannelsScanner:
                         if m in self._extract_billing_model_families(s.get("rawDescription", "")):
                             exact_seen_keys.add(s_key)
                             exact_matched.append(s)
-                    if exact_matched:
-                        hydrated_exact[m] = exact_matched
-                except Exception:
-                    pass
+                    broad = {self._sku_dedup_key(s): s for s in (sku_records_by_model or {}).get(m, [])}
+                    exact = {self._sku_dedup_key(s): s for s in exact_matched}
+                    if not exact or any(exact.get(k) != row for k, row in broad.items()):
+                        raise IncompleteBilling("inconsistent_exact_search")
+                    hydrated_exact[m] = exact_matched
+                except Exception as exc:
+                    self._record_source_health("cloud-billing-public", "failed", f"exact:{type(exc).__name__}")
+                    return [], False
 
         # Stage 3 (single atomic check-and-commit under _BASELINES_LOCK): prevents duplicate alerts
         # and lost updates even when concurrent threads update the exact same SKU or model family.
@@ -12512,6 +12646,13 @@ class HighAlphaLeakChannelsScanner:
                 if isinstance(v, dict)
             }
             is_bootstrap = len(seen_families) == 0
+            for sid, observed in obs_skus.items():
+                previous = prev_skus.get(sid, {})
+                if any(previous.get(k) and observed.get(k) and previous[k] != observed[k]
+                       for k in ("service_id", "family")):
+                    self._record_source_health("cloud-billing-public" if keyless else "cloud-billing",
+                                               "failed", "sku_identity_conflict")
+                    return [], False
 
             if is_bootstrap and not known_canon:
                 latest_cb["schema_version"] = 2
@@ -12825,6 +12966,7 @@ class HighAlphaLeakChannelsScanner:
         observed_skus: Dict[str, Dict[str, Any]] = {}
         next_tok = ""
         page_tokens: Set[str] = set()
+        rest_rows: Dict[str, Dict[str, Any]] = {}
 
         for _ in range(15):
             url = f"https://cloudbilling.googleapis.com/v1/services/{self.VERTEX_BILLING_SERVICE_ID}/skus?pageSize=5000"
@@ -12837,9 +12979,15 @@ class HighAlphaLeakChannelsScanner:
                 self._record_source_health("cloud-billing", "failed", reason)
                 print(f"[HighAlphaScanner] Cloud Billing SKU API failed: {reason}")
                 return [], False
-            if not isinstance(doc, dict) or not isinstance(doc.get("skus"), list):
+            if (not isinstance(doc, dict) or not isinstance(doc.get("skus"), list)
+                    or doc.get("error") or not isinstance(doc.get("nextPageToken", ""), str)):
                 self._record_source_health("cloud-billing", "failed", "invalid_response")
                 return [], False
+            for row in doc["skus"]:
+                sid = self._sku_dedup_key(row) if isinstance(row, dict) else ""
+                if not sid or not row.get("description") or rest_rows.setdefault(sid, row) != row:
+                    self._record_source_health("cloud-billing", "failed", "inconsistent_row")
+                    return [], False
             self._accumulate_billing_sku_models(
                 doc["skus"],
                 sku_counts_by_model,
@@ -12859,6 +13007,9 @@ class HighAlphaLeakChannelsScanner:
             self._record_source_health("cloud-billing", "failed", "pagination_limit")
             return [], False
 
+        if not sku_counts_by_model:
+            self._record_source_health("cloud-billing", "failed", "empty_model_catalog")
+            return [], False
         self._record_source_health("cloud-billing", "ok")
         return self._finalize_cloud_billing_skus(
             baselines,
@@ -12879,7 +13030,11 @@ class HighAlphaLeakChannelsScanner:
         Poll Google Cloud's keyless public SKU catalog RPC (cloud.google.com/skus) across
         Vertex AI and Gemini API whenever the authenticated Cloud Billing API did not succeed.
         """
-        if self.source_health.get("cloud-billing", {}).get("status") == "ok":
+        auth = self.source_health.get("cloud-billing", {})
+        if auth.get("reason") == "HTTP 429":
+            self._record_source_health("cloud-billing-public", "skipped", "rate_limit")
+            return [], False
+        if auth.get("status") == "ok":
             self._record_source_health("cloud-billing-public", "skipped", "authenticated_catalog_ok")
             return [], False
         try:
@@ -12888,11 +13043,6 @@ class HighAlphaLeakChannelsScanner:
             self._record_source_health("cloud-billing-public", "failed", type(exc).__name__)
             print(f"[HighAlphaScanner] Keyless Cloud Billing SKU RPC failed: {type(exc).__name__}")
             return [], False
-        self._record_source_health("cloud-billing-public", "ok")
-        cb_prev = self.source_health.get("cloud-billing")
-        if cb_prev and cb_prev.get("status") == "failed":
-            prev_reason = cb_prev.get("reason") or "HTTPError"
-            self._record_source_health("cloud-billing", "ok", f"fallback via public SKU catalog ({prev_reason})")
         sku_counts_by_model: Dict[str, int] = {}
         sku_samples_by_model: Dict[str, List[str]] = {}
         sku_records_by_model: Dict[str, List[Dict[str, Any]]] = {}
@@ -12906,6 +13056,10 @@ class HighAlphaLeakChannelsScanner:
             seen_sku_keys=seen_sku_keys,
             observed_skus=observed_skus,
         )
+        if not sku_counts_by_model:
+            self._record_source_health("cloud-billing-public", "failed", "empty_model_catalog")
+            return [], False
+        self._record_source_health("cloud-billing-public", "ok")
         return self._finalize_cloud_billing_skus(
             baselines,
             known_canon,
@@ -13060,7 +13214,7 @@ class HighAlphaLeakChannelsScanner:
                     "build_transition": f"{last_ver} -> {curr_ver}",
                     "old_version": last_ver,
                     "new_version": curr_ver,
-                    "models": [{"id": m, "name": humanize_model_id(m)} for m in added[:8]],
+                    "models": [{"id": m, "name": humanize_model_id(m)} for m in added],
                     "evidence": f"@factory/cli v{curr_ver} (.bun ELF section in downloads.factory.ai/factory-cli/releases/{curr_ver}/linux/x64/droid)",
                     "source_text": "Factory Droid CLI standalone binary (.bun ELF section).",
                     "disclaimer_1": "",
@@ -13091,7 +13245,7 @@ class HighAlphaLeakChannelsScanner:
                     "build_transition": f"{last_ver} -> {curr_ver}",
                     "old_version": last_ver,
                     "new_version": curr_ver,
-                    "models": [{"id": m, "name": humanize_model_id(m)} for m in returned[:8]],
+                    "models": [{"id": m, "name": humanize_model_id(m)} for m in returned],
                     "evidence": f"@factory/cli v{curr_ver} (.bun ELF section in downloads.factory.ai/factory-cli/releases/{curr_ver}/linux/x64/droid)",
                     "source_text": "Factory Droid CLI standalone binary (.bun ELF section).",
                     "disclaimer_1": "",
@@ -13123,7 +13277,7 @@ class HighAlphaLeakChannelsScanner:
                     "build_transition": f"{last_ver} -> {curr_ver}",
                     "old_version": last_ver,
                     "new_version": curr_ver,
-                    "models": [{"id": m, "name": humanize_model_id(m)} for m in removed[:8]],
+                    "models": [{"id": m, "name": humanize_model_id(m)} for m in removed],
                     "evidence": f"@factory/cli v{curr_ver} (.bun ELF section in downloads.factory.ai/factory-cli/releases/{curr_ver}/linux/x64/droid)",
                     "source_text": "Factory Droid CLI standalone binary (.bun ELF section).",
                     "disclaimer_1": "",
@@ -13281,7 +13435,7 @@ class HighAlphaLeakChannelsScanner:
                     "build_transition": f"{last_ver} -> {curr_ver}",
                     "old_version": last_ver,
                     "new_version": curr_ver,
-                    "models": [{"id": m, "name": humanize_model_id(m)} for m in added[:8]],
+                    "models": [{"id": m, "name": humanize_model_id(m)} for m in added],
                     "evidence": f"@ampcode/cli v{curr_ver} (.bun ELF section in static.ampcode.com/cli/{curr_ver}/amp-linux-x64)",
                     "source_text": "AMP CLI standalone binary (.bun ELF section).",
                     "disclaimer_1": "",
@@ -13312,7 +13466,7 @@ class HighAlphaLeakChannelsScanner:
                     "build_transition": f"{last_ver} -> {curr_ver}",
                     "old_version": last_ver,
                     "new_version": curr_ver,
-                    "models": [{"id": m, "name": humanize_model_id(m)} for m in returned[:8]],
+                    "models": [{"id": m, "name": humanize_model_id(m)} for m in returned],
                     "evidence": f"@ampcode/cli v{curr_ver} (.bun ELF section in static.ampcode.com/cli/{curr_ver}/amp-linux-x64)",
                     "source_text": "AMP CLI standalone binary (.bun ELF section).",
                     "disclaimer_1": "",
@@ -13344,7 +13498,7 @@ class HighAlphaLeakChannelsScanner:
                     "build_transition": f"{last_ver} -> {curr_ver}",
                     "old_version": last_ver,
                     "new_version": curr_ver,
-                    "models": [{"id": m, "name": humanize_model_id(m)} for m in removed[:8]],
+                    "models": [{"id": m, "name": humanize_model_id(m)} for m in removed],
                     "evidence": f"@ampcode/cli v{curr_ver} (.bun ELF section in static.ampcode.com/cli/{curr_ver}/amp-linux-x64)",
                     "source_text": "AMP CLI standalone binary (.bun ELF section).",
                     "disclaimer_1": "",
@@ -13659,14 +13813,14 @@ class HighAlphaLeakChannelsScanner:
 
             if (not had_seed) or new_entries or shifted_entries:
                 highlight = (new_entries or shifted_entries or top20)[0]
-                sig_src = ",".join(f"{r['slug']}:{r['score']}" for r in top20[:8])
+                sig_src = ",".join(f"{r['slug']}:{r['score']}" for r in top20)
                 sig = hashlib.sha256(f"{b_key}:{sig_src}".encode("utf-8")).hexdigest()[:8]
                 models_list = [
                     {
                         "id": r["name"],
                         "name": f"{r['name']} (#{r['rank']} · {r['score']:.2f}{unit})",
                     }
-                    for r in (new_entries or shifted_entries or top20[:3])[:6]
+                    for r in (new_entries + shifted_entries or top20)
                 ]
                 if not had_seed:
                     sub = f"Top 20 snapshot · #1 {top20[0]['name']} ({top20[0]['score']:.2f}{unit})"
@@ -13734,6 +13888,7 @@ class HighAlphaLeakChannelsScanner:
         for t_name, c_list, ch, sub_b, exc in results:
             if exc is not None:
                 print(f"[{log_prefix}] {t_name} failed: {exc}")
+                self._record_source_health(t_name, "failed", type(exc).__name__)
                 continue
             all_cards.extend(c_list)
             if ch:
@@ -13909,12 +14064,13 @@ class HighAlphaLeakChannelsScanner:
                 cards.append(
                     {
                         "id": f"chatgpt-workspace-{sig}",
+                        "capability_changes": new_caps,
                         "category": "leak",
                         "scanner": "chatgpt-workspace",
                         "header": "CHATGPT WORKSPACE REGISTRY · OPENAI",
                         "title": f"New OpenAI Model(s) in ChatGPT Workspace Registry: {', '.join(new_models[:3])}",
                         "subtitle": f"Staged in ChatGPT Enterprise/Codex workspace permissions ({used_slug}).",
-                        "models": [{"id": m, "name": humanize_model_id(m)} for m in new_models[:8]],
+                        "models": [{"id": m, "name": humanize_model_id(m)} for m in new_models],
                         "extra_notes": extra_notes,
                         "evidence": f"{used_slug} ({ev_tail})",
                         "source_text": "ChatGPT Enterprise/Codex Statsig workspace permission registry.",
@@ -13960,7 +14116,7 @@ class HighAlphaLeakChannelsScanner:
                         "header": "CHATGPT WORKSPACE REGISTRY · OPENAI",
                         "title": f"New OpenAI Capability in ChatGPT Workspace Registry: {', '.join(c for _, c in cap_additions[:3])}",
                         "subtitle": f"New reasoning/speed permission tier(s) staged in ChatGPT workspace permissions ({used_slug}).",
-                        "models": [{"id": f"{m}.{c}", "name": f"{m} ({c})"} for m, c in cap_additions[:6]],
+                        "models": [{"id": f"{m}.{c}", "name": f"{m} ({c})"} for m, c in cap_additions],
                         "extra_notes": [cap_note],
                         "evidence": f"{used_slug} ({ev_tail})",
                         "source_text": "ChatGPT Enterprise/Codex Statsig workspace permission registry.",
@@ -13995,7 +14151,7 @@ class HighAlphaLeakChannelsScanner:
                             "header": "CHATGPT WORKSPACE REGISTRY · OPENAI",
                             "title": f"OpenAI Scrubbed Staged Model(s): {', '.join(scrub_ids[:3])}",
                             "subtitle": f"Recently staged model ID(s) removed from ChatGPT workspace permissions ({used_slug}).",
-                            "models": [{"id": s, "name": humanize_model_id(s)} for s in scrub_ids[:6]],
+                            "models": [{"id": s, "name": humanize_model_id(s)} for s in scrub_ids],
                             "extra_notes": [scrub_note],
                             "evidence": f"{used_slug} ({ev_tail})",
                             "source_text": "ChatGPT Enterprise/Codex Statsig workspace permission registry.",
@@ -14067,6 +14223,10 @@ class HighAlphaLeakChannelsScanner:
 
     def scan_fast(self) -> List[Dict[str, Any]]:
         """Fast-lane poll (~0.5-1.5s): concurrent live JSON /models APIs, Design Arena, and public gateways."""
+        with exclusive(BASELINES_FILE, "shared"):
+            return self._shared_poll(fast_only=True)
+
+    def _shared_poll(self, fast_only: bool) -> List[Dict[str, Any]]:
         baselines = _load_baselines()
         known_canon = (
             {_canonical_model_slug(k) for k in baselines.get("litellm_keys", [])}
@@ -14074,19 +14234,23 @@ class HighAlphaLeakChannelsScanner:
             | {_canonical_model_slug(k) for k in baselines.get("openrouter_models_v2", [])}
         )
         tasks: List[_Subscan] = [
-            ("provider-apis", lambda b: self._scan_live_provider_apis(b, fast_only=True)),
+            ("provider-apis", lambda b: self._scan_live_provider_apis(b, fast_only=fast_only)),
             ("design-arena", lambda b: self._scan_design_arena(b)),
             ("gateways", lambda b: self._scan_public_gateways(b, known_canon)),
-            ("chatgpt-workspace", lambda b: self._scan_chatgpt_workspace_registry(b, fast_only=True)),
+            ("chatgpt-workspace", lambda b: self._scan_chatgpt_workspace_registry(b, fast_only=fast_only)),
         ]
         all_cards, any_changed = self._run_parallel_subscanners(
-            baselines, tasks, max_workers=4, log_prefix="HighAlphaScanner:fast"
+            baselines, tasks, max_workers=4, log_prefix="HighAlphaScanner:shared"
         )
         if any_changed:
             _save_baselines(baselines)
         return all_cards
 
     def scan(self) -> List[Dict[str, Any]]:
+        with exclusive(BASELINES_FILE, "deep"):
+            return self._deep_poll()
+
+    def _deep_poll(self) -> List[Dict[str, Any]]:
         baselines = _load_baselines()
         known_canon = (
             {_canonical_model_slug(k) for k in baselines.get("litellm_keys", [])}
@@ -14097,14 +14261,10 @@ class HighAlphaLeakChannelsScanner:
             ("cloud-billing", lambda b: self._scan_cloud_billing_pair(b, known_canon)),
             ("factory-droid-cli", lambda b: self._scan_factory_droid_cli(b, known_canon)),
             ("amp-cli", lambda b: self._scan_amp_cli(b, known_canon)),
-            ("provider-apis", lambda b: self._scan_live_provider_apis(b)),
-            ("design-arena", lambda b: self._scan_design_arena(b)),
             ("artificial-analysis", lambda b: self._scan_artificial_analysis(b)),
             ("eval-leaderboards", lambda b: self._scan_eval_leaderboards(b)),
             ("vertex-ai-quotas", lambda b: self._scan_vertex_ai_quotas(b, known_canon)),
             ("web-bundles", lambda b: self._scan_google_web_bundles(b)),
-            ("gateways", lambda b: self._scan_public_gateways(b, known_canon)),
-            ("chatgpt-workspace", lambda b: self._scan_chatgpt_workspace_registry(b, fast_only=False)),
             ("ide-builds", lambda b: self._scan_ide_desktop_builds(b, known_canon)),
             ("copilot-cli", lambda b: self._scan_copilot_cli_releases(b, known_canon)),
             ("engine-prs", lambda b: self._scan_inference_engine_prs(b, known_canon)),
@@ -14123,4 +14283,6 @@ class HighAlphaLeakChannelsScanner:
         )
         if any_changed:
             _save_baselines(baselines)
+        with exclusive(BASELINES_FILE, "shared"):
+            all_cards.extend(self._shared_poll(fast_only=False))
         return all_cards

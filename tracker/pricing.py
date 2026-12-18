@@ -446,7 +446,7 @@ def scan_official_pricing_pages(baselines: Dict[str, Any]) -> Tuple[List[Dict[st
                 changed = True
 
             if added_ids:
-                sig = hashlib.sha256(",".join(added_ids[:8]).encode("utf-8")).hexdigest()[:8]
+                sig = hashlib.sha256(",".join(added_ids).encode("utf-8")).hexdigest()[:8]
                 det_ts = now_iso if prev_map else tgt["seed_detected_at"]
                 models_payload = [
                     {
@@ -454,7 +454,7 @@ def scan_official_pricing_pages(baselines: Dict[str, Any]) -> Tuple[List[Dict[st
                         "name": f"{humanize_model_id(m)} — {parsed[m]}",
                         "pricing": parsed[m],
                     }
-                    for m in added_ids[:10]
+                    for m in added_ids
                 ]
                 first_m = added_ids[0]
                 cards.append(

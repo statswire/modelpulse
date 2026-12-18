@@ -7,8 +7,7 @@ the models.dev v2 distribution pattern (hash manifest + incremental polling):
   cheaply and only download the full feed when it changed.
 - ``write_model_pages`` — one static HTML page per story under docs/models/,
   a month-grouped directory index, and docs/sitemap.xml.
-- ``write_outcomes_page`` — docs/outcomes.html: leaks that later shipped,
-  with detection-to-release lead times.
+- ``write_outcomes_page`` — signed source propagation and verified announcements.
 
 All outputs are deterministic functions of the feed payload: unchanged
 stories produce byte-identical pages, so bot publishes stay minimal.
@@ -21,6 +20,10 @@ import html
 import json
 import os
 import re
+import statistics
+from urllib.parse import urlparse
+from tracker.health import timestamp
+from tracker.identity import NON_MODELS, subject
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Set, Tuple
@@ -85,6 +88,8 @@ _NON_MODEL_GENERIC_SLUGS: Set[str] = {
 
 def _is_model_directory_story(story: Any) -> bool:
     if not isinstance(story, dict) or not _models_of(story):
+        return False
+    if story.get("kind") == "signal" or all(subject(story, m) in NON_MODELS for m in _models_of(story)):
         return False
     sid = str(story.get("id") or "").lower()
     grp = str(story.get("group") or "").lower()
@@ -201,8 +206,6 @@ def _spec_rows(story: Dict[str, Any]) -> List[Tuple[str, str]]:
         rows.append(("Output Modalities", ", ".join(str(x) for x in story["output_modalities"])))
     if story.get("released_on"):
         rows.append(("Catalog / identifier date", str(story["released_on"])))
-    if story.get("lead"):
-        rows.append(("Detection Lead", str(story["lead"])))
     if story.get("codenames"):
         rows.append(("Codenames", ", ".join(str(c) for c in story["codenames"])))
     return rows
@@ -383,6 +386,26 @@ def write_model_pages(stories: List[Dict[str, Any]], docs_dir: Path, site_url: s
             written += 1
     # Remove pages for stories no longer in the feed.
     keep = {f"{slug}.html" for slug in slugs.values()}
+    redirects: Dict[str, Set[str]] = {}
+    for story in usable:
+        for old in story.get("previous_groups", []):
+            legacy = slugify_group(old)
+            if legacy and legacy != "index" and f"{legacy}.html" not in keep:
+                redirects.setdefault(legacy, set()).add(slugs[story["id"]])
+    for legacy, targets in redirects.items():
+        path = models_dir / f"{legacy}.html"
+        if path.is_file():
+            keep.add(path.name)
+            links = " ".join(f'<a href="./{_esc(t)}.html">{_esc(t)}</a>' for t in sorted(targets))
+            _write_if_changed(path, f'<meta charset="utf-8"><p>Related model variants: {links}</p>')
+    for story in stories:
+        if story.get("kind") == "signal" and story.get("previous_group"):
+            legacy = slugify_group(str(story.get("previous_group") or ""))
+            if legacy and legacy != "index" and (models_dir / f"{legacy}.html").exists() and f"{legacy}.html" not in keep:
+                keep.add(f"{legacy}.html")
+                _write_if_changed(models_dir / f"{legacy}.html",
+                                  '<meta charset="utf-8"><p>Correction: technical setting, not a model. '
+                                  '<a href="../">See the evidence feed</a>.</p>')
     for existing in models_dir.glob("*.html"):
         if existing.name != "index.html" and existing.name not in keep:
             try:
@@ -457,32 +480,45 @@ def _parse_iso(value: str) -> Optional[datetime]:
 
 
 def _fmt_lead(hours: float) -> str:
-    if hours >= 48:
-        return f"{round(hours / 24)}d"
-    if hours >= 1:
-        return f"{round(hours)}h"
-    mins = max(1, round(hours * 60))
-    return f"{mins}m"
+    if hours and hours % 24 == 0:
+        return f"{hours / 24:g}d"
+    if hours and abs(hours) < 1/60:
+        return f"{hours * 3600:g}s"
+    return f"{hours * 60:g}m"
+
+
+def announcement_hours(story: Dict[str, Any]) -> Optional[float]:
+    proof = story.get("verified_announcement") or {}
+    if (not isinstance(proof, dict) or proof.get("reviewed") is not True or not story.get("group")
+            or proof.get("subject") != story["group"] or proof.get("provider") != story.get("provider_slug")):
+        return None
+    url = urlparse(str(proof.get("url") or ""))
+    if url.scheme != "https" or not url.hostname:
+        return None
+    published = timestamp(proof.get("published_at"))
+    observations = [at for s in story.get("observations", [])
+                    if not s.get("backfill") and not s.get("timestamp_invalid")
+                    and (at := timestamp(s.get("tracker_observed_at")))]
+    return (published - min(observations)).total_seconds() / 3600 if published and observations else None
 
 
 def write_outcomes_page(stories: List[Dict[str, Any]], docs_dir: Path, site_url: str = "") -> int:
     base_url = _site_url(site_url)
-    # Outcome = first spotted in a leak-type source, later confirmed in an
-    # official/listing source. Lead = time between the two sightings. (Catalog
-    # release dates are day-granularity and same-day, so propagation lead is
-    # the honest metric our data supports.)
     rows: List[Tuple[float, Dict[str, Any], datetime, datetime, Dict[str, Any]]] = []
-    leaks_total = 0
-    for story in stories:
-        if not isinstance(story, dict):
-            continue
-        if story.get("kind") in ("leak", "unverified"):
-            leaks_total += 1
+    usable = [s for s in stories if _is_model_directory_story(s)]
+    announcements = []
+    legacy_pairs = 0
+    for story in usable:
+        verified = announcement_hours(story)
+        if verified is not None:
+            announcements.append(verified)
         srcs = []
-        for src in story.get("sources") or []:
-            if not isinstance(src, dict):
+        sources = story.get("observations") or story.get("sources") or []
+        clock = "tracker_observed_at" if any(s.get("tracker_observed_at") for s in sources) else "detected_at"
+        for src in sources:
+            if not isinstance(src, dict) or src.get("backfill") or src.get("timestamp_invalid"):
                 continue
-            dt = _parse_iso(str(src.get("detected_at") or ""))
+            dt = timestamp(src.get(clock))
             if dt is not None:
                 srcs.append((dt, str(src.get("scanner") or "").lower(), src))
         if len(srcs) < 2:
@@ -494,13 +530,12 @@ def write_outcomes_page(stories: List[Dict[str, Any]], docs_dir: Path, site_url:
         first_leak = min(leak_srcs, key=lambda x: x[0])
         first_official = min(official_srcs, key=lambda x: x[0])
         lead_hours = (first_official[0] - first_leak[0]).total_seconds() / 3600.0
-        if lead_hours <= 0:
-            continue
+        legacy_pairs += int(clock == "detected_at")
         rows.append((lead_hours, story, first_leak[0], first_official[0], first_leak[2]))
     rows.sort(key=lambda r: (-r[0], str(r[1].get("detected_at") or "")))
     leads = sorted(r[0] for r in rows)
-    median_lead = leads[len(leads) // 2] if leads else 0.0
-    usable = [s for s in stories if _is_model_directory_story(s)]
+    median_lead = statistics.median(leads) if leads else None
+    verified_label = _fmt_lead(statistics.median(announcements)) if announcements else "unavailable"
     slugs = _build_story_slugs(usable)
     body_rows = ""
     for lead_hours, story, first_seen, official_at, first_src in rows:
@@ -511,24 +546,27 @@ def write_outcomes_page(stories: List[Dict[str, Any]], docs_dir: Path, site_url:
         body_rows += (
             f"<tr><td>{model_cell}</td>"
             f"<td>{_esc(story.get('maker_name') or story.get('provider_name') or '')}</td>"
-            f"<td>{_esc(first_seen.strftime('%b %d, %Y').replace(' 0', ' '))}</td>"
-            f"<td>{_esc(official_at.strftime('%b %d, %Y').replace(' 0', ' '))}</td>"
+            f"<td>{_esc(first_seen.isoformat())}</td>"
+            f"<td>{_esc(official_at.isoformat())}</td>"
             f"<td>{_fmt_lead(lead_hours)}</td>"
             f"<td>{_esc(first_src.get('label') or first_src.get('scanner') or '')}</td></tr>"
         )
     page = f"""<!DOCTYPE html>
 <html lang="en"><head><meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Leak outcomes · Stats Wire Model Tracker</title>
-<meta name="description" content="Which model leaks turned into releases, and how far ahead the tracker saw them coming." />
+<title>Source timing · Stats Wire Model Tracker</title>
+<meta name="description" content="Signed time differences between source observations." />
 <link rel="canonical" href="{_esc(base_url)}/outcomes.html" />
 <style>{_CSS}</style></head>
 <body><div class="wrap">
 <nav><a class="brand" href="./">Stats Wire Model Tracker</a><a href="./">Live feed</a><a href="./models/">Model directory</a></nav>
-<h1>Leak outcomes</h1>
-<div class="sub">{leaks_total} leaks tracked · {len(rows)} leak→official outcomes · median lead {_fmt_lead(median_lead) if rows else '—'}</div>
-<table><tr><th>Model</th><th>Maker</th><th>First seen (leak source)</th><th>Officially listed</th><th>Lead</th><th>First source</th></tr>
-{body_rows or '<tr><td colspan="6">No confirmed leak-to-official outcomes yet.</td></tr>'}
+<h1>Cross-source propagation</h1>
+<div class="sub">{len(rows)} paired · {len(usable)-len(rows)} unpaired · signed median {_fmt_lead(median_lead) if median_lead is not None else 'unavailable'}</div>
+<p>Listing minus technical signal, UTC. Positive: {sum(v > 0 for v in leads)}; tied: {leads.count(0)}; negative: {sum(v < 0 for v in leads)}.
+{legacy_pairs} legacy pairs use source detection times. Listings include gateways and benchmarks, not necessarily publisher announcements.</p>
+<p>Verified announcement lead (publication minus first tracker observation): {verified_label} ({len(announcements)} verified).</p>
+<table><tr><th>Model</th><th>Maker</th><th>Technical signal</th><th>Listing</th><th>Interval</th><th>Signal source</th></tr>
+{body_rows or '<tr><td colspan="6">No paired observations.</td></tr>'}
 </table>
 <footer>Tracked by <a href="https://x.com/StatsWire" target="_blank" rel="noopener">@StatsWire</a> · Join Discord: <a href="https://discord.gg/UAxbnVZBTV" target="_blank" rel="noopener">discord.gg/UAxbnVZBTV</a> · <a href="./corrections.html">Correction history</a></footer>
 </div></body></html>

@@ -379,7 +379,7 @@ def _deterministic_insights(
                 verb = "Compiled-in RPC / flag additions" if len(items) > 1 else "New compiled-in endpoint/flag"
             insights.append({
                 "topic": topic,
-                "text": f"{verb} {sample}{extra} **detected in binary diff ahead of public release**.",
+                "text": f"{verb} {sample}{extra} **detected in binary diff**.",
             })
 
         if not insights:

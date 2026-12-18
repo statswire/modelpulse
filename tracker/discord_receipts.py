@@ -2,6 +2,7 @@
 
 import json
 from pathlib import Path
+from tracker.state import exclusive, replace_text
 
 
 def read_json(path: Path, default):
@@ -12,20 +13,19 @@ def read_json(path: Path, default):
 
 
 def write_json(path: Path, value) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    pending = path.with_suffix(path.suffix + ".new")
-    pending.write_text(json.dumps(value, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    pending.replace(path)
+    replace_text(path, json.dumps(value, ensure_ascii=False, indent=2) + "\n")
 
 
 def record_delivery(path, message_id, item, marks, delivered_at):
-    records = read_json(path, {})
-    records[message_id] = {
+    receipt = {
         "item_id": item["id"],
         "evidence_ids": list(item.get("card_ids", [item["id"]])),
         "marks": sorted(marks),
         "delivered_at": delivered_at,
     }
     if item.get("artifact_sha256"):
-        records[message_id]["artifact_sha256"] = item["artifact_sha256"]
-    write_json(path, records)
+        receipt["artifact_sha256"] = item["artifact_sha256"]
+    with exclusive(path):
+        records = read_json(path, {})
+        records[message_id] = receipt
+        write_json(path, records)

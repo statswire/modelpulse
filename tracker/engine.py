@@ -24,6 +24,9 @@ from tracker.intelligence import DevinCliScanner, DevinDesktopScanner, LiteLlmRe
 from tracker.extractor import is_legacy_model_id
 from tracker.notifiers import build_intelligence_embed, build_story_embed, build_x_post_text, send_discord_webhook
 from tracker.feeds import write_syndication_feeds
+from tracker.health import merge_health, summarize, timestamp
+from tracker.state import exclusive, replace_text
+from tracker.scanners import acknowledge_discoveries, pending_discoveries
 from tracker.model_pages import write_feed_manifest, write_model_pages, write_outcomes_page
 from tracker.discord_receipts import read_json as read_receipts, record_delivery
 from tracker.scanners import (
@@ -187,6 +190,34 @@ def _story_alert_marks(story: Dict[str, Any]) -> Set[str]:
     return marks
 
 
+def _carry_identity_marks(stories: List[Dict[str, Any]], previous: List[Dict[str, Any]], seen: Set[str]) -> None:
+    """Transfer prior decisions, never fabricate a delivery or mark new evidence seen."""
+    by_group = {s.get("group"): s for s in previous if s.get("group")}
+    for story in stories:
+        aliases = set(story.get("previous_groups", []))
+        if story.get("previous_group"):
+            aliases.add(story["previous_group"])
+        if not aliases:
+            continue
+        old = [by_group[k] for k in aliases | {story["group"]} if k in by_group]
+        ids = set(story.get("card_ids", []))
+        prior = [s for s in old if s["id"] in seen and ids.intersection(s.get("card_ids", []))]
+        if not prior:
+            continue
+        times = [s["discord_alerted_at"] for s in prior if s.get("discord_alerted_at")]
+        if times:
+            story.setdefault("discord_alerted_at", min(times))
+        covered = {cid for s in prior for cid in s.get("card_ids", [])
+                   if f"{s['id']}#evidence:{cid}" in seen}
+        if not ids <= covered:
+            continue
+        if story.get("kind") == "release" and not any(s["id"] + "#release" in seen for s in prior):
+            continue
+        old_models = {m["id"] for s in prior for m in s.get("models", []) if m.get("id")}
+        if all(m.get("id") in old_models for m in story.get("models", [])):
+            seen.update(_story_alert_marks(story))
+
+
 def _is_duplicate_insights_story(story: Dict[str, Any], previous_stories: List[Dict[str, Any]]) -> bool:
     """True when a CLI-insights story only re-reports model IDs already alerted
     for the same tool in a previous feed.
@@ -299,8 +330,7 @@ def _load_json(path: pathlib.Path, default: Any) -> Any:
 
 
 def _save_json(path: pathlib.Path, data: Any) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(data, indent=2), encoding="utf-8")
+    replace_text(path, json.dumps(data, indent=2))
 
 
 ROOT_DIR = pathlib.Path(__file__).resolve().parent.parent
@@ -449,15 +479,16 @@ class TrackerEngine:
         # publishing the feed and updating the legacy seen set.
         seen = {mark for r in read_receipts(DATA_DIR / "discord_receipts.json", {}).values() for mark in r["marks"]}
         if SEEN_FILE.exists():
-            try:
-                seen.update(json.loads(SEEN_FILE.read_text(encoding="utf-8")))
-            except Exception:
-                pass
+            existing = json.loads(SEEN_FILE.read_bytes())
+            if not isinstance(existing, list):
+                raise ValueError("Invalid seen-ID history; refusing to reset")
+            seen.update(existing)
         return seen
 
     def save_seen_ids(self, seen: Set[str]) -> None:
         DATA_DIR.mkdir(parents=True, exist_ok=True)
-        SEEN_FILE.write_text(json.dumps(sorted(seen), indent=2), encoding="utf-8")
+        with exclusive(SEEN_FILE):
+            replace_text(SEEN_FILE, json.dumps(sorted(seen | self.load_seen_ids()), indent=2))
 
     def run_all_scans(self, notify_discord: bool = True, fast_only: bool = False) -> Dict[str, Any]:
         previous_feed_data = self._load_feed_cached()
@@ -516,8 +547,8 @@ class TrackerEngine:
         for name, fn, min_interval, tags in scanner_specs:
             health = source_health.setdefault(name, {})
             health["poll_interval_seconds"] = min_interval or (25 if fast_only else 120)
-            last_success = health.get("last_success")
-            health["stale"] = not last_success or (now - datetime.fromisoformat(last_success)).total_seconds() > max(600, (min_interval or 120) * 3)
+            last_success = timestamp(health.get("last_success"))
+            health["stale"] = not last_success or (now - last_success).total_seconds() > max(600, (min_interval or 120) * 3)
             last = scanner_runs.get(name, "")
             if min_interval and last and (now - datetime.fromisoformat(last)).total_seconds() < min_interval:
                 print(f"[ModelPulse] {name}: throttled (last run {last})")
@@ -546,7 +577,7 @@ class TrackerEngine:
                                     if prev_c.get(fld):
                                         c.setdefault(fld, prev_c[fld])
                         non_bf = classify_known(non_bf, public_names)
-                        with _ENGINE_WRITE_LOCK:
+                        with _ENGINE_WRITE_LOCK, exclusive(FEED_FILE):
                             nonlocal catalog
                             if catalog is None:
                                 catalog = novelty.get_catalog(public_names)
@@ -554,9 +585,20 @@ class TrackerEngine:
                             self.notify_intelligence(early_c, catalog=catalog)
                             early_intelligence_ids.update(c["id"] for c in early_c)
                             early_delivery_times.update({c["id"]: c["discord_alerted_at"] for c in early_c if c.get("discord_alerted_at")})
-                return s_name, s_tags, attempt_iso, done_iso, dur, out_cards, None
+                children = {}
+                if s_name in ("high-alpha", "high-alpha-fast"):
+                    with self.high_alpha_scanner._health_lock:
+                        children = {k: dict(v, last_attempt=v.get("last_attempt") or attempt_iso)
+                                    for k, v in self.high_alpha_scanner.source_health.items()
+                                    if not v.get("scheduled_at") or v["scheduled_at"] >= attempt_iso}
+                elif s_name in ("openrouter-fast", "kimi-vllm-openrouter"):
+                    for k, v in getattr(self.kimi_router_scanner, "source_health", {}).items():
+                        children[k] = dict(v, last_attempt=attempt_iso, checked_at=done_iso)
+                        if v["status"] == "ok":
+                            children[k]["last_success"] = done_iso
+                return s_name, s_tags, attempt_iso, done_iso, dur, out_cards, None, children
             except Exception as exc:
-                return s_name, s_tags, attempt_iso, datetime.now(timezone.utc).isoformat(), time.monotonic() - t0, [], exc
+                return s_name, s_tags, attempt_iso, datetime.now(timezone.utc).isoformat(), time.monotonic() - t0, [], exc, {}
 
         # Keep devin-cli strictly sequenced ahead of devin-desktop so fast devin-cli alerts fire
         # before heavy 768MB desktop archive inspection begins, while all other scanners run in parallel.
@@ -586,7 +628,7 @@ class TrackerEngine:
                             results_by_name[r[0]] = r
         exec_results = [results_by_name[sp[0]] for sp in runnable_specs if sp[0] in results_by_name]
 
-        with _ENGINE_WRITE_LOCK:
+        with _ENGINE_WRITE_LOCK, exclusive(FEED_FILE):
             # Refresh latest on-disk state in case a concurrent fast-lane tick committed while scanners were in flight
             latest_feed = self._load_feed_cached()
             if latest_feed:
@@ -602,24 +644,19 @@ class TrackerEngine:
             disk_runs = _load_json(SCANNER_RUNS_FILE, {})
             if isinstance(disk_runs, dict):
                 scanner_runs.update(disk_runs)
-            disk_health = _load_json(health_path, {})
-            if isinstance(disk_health, dict):
-                for hk, hv in disk_health.items():
-                    if hk not in source_health:
-                        source_health[hk] = hv
-                    elif isinstance(hv, dict) and isinstance(source_health.get(hk), dict):
-                        merged_subs = dict(hv.get("subsources") or {})
-                        merged_subs.update(source_health[hk].get("subsources") or {})
-                        source_health[hk] = {**hv, **source_health[hk]}
-                        if merged_subs:
-                            source_health[hk]["subsources"] = merged_subs
+            disk_health = json.loads(health_path.read_bytes()) if health_path.exists() else {}
+            source_health = merge_health(source_health, disk_health)
+            attempts: Dict[str, Any] = {}
 
-            for name, tags, attempt_iso, completed, dur_s, cards, exc in exec_results:
-                health = source_health.setdefault(name, {})
+            for name, tags, attempt_iso, completed, dur_s, cards, exc, children in exec_results:
+                health = attempts[name] = dict(source_health.get(name, {}))
+                health.pop("subsources", None)
+                health.pop("execution_status", None)
                 health["last_attempt"] = attempt_iso
                 if exc is not None:
                     print(f"[ModelPulse] {name}: FAILED after {dur_s:.1f}s: {type(exc).__name__}: {str(exc)[:140]}")
                     health.update(status="failed", error_type=type(exc).__name__, error_detail=str(exc)[:140], consecutive_failures=health.get("consecutive_failures", 0) + 1, duration_seconds=round(dur_s, 3))
+                    health["execution_status"] = "failed"
                     if name in intelligence_by_source:
                         intelligence_status[name] = dict(health)
                     continue
@@ -632,17 +669,18 @@ class TrackerEngine:
                             if previous.get(field):
                                 card.setdefault(field, previous[field])
                 health.update(status="ok", last_success=completed, error_type=None, error_detail=None, consecutive_failures=0, stale=False, duration_seconds=round(dur_s, 3))
-                if name in ("high-alpha", "high-alpha-fast"):
-                    merged_sub = dict((source_health.get("high-alpha") or {}).get("subsources") or {})
-                    merged_sub.update(self.high_alpha_scanner.source_health)
-                    health["subsources"] = dict(self.high_alpha_scanner.source_health)
-                    if "high-alpha" in source_health:
-                        source_health["high-alpha"]["subsources"] = merged_sub
+                if children:
+                    health["subsources"] = children
+                    peer = {"high-alpha-fast": "high-alpha", "openrouter-fast": "kimi-vllm-openrouter"}.get(name)
+                    if peer and peer in source_health:
+                        attempts[peer] = {"subsources": children}
                 print(f"[ModelPulse] {name}: {len(cards)} card(s) in {dur_s:.1f}s")
                 if name in intelligence_by_source:
                     cards = [card for card in cards if not card.get("backfill")]
                     cards = classify_known(cards, public_names)
                     health.update(intelligence_by_source[name].status)
+                    if health["status"] != "ok":
+                        health["last_success"] = source_health.get(name, {}).get("last_success")
                     intelligence_status[name] = dict(health)
                     if name in {"devin-cli", "devin-desktop"}:
                         for c in cards:
@@ -651,10 +689,22 @@ class TrackerEngine:
                 elif name == "docs-registries":
                     cards = [card for card in cards if card.get("scanner") not in {"litellm", "models-dev"}]
                 fresh_cards.extend(cards)
-                ran_ok_tags |= tags
-                scanner_runs[name] = now.isoformat()
+                health["execution_status"] = health["status"]
+                if health["status"] == "ok":
+                    ran_ok_tags |= tags
+                if (timestamp(scanner_runs.get(name)) or now) <= now:
+                    scanner_runs[name] = now.isoformat()
+            source_health = merge_health(source_health, attempts)
+            health_counts = summarize(source_health, datetime.now(timezone.utc))
+            intelligence_status = {name: source_health[name] for name in intelligence_by_source if name in source_health}
             _save_json(SCANNER_RUNS_FILE, scanner_runs)
             _save_json(health_path, source_health)
+
+            pending = pending_discoveries()
+            incoming = {c["id"] for c in fresh_cards}
+            for cid, candidate in pending.items():
+                if cid not in incoming and cid not in previous_cards_by_id:
+                    fresh_cards.append(dict(candidate, tracker_observed_at=candidate["detected_at"]))
 
             # Ultra-fast exit on quiet fast-lane polls: reuse in-memory feed & skip heavy catalog refreshes
             if fast_only and not fresh_cards and FEED_FILE.exists():
@@ -663,10 +713,14 @@ class TrackerEngine:
                     existing["scan_completed_at"] = datetime.now(timezone.utc).isoformat()
                     existing["stats"]["new_in_this_scan"] = 0
                     existing["stats"]["scan_mode"] = "fast"
+                    existing["stats"].update(health_counts)
+                    existing["intelligence_status"] = intelligence_status
                     existing["source_health"] = source_health
                     raw_fast = json.dumps(existing, indent=2, ensure_ascii=False)
-                    FEED_FILE.write_text(raw_fast, encoding="utf-8", newline="\n")
-                    DOCS_FEED_FILE.write_text(raw_fast, encoding="utf-8", newline="\n")
+                    replace_text(FEED_FILE, raw_fast)
+                    replace_text(DOCS_FEED_FILE, raw_fast)
+                    if pending:
+                        acknowledge_discoveries(pending)
                     try:
                         write_feed_manifest(raw_fast.encode("utf-8"), existing, [DOCS_DATA_DIR / "feed-manifest.json", DATA_DIR / "feed-manifest.json"])
                     except Exception as exc:
@@ -758,7 +812,7 @@ class TrackerEngine:
                             if r_id and r_id in card.get("title", ""):
                                 card["title"] = card["title"].replace(r_id, first_ide)
                 models_sig = ",".join(sorted(m.get("id", "") for m in card.get("models", [])))
-                content_key = cid if card.get("cli_insights") else f"{card.get('scanner')}|{card.get('header')}|{models_sig}"
+                content_key = cid if card.get("cli_insights") or card.get("is_metadata_diff") else f"{card.get('scanner')}|{card.get('header')}|{models_sig}"
                 if cid in seen_card_keys or content_key in seen_card_keys:
                     continue
                 seen_card_keys.add(cid)
@@ -777,7 +831,9 @@ class TrackerEngine:
 
             # Drop models that were already public when the card was detected; flag unknown codename tokens
             n_before = len(all_cards)
+            submitted = {c["id"] for c in all_cards}
             all_cards = novelty.apply(all_cards, catalog)
+            excluded = submitted - {c["id"] for c in all_cards}
             # Collapse cross-scanner/gateway duplicates of the same canonical model
             # (e.g. models-dev-api + models-dev-git listings of one release) into a
             # single card with merged sightings before alerting/publishing.
@@ -821,6 +877,7 @@ class TrackerEngine:
                     if previous_id in seen_ids:
                         seen_ids.update(_story_alert_marks(previous_story) - {previous_id, previous_id + "#release"})
                 seen_ids.add(STORY_ALERT_VERSION)
+            _carry_identity_marks(stories, previous_stories, seen_ids)
             intel_ids_in_feed = {c["id"] for c in all_cards if c.get("intelligence")}
             skip_discord_ids_in_feed = {c["id"] for c in all_cards if c.get("skip_discord")}
             notify_cutoff = (now - NOTIFY_MAX_AGE).isoformat()
@@ -896,7 +953,7 @@ class TrackerEngine:
                     "leaks": sum(1 for s in stories if s["kind"] == "leak"),
                     "releases": sum(1 for s in stories if s["kind"] == "release"),
                     "stories_24h": sum(1 for s in stories if (s.get("updated_at") or "") >= day_ago),
-                    "sources_ok": sum(1 for v in source_health.values() if isinstance(v, dict) and v.get("status") == "ok") if fast_only else len(ran_ok_tags),
+                    **health_counts,
                     "total_cards": len(all_cards),
                     "new_in_this_scan": len(new_cards),
                     "scan_mode": "fast" if fast_only else "full",
@@ -913,8 +970,12 @@ class TrackerEngine:
             DOCS_DATA_DIR.mkdir(parents=True, exist_ok=True)
 
             feed_json = json.dumps(feed_payload, indent=2, ensure_ascii=False)
-            FEED_FILE.write_text(feed_json, encoding="utf-8", newline="\n")
-            DOCS_FEED_FILE.write_text(feed_json, encoding="utf-8", newline="\n")
+            replace_text(FEED_FILE, feed_json)
+            replace_text(DOCS_FEED_FILE, feed_json)
+            if pending:
+                published_ids = {cid for c in all_cards for cid in [c["id"], *c.get("merged_card_ids", [])]}
+                acknowledge_discoveries({k: v for k, v in pending.items() if k in published_ids},
+                                         excluded={k: v for k, v in pending.items() if k in excluded})
             try:
                 st = FEED_FILE.stat()
                 self._feed_cache_meta = (FEED_FILE, st.st_mtime_ns, st.st_size)

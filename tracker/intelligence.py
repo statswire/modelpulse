@@ -21,6 +21,9 @@ import urllib.parse
 import urllib.request
 import zipfile
 import uuid
+from contextlib import nullcontext
+from tracker.state import exclusive, replace_text
+from tracker.health import timestamp
 from typing import Any, Dict, Iterable
 
 from tracker.extractor import docker_tag_core, is_legacy_model_id
@@ -76,7 +79,7 @@ def _is_old_registry_entry(identifier: str, record: Dict[str, Any], ref_dt: date
     if is_legacy_model_id(identifier) or is_legacy_model_id(normalize(identifier)):
         return True
     metadata = record.get("metadata") or {}
-    canonical = str(record.get("canonical_id") or metadata.get("canonical_model_id") or metadata.get("base_model") or "")
+    canonical = str(record.get("canonical_id") or metadata.get("canonical_model_id") or "")
     if canonical and (is_legacy_model_id(canonical) or is_legacy_model_id(normalize(canonical))):
         return True
     cutoff = (ref_dt - RELEASE_GRACE).strftime("%Y-%m-%d")
@@ -309,9 +312,9 @@ class IdentityLedger:
         self.state: Dict[str, Any] | None = None
 
     def ingest(self, source: str, registry: Dict[str, Any], build: Dict[str, Any], evidence_path: str, observed_at: str, persist: bool = True) -> None:
-        with _LEDGER_LOCK:
+        with _LEDGER_LOCK, exclusive(self.state_dir / "identities.json") if persist else nullcontext():
             path = self.state_dir / "identities.json"
-            state = self.state if self.state is not None else _read(path)
+            state = _read(path) if persist or self.state is None else self.state
             self.state = state
             nodes = state.setdefault("nodes", {})
             edges = {edge["id"]: edge for edge in state.get("edges", [])}
@@ -323,20 +326,25 @@ class IdentityLedger:
                 if build["published_at"] >= node.get("last_present", ""):
                     node.update(family=family(identifier), last_observed=max(observed_at, node.get("last_observed", "")), last_present=build["published_at"], evidence_path=evidence_path, build=build["version"], provider=record.get("provider", "unknown"), provider_evidence=record.get("provider_evidence", ""), provenance=provenance_group(source), file_sha256=record.get("file_sha256", ""))
                 metadata = record.get("metadata", {})
-                canonical = record.get("canonical_id") or metadata.get("canonical_model_id") or metadata.get("base_model")
+                canonical = record.get("canonical_id") or metadata.get("canonical_model_id")
                 aliases = metadata.get("aliases", [])
                 if isinstance(aliases, str):
                     aliases = [aliases]
                 elif not isinstance(aliases, list):
                     aliases = []
-                for target in [canonical, *aliases]:
+                for target in [canonical, *aliases, metadata.get("base_model")]:
                     if not _valid(target):
                         continue
                     edge_id = hashlib.sha256(f"{node_id}:{target}".encode()).hexdigest()[:20]
                     old = edges.get(edge_id, {})
-                    edges[edge_id] = {"id": edge_id, "from": node_id, "to": target, "relation": "declared_alias", "evidence_path": evidence_path if observed_at >= old.get("last_observed", "") else old["evidence_path"], "first_seen": min(old.get("first_seen", build["published_at"]), build["published_at"]), "last_observed": max(observed_at, old.get("last_observed", "")), "basis": "Explicit canonical/base-model/alias metadata, not name similarity"}
+                    relation = "derived_from" if target == metadata.get("base_model") else "declared_alias"
+                    edges[edge_id] = {"id": edge_id, "from": node_id, "to": target, "relation": relation,
+                                      "evidence_path": evidence_path if observed_at >= old.get("last_observed", "") else old["evidence_path"],
+                                      "first_seen": min(old.get("first_seen", build["published_at"]), build["published_at"]),
+                                      "last_observed": max(observed_at, old.get("last_observed", "")),
+                                      "basis": "Publisher metadata; not an automatic identity merge"}
             state["edges"] = list(edges.values())
-            state["updated_at"] = observed_at
+            state["updated_at"] = max(observed_at, state.get("updated_at", ""))
             if persist:
                 self.flush()
 
@@ -349,10 +357,10 @@ class IdentityLedger:
         with _LEDGER_LOCK:
             state = _read(self.state_dir / "identities.json")
             queue = _read(self.state_dir / "candidate_queue.json")
-            return {"identifiers": len(state.get("nodes", {})), "declared_aliases": len(state.get("edges", [])), "pending_candidates": sum(item.get("review") == "pending" for item in queue.get("items", {}).values())}
+            return {"identifiers": len(state.get("nodes", {})), "declared_aliases": sum(e.get("relation") == "declared_alias" for e in state.get("edges", [])), "pending_candidates": sum(item.get("review") == "pending" for item in queue.get("items", {}).values())}
 
     def enqueue(self, cards: list[Dict[str, Any]]) -> None:
-        with _LEDGER_LOCK:
+        with _LEDGER_LOCK, exclusive(self.state_dir / "candidate_queue.json"):
             path = self.state_dir / "candidate_queue.json"
             queue = _read(path)
             items = queue.setdefault("items", {})
@@ -362,6 +370,10 @@ class IdentityLedger:
                 card["candidate_only"] = True
                 card["confidence"] = {"existence": {"level": "unverified"}, "attribution": {"level": "unknown"}, "availability": {"level": "unknown"}, "novelty": {"level": "candidate"}}
                 old = items.get(card["id"], {})
+                existing = timestamp(old.get("last_observed"))
+                incoming = timestamp(card.get("observed_at") or card.get("detected_at"))
+                if existing and (not incoming or existing > incoming):
+                    continue
                 items[card["id"]] = {**old, "id": card["id"], "source": card.get("scanner"), "models": card.get("models", []), "source_url": card.get("source_text", ""), "evidence_path": card.get("evidence_path", ""), "first_seen": old.get("first_seen", card.get("detected_at")), "last_observed": card.get("observed_at", card.get("detected_at")), "review": old.get("review", "pending")}
             if items:
                 _write(path, queue)
@@ -400,6 +412,8 @@ def archive_members(
     expanded_limit: int | None = None,
     max_members: int = MAX_MEMBERS,
     member_limit: int | None = None,
+    *,
+    member_suffixes: tuple[str, ...] = (),
 ) -> Iterable[tuple[str, bytes]]:
     """Read regular members in memory with cumulative limits; never extract to disk."""
     if len(payload) > download_limit:
@@ -410,6 +424,8 @@ def archive_members(
     member_budget = MAX_MEMBER if member_limit is None else member_limit
 
     def useful(name: str) -> bool:
+        if member_suffixes:
+            return name.endswith(member_suffixes)
         return name.endswith((".json", ".js", ".cjs", ".mjs", ".ts", ".tsx", ".go", ".toml", ".yaml", ".yml", "/devin", "/language_server_linux_x64")) or name == "devin"
 
     def budget(name: str, size: int) -> None:
@@ -546,14 +562,17 @@ def _read(path: pathlib.Path) -> Dict[str, Any]:
 
 
 def _write(path: pathlib.Path, data: Dict[str, Any]) -> None:
+    if path.suffix != ".gz":
+        replace_text(path, json.dumps(data, indent=2, ensure_ascii=True))
+        return
     path.parent.mkdir(parents=True, exist_ok=True)
     temporary = path.with_name(path.name + "." + uuid.uuid4().hex + ".tmp")
     try:
-        if path.suffix == ".gz":
-            with gzip.open(temporary, "wt", encoding="utf-8", newline="\n") as stream:
+        with temporary.open("wb") as output:
+            with gzip.open(output, "wt", encoding="utf-8", newline="\n") as stream:
                 json.dump(data, stream, ensure_ascii=True, separators=(",", ":"))
-        else:
-            temporary.write_text(json.dumps(data, indent=2, ensure_ascii=True), encoding="utf-8", newline="\n")
+            output.flush()
+            os.fsync(output.fileno())
         os.replace(temporary, path)
     finally:
         temporary.unlink(missing_ok=True)
@@ -704,14 +723,24 @@ class ModelRegistryScanner:
         return sightings
 
     def ingest(self, build: Dict[str, Any], registry: Dict[str, Any], sha256: str, verification: str, history: bool = False) -> list[Dict[str, Any]]:
+        with exclusive(self.state_dir / f"{self.source}.json"):
+            return self._commit_build(build, registry, sha256, verification, history)
+
+    def _commit_build(self, build: Dict[str, Any], registry: Dict[str, Any], sha256: str,
+                      verification: str, history: bool) -> list[Dict[str, Any]]:
         self.sighting_index = None
         state_path = self.state_dir / f"{self.source}.json"
         state = _read(state_path)
         known = state.get("known", {})
         evidence_path = f"evidence/{self.source}/{sha256}.json.gz"
         observed_at = datetime.now(timezone.utc).isoformat()
-        published_at = datetime.fromisoformat(build["published_at"].replace("Z", "+00:00")).isoformat()
-        historical = history or not state or datetime.fromisoformat(published_at) < datetime.now(timezone.utc) - timedelta(hours=48)
+        publication = timestamp(build["published_at"])
+        if not publication:
+            raise ValueError("Build timestamp requires an explicit time zone")
+        published_at = publication.isoformat()
+        latest_time = timestamp(state.get("latest", {}).get("published_at"))
+        historical = (history or not state or bool(latest_time and publication < latest_time)
+                      or publication < datetime.now(timezone.utc) - timedelta(hours=48))
         snapshot = {"source": self.source, "build": build, "artifact_sha256": sha256, "verification": verification, "observed_at": observed_at, "registry": registry}
         _write(self.state_dir / evidence_path, snapshot)
         is_aggregator = self.registry_only or self.source in AGGREGATOR_SOURCES
@@ -775,16 +804,24 @@ class ModelRegistryScanner:
             previous = known.get(identifier, {})
             first_seen = min(published_at, previous.get("first_seen", published_at))
             first_evidence = previous.get("first_seen_evidence_path", previous.get("evidence_path", "")) if previous.get("first_seen", "") <= published_at else ""
+            last_present = timestamp(previous.get("last_present")) or latest_time
+            if previous and last_present and publication < last_present:
+                previous.update(first_seen=first_seen, first_seen_evidence_path=first_evidence or f"data/intelligence/{evidence_path}")
+                continue
             compact_record = {k: v for k, v in record.items() if k != "excerpt"}
+            compact_record["last_present"] = published_at
             known[identifier] = {**compact_record, "first_seen": first_seen, "first_seen_evidence_path": first_evidence or f"data/intelligence/{evidence_path}", "evidence_path": f"data/intelligence/{evidence_path}"}
         latest = state.get("latest", {})
-        if not latest or published_at >= latest.get("published_at", ""):
+        if not latest_time or publication >= latest_time:
             state["latest"] = {**build, "published_at": published_at, "artifact_sha256": sha256, "registry_ids": sorted(registry)}
         state["known"] = known
         build_entry = {"published_at": published_at, "artifact_sha256": sha256, "evidence_path": evidence_path, "url": build["url"], "integrity": build.get("integrity", "")}
         if not registry:
             build_entry["empty_registry"] = True
-        state.setdefault("builds", {})[build["version"]] = build_entry
+        builds = state.setdefault("builds", {})
+        previous_time = timestamp(builds.get(build["version"], {}).get("published_at"))
+        if not previous_time or publication >= previous_time:
+            builds[build["version"]] = build_entry
         existing_events = {event["id"]: event for event in state.get("events", []) if not event.get("backfill")}
         existing_events.update({event["id"]: event for event in events if not event.get("backfill")})
         cutoff = (datetime.now(timezone.utc) - timedelta(days=14)).isoformat()
@@ -1210,6 +1247,11 @@ class ModelsDevGitScanner(ModelRegistryScanner):
 
 
 def reconcile_identities(state_dir: pathlib.Path = STATE_DIR) -> Dict[str, Any]:
+    with _LEDGER_LOCK, exclusive(state_dir / "identities.json"):
+        return _reconcile_locked(state_dir)
+
+
+def _reconcile_locked(state_dir: pathlib.Path) -> Dict[str, Any]:
     ledger = IdentityLedger(state_dir)
     checked = 0
     failures = []
@@ -1240,12 +1282,9 @@ def intelligence_metrics(cards: list[Dict[str, Any]], health: Dict[str, Any], st
             complete += 1
         if card.get("timestamp_source", "").startswith("Tracker observation"):
             continue
-        try:
-            lag = (datetime.fromisoformat(card["observed_at"].replace("Z", "+00:00")) - datetime.fromisoformat(card["first_seen"].replace("Z", "+00:00"))).total_seconds()
-            if lag >= 0:
-                lags.append(lag)
-        except (ValueError, KeyError):
-            pass
+        observed, published = timestamp(card.get("observed_at")), timestamp(card.get("first_seen"))
+        if observed and published and observed >= published and not card.get("timestamp_invalid"):
+            lags.append((observed - published).total_seconds())
     reviews = _read(state_dir / "candidate_queue.json").get("items", {})
     reviewed = [item for item in reviews.values() if item.get("review") in {"confirmed", "false_positive"}]
     regressions = _read(state_dir / "regression_results.json")

@@ -383,6 +383,7 @@ def is_old_model(raw: str, detected_at: datetime, catalog: Optional[ReleasedCata
 
 def apply(cards: Iterable[Dict[str, Any]], catalog: Optional[ReleasedCatalog] = None) -> List[Dict[str, Any]]:
     """Strip already-released models from non-registry cards, annotate released_on dates, and tag codename hints."""
+    from tracker.identity import NON_MODELS, subject
     catalog = catalog if catalog is not None else get_catalog()
     watch = load_watchlist()
     out: List[Dict[str, Any]] = []
@@ -390,6 +391,7 @@ def apply(cards: Iterable[Dict[str, Any]], catalog: Optional[ReleasedCatalog] = 
         if (
             card.get("scanner") in NON_MODEL_SCANNERS
             or card.get("cli_insights")
+            or all(subject(card, m) in NON_MODELS for m in card.get("models") or [])
             or card.get("leaderboard_top20")
             or not card.get("models")
             or (card.get("discord_alerted_at") and card.get("scanner") != "litellm")

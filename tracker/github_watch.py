@@ -20,7 +20,7 @@ import urllib.request
 from typing import Any, Dict, List, Optional, Sequence, Set, Tuple
 
 from tracker.cli_insights import build_cli_insights_card
-from tracker.scanners import _BASELINES_LOCK, _load_baselines as _locked_load_baselines, _save_baselines as _locked_save_baselines
+from tracker.scanners import _load_baselines as _locked_load_baselines, _save_baselines as _locked_save_baselines
 from tracker.extractor import (
     extract_models_from_text,
     humanize_model_id,
@@ -188,13 +188,7 @@ def _load_baselines() -> Dict[str, Any]:
 
 
 def _save_baselines(baselines: Dict[str, Any]) -> None:
-    with _BASELINES_LOCK:
-        fresh = _locked_load_baselines()
-        if "github_watch" in baselines:
-            fresh["github_watch"] = baselines["github_watch"]
-        else:
-            fresh.update(baselines)
-        _locked_save_baselines(fresh)
+    _locked_save_baselines(baselines)
 
 
 def _gh_headers(etag: str = "", is_api: bool = True) -> Dict[str, str]:
@@ -341,6 +335,7 @@ class GitHubWatchScanner:
                 icon_slug=cfg.get("icon_slug") or cfg["provider_slug"],
                 scanner_name="github-watch",
             )
+            card["identifiers_added"] = added
             tstate["latest_version"] = ver_tag
             tstate["latest_card"] = card
             return card, True
@@ -466,7 +461,7 @@ class GitHubWatchScanner:
             "subtitle": f"New model ID in {cfg['label']} (Partner SDK Catalog)",
             "build_label": "Partner SDK",
             "build_transition": cfg["repo"],
-            "models": [{"id": mid, "name": humanize_model_id(mid)} for mid in added[:12]],
+            "models": [{"id": mid, "name": humanize_model_id(mid)} for mid in added],
             "evidence": f"{cfg['repo']}/{cfg['path']}",
             "source_text": f"official {cfg['label']} source catalog.",
             "disclaimer_1": "Partner SDK Catalog: model identifier added to third-party launch-partner code.",

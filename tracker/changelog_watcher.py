@@ -22,7 +22,7 @@ import urllib.request
 from typing import Any, Dict, List, Optional, Sequence, Set, Tuple
 
 from tracker.cli_insights import build_cli_insights_card
-from tracker.scanners import _BASELINES_LOCK, _load_baselines, _save_baselines
+from tracker.scanners import _load_baselines, _save_baselines
 
 
 OFFICIAL_API_CHANGELOGS: List[Dict[str, str]] = [
@@ -1019,7 +1019,7 @@ class OfficialChangelogScanner:
             selected = batch[:4]
 
             insights = [{"topic": e["topic"], "text": e["text"]} for e in selected]
-            batch_sig = hashlib.sha1("|".join(e["id"] for e in selected).encode("utf-8")).hexdigest()[:8]
+            batch_sig = hashlib.sha1("|".join(e["id"] for e in new_entries).encode("utf-8")).hexdigest()[:8]
             anchor = selected[0].get("anchor") or ""
             deep_url = f"{cfg['page_url']}#{anchor}" if anchor else cfg["page_url"]
             now_iso = datetime.now(timezone.utc).isoformat()
@@ -1044,6 +1044,7 @@ class OfficialChangelogScanner:
                 insights_subtitle="API Changelog",
                 card_id_suffix=batch_sig,
             )
+            card["changelog_entries"] = new_entries
             entry_state["latest_card"] = card
             entry_state["last_updated"] = now_iso
             return card, True
@@ -1067,8 +1068,5 @@ class OfficialChangelogScanner:
                 print(f"[OfficialChangelog] warning ({cfg['key']}): {exc}")
 
         if any_changed:
-            with _BASELINES_LOCK:
-                fresh = _load_baselines()
-                fresh["official_api_changelogs"] = state
-                _save_baselines(fresh)
+            _save_baselines(baselines)
         return cards

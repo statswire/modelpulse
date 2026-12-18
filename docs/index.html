@@ -930,12 +930,14 @@
       if (s.is_removal || s.pulled_from_api) return "removed";
       if (s.is_benchmark || (Array.isArray(s.leaderboard_top20) && s.leaderboard_top20.length)) return "bench";
       if (s.kind === "registry") return "registry";
+      if (s.kind === "signal") return "signal";
       if (s.kind === "unverified") return "unverified";
       if (s.kind === "leak") return "leak";
       return s.open_weights ? "open" : "release";
     };
     const STAGE_LABEL = {
       leak: "LEAK",
+      signal: "TECHNICAL SIGNAL",
       release: "LISTING",
       open: "HUB LISTING",
       registry: "REGISTRY",
@@ -1573,7 +1575,9 @@
       const mins = (Date.now() - new Date(last)) / 60000;
       document.getElementById("status-dot").className = "live-dot" + (mins > 15 ? " stale" : "");
       const n = FEED.stats?.sources_ok;
-      document.getElementById("status-text").textContent = `${mins > 15 ? "STALE" : "LIVE"} · ${ago(last)}${n ? ` · ${n} core` : ""}`;
+      const total = FEED.stats?.sources_total;
+      const health = Number.isInteger(total) && Number.isInteger(n) ? ` · ${n}/${total} healthy` : "";
+      document.getElementById("status-text").textContent = `${mins > 15 ? "STALE" : "LIVE"} · ${ago(last)}${health}`;
       document.getElementById("status-text").title = `Displayed feed: ${fmtUTC(last, true)}`;
     }
 
@@ -2914,7 +2918,6 @@
       if (m0.cost_cache_read !== undefined) cacheBits.push(`cache read $${m0.cost_cache_read}`);
       if (m0.cost_cache_write !== undefined) cacheBits.push(`cache write $${m0.cost_cache_write}`);
       if (cacheBits.length) specs.push(["Cache Pricing (/1M)", cacheBits.join(" · ")]);
-      if (s.lead) specs.push(["Detection Lead", s.lead]);
       if ((s.codenames || []).length) specs.push(["Codenames", s.codenames.join(", ")]);
       const specHtml = specs.length
         ? `<div class="dossier-sec"><h3>Specifications</h3><div class="spec-grid">${specs.map(([k, v]) => `<div class="spec-card"><div class="k">${escapeHtml(k)}</div><div class="v">${escapeHtml(v)}</div></div>`).join("")}</div></div>`

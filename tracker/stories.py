@@ -11,6 +11,7 @@ from typing import Any, Dict, Iterable, List, Optional, Set, Tuple
 from tracker.extractor import _is_glued_model_id, docker_tag_core, infer_family_title, infer_provider, readable_arch_id
 from tracker.novelty import RELEASE_GRACE, ReleasedCatalog, extract_embedded_date, normalize, strip_variants
 from tracker.pricing import PricingCatalog, get_pricing_catalog
+from tracker import identity
 
 # Public listings/announcements in the historical "release" feed bucket, not proof of callability.
 RELEASE_SCANNERS: Set[str] = {"openrouter", "huggingface", "modelscope", "gateway-radar", "pricing-radar", "artificial-analysis", "newsroom-rss", "official-changelog", "cloud-catalog", "media-labs", "benchmark-radar"}
@@ -332,12 +333,18 @@ def _card_keys(card: Dict[str, Any]) -> List[Tuple[str, Dict[str, Any]]]:
         ids = [str(m.get("id", "")).lower() for m in models]
         models = [m for m in models if not any(o.startswith(str(m.get("id", "")).lower() + "-") for o in ids)]
     for m in models:
-        k = story_key(_model_label(m))
+        role = identity.subject(card, m)
+        k = m.get("release_identity") or story_key(_model_label(m))
+        if role in identity.NON_MODELS and not card.get("is_feature_rpc"):
+            k = f"{role}-{card.get('provider_slug', '')}-{normalize(str(m.get('id') or k))}"
+        elif role == "model_variant" and not m.get("release_identity"):
+            k = normalize(str(m.get("id") or k))
         if k:
             out.append((key_prefix + k, m))
     if not out:
         k = story_key(str(card.get("title", ""))) or f"card-{card.get('id')}"
-        out.append((key_prefix + k, {"id": card.get("title", ""), "name": card.get("title", "")}))
+        out.append((key_prefix + k, {"id": card.get("title", ""), "name": card.get("title", ""),
+                                     "subject_type": identity.subject(card, {})}))
     return out
 
 
@@ -577,6 +584,7 @@ def _merge_story_group(group: List[Dict[str, Any]]) -> Dict[str, Any]:
     for other in group:
         if other is base:
             continue
+        base.setdefault("observations", []).extend(other.get("observations", []))
         have_src = {
             (x.get("scanner"), x.get("url"), x.get("detected_at"))
             for x in (base.get("sources") or [])
@@ -663,6 +671,7 @@ def _sanitize_stories(stories: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
     mergeable = [
         s for s in stories
         if not _is_special_story(s) and not s.get("is_feature_rpc") and not s.get("is_metadata_diff")
+        and not s.get("identity_protected")
     ]
     specials = [s for s in stories if s not in mergeable]
 
@@ -727,7 +736,7 @@ def _sanitize_stories(stories: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
     batch: Dict[Tuple[str, str, str], List[Dict[str, Any]]] = {}
     rest: List[Dict[str, Any]] = []
     for s in out:
-        if _is_special_story(s) or s.get("is_metadata_diff"):
+        if _is_special_story(s) or s.get("is_metadata_diff") or s.get("identity_protected"):
             rest.append(s)
             continue
         scanners = _story_scanners(s)
@@ -773,6 +782,8 @@ def build_stories(
     catalog: Optional[ReleasedCatalog] = None,
     now: Optional[datetime] = None,
     pricing_catalog: Optional[PricingCatalog] = None,
+    *,
+    associations: Optional[Iterable[identity.Association]] = None,
 ) -> List[Dict[str, Any]]:
     now = now or datetime.now(timezone.utc)
     pricing_catalog = pricing_catalog or get_pricing_catalog()
@@ -782,7 +793,33 @@ def build_stories(
         and c.get("category") != "subdomain-ct"
         and not str(c.get("id", "")).startswith("web-bundle-aistudio-routes-")
     ]
+    usable = identity.resolve(usable, now, identity.REVIEWED if associations is None else associations)
     non_litellm_keyed = [(c, _card_keys(c)) for c in usable if c.get("scanner") != "litellm"]
+    for c, pairs in non_litellm_keyed:
+        # A heading shared by distinct variant rows is not a third model.
+        if c.get("scanner") == "docs-radar" and not c.get("cli_insights"):
+            keys = {k for k, _ in pairs}
+            variants = [(k, m) for k, m in pairs if m.get("callable_id") or
+                        sum(other.startswith(k + "-") for other in keys) < 2]
+            if len(variants) < len(pairs):
+                c["family_references"] = sorted(keys - {k for k, _ in variants})
+                pairs[:] = variants
+                for _, model in pairs:
+                    if model.get("subject_type") not in identity.NON_MODELS:
+                        model["subject_type"] = "model_variant"
+    scopes: Dict[str, Set[str]] = {}
+    for c, pairs in non_litellm_keyed:
+        for key, model in pairs:
+            owner = model.get("identity_provider") or model.get("publisher_slug")
+            if not owner and c.get("scanner") in {"huggingface", "openrouter", "live-api-diff"}:
+                owner = c.get("provider_slug")
+            if owner and owner not in {"unknown", "openrouter", "opensource", "multi", "registry"}:
+                scopes.setdefault(key, set()).add(owner)
+    for c, pairs in non_litellm_keyed:
+        for i, (key, model) in enumerate(pairs):
+            if len(scopes.get(key, ())) > 1:
+                owner = model.get("identity_provider") or model.get("publisher_slug") or c.get("provider_slug") or "unknown"
+                pairs[i] = (f"{owner}-{key}", dict(model, scoped_identity=True))
     non_litellm_all_keys = {k for _, kms in non_litellm_keyed for k, _ in kms}
     litellm_shared_primaries = {
         kms[0][0]
@@ -792,6 +829,9 @@ def build_stories(
         if kms and kms[0][0] in non_litellm_all_keys and not kms[0][1].get("registry_update")
     }
     primaries = {kms[0][0] for _, kms in non_litellm_keyed if kms} | litellm_shared_primaries
+    primaries.update(k for c, pairs in non_litellm_keyed if not c.get("is_feature_rpc") for k, m in pairs
+                     if m.get("subject_type") in identity.NON_MODELS | {"model_variant"}
+                     or m.get("release_identity") or m.get("scoped_identity"))
 
     def resolve(k: str) -> Optional[str]:
         if k in primaries:
@@ -840,6 +880,32 @@ def build_stories(
     stories: List[Dict[str, Any]] = []
     for key, g in groups.items():
         story = _make_story(key, g["cards"], g["models"], catalog, pricing_catalog=pricing_catalog)
+        roles = {m.get("subject_type", "model") for m in g["models"]}
+        linked = [m for m in g["models"] if m.get("identity_proof")]
+        story["subject_type"] = ("model_variant" if linked or "model_variant" in roles else
+                                 next(iter(roles)) if len(roles) == 1 else "model")
+        if linked or "model_variant" in roles or any(m.get("scoped_identity") for m in g["models"]):
+            story["identity_protected"] = True
+        if linked:
+            story["identity_links"] = [{"resource": m["id"], "relation": m["identity_relation"],
+                                        "reviewed_at": m["identity_reviewed_at"],
+                                        "proof": m["identity_proof"], "variant": m["release_identity"]}
+                                       for m in linked]
+            story["provider_slug"] = linked[0]["identity_provider"]
+        references = {ref for c in g["cards"] for ref in c.get("family_references", ())}
+        if references or linked:
+            story["previous_groups"] = sorted(references | {story_key(_model_label(m)) for m in linked})
+        verified = identity.announcement(story.get("provider_slug", ""), key, now)
+        if verified:
+            story["verified_announcement"] = verified
+        if roles <= identity.NON_MODELS and not story.get("cli_insights"):
+            story.update(identity_protected=True, kind="signal", stage_word="TECHNICAL SIGNAL", lead="")
+            story["previous_group"] = story_key(str(g["models"][0].get("id") or ""))
+        story["observations"] = [
+            {field: c[field] for field in ("id", "scanner", "detected_at", "tracker_observed_at", "links",
+                                           "backfill", "timestamp_invalid", "discord_alerted_at") if field in c}
+            for c in g["cards"]
+        ]
         if _parse(story["updated_at"]) >= now - STORY_WINDOW:
             stories.append(story)
     stories = _sanitize_stories(stories)
@@ -1096,14 +1162,6 @@ def _make_story(
         kind = "leak"
 
     lead = ""
-    if kind in ("leak", "release") and first.get("scanner") not in RELEASE_SCANNERS:
-        if release_srcs:
-            delta = (_parse(release_srcs[0].get("detected_at", "")) - first_dt).total_seconds()
-            if delta >= 60:
-                lead = f"{_fmt_delta(delta)} before detection on {source_label(release_srcs[0])}"
-        if not lead and released and released[0] > first_dt.strftime("%Y-%m-%d"):
-            days = (datetime.fromisoformat(released[0]).replace(tzinfo=timezone.utc) - first_dt).days + 1
-            lead = f"{days} day{'s' if days != 1 else ''} before public release"
 
     # Only codenames that occur in this story's own identifiers (multi-model cards carry others)
     var_toks = {t for v in variants for t in normalize(v["id"]).split("-")}
@@ -1201,7 +1259,7 @@ def _make_story(
         "released_on": released_on_str,
         "pricing": story_pricing,
         "codenames": codenames,
-        "models": variants[:40],
+        "models": variants,
         "sources": sources,
         "active_source": active_source_out,
         "source_count": len(sources),
@@ -1401,6 +1459,7 @@ def story_x_text(story: Dict[str, Any]) -> str:
         "release": "🟢 LISTING",
         "registry": "🔵 REGISTRY UPDATE",
         "unverified": "⚪ UNVERIFIED",
+        "signal": "TECHNICAL SIGNAL",
     }.get(story["kind"], "🟠 LEAK")
     by_suffix = (
         f" by {story['provider_name']}"

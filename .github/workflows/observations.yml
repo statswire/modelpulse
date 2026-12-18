@@ -1,0 +1,73 @@
+name: ModelPulse public observations
+
+on:
+  schedule:
+    - cron: "41 * * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/observations.yml"
+      - "tracker/observe.py"
+      - "tracker/technical_artifacts.py"
+      - "tracker/publisher_tables.py"
+
+permissions:
+  actions: read
+  contents: read
+
+concurrency:
+  group: modelpulse-public-observations
+  cancel-in-progress: false
+
+jobs:
+  observe:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Locate last successful main checkpoint
+        id: previous
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          previous=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/observations.yml/runs?branch=main&status=success&per_page=1" --jq '.workflow_runs[0].id // empty')
+          echo "run_id=$previous" >> "$GITHUB_OUTPUT"
+          echo "Prior observation run: ${previous:-initial seed}"
+
+      - name: Restore cumulative observation history
+        if: steps.previous.outputs.run_id != ''
+        uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ steps.previous.outputs.run_id }}
+          name: observation-history
+          path: .cache/observations
+
+      - name: Collect due sources without delivery credentials
+        env:
+          PREVIOUS: ${{ steps.previous.outputs.run_id }}
+        run: |
+          if [ -n "$PREVIOUS" ]; then
+            test -s .cache/observations/history.sqlite
+          fi
+          python -m unittest discover -s tests -p 'test_publisher_tables.py'
+          python -m unittest discover -s tests -p 'test_observations.py'
+          python -m tracker.observe --checkpoint
+          cp .cache/observations/history.sqlite "$RUNNER_TEMP/history.sqlite"
+
+      - name: Preserve cumulative history for the next run
+        uses: actions/upload-artifact@v4
+        with:
+          name: observation-history
+          path: ${{ runner.temp }}/history.sqlite
+          if-no-files-found: error
+          retention-days: 30
+          overwrite: true

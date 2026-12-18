@@ -712,8 +712,8 @@ class CloudBillingUpgradeTests(unittest.TestCase):
                 )
             )
 
-        with patch("urllib.request.urlopen", side_effect=fake_repeated_tok):
-            rows = scanner._fetch_keyless_query_pages(
+        with patch("urllib.request.urlopen", side_effect=fake_repeated_tok), self.assertRaisesRegex(ValueError, "repeated_cursor"):
+            scanner._fetch_keyless_query_pages(
                 "https://cloud.google.com/_/batchexecute",
                 "ua",
                 "Gemini",
@@ -721,7 +721,6 @@ class CloudBillingUpgradeTests(unittest.TestCase):
                 max_pages=10,
             )
         self.assertEqual(call_count, 2)
-        self.assertEqual(len(rows), 2)
 
         # 4) Partial catalog response (only 1 Neon SKU returned) never lowers sku_counts or removes existing SKUs
         b_partial = copy.deepcopy(initial_baseline)
