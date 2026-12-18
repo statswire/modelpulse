@@ -12,9 +12,12 @@ input{flex:1;min-width:260px}.layout{display:grid;grid-template-columns:minmax(2
 table{border-collapse:collapse;width:100%;margin:10px 0}th,td{padding:7px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
 th{color:var(--muted);font-size:12px;text-transform:uppercase}.source{color:var(--link);word-break:break-all}.empty{color:var(--muted)}
 .timeline{max-height:260px;overflow:auto}.hidden{display:none}@media(max-width:780px){.layout{grid-template-columns:1fr}.list{max-height:38vh}}
+.compare{display:flex;gap:8px;flex-wrap:wrap}.compare select{max-width:280px}.compare-out{margin-top:12px}
 </style></head><body><main class="wrap">
 <div class="top"><a href="./">ModelPulse</a><h1>Model intelligence</h1><input id="q" type="search" placeholder="Search identifiers, fields, providers…" aria-label="Search model intelligence">
 <select id="status"><option value="">All evidence statuses</option></select></div>
+<div class="compare"><select id="compare-a" aria-label="First model"></select><select id="compare-b" aria-label="Second model"></select><button id="compare-run">Compare</button></div>
+<div class="compare-out" id="compare-out"></div>
 <div class="layout"><nav class="list" id="list"></nav><article class="detail" id="detail"></article></div>
 </main><script>
 const esc=v=>{const d=document.createElement('div');d.textContent=v==null?'':String(v);return d.innerHTML};
@@ -25,6 +28,8 @@ async function load(){
  data=await r.json();
  const statuses=[...new Set(data.subjects.flatMap(s=>s.evidence_statuses||[]))].sort();
  const sel=document.getElementById('status');statuses.forEach(x=>{const o=document.createElement('option');o.value=x;o.textContent=x;sel.append(o)});
+ const ids=[...data.subjects.map(s=>s.identifier)].sort();
+ for(const selId of ['compare-a','compare-b']){const c=document.getElementById(selId);ids.slice(0,500).forEach(id=>{const o=document.createElement('option');o.value=id;o.textContent=id;c.append(o)})}
  renderList();openHash();
 }
 function hay(s){return (s.identifier+' '+(s.evidence_statuses||[]).join(' ')+' '+Object.keys(s.fields||{}).join(' ')).toLowerCase()}
@@ -36,6 +41,13 @@ function renderList(){
  openHash();
 }
 function proof(p){if(!p)return '';const u=p.source_url||p.source||'';return u?`<a class="source" href="${esc(u)}" target="_blank" rel="noopener">${esc(u)}</a>`:esc(p.source||'')}
+function compareRun(){
+ const ids=[document.getElementById('compare-a').value,document.getElementById('compare-b').value].filter(Boolean);
+ const selected=data.subjects.filter(s=>ids.includes(s.identifier));
+ const names=[...new Set(selected.flatMap(s=>Object.keys(s.fields||{})))].sort();
+ const rows=names.map(name=>`<tr><th>${esc(name)}</th>${selected.map(s=>`<td>${(s.fields[name]||[]).slice(-3).map(a=>esc(a.value)).join('<br>')||'<span class="empty">No evidence</span>'}</td>`).join('')}</tr>`).join('');
+ document.getElementById('compare-out').innerHTML=selected.length?`<table><thead><tr><th>Field</th>${selected.map(s=>`<th>${esc(s.identifier)}`</th>}</tr></thead><tbody>${rows}</tbody></table>`:'';
+}
 function openHash(){
  const id=decodeURIComponent(location.hash.slice(1));if(!id)return;
  const s=data.subjects.find(x=>x.identifier===id);if(!s)return;
@@ -50,6 +62,7 @@ function openHash(){
 }
 document.getElementById('q').addEventListener('input',renderList);
 document.getElementById('status').addEventListener('change',renderList);
+document.getElementById('compare-run').addEventListener('click',compareRun);
 addEventListener('hashchange',openHash);
 load().catch(e=>{document.getElementById('detail').innerHTML=`<p class="empty">${esc(e.message)}.</p>`});
 </script></body></html>
