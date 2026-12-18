@@ -4355,10 +4355,13 @@ class KimiCodeAndRouterScanner:
             reason = type(exc).__name__
             if isinstance(exc, urllib.error.HTTPError):
                 reason = f"HTTP {exc.code}"
+                if exc.code == 404:
+                    reason = "retired_endpoint"
             elif isinstance(exc, urllib.error.URLError) and "Tunnel connection failed: 403" in str(exc.reason):
                 reason = "proxy_tunnel_403"
             print(f"[OpenRouterScanner] Frontend snapshot discarded: {reason}")
-            self.source_health["frontend"] = {"status": "failed", "reason": reason}
+            self.source_health["frontend"] = {"status": "disabled" if reason == "retired_endpoint" else "failed",
+                                              "reason": reason}
             del cards[primary_count:]
         else:
             if self.source_health["frontend"]["status"] == "ok":

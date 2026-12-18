@@ -28,6 +28,19 @@ def archive(files):
 
 
 class ArtifactTests(unittest.TestCase):
+    def test_backlog_release_parsers_are_subject_only(self):
+        cases = [
+            ("xai-releases", b"November: grok-voice-3.0 replaced grok-voice-latest.", "xai", "alias_transition"),
+            ("meta-models", b"Muse Wonder and Muse Spark Open provide 1M-token context.", "meta", "model_family"),
+            ("mistral-releases", b"## Workflows General Availability\n## Studio release", "mistral", "product_release"),
+        ]
+        for source, body, scope, kind in cases:
+            rows, proof = parse_artifact(source, body, lambda url: b"", {})
+            self.assertTrue(rows)
+            self.assertEqual({r["scope"] for r in rows}, {scope})
+            self.assertEqual({r["kind"] for r in rows}, {kind})
+            self.assertIn("public_source", proof["verification"])
+
     def test_genkit_digest_and_adapter_scope(self):
         data = archive({"package/src/googleai/gemini.ts": b"'gemini-3-pro-preview' 'gemini-3-pro-preview-customtools'",
                         "package/src/vertexai/gemini.ts": b"'gemini-3-pro-preview'"})

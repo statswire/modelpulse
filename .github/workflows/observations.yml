@@ -14,7 +14,7 @@ on:
 
 permissions:
   actions: read
-  contents: read
+  contents: write
 
 concurrency:
   group: modelpulse-public-observations
@@ -28,7 +28,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          persist-credentials: false
+          persist-credentials: true
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -60,7 +60,7 @@ jobs:
           fi
           python -m unittest discover -s tests -p 'test_publisher_tables.py'
           python -m unittest discover -s tests -p 'test_observations.py'
-          python -m tracker.observe --checkpoint
+          python -m tracker.observe --checkpoint --export-editorial docs/data/observations.json
           cp .cache/observations/history.sqlite "$RUNNER_TEMP/history.sqlite"
 
       - name: Preserve cumulative history for the next run
@@ -71,3 +71,21 @@ jobs:
           if-no-files-found: error
           retention-days: 30
           overwrite: true
+
+      - name: Publish observation-only editorial JSON
+        env:
+          GIT_TERMINAL_PROMPT: "0"
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git --no-pager diff --quiet -- docs/data/observations.json
+          if [ $? -eq 0 ]; then
+            echo "Observation export unchanged"
+            exit 0
+          fi
+          git add -- docs/data/observations.json
+          git diff --cached --check
+          git commit -m "data: publish source-linked observation export"
+          git fetch --quiet origin main
+          git rebase origin/main
+          git push --quiet origin HEAD:main

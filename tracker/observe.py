@@ -247,11 +247,35 @@ def report(db: sqlite3.Connection, cards: list[dict], quotas: dict) -> dict:
             "subjects": subjects}
 
 
+def export_editorial(db: sqlite3.Connection, cards: list[dict], quotas: dict) -> dict:
+    """Create a source-linked, unpromoted research export without changing public feeds."""
+    summary = report(db, cards, quotas)
+    exported = []
+    for subject in summary["subjects"]:
+        observations = []
+        for record in subject["observations"]:
+            observations.append({
+                "source": record["source"], "identifier": record["identifier"],
+                "scope": record["scope"], "kind": record["kind"],
+                "first_seen": record["first_seen"], "last_seen": record["observed"],
+                "event": record["event"], "metadata": record["metadata"],
+                "proof": record["proof"], "evidence_status": record["evidence_status"],
+            })
+        exported.append({
+            "identifier": subject["id"], "evidence_statuses": subject["evidence_statuses"],
+            "matching_feed_cards": subject["matching_cards"], "observations": observations,
+        })
+    return {"mode": "observation_only", "purpose": "Source-linked StatsWire research export",
+            "promotion": "not_enabled", "subjects": exported,
+            "health": summary["health"]}
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--source", action="append", choices=sorted(SOURCES))
     parser.add_argument("--offline", action="store_true", help="Refresh correlation from retained observations only")
     parser.add_argument("--checkpoint", action="store_true", help="Validate the full scheduled observation checkpoint")
+    parser.add_argument("--export-editorial", metavar="PATH", help="Write source-linked observation export")
     args = parser.parse_args()
     if args.checkpoint and (args.offline or args.source):
         parser.error("--checkpoint requires an unfiltered scheduled run")
@@ -265,6 +289,8 @@ def main() -> int:
         profiles = json.loads(quota.read_bytes())["models"] if quota.exists() else {}
         summary = report(db, cards, profiles)
         replace_text(STORE / "review.json", json.dumps(summary, indent=2))
+        if args.export_editorial:
+            replace_text(Path(args.export_editorial), json.dumps(export_editorial(db, cards, profiles), indent=2))
         if args.checkpoint:
             if db.execute("PRAGMA integrity_check").fetchone()[0] != "ok" or not summary["subjects"]:
                 raise ValueError("Observation checkpoint is empty or unreadable")

@@ -38,6 +38,12 @@ class FrontendHealthTests(unittest.TestCase):
         self.assertEqual([c["build_transition"] for c in cards], ["lab/future"])
         self.assertEqual(cards[0]["prior_absent_at"], "2026-12-18T00:00:00Z")
 
+    def test_retired_frontend_endpoint_is_disabled_not_failed(self):
+        retired = HTTPError(self.router.OPENROUTER_FRONTEND_URL, 404, "Not Found", {}, None)
+        self.assertEqual(self.scan(retired, 3), [])
+        self.assertEqual(self.router.source_health["frontend"],
+                         {"status": "disabled", "reason": "retired_endpoint"})
+
     def test_id_only_and_duplicate_catalogs_cannot_seed(self):
         for bad in (self.primary, {"data": [{"slug": "lab/one"}] * 60}):
             self.assertEqual(self.scan(bad), [])

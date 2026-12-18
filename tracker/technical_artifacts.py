@@ -28,6 +28,9 @@ ARTIFACTS = {
     **{k: (f"https://pypi.org/pypi/{name}/json", 24) for k, name in PYPI.items()},
     **{k: ("https://registry.npmjs.org/" + name.replace("/", "%2f") + "/latest",
            1 if k == "genkit" else 24) for k, name in NPM.items()},
+    "xai-releases": ("https://docs.grok.com/developers/release-notes", 24),
+    "meta-models": ("https://dev.meta.ai/docs/overview", 24),
+    "mistral-releases": ("https://docs.mistral.ai/resources/release-notes", 24),
 }
 
 
@@ -166,6 +169,43 @@ def parse_artifact(source: str, body: bytes, download: Callable[[str], bytes],
         return _python_rows(source, body), proof
     if source in {"openai-go-chat", "openai-js-chat"}:
         return _chat_literals(source, body), proof
+    if source == "xai-releases":
+        text = body.decode("utf-8", "ignore")
+        rows = []
+        for match in re.finditer(r"(?i)(grok-[a-z0-9][a-z0-9_.:-]*-[a-z0-9][a-z0-9_.:-]*)",
+                                 text):
+            context = re.sub(r"\s+", " ", text[max(0, match.start()-180):match.end()+180])
+            rows.append(_row(match[1].strip().lower(), "xai", "alias_transition",
+                             evidence_context=context[:600],
+                             release_status="mentioned"))
+        if not rows:
+            raise ValueError("Missing xAI release identifier")
+        return rows, proof
+    if source == "meta-models":
+        text = body.decode("utf-8", "ignore")
+        rows = []
+        for edition in re.findall(r"(?i)Muse\s+(Wonder|Spark|Spark\s+Open|Code)", text):
+            edition = re.sub(r"\s+", "-", edition)
+            edition_lower = edition.lower()
+            rows.append(_row(f"muse-{edition_lower}", "meta", "model_family",
+                             edition=edition, distribution="open_weight" if "spark-open" in edition_lower else "documented"))
+        if "1M" in text or "1M-token" in text:
+            for row in rows:
+                row["metadata"]["context_window"] = "1M"
+        if not rows:
+            raise ValueError("Missing Meta Muse edition")
+        return rows, proof
+    if source == "mistral-releases":
+        text = body.decode("utf-8", "ignore")
+        rows = []
+        for title in re.findall(r"(?im)^#{1,3}\s*(.+(?:Studio|General Availability|release|Workflows).*)$", text):
+            slug = re.sub(r"[^a-z0-9]+", "-", title.lower()).strip("-")
+            if slug:
+                rows.append(_row(slug, "mistral", "product_release",
+                                 title=title.strip(), evidence_context=text[max(0, text.find(title)-180):text.find(title)+600]))
+        if not rows:
+            raise ValueError("Missing Mistral release notice")
+        return rows, proof
     if source == "bedrock-cdk":
         symbols = re.findall(r"""static\s+(?:readonly\s+)?(\w+)\s*(?::[^=;]+)?=\s*new\s+FoundationModelIdentifier\(\s*['"]([\w.:-]+)['"]""",
                              body.decode())
