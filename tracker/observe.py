@@ -134,10 +134,18 @@ def poll(db: sqlite3.Connection, source: str, fetch=public_get, now: datetime | 
     url, interval = SOURCES[source]
     due = now + timedelta(hours=interval)
     last = db.execute("SELECT * FROM polls WHERE source=?", (source,)).fetchone()
-    if last and timestamp(last["next_due"]) > now:
-        return {"status": "not_due", "last_status": last["status"]}
     previous = json.loads(last["proof"]) if last and last["proof"] else {}
-    etag = last["etag"] if last and last["etag"] else ""
+    url_changed = bool(previous.get("source_url")) and previous.get("source_url") != url
+    retry_failed = bool(
+        last
+        and last["status"] == "failed"
+        and (last["detail"] or "") != "HTTP 429"
+        and last["checked"]
+        and now >= timestamp(last["checked"]) + timedelta(hours=min(interval, 1))
+    )
+    if last and timestamp(last["next_due"]) > now and not url_changed and not retry_failed:
+        return {"status": "not_due", "last_status": last["status"]}
+    etag = "" if url_changed else (last["etag"] if last and last["etag"] else "")
     with db:
         db.execute("""INSERT INTO polls(source,next_due,status,checked) VALUES(?,?,'started',?)
                       ON CONFLICT(source) DO UPDATE SET next_due=excluded.next_due,

@@ -305,3 +305,33 @@ class ObservationTests(unittest.TestCase):
                 self.assertEqual(ev2["sources"][source]["mode"], "promote")
             finally:
                 fresh_db.close()
+
+    def test_failed_poll_retry_respects_429_and_url_change(self):
+        valid_xai = b"## November\n\n### grok-voice-3.0\n`grok-voice-3.0` released.\n"
+        # (a) 24h adapter failing with ValueError stays not_due at +10m, retries & succeeds at +1h
+        fetch_retry = Mock(side_effect=[
+            (b"plain text without release notes", "etag-old"),
+            (valid_xai, "etag-new"),
+        ])
+        self.assertEqual(observe.poll(self.db, "xai-releases", fetch_retry, NOW)["status"], "failed")
+        self.assertEqual(observe.poll(self.db, "xai-releases", fetch_retry, NOW + timedelta(minutes=10)), {"status": "not_due", "last_status": "failed"})
+        res_1h = observe.poll(self.db, "xai-releases", fetch_retry, NOW + timedelta(hours=1))
+        self.assertEqual(res_1h["status"], "ok")
+        self.assertEqual(fetch_retry.call_count, 2)
+
+        # (b) HTTP 429 failure still stays not_due beyond 1h and respects Retry-After cooldown
+        fetch_429 = Mock(side_effect=HTTPError("https://docs.mistral.ai/", 429, "limit", {"Retry-After": "10800"}, None))
+        self.assertEqual(observe.poll(self.db, "mistral-releases", fetch_429, NOW)["status"], "failed")
+        self.assertEqual(observe.poll(self.db, "mistral-releases", fetch_429, NOW + timedelta(hours=2)), {"status": "not_due", "last_status": "failed"})
+        fetch_429.assert_called_once()
+
+        # (c) Changing stored proof["source_url"] bypasses next_due and clears stale ETag
+        with self.db:
+            self.db.execute(
+                "UPDATE polls SET etag='stale-etag', next_due=?, proof=? WHERE source='xai-releases'",
+                ((NOW + timedelta(hours=20)).isoformat(), json.dumps({"source_url": "https://legacy.x.ai/changelog", "count": 1})),
+            )
+        fetch_url_change = Mock(return_value=(valid_xai, "etag-v2"))
+        res_url = observe.poll(self.db, "xai-releases", fetch_url_change, NOW + timedelta(hours=2))
+        self.assertEqual(res_url["status"], "ok")
+        self.assertEqual(fetch_url_change.call_args.args[1], "")
