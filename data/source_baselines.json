@@ -7152,7 +7152,7 @@
     "models": 2331,
     "rsc_ckpts": 108,
     "empty_samples": [
-      "https://arena.ai/ len=205235 rsc=49099 title='Arena AI: The Official AI Ranking &amp; LLM Leaderboard' flags=next_f,initialModels",
+      "https://arena.ai/ len=204155 rsc=49100 title='Arena AI: The Official AI Ranking &amp; LLM Leaderboard' flags=next_f,initialModels",
       "https://arena.ai/leaderboard/code len=70747 rsc=26993 title='AI Coding Leaderboard: Best AI Models for Coding' flags=next_f"
     ]
   },
@@ -36678,7 +36678,6 @@
       20664
     ],
     "sgl-project/sglang": [
-      59225,
       59226,
       59227,
       59228,
@@ -36877,7 +36876,8 @@
       59477,
       59478,
       59479,
-      59480
+      59480,
+      59481
     ],
     "vllm-project/vllm": [
       75381,
@@ -40197,7 +40197,7 @@
       "XAI_USER"
     ]
   },
-  "hf_last_checked_at": "2026-12-18T19:20:03.368449+00:00",
+  "hf_last_checked_at": "2026-12-18T19:37:51.769286+00:00",
   "hf_pending_mirror_checks": {
     "nvidia": {
       "nvidia/Qwen4-35B-A3B-NVFP4": {
@@ -40207,7 +40207,7 @@
           "id": "nvidia/Qwen4-35B-A3B-NVFP4",
           "pipeline_tag": "text-generation"
         },
-        "last_attempt": "2026-12-18T19:33:15.120437+00:00",
+        "last_attempt": "2026-12-18T19:37:51.769286+00:00",
         "prior_absent_at": "2026-12-15T23:37:52.148254+00:00"
       },
       "nvidia/Qwen4-35B-NVFP4": {
@@ -40217,7 +40217,7 @@
           "id": "nvidia/Qwen4-35B-NVFP4",
           "pipeline_tag": "text-generation"
         },
-        "last_attempt": "2026-12-18T19:33:15.120437+00:00",
+        "last_attempt": "2026-12-18T19:37:51.769286+00:00",
         "prior_absent_at": "2026-12-15T15:34:23.451945+00:00"
       }
     }
@@ -51717,7 +51717,7 @@
       "zai-org/GLM-5.3-Flash"
     ]
   },
-  "mdev_provider_discoveries_last_checked": "2026-12-18T19:32:45.617388+00:00",
+  "mdev_provider_discoveries_last_checked": "2026-12-18T19:39:00.559776+00:00",
   "mdev_recent_canonical": {
     "abliterationabliteratedmodellargeflashv2": "2026-12-16",
     "arrow25": "2026-12-15",
@@ -64867,6 +64867,7 @@
         "9c16e500b8caea55",
         "b103e073818e2eca",
         "d17119202031d852",
+        "e349bf7852e7bf5d",
         "f2358cf1a78ca53a",
         "f39cc86f5560ad76"
       ],
@@ -64884,10 +64885,68 @@
         "gpt 6 3 astra on the agent api and orchestrator api",
         "guardian 1 decider on the decisions api",
         "list prices for deepseek v4 1 flash and glm 5 3 flash on the orchestrator api",
+        "monitor api backfill on the first run and up to 100 results for each run",
         "orchestrator api default output limit for perplexity models is 32 000 tokens",
         "orchestrator api google gemini generatecontent format",
         "perplexity hydra 1 flash on the agent api and orchestrator api"
-      ]
+      ],
+      "latest_card": {
+        "id": "cli-insights-perplexity-api-changelog-init-December_2026-6531756e",
+        "category": "cli-insights",
+        "scanner": "official-changelogs",
+        "header": "API CHANGELOG \u00b7 PERPLEXITY API CHANGELOG",
+        "title": "Perplexity API Changelog",
+        "insights_title": "Perplexity API Changelog",
+        "insights_subtitle": "API Changelog",
+        "insights_tool": "Perplexity API Changelog",
+        "insights_tool_slug": "perplexity-api-changelog",
+        "insights_icon_slug": "perplexity",
+        "subtitle": "Published December 2026",
+        "build_label": "Published",
+        "build_transition": "December 2026",
+        "old_version": "",
+        "new_version": "December 2026",
+        "cli_insights": [
+          {
+            "topic": "API Update",
+            "text": "Monitor API: backfill on the first run and up to 100 results for each run \u2014 A Search monitor now accepts `allow_backfill` when you create it."
+          }
+        ],
+        "is_cli_insights": true,
+        "models": [
+          {
+            "id": "perplexity-api-changelog@December 2026#6531756e",
+            "name": "Perplexity API Changelog December 2026"
+          }
+        ],
+        "evidence": "docs.perplexity.ai/changelog/changelog.md",
+        "source_text": "official Perplexity API changelog.",
+        "disclaimer_1": "Verified update from official Perplexity API changelog.",
+        "disclaimer_2": "Summarized directly from official lab release notes and Markdown changelogs.",
+        "provider_name": "Perplexity",
+        "provider_slug": "perplexity",
+        "accent_color": "#20B2AA",
+        "links": [
+          {
+            "label": "Perplexity Changelog (December 2026)",
+            "url": "https://docs.perplexity.ai/changelog/changelog"
+          }
+        ],
+        "detected_at": "2026-12-18T19:37:52.857738+00:00",
+        "changelog_entries": [
+          {
+            "id": "e349bf7852e7bf5d",
+            "norm_title": "monitor api backfill on the first run and up to 100 results for each run",
+            "date": "December 2026",
+            "anchor": "",
+            "title": "Monitor API: backfill on the first run and up to 100 results for each run",
+            "body": "A Search monitor now accepts `allow_backfill` when you create it. Set it to `true`, and the first run searches without a time window and reports the best matches of any age. Later runs use the normal window. The default is `false`. Only Search monitors accept this field, and you cannot change it after you create the monitor.",
+            "topic": "API Update",
+            "text": "Monitor API: backfill on the first run and up to 100 results for each run \u2014 A Search monitor now accepts `allow_backfill` when you create it."
+          }
+        ]
+      },
+      "last_updated": "2026-12-18T19:37:52.857738+00:00"
     },
     "xai-api-changelog": {
       "seeded_at": "2026-12-17T08:02:12.739135+00:00",
@@ -79536,7 +79595,7 @@
     "grok-4-6",
     "grok-4-7"
   ],
-  "zai_gateway_last_checked_at": "2026-12-18T19:33:12.095323+00:00",
+  "zai_gateway_last_checked_at": "2026-12-18T19:37:49.844038+00:00",
   "zai_gateway_models": [
     "deep-research-max-preview-04-2026",
     "deep-research-preview-04-2026",
