@@ -222,6 +222,77 @@ def fetch_elf_rodata_slice(url: str, cache_key: Optional[str] = None, max_bytes:
     return data
 
 
+def find_in_elf_section(
+    url: str,
+    section_name: str,
+    needle: bytes,
+    *,
+    window_after: int = 524_288,
+    chunk_size: int = 4_000_000,
+    max_section_bytes: int = 80_000_000,
+    timeout: int = 20,
+) -> bytes:
+    """Locate ``needle`` inside a named ELF64 section (e.g. ``.noptrdata``) via chunked HTTP Range requests.
+
+    Stops as soon as the first match is found and returns up to ``window_after`` bytes
+    starting at the match offset, avoiding caching multi-tens-of-MB sections to disk.
+    """
+    if not url or not section_name or not needle:
+        return b""
+
+    ehdr = fetch_range(url, 0, 63, timeout=timeout)
+    if len(ehdr) < 64 or ehdr[:4] != b"\x7fELF":
+        return b""
+
+    (e_shoff,) = struct.unpack_from("<Q", ehdr, 40)
+    e_shentsize, e_shnum, e_shstrndx = struct.unpack_from("<HHH", ehdr, 58)
+    shdrs = fetch_range(url, e_shoff, e_shoff + e_shentsize * e_shnum - 1, timeout=timeout)
+
+    str_sh_off = e_shstrndx * e_shentsize
+    shstr_offset, shstr_size = struct.unpack_from("<QQ", shdrs, str_sh_off + 24)
+    shstrtab = fetch_range(url, shstr_offset, shstr_offset + shstr_size - 1, timeout=timeout)
+
+    sec_offset = 0
+    sec_size = 0
+    for i in range(e_shnum):
+        off = i * e_shentsize
+        (sh_name,) = struct.unpack_from("<I", shdrs, off)
+        sh_offset, sh_size = struct.unpack_from("<QQ", shdrs, off + 24)
+        end_idx = shstrtab.find(b"\x00", sh_name)
+        name = shstrtab[sh_name:end_idx].decode("ascii", "ignore")
+        if name == section_name:
+            sec_offset = sh_offset
+            sec_size = sh_size
+            break
+
+    if not sec_offset or not sec_size:
+        return b""
+
+    scan_limit = min(sec_size, max_section_bytes)
+    overlap = max(len(needle), 16)
+    pos = 0
+    while pos < scan_limit:
+        read_start = sec_offset + pos
+        read_end = min(sec_offset + scan_limit - 1, read_start + chunk_size - 1)
+        chunk = fetch_range(url, read_start, read_end, timeout=timeout)
+        if not chunk:
+            break
+        hit = chunk.find(needle)
+        if hit != -1:
+            abs_hit = read_start + hit
+            avail = len(chunk) - hit
+            if avail >= window_after or abs_hit + avail >= sec_offset + sec_size:
+                return chunk[hit : hit + window_after]
+            tail_end = min(sec_offset + sec_size - 1, abs_hit + window_after - 1)
+            extra = fetch_range(url, read_end + 1, tail_end, timeout=timeout)
+            return chunk[hit:] + extra
+        if read_end >= sec_offset + scan_limit - 1:
+            break
+        pos += max(1, chunk_size - overlap)
+
+    return b""
+
+
 def clean_go_model_id(raw: str, allow_unknown_tail: bool = False) -> str:
     """
     Clean a raw model identifier extracted from Go's un-delimited .rodata string table

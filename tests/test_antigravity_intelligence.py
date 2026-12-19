@@ -356,6 +356,64 @@ Thinking levels include `MINIMAL`, `LOW`, `MEDIUM`, `HIGH`, `EXTRA_HIGH`, `xhigh
                 self.assertIn("Feature Config", topics)
                 self.assertIn("local-machine-webchannel-url", topics["Feature Config"])
 
+    def test_embedded_config_noptrdata_fallback_and_removed_changed_diffs(self) -> None:
+        cfg_1217 = {
+            "base": {
+                "orchestrator-model-roles": json.dumps(
+                    {"orchestrators": ["gemini-4-neon"], "executors": ["gemini-4-hydrogen"]}
+                ),
+            },
+            "models": {
+                "MODEL_PLACEHOLDER_M465": "MODEL_PLACEHOLDER_M465",
+                "MODEL_PLACEHOLDER_M471": "MODEL_PLACEHOLDER_M465",
+                "MODEL_PLACEHOLDER_M556": "MODEL_PLACEHOLDER_M465",
+            },
+            "model_profiles": {},
+            "subclients": {},
+        }
+        cfg_1219 = {
+            "base": {
+                "orchestrator-model-roles": json.dumps(
+                    {"orchestrators": ["gemini-4-neon"], "executors": ["gemini-helium", "gemini-4-hydrogen"]}
+                ),
+            },
+            "models": {
+                "MODEL_PLACEHOLDER_M471": "MODEL_PLACEHOLDER_M471",
+                "MODEL_PLACEHOLDER_M556": "MODEL_PLACEHOLDER_M471",
+            },
+            "model_profiles": {},
+            "subclients": {},
+        }
+        p_old = scanners.extract_antigravity_embedded_config(json.dumps(cfg_1217).encode("utf-8"))
+        p_new = scanners.extract_antigravity_embedded_config(json.dumps(cfg_1219).encode("utf-8"))
+        diff = scanners.diff_antigravity_embedded_configs(p_old, p_new)
+        self.assertEqual(diff["removed_placeholder_slots"], {"MODEL_PLACEHOLDER_M465": "MODEL_PLACEHOLDER_M465"})
+        self.assertEqual(
+            diff["changed_placeholder_slots"]["MODEL_PLACEHOLDER_M556"],
+            {"before": "MODEL_PLACEHOLDER_M465", "after": "MODEL_PLACEHOLDER_M471"},
+        )
+        self.assertIn("orchestrator-model-roles", diff["changed_base_flags"])
+        self.assertIn("gemini-helium", diff["changed_base_flags"]["orchestrator-model-roles"]["after"])
+
+        scanner = scanners.AntigravityDesktopScanner()
+        build = {
+            "version": "1.0.20261219020012 (Insiders)",
+            "channel": "insiders",
+            "binary_url": f"{scanners.ANTIGRAVITY_GCS_BASE}/insiders/1.0.20261219020012/unsigned/language_server-linux-x64",
+        }
+        with tempfile.TemporaryDirectory() as tmp:
+            with patch.object(scanners, "CACHE_DIR", pathlib.Path(tmp) / "cache"), \
+                 patch.object(scanner, "get_full_rodata_for_build", return_value=b"\x00no-json-in-rodata\x00"), \
+                 patch.object(
+                     scanners,
+                     "find_in_elf_section",
+                     return_value=json.dumps(cfg_1219).encode("utf-8"),
+                 ) as mock_find:
+                got = scanner.get_embedded_config_for_build(build)
+                mock_find.assert_called_once()
+                self.assertEqual(got["models"]["MODEL_PLACEHOLDER_M556"], "MODEL_PLACEHOLDER_M471")
+                self.assertIn("gemini-helium", got["base"]["orchestrator-model-roles"])
+
 
 if __name__ == "__main__":
     unittest.main()

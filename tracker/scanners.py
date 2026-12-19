@@ -38,6 +38,7 @@ from tracker.extractor import (
     extract_models_from_text,
     fetch_elf_rodata_slice,
     fetch_range,
+    find_in_elf_section,
     humanize_model_id,
     infer_family_title,
     infer_provider,
@@ -883,6 +884,7 @@ def diff_antigravity_embedded_configs(old_cfg: Dict[str, Any], new_cfg: Dict[str
     old_models = old_cfg.get("models") or {}
     new_models = new_cfg.get("models") or {}
     added_slots = {k: new_models[k] for k in sorted(new_models.keys()) if k not in old_models}
+    removed_slots = {k: old_models[k] for k in sorted(old_models.keys()) if k not in new_models}
     changed_slots = {
         k: {"before": old_models[k], "after": new_models[k]}
         for k in sorted(new_models.keys())
@@ -894,6 +896,11 @@ def diff_antigravity_embedded_configs(old_cfg: Dict[str, Any], new_cfg: Dict[str
     old_base = old_cfg.get("base") or {}
     new_base = new_cfg.get("base") or {}
     added_base = {k: new_base[k] for k in sorted(new_base.keys()) if k not in old_base}
+    changed_base = {
+        k: {"before": old_base[k], "after": new_base[k]}
+        for k in sorted(new_base.keys())
+        if k in old_base and old_base[k] != new_base[k]
+    }
 
     old_sub = old_cfg.get("subclients") or {}
     new_sub = new_cfg.get("subclients") or {}
@@ -905,9 +912,11 @@ def diff_antigravity_embedded_configs(old_cfg: Dict[str, Any], new_cfg: Dict[str
 
     return {
         "added_placeholder_slots": added_slots,
+        "removed_placeholder_slots": removed_slots,
         "changed_placeholder_slots": changed_slots,
         "added_model_profiles": new_profiles,
         "added_base_flags": added_base,
+        "changed_base_flags": changed_base,
         "added_subclient_flags": added_sub,
     }
 
@@ -1120,7 +1129,7 @@ class AntigravityDesktopScanner:
             return extract_antigravity_embedded_config(b"")
         ver_slug = re.sub(r"[^0-9A-Za-z._-]", "_", build["version"])
         ro_digest = hashlib.sha256(ro[:4096] + ro[-4096:]).hexdigest()[:16]
-        cache_p = CACHE_DIR / f"ag_parsed_cfg_{ver_slug}_{len(ro)}_{ro_digest}.json"
+        cache_p = CACHE_DIR / f"ag_parsed_cfg_v2_{ver_slug}_{len(ro)}_{ro_digest}.json"
         if cache_p.is_file():
             try:
                 cached = json.loads(cache_p.read_bytes())
@@ -1129,6 +1138,23 @@ class AntigravityDesktopScanner:
             except Exception:
                 pass
         extracted = extract_antigravity_embedded_config(ro)
+        # Modern Go ELF language_server builds place go:embed JSON inside `.noptrdata`
+        # rather than `.rodata`. Fall back to a bounded Range scan of `.noptrdata`.
+        bin_url = str(build.get("binary_url") or "")
+        if not extracted.get("models") and bin_url.startswith(ANTIGRAVITY_GCS_BASE):
+            try:
+                noptr_win = find_in_elf_section(
+                    bin_url,
+                    ".noptrdata",
+                    b'{"base":{',
+                    window_after=524_288,
+                )
+                if noptr_win:
+                    noptr_cfg = extract_antigravity_embedded_config(noptr_win)
+                    if noptr_cfg.get("models"):
+                        extracted = noptr_cfg
+            except Exception:
+                pass
         try:
             CACHE_DIR.mkdir(parents=True, exist_ok=True)
             cache_p.write_text(json.dumps(extracted), encoding="utf-8")
