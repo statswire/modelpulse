@@ -291,6 +291,79 @@ class OfficialChangelogWatcherTests(unittest.TestCase):
                 st3 = build_stories([card3])[0]
                 self.assertFalse(_is_duplicate_insights_story(st3, [st]))
 
+    def test_retroactive_old_changelog_edit_is_suppressed_and_discord_flood_guards(self) -> None:
+        import json
+        import pathlib
+        import tempfile
+        from datetime import datetime, timezone
+        from tracker.engine import FOLLOWUP_ALERT_VERSION, TrackerEngine, _is_retired_card
+        from tracker.observe import SOURCE_DISCOVERY_PROFILES
+
+        # 1. Retroactive wording edit on an older date (>7d behind newest doc date) emits 0 cards
+        md_seed = """# Release notes
+## December 18, 2026 {#12-18-2026}
+* **Gemini Helium GA**: Released `gemini-helium`.
+## December 1, 2026 {#12-01-2026}
+* **Gemini 4 Carbon and Gemini 4 Argon standard pricing**: Introductory pricing ended Nov 30.
+"""
+        md_retro_edit = """# Release notes
+## December 18, 2026 {#12-18-2026}
+* **Gemini Helium GA**: Released `gemini-helium`.
+## December 1, 2026 {#12-01-2026}
+* **Gemini Carbon and Gemini 4 Argon standard pricing**: Introductory pricing ended Nov 30.
+"""
+        scanner = OfficialChangelogScanner(targets=[OFFICIAL_API_CHANGELOGS[0]])
+        fake_baselines = {}
+        with (
+            mock.patch("tracker.changelog_watcher._load_baselines", side_effect=lambda: dict(fake_baselines)),
+            mock.patch("tracker.changelog_watcher._save_baselines", side_effect=lambda d: (fake_baselines.clear(), fake_baselines.update(dict(d)))),
+        ):
+            with mock.patch("tracker.changelog_watcher._http_get_text_etag", return_value=(200, md_seed, '"e1"')):
+                self.assertEqual(scanner.scan(), [])
+            with mock.patch("tracker.changelog_watcher._http_get_text_etag", return_value=(200, md_retro_edit, '"e2"')):
+                self.assertEqual(scanner.scan(), [])
+
+        # 2. antigravity-releases demoted, retired, and skipped as client_build
+        self.assertEqual(SOURCE_DISCOVERY_PROFILES["antigravity-releases"]["role"], "enrichment_only")
+        self.assertTrue(_is_retired_card({"id": "obs-antigravity-releases-antigravity-zed-892510a2", "scanner": "obs-antigravity-releases"}))
+        self.assertTrue(_is_retired_card({"id": "cli-insights-google-aistudio-changelog-init-December_1__2026-1c2d34e7"}))
+
+        engine = TrackerEngine()
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = pathlib.Path(tmp)
+            obs_file = tmp_path / "observations.json"
+            obs_file.write_text(
+                json.dumps({
+                    "promotable_events": [
+                        {"source": "antigravity-releases", "identifier": "antigravity-zed", "kind": "client_build", "event": "changed", "observed": "2026-12-19T00:52:00+00:00"},
+                        {"source": "antigravity-models", "identifier": "antigravity-custom-slot", "kind": "model", "event": "first_observed", "observed": "2026-12-19T00:52:00+00:00"},
+                    ]
+                }),
+                encoding="utf-8",
+            )
+            ed_dir = tmp_path / "editorial"
+            ed_dir.mkdir()
+            (ed_dir / "follow-ups.json").write_text(
+                json.dumps({
+                    "follow_ups": [
+                        {"identifier": "qwen/qwen3.5-9b", "follow_up_type": "pricing_change", "before_value": "$0.10", "after_value": "$0.12", "sources": ["openrouter-diff"], "observed_at": "2026-12-19T01:00:00+00:00"},
+                        {"identifier": "bytedance/seed", "follow_up_type": "pricing_change", "before_value": "$0 / $2500.00", "after_value": "$0.00 / $2500.00", "sources": ["s11"], "observed_at": "2026-12-19T01:00:00+00:00"},
+                        {"identifier": "google/gemini-helium", "follow_up_type": "pricing_change", "before_value": "$2.00 / $10.00", "after_value": "$1.50 / $7.50", "sources": ["s11"], "observed_at": "2026-12-19T01:00:00+00:00"},
+                    ]
+                }),
+                encoding="utf-8",
+            )
+            with mock.patch("tracker.engine.DOCS_DATA_DIR", tmp_path):
+                obs_cards = engine._load_promoted_observation_cards()
+                self.assertEqual(len(obs_cards), 1)
+                self.assertEqual(obs_cards[0]["provider_slug"], "google")
+
+                delivered_ids = []
+                seen_ids = {FOLLOWUP_ALERT_VERSION}
+                with mock.patch.object(engine, "_deliver_item", side_effect=lambda d, *a, **k: (delivered_ids.append(d["identifier"]), True)[1]):
+                    engine.notify_verified_follow_ups(True, seen_ids, datetime(2026, 12, 19, 5, 0, tzinfo=timezone.utc))
+                self.assertEqual(delivered_ids, ["google/gemini-helium"])
+
 
 if __name__ == "__main__":
     unittest.main()

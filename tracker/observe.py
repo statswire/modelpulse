@@ -349,10 +349,10 @@ SOURCE_DISCOVERY_PROFILES: dict[str, dict[str, str]] = {
         "discovery_advantage": "Firebase Genkit GoogleAI & VertexAI adapter routes",
     },
     "antigravity-releases": {
-        "role": "alert_candidate",
+        "role": "enrichment_only",
         "event_category": "official_announcement",
         "evidence_quality": "high_first_party_json",
-        "discovery_advantage": "Official antigravity.google/api/releases.json tracks App, CLI, IDE, SDK & model launches",
+        "discovery_advantage": "Official antigravity.google/api/releases.json tracks App, CLI, IDE, SDK client builds (non-model build hashes)",
     },
     "antigravity-models": {
         "role": "alert_candidate",

@@ -1149,15 +1149,38 @@ class OfficialChangelogScanner:
             entry_state["seeded_at"] = datetime.now(timezone.utc).isoformat()
             return None, True
 
-        new_entries = [
+        def _parse_exact_day(raw_date: str) -> Optional[datetime]:
+            s = re.sub(r"\s+", " ", (raw_date or "").strip())
+            for fmt in ("%B %d, %Y", "%b %d, %Y", "%Y-%m-%d", "%d %B %Y", "%d %b %Y"):
+                try:
+                    return datetime.strptime(s, fmt).replace(tzinfo=timezone.utc)
+                except ValueError:
+                    continue
+            return None
+
+        parsed_days = [d for d in (_parse_exact_day(e.get("date", "")) for e in parsed) if d is not None]
+        newest_doc_day = max(parsed_days) if parsed_days else None
+
+        raw_new_entries = [
             e
             for e in parsed
             if e["id"] not in seen_ids and (not e.get("norm_title") or e["norm_title"] not in seen_titles)
         ]
+        # Suppress retroactive wording/rebrand edits on historical changelog dates (>7 days older than newest date in doc)
+        new_entries = []
+        for e in raw_new_entries:
+            eday = _parse_exact_day(e.get("date", ""))
+            if newest_doc_day is not None and eday is not None and (newest_doc_day - eday).days > 7:
+                continue
+            new_entries.append(e)
 
-        changed = bool(new_entries) or (bool(new_etag) and new_etag != cached_etag)
+        changed = bool(raw_new_entries) or (bool(new_etag) and new_etag != cached_etag)
         if new_etag:
             entry_state["etag"] = new_etag
+        if raw_new_entries and not new_entries:
+            # Silently absorb retroactive edits on old dates into baseline so they never re-trigger
+            entry_state["seen_ids"] = sorted(seen_ids | set(curr_ids))[-500:]
+            entry_state["seen_titles"] = sorted(seen_titles | set(curr_titles))[-500:]
         if new_entries:
             # Never-forget union (capped reasonably to last 500 entries so baseline stays compact)
             all_ids = sorted(seen_ids | set(curr_ids))[-500:]

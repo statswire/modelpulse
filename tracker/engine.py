@@ -53,6 +53,7 @@ from tracker.scanners import (
 )
 
 RETIRED_CARD_IDS: Set[str] = {
+    "cli-insights-google-aistudio-changelog-init-December_1__2026-1c2d34e7",
     "litellm-diff-25799099",
     "arena-stealth-codenames",
     "arena-scout-nano-banana-2.1",
@@ -301,6 +302,9 @@ def _is_retired_card(card: Dict[str, Any]) -> bool:
         # Azure AI Foundry scanners & cards permanently retired (noisy legacy armSkuName codenames & routine TypeSpec churn)
         or cid.startswith(("cloud-catalog-azure-", "docs-diff-azure-foundry-", "cli-insights-gh-azure-foundry-"))
         or card.get("insights_tool_slug") == "gh-azure-foundry"
+        # Promoted antigravity-releases client-build hash churn (antigravity-zed/eclipse/xcode IDE extensions, not models)
+        or scanner == "obs-antigravity-releases"
+        or cid.startswith("obs-antigravity-releases-")
         # Go .rodata filename gluing, x86_64 NOP-byte (0x66='f'), & internal engine class false positives
         or cid == "engine-pr-sgl-project_sglang-58942"
         or any(
@@ -519,6 +523,8 @@ class TrackerEngine:
             "google-genai-js": ("google", "Google", "#38bdf8", "GOOGLE GENAI SDK"),
             "edge-gallery": ("google", "Google", "#38bdf8", "GOOGLE AI EDGE"),
             "genkit": ("google", "Google", "#38bdf8", "FIREBASE GENKIT"),
+            "antigravity-releases": ("google", "Google", "#38bdf8", "ANTIGRAVITY RELEASES"),
+            "antigravity-models": ("google", "Google", "#38bdf8", "ANTIGRAVITY MODELS"),
             "xai-models": ("xai", "xAI", "#e2e8f0", "XAI MODELS DOCS"),
             "xai-releases": ("xai", "xAI", "#e2e8f0", "XAI RELEASE NOTES"),
             "xai-ts-models": ("xai", "xAI", "#e2e8f0", "XAI TS SDK"),
@@ -545,6 +551,9 @@ class TrackerEngine:
             observed = str(ev.get("observed") or "").strip()
             if not src or not ident or not observed:
                 continue
+            # Never promote client-build hash deltas (e.g. antigravity-zed/eclipse/xcode IDE plugins) as model leak cards
+            if src == "antigravity-releases" or str(ev.get("kind") or "").strip().lower() == "client_build":
+                continue
             sig = hashlib.sha256(f"{src}|{ident}|{ev.get('scope')}|{ev.get('kind')}|{observed}".encode()).hexdigest()[:8]
             cid = re.sub(r"[^a-zA-Z0-9._-]", "-", f"obs-{src}-{ident}-{sig}")
             if cid in seen_obs_ids:
@@ -552,7 +561,7 @@ class TrackerEngine:
             seen_obs_ids.add(cid)
             p_slug, p_name, accent, hdr_src = source_hints.get(src, ("unknown", "Unknown", "#38bdf8", src.upper()))
             inferred = infer_provider(ident)
-            if inferred.get("slug") and inferred["slug"] not in {"unknown", "other"} and src not in {"s05"}:
+            if inferred.get("slug") and inferred["slug"] not in {"unknown", "other", "openrouter"} and src not in {"s05"}:
                 p_slug = inferred["slug"]
                 p_name = inferred["name"]
                 accent = inferred["color"]
@@ -621,11 +630,23 @@ class TrackerEngine:
             return
         if not notify_discord:
             return
+        def _norm_fu_val(v: Any) -> str:
+            s = re.sub(r"\s+", " ", str(v or "").strip().lower())
+            s = re.sub(r"(\d),(\d{3})\b", r"\1\2", s)
+            s = re.sub(r"\$(\d+)\.0+\b", r"$\1", s)
+            return s
+
         delivered = 0
         for fu in items:
             if delivered >= 10:
                 break
             if not isinstance(fu, dict) or not fu.get("identifier"):
+                continue
+            # Suppress noisy third-party OpenRouter reseller price/context jitter (openrouter-diff cards are skip_discord=True)
+            fu_sources = {str(s).strip().lower() for s in (fu.get("sources") or []) if str(s).strip()}
+            if fu_sources and fu_sources <= {"openrouter-diff", "openrouter"}:
+                continue
+            if _norm_fu_val(fu.get("before_value")) == _norm_fu_val(fu.get("after_value")):
                 continue
             obs = str(fu.get("observed_at") or "")
             if not obs or obs < cutoff:
