@@ -1,0 +1,365 @@
+{
+  "schema_version": 1,
+  "updated_at": "2026-12-19T14:05:00+00:00",
+  "features": {
+    "custom-plugin-themes": {
+      "feature_id": "custom-plugin-themes",
+      "display_name": "Custom Plugin Themes",
+      "first_seen_at": "2026-12-19T04:21:18+00:00",
+      "latest_change_at": "2026-12-19T14:00:00+00:00",
+      "current_stage": 7,
+      "current_stage_label": "Confirmed public release",
+      "availability_status": "public_release",
+      "stage_history": [
+        {
+          "event": "initial_observation",
+          "from_stage": null,
+          "to_stage": 5,
+          "observed_at": "2026-12-19T04:21:18+00:00",
+          "build_version": "1.0.20261219020012",
+          "channel": "insiders",
+          "summary": "Embedded base flag enable-plugin-themes=true added in Insiders .noptrdata."
+        },
+        {
+          "event": "feature_progression",
+          "from_stage": 5,
+          "to_stage": 7,
+          "observed_at": "2026-12-19T14:00:00+00:00",
+          "build_version": "public",
+          "channel": "stable",
+          "summary": "Independently verified as officially released (documented on antigravity.google/docs/changelog and plans)."
+        }
+      ],
+      "associated_models": [],
+      "config_keys": ["enable-plugin-themes"],
+      "flag_values": {"enable-plugin-themes": true},
+      "eligibility_rules": ["public"],
+      "evidence": [
+        {
+          "url": "https://storage.googleapis.com/antigravity-public/insiders/latest-x64-linux.yml",
+          "sha256": "8298cf747d5a44937e2ad67ade663239faa08463384e76a146b22914012ee451",
+          "artifact_section": ".noptrdata",
+          "symbols": ["enable-plugin-themes"]
+        },
+        {
+          "url": "https://antigravity.google/docs/changelog",
+          "artifact_section": "public_docs",
+          "symbols": ["custom theme"]
+        }
+      ]
+    },
+    "helium-orchestrator-executor": {
+      "feature_id": "helium-orchestrator-executor",
+      "display_name": "Gemini Helium Multi-Agent Executor Role",
+      "first_seen_at": "2026-12-19T04:21:18+00:00",
+      "latest_change_at": "2026-12-19T14:00:00+00:00",
+      "current_stage": 7,
+      "current_stage_label": "Confirmed public release",
+      "availability_status": "public_release",
+      "stage_history": [
+        {
+          "event": "initial_observation",
+          "from_stage": null,
+          "to_stage": 5,
+          "observed_at": "2026-12-19T04:21:18+00:00",
+          "build_version": "1.0.20261219020012",
+          "channel": "insiders",
+          "summary": "gemini-helium added first in orchestrator-model-roles executors alongside M669 reassignment M432->M471."
+        },
+        {
+          "event": "feature_progression",
+          "from_stage": 5,
+          "to_stage": 7,
+          "observed_at": "2026-12-19T14:00:00+00:00",
+          "build_version": "public",
+          "channel": "stable",
+          "summary": "Independently verified as officially released alongside Gemini Helium."
+        }
+      ],
+      "associated_models": ["gemini-helium", "gemini-4-hydrogen", "gemini-4-neon", "claude-sonnet-5-5"],
+      "config_keys": ["orchestrator-model-roles", "MODEL_PLACEHOLDER_M669"],
+      "flag_values": {},
+      "eligibility_rules": ["public"],
+      "evidence": [
+        {
+          "url": "https://storage.googleapis.com/antigravity-public/insiders/1.0.20261219020012/unsigned/language_server-linux-x64",
+          "sha256": "91994fc6e86a5250",
+          "artifact_section": ".noptrdata",
+          "symbols": ["orchestrator-model-roles", "gemini-helium"]
+        }
+      ]
+    },
+    "antigravity-banked-resets": {
+      "feature_id": "antigravity-banked-resets",
+      "display_name": "Antigravity Banked Quota Resets",
+      "first_seen_at": "2026-12-17T00:00:00+00:00",
+      "latest_change_at": "2026-12-19T12:52:01+00:00",
+      "current_stage": 3,
+      "current_stage_label": "Client implementation present",
+      "availability_status": "unreleased",
+      "stage_history": [
+        {
+          "event": "initial_observation",
+          "from_stage": null,
+          "to_stage": 3,
+          "observed_at": "2026-12-17T00:00:00+00:00",
+          "build_version": "2.41.3",
+          "channel": "stable",
+          "summary": "ClaimBankedQuotaReset RPCs and QuotaSummary.BankedQuotaReset (v1alpha) present in language_server; unchanged in 1.0.20261219110026."
+        }
+      ],
+      "associated_models": [],
+      "config_keys": [],
+      "flag_values": {},
+      "eligibility_rules": ["USAGE_BELOW_THRESHOLD", "PLAN_MANAGER_ONLY"],
+      "evidence": [
+        {
+          "url": "https://storage.googleapis.com/antigravity-public/insiders/1.0.20261219110026/unsigned/language_server-linux-x64",
+          "artifact_section": ".rodata",
+          "symbols": ["ClaimBankedQuotaReset", "BankedQuotaReset", "BankedQuotaResetIneligibleReason", "USAGE_BELOW_THRESHOLD", "PLAN_MANAGER_ONLY"]
+        }
+      ]
+    },
+    "vertex-breakpoint-prompt-caching": {
+      "feature_id": "vertex-breakpoint-prompt-caching",
+      "display_name": "Vertex AI & Gemini Breakpoint Prompt Caching",
+      "first_seen_at": "2026-12-19T12:52:01+00:00",
+      "latest_change_at": "2026-12-19T14:00:00+00:00",
+      "current_stage": 5,
+      "current_stage_label": "Rollout and eligibility preparation",
+      "availability_status": "internal_gated",
+      "stage_history": [
+        {
+          "event": "initial_observation",
+          "from_stage": null,
+          "to_stage": 5,
+          "observed_at": "2026-12-19T12:52:01+00:00",
+          "build_version": "1.0.20261219110026",
+          "channel": "insiders",
+          "summary": "BREAKPOINT_CACHE_TEST_USER gate added (0->16 hits) on RequestCacheControl(AUTO|EXPLICIT|OFF, ttl), CacheControl(ttl), and CacheWriteModalityTokenCount(ttl, modality, token_count); public v1beta/v1alpha rev 20261219 exposes RequestCacheControl(OFF) only."
+        }
+      ],
+      "associated_models": [],
+      "config_keys": ["GenerateContentRequest.cacheControl"],
+      "flag_values": {},
+      "eligibility_rules": ["GOOGLE_INTERNAL,BREAKPOINT_CACHE_TEST_USER"],
+      "evidence": [
+        {
+          "url": "https://generativelanguage.googleapis.com/$discovery/rest?version=v1beta",
+          "artifact_section": "discovery_rev_20261219",
+          "symbols": ["RequestCacheControl", "GenerateContentRequest.cacheControl"]
+        },
+        {
+          "url": "https://storage.googleapis.com/antigravity-public/insiders/1.0.20261219110026/unsigned/language_server-linux-x64",
+          "artifact_section": ".rodata",
+          "symbols": ["RequestCacheControl", "CacheControl", "CacheWriteModalityTokenCount", "BREAKPOINT_CACHE_TEST_USER"]
+        }
+      ]
+    },
+    "antigravity-cua-bg-first": {
+      "feature_id": "antigravity-cua-bg-first",
+      "display_name": "Background-First Computer Use (bg_first)",
+      "first_seen_at": "2026-12-17T00:00:00+00:00",
+      "latest_change_at": "2026-12-19T12:52:01+00:00",
+      "current_stage": 5,
+      "current_stage_label": "Rollout and eligibility preparation",
+      "availability_status": "rollout_prep",
+      "stage_history": [
+        {
+          "event": "initial_observation",
+          "from_stage": null,
+          "to_stage": 3,
+          "observed_at": "2026-12-17T00:00:00+00:00",
+          "build_version": "2.41.3",
+          "channel": "stable",
+          "summary": "enable-agy-hub-cua-bg-input and enable-agy-hub-cua-bg-passthrough flags present in 2.41.3."
+        },
+        {
+          "event": "feature_progression",
+          "from_stage": 3,
+          "to_stage": 5,
+          "observed_at": "2026-12-19T12:52:01+00:00",
+          "build_version": "1.0.20261219110026",
+          "channel": "insiders",
+          "summary": "Major app.asar expansion (+65.6 KB computerActuatorHandler.js, occludedFreezePolicy.js, parkedOps.js, non-focus-stealing fgStage.js); public availability not inferred from flag alone."
+        }
+      ],
+      "associated_models": [],
+      "config_keys": ["enable-agy-hub-cua-bg-input", "enable-agy-hub-cua-bg-passthrough", "computer-subagent-default-model"],
+      "flag_values": {"enable-agy-hub-cua-bg-input": true, "enable-agy-hub-cua-bg-passthrough": true},
+      "eligibility_rules": [],
+      "evidence": [
+        {
+          "url": "https://storage.googleapis.com/antigravity-public/insiders/1.0.20261219110026/Antigravity-arm64-mac.zip",
+          "artifact_section": "app.asar",
+          "symbols": ["bg_first_timing", "formatOccludedBackgroundStatus", "GATE_BG_UNRESOLVABLE"]
+        }
+      ]
+    },
+    "antigravity-external-project-migration": {
+      "feature_id": "antigravity-external-project-migration",
+      "display_name": "Claude Code, Cursor & Codex Project/Skill Migration",
+      "first_seen_at": "2026-12-19T12:52:01+00:00",
+      "latest_change_at": "2026-12-19T12:52:01+00:00",
+      "current_stage": 3,
+      "current_stage_label": "Client implementation present",
+      "availability_status": "unreleased",
+      "stage_history": [
+        {
+          "event": "initial_observation",
+          "from_stage": null,
+          "to_stage": 3,
+          "observed_at": "2026-12-19T12:52:01+00:00",
+          "build_version": "1.0.20261219110026",
+          "channel": "insiders",
+          "summary": "Added ExternalAgentProjectSummary, ExternalAgentImportedProjectResult, selected_project_ids, skills-cursor, agent-transcripts, and max_retained_skills on top of existing settings/chat migration."
+        }
+      ],
+      "associated_models": [],
+      "config_keys": [],
+      "flag_values": {},
+      "eligibility_rules": [],
+      "evidence": [
+        {
+          "url": "https://storage.googleapis.com/antigravity-public/insiders/1.0.20261219110026/unsigned/language_server-linux-x64",
+          "artifact_section": ".rodata",
+          "symbols": ["ExternalAgentProjectSummary", "ExternalAgentImportedProjectResult", "skills-cursor", "agent-transcripts", "max_retained_skills"]
+        }
+      ]
+    },
+    "antigravity-proactive-research-lane": {
+      "feature_id": "antigravity-proactive-research-lane",
+      "display_name": "Proactive Research Lane",
+      "first_seen_at": "2026-12-19T04:21:18+00:00",
+      "latest_change_at": "2026-12-19T04:21:18+00:00",
+      "current_stage": 2,
+      "current_stage_label": "Configuration or protocol defined",
+      "availability_status": "unreleased",
+      "stage_history": [
+        {
+          "event": "initial_observation",
+          "from_stage": null,
+          "to_stage": 2,
+          "observed_at": "2026-12-19T04:21:18+00:00",
+          "build_version": "1.0.20261219020012",
+          "channel": "insiders",
+          "summary": "New base flag proactive-research-lane='off' added in 020012 (absent in 2.41.3 and 1217)."
+        }
+      ],
+      "associated_models": [],
+      "config_keys": ["proactive-research-lane"],
+      "flag_values": {"proactive-research-lane": "off"},
+      "eligibility_rules": [],
+      "evidence": [
+        {
+          "url": "https://storage.googleapis.com/antigravity-public/insiders/1.0.20261219020012/unsigned/language_server-linux-x64",
+          "artifact_section": ".noptrdata",
+          "symbols": ["proactive-research-lane"]
+        }
+      ]
+    },
+    "google-one-ultra-lite-ge-essentials": {
+      "feature_id": "google-one-ultra-lite-ge-essentials",
+      "display_name": "Google One Ultra Lite & GE Essentials Subscription Tiers",
+      "first_seen_at": "2026-12-17T00:00:00+00:00",
+      "latest_change_at": "2026-12-19T14:00:00+00:00",
+      "current_stage": 2,
+      "current_stage_label": "Configuration or protocol defined",
+      "availability_status": "unreleased",
+      "stage_history": [
+        {
+          "event": "initial_observation",
+          "from_stage": null,
+          "to_stage": 2,
+          "observed_at": "2026-12-17T00:00:00+00:00",
+          "build_version": "2.41.3",
+          "channel": "stable",
+          "summary": "G1_ULTRA_LITE_TIER and GE_ESSENTIALS_TIER enum values present since 2.41.3; absent from public antigravity.google/docs/plans."
+        }
+      ],
+      "associated_models": [],
+      "config_keys": [],
+      "flag_values": {},
+      "eligibility_rules": ["G1_ULTRA_LITE_TIER", "GE_ESSENTIALS_TIER"],
+      "evidence": [
+        {
+          "url": "https://storage.googleapis.com/antigravity-public/insiders/1.0.20261219110026/unsigned/language_server-linux-x64",
+          "artifact_section": ".rodata",
+          "symbols": ["G1_ULTRA_LITE_TIER", "GE_ESSENTIALS_TIER"]
+        }
+      ]
+    },
+    "gemini-max-thinking": {
+      "feature_id": "gemini-max-thinking",
+      "display_name": "Gemini MAX Thinking Level",
+      "first_seen_at": "2026-12-17T00:00:00+00:00",
+      "latest_change_at": "2026-12-19T04:21:18+00:00",
+      "current_stage": 2,
+      "current_stage_label": "Configuration or protocol defined",
+      "availability_status": "regressed",
+      "stage_history": [
+        {
+          "event": "initial_observation",
+          "from_stage": null,
+          "to_stage": 2,
+          "observed_at": "2026-12-17T00:00:00+00:00",
+          "build_version": "2.41.3",
+          "channel": "stable",
+          "summary": "THINKING_LEVEL_MAX=6 tagged GOOGLE_INTERNAL for gemini & vertex; two short MAX=6 descriptors present."
+        },
+        {
+          "event": "feature_regression_or_removal",
+          "from_stage": 2,
+          "to_stage": 2,
+          "observed_at": "2026-12-19T04:21:18+00:00",
+          "build_version": "1.0.20261219020012",
+          "channel": "insiders",
+          "removed_symbols": ["THINKING_LEVEL_MAX"],
+          "summary": "Long-form THINKING_LEVEL_MAX=6 stripped from ThinkingLevel descriptor; two short MAX=6 descriptors remain; public Discovery rev 20261219 ends at XHIGH."
+        }
+      ],
+      "associated_models": [],
+      "config_keys": [],
+      "flag_values": {},
+      "eligibility_rules": ["GOOGLE_INTERNAL"],
+      "evidence": [
+        {
+          "url": "https://storage.googleapis.com/antigravity-public/insiders/1.0.20261219020012/unsigned/language_server-linux-x64",
+          "artifact_section": ".rodata",
+          "symbols": ["THINKING_LEVEL_XHIGH"]
+        }
+      ]
+    },
+    "vertex-neon2-titanium-quotas": {
+      "feature_id": "vertex-neon2-titanium-quotas",
+      "display_name": "Vertex AI Quotas: Gemini 4 Neon 2 & Titanium Cyber Permissive",
+      "first_seen_at": "2026-12-18T20:46:21+00:00",
+      "latest_change_at": "2026-12-18T20:46:21+00:00",
+      "current_stage": 2,
+      "current_stage_label": "Configuration or protocol defined",
+      "availability_status": "internal_gated",
+      "stage_history": [
+        {
+          "event": "initial_observation",
+          "from_stage": null,
+          "to_stage": 2,
+          "observed_at": "2026-12-18T20:46:21+00:00",
+          "build_version": "aiplatform.googleapis.com",
+          "channel": "vertex-quotas",
+          "summary": "First-ever quota dimensions for base_model:gemini-4-neon-2-qcd and base_model:gemini-4-titanium-cyber-permissive-qcd (GenerateContent, 4 metrics each)."
+        }
+      ],
+      "associated_models": ["gemini-4-neon-2-qcd", "gemini-4-titanium-cyber-permissive-qcd"],
+      "config_keys": [],
+      "flag_values": {},
+      "eligibility_rules": ["qcd_internal_dimension"],
+      "evidence": [
+        {
+          "url": "https://console.cloud.google.com/iam-admin/quotas",
+          "artifact_section": "aiplatform.googleapis.com",
+          "symbols": ["gemini-4-neon-2-qcd", "gemini-4-titanium-cyber-permissive-qcd"]
+        }
+      ]
+    }
+  }
+}
