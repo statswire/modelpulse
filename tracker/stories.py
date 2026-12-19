@@ -26,6 +26,7 @@ PROVIDER_NAMES: Dict[str, str] = {
     "google": "Google", "anthropic": "Anthropic", "openai": "OpenAI", "xai": "xAI", "meta": "Meta",
     "mistral": "Mistral", "deepseek": "DeepSeek", "qwen": "Qwen", "kimi": "Moonshot", "zai": "Z.ai",
     "minimax": "MiniMax", "nvidia": "NVIDIA", "microsoft": "Microsoft", "azure": "Azure", "amazon": "Amazon",
+    "stepfun": "StepFun",
     "cohere": "Cohere", "perplexity": "Perplexity", "cursor": "Cursor", "thinkingmachines": "Thinking Machines",
     "sensetime": "SenseTime", "bfl": "Black Forest Labs", "elevenlabs": "ElevenLabs", "kling": "Kling AI",
 }

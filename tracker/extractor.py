@@ -796,6 +796,9 @@ def infer_family_title(model_ids: List[str]) -> str:
 def _infer_provider_uncached(model_id: str) -> Dict[str, str]:
     """Return provider metadata (name, slug, accent color) for a model ID."""
     mid = model_id.lower()
+    # Kyutai's open-source Helium-1 family & fastText classifiers must not collide with Google Gemini Helium
+    if mid.startswith(("kyutai/", "helium-1-")) or "/helium-1-" in mid:
+        return {"name": "KYUTAI", "slug": "opensource", "color": "#ec4899"}
     if mid.startswith((
         "gemini", "genie", "lyria", "veo", "imagen", "gemma", "google/", "google-",
         "nano-banana", "paper-volcano", "paper_volcano", "beluga", "narwhal", "harbor-seal", "harbor_seal",
@@ -857,6 +860,8 @@ def _infer_provider_uncached(model_id: str) -> Dict[str, str]:
         return {"name": "VIDU", "slug": "vidu", "color": "#ec4899"}
     if mid.startswith(("reflection",)):
         return {"name": "REFLECTION AI", "slug": "reflection", "color": "#8b5cf6"}
+    if mid.startswith(("stepfun", "stepaudio", "step-")):
+        return {"name": "STEPFUN", "slug": "stepfun", "color": "#0ea5e9"}
     # Secondary segment match for container/branch-prefixed tags (e.g. dev-glm53-agentx, nightly-qwen4, rc-deepseek-v4)
     if re.search(r"(?:^|[-_./:])(?:glm-?\d|zai|zhipu|thudm)", mid):
         return {"name": "Z.AI · ZHIPU GLM", "slug": "zai", "color": "#14b8a6"}

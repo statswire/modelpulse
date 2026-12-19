@@ -403,10 +403,10 @@ SOURCE_DISCOVERY_PROFILES: dict[str, dict[str, str]] = {
         "discovery_advantage": "Official Azure Foundry model retirement dates",
     },
     "s08": {
-        "role": "alert_candidate",
+        "role": "enrichment_only",
         "event_category": "regional_availability",
         "evidence_quality": "high_cloud_table",
-        "discovery_advantage": "Official Google Cloud Vertex Gemini regional availability matrix",
+        "discovery_advantage": "Official Google Cloud Vertex Gemini regional availability matrix (enrichment only; display-name rebrands are not leaks)",
     },
     "s09": {
         "role": "alert_candidate",

@@ -54,6 +54,8 @@ from tracker.scanners import (
 
 RETIRED_CARD_IDS: Set[str] = {
     "cli-insights-google-aistudio-changelog-init-December_1__2026-1c2d34e7",
+    "hf-kyutai_helium-1-fasttext-combined-classifier",
+    "hf-kyutai_helium-1-fasttext-edu-classifier",
     "litellm-diff-25799099",
     "arena-stealth-codenames",
     "arena-scout-nano-banana-2.1",
@@ -302,9 +304,9 @@ def _is_retired_card(card: Dict[str, Any]) -> bool:
         # Azure AI Foundry scanners & cards permanently retired (noisy legacy armSkuName codenames & routine TypeSpec churn)
         or cid.startswith(("cloud-catalog-azure-", "docs-diff-azure-foundry-", "cli-insights-gh-azure-foundry-"))
         or card.get("insights_tool_slug") == "gh-azure-foundry"
-        # Promoted antigravity-releases client-build hash churn (antigravity-zed/eclipse/xcode IDE extensions, not models)
-        or scanner == "obs-antigravity-releases"
-        or cid.startswith("obs-antigravity-releases-")
+        # Promoted antigravity-releases client-build hash churn & s08 Vertex Locations heading rebrands (not model leaks)
+        or scanner in ("obs-antigravity-releases", "obs-s08")
+        or cid.startswith(("obs-antigravity-releases-", "obs-s08-"))
         # Go .rodata filename gluing, x86_64 NOP-byte (0x66='f'), & internal engine class false positives
         or cid == "engine-pr-sgl-project_sglang-58942"
         or any(
@@ -551,8 +553,8 @@ class TrackerEngine:
             observed = str(ev.get("observed") or "").strip()
             if not src or not ident or not observed:
                 continue
-            # Never promote client-build hash deltas (e.g. antigravity-zed/eclipse/xcode IDE plugins) as model leak cards
-            if src == "antigravity-releases" or str(ev.get("kind") or "").strip().lower() == "client_build":
+            # Never promote client-build hash deltas or s08 Vertex Locations display-name rebrands as model leak cards
+            if src in ("antigravity-releases", "s08") or str(ev.get("kind") or "").strip().lower() == "client_build":
                 continue
             sig = hashlib.sha256(f"{src}|{ident}|{ev.get('scope')}|{ev.get('kind')}|{observed}".encode()).hexdigest()[:8]
             cid = re.sub(r"[^a-zA-Z0-9._-]", "-", f"obs-{src}-{ident}-{sig}")

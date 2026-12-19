@@ -323,10 +323,31 @@ class OfficialChangelogWatcherTests(unittest.TestCase):
             with mock.patch("tracker.changelog_watcher._http_get_text_etag", return_value=(200, md_retro_edit, '"e2"')):
                 self.assertEqual(scanner.scan(), [])
 
-        # 2. antigravity-releases demoted, retired, and skipped as client_build
+        # 2. antigravity-releases & s08 demoted, retired, and skipped
         self.assertEqual(SOURCE_DISCOVERY_PROFILES["antigravity-releases"]["role"], "enrichment_only")
+        self.assertEqual(SOURCE_DISCOVERY_PROFILES["s08"]["role"], "enrichment_only")
         self.assertTrue(_is_retired_card({"id": "obs-antigravity-releases-antigravity-zed-892510a2", "scanner": "obs-antigravity-releases"}))
+        self.assertTrue(_is_retired_card({"id": "obs-s08-Gemini-Argon-3eb69c14", "scanner": "obs-s08"}))
+        self.assertTrue(_is_retired_card({"id": "hf-kyutai_helium-1-fasttext-edu-classifier"}))
         self.assertTrue(_is_retired_card({"id": "cli-insights-google-aistudio-changelog-init-December_1__2026-1c2d34e7"}))
+
+        # 3. Kyutai helium-1 never collides with Google; StepAudio maps to StepFun (not OpenRouter)
+        from tracker.extractor import infer_provider
+        self.assertEqual(infer_provider("kyutai/helium-1-fasttext-edu-classifier")["slug"], "opensource")
+        self.assertEqual(infer_provider("helium-1-fasttext-combined-classifier")["slug"], "opensource")
+        self.assertEqual(infer_provider("gemini-helium")["slug"], "google")
+        self.assertEqual(infer_provider("stepaudio-3-chat")["slug"], "stepfun")
+        sf_stories = build_stories([{
+            "id": "provider-discovery-stepfun-c4e2c215",
+            "scanner": "gateway-radar",
+            "title": "New Model on StepFun: StepAudio 3 Chat",
+            "provider_slug": "openrouter",
+            "provider_name": "OPENROUTER",
+            "models": [{"id": "stepaudio-3-chat", "name": "StepAudio 3 Chat"}],
+            "detected_at": "2026-12-18T17:22:00+00:00",
+        }])
+        self.assertEqual(sf_stories[0]["provider_slug"], "stepfun")
+        self.assertEqual(sf_stories[0]["provider_name"], "StepFun")
 
         engine = TrackerEngine()
         with tempfile.TemporaryDirectory() as tmp:
