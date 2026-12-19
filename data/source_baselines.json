@@ -7168,7 +7168,7 @@
     "models": 2349,
     "rsc_ckpts": 126,
     "empty_samples": [
-      "https://arena.ai/ len=205144 rsc=49010 title='Arena AI: The Official AI Ranking &amp; LLM Leaderboard' flags=next_f,initialModels",
+      "https://arena.ai/ len=205146 rsc=49012 title='Arena AI: The Official AI Ranking &amp; LLM Leaderboard' flags=next_f,initialModels",
       "https://arena.ai/leaderboard/code len=70747 rsc=26993 title='AI Coding Leaderboard: Best AI Models for Coding' flags=next_f"
     ]
   },
@@ -36912,7 +36912,6 @@
       59520
     ],
     "vllm-project/vllm": [
-      75415,
       75482,
       75483,
       75484,
@@ -37111,7 +37110,8 @@
       75719,
       75720,
       75721,
-      75722
+      75722,
+      75723
     ]
   },
   "eval_leaderboards": {
@@ -40243,7 +40243,7 @@
           "id": "nvidia/Qwen4-35B-A3B-NVFP4",
           "pipeline_tag": "text-generation"
         },
-        "last_attempt": "2026-12-19T00:45:01.074873+00:00",
+        "last_attempt": "2026-12-19T00:49:08.239779+00:00",
         "prior_absent_at": "2026-12-15T23:37:52.148254+00:00"
       },
       "nvidia/Qwen4-35B-NVFP4": {
@@ -40253,7 +40253,7 @@
           "id": "nvidia/Qwen4-35B-NVFP4",
           "pipeline_tag": "text-generation"
         },
-        "last_attempt": "2026-12-19T00:45:01.074873+00:00",
+        "last_attempt": "2026-12-19T00:49:08.239779+00:00",
         "prior_absent_at": "2026-12-15T15:34:23.451945+00:00"
       }
     }
@@ -51763,7 +51763,7 @@
       "zai-org/GLM-5.3-Flash"
     ]
   },
-  "mdev_provider_discoveries_last_checked": "2026-12-19T00:44:57.292543+00:00",
+  "mdev_provider_discoveries_last_checked": "2026-12-19T00:48:05.242506+00:00",
   "mdev_recent_canonical": {
     "abliterationabliteratedmodellargeflashv2": "2026-12-16",
     "arrow25": "2026-12-15",
@@ -64920,6 +64920,7 @@
         "630ef6b2b13e7190",
         "69ac55af3f6f8af8",
         "69b859ce198dc621",
+        "7e55de9462c38e62",
         "85a239a9a5f2853f",
         "938da646d5b277a9",
         "9aa60262cd859f9e",
@@ -64949,11 +64950,12 @@
         "monitor api backfill on the first run and up to 100 results for each run",
         "orchestrator api default output limit for perplexity models is 32 000 tokens",
         "orchestrator api google gemini generatecontent format",
+        "orchestrator api image and video generation",
         "orchestrator api none turns off reasoning on deepseek v4 1 flash",
         "perplexity hydra 1 flash on the agent api and orchestrator api"
       ],
       "latest_card": {
-        "id": "cli-insights-perplexity-api-changelog-init-December_2026-d4db221e",
+        "id": "cli-insights-perplexity-api-changelog-init-December_2026-2c4903cf",
         "category": "cli-insights",
         "scanner": "official-changelogs",
         "header": "API CHANGELOG \u00b7 PERPLEXITY API CHANGELOG",
@@ -64971,13 +64973,13 @@
         "cli_insights": [
           {
             "topic": "API Update",
-            "text": "Orchestrator API: `none` turns off reasoning on DeepSeek V4.1 Flash \u2014 As of December 18, 2026, `perplexity/deepseek-v4.1-flash` and `perplexity/deepseek-v4.1-flash-1214` stop\u2026"
+            "text": "Orchestrator API: image and video generation \u2014 As of December 14, 2026, the Orchestrator API generates images and videos."
           }
         ],
         "is_cli_insights": true,
         "models": [
           {
-            "id": "perplexity-api-changelog@December 2026#d4db221e",
+            "id": "perplexity-api-changelog@December 2026#2c4903cf",
             "name": "Perplexity API Changelog December 2026"
           }
         ],
@@ -64994,21 +64996,21 @@
             "url": "https://docs.perplexity.ai/changelog/changelog"
           }
         ],
-        "detected_at": "2026-12-18T22:05:13.682212+00:00",
+        "detected_at": "2026-12-19T00:49:09.112822+00:00",
         "changelog_entries": [
           {
-            "id": "43c6227d1bf8425c",
-            "norm_title": "orchestrator api none turns off reasoning on deepseek v4 1 flash",
+            "id": "7e55de9462c38e62",
+            "norm_title": "orchestrator api image and video generation",
             "date": "December 2026",
             "anchor": "",
-            "title": "Orchestrator API: `none` turns off reasoning on DeepSeek V4.1 Flash",
-            "body": "As of December 18, 2026, `perplexity/deepseek-v4.1-flash` and `perplexity/deepseek-v4.1-flash-1214` stop reasoning when a request sets the effort to `none`. Before this change, the Orchestrator API served `none` as `low` on these two models, so the response still included reasoning text and reasoning tokens.",
+            "title": "Orchestrator API: image and video generation",
+            "body": "As of December 14, 2026, the Orchestrator API generates images and videos. Both endpoints are stateless and return each image or video inline as base64.",
             "topic": "API Update",
-            "text": "Orchestrator API: `none` turns off reasoning on DeepSeek V4.1 Flash \u2014 As of December 18, 2026, `perplexity/deepseek-v4.1-flash` and `perplexity/deepseek-v4.1-flash-1214` stop\u2026"
+            "text": "Orchestrator API: image and video generation \u2014 As of December 14, 2026, the Orchestrator API generates images and videos."
           }
         ]
       },
-      "last_updated": "2026-12-18T22:05:13.682212+00:00"
+      "last_updated": "2026-12-19T00:49:09.112822+00:00"
     },
     "xai-api-changelog": {
       "seeded_at": "2026-12-17T08:02:12.739135+00:00",
@@ -79779,7 +79781,7 @@
     "grok-4-6",
     "grok-4-7"
   ],
-  "zai_gateway_last_checked_at": "2026-12-19T00:44:59.168770+00:00",
+  "zai_gateway_last_checked_at": "2026-12-19T00:49:06.754198+00:00",
   "zai_gateway_models": [
     "deep-research-max-preview-04-2026",
     "deep-research-preview-04-2026",
