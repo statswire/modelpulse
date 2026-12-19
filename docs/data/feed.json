@@ -1,22 +1,117 @@
 {
-  "generated_at": "2026-12-19T04:25:58.890930+00:00",
-  "scan_completed_at": "2026-12-19T04:27:10.455882+00:00",
+  "generated_at": "2026-12-19T04:38:32.604898+00:00",
+  "scan_completed_at": "2026-12-19T04:39:43.547504+00:00",
   "github_user": "statswire",
   "stats": {
     "stories": 584,
     "leaks": 165,
     "releases": 136,
-    "stories_24h": 123,
+    "stories_24h": 124,
     "sources_ok": 21,
     "sources_total": 23,
-    "children_ok": 35,
-    "children_total": 43,
+    "children_ok": 31,
+    "children_total": 38,
     "health_version": 2,
     "total_cards": 953,
     "new_in_this_scan": 0,
     "scan_mode": "fast"
   },
   "stories": [
+    {
+      "id": "story-glm-ocr",
+      "group": "glm-ocr",
+      "scanner": "models-dev-git",
+      "scanners": [
+        "models-dev-git"
+      ],
+      "kind": "registry",
+      "open_weights": false,
+      "title": "GLM Ocr",
+      "provider_slug": "zai",
+      "provider_name": "Z.ai",
+      "accent_color": "#0891b2",
+      "detected_at": "2026-12-19T04:38:39.133820+00:00",
+      "updated_at": "2026-12-19T04:38:39.133820+00:00",
+      "first_source": "Registry Update",
+      "lead": "",
+      "released_on": "",
+      "pricing": "",
+      "codenames": [],
+      "models": [
+        {
+          "id": "glm-ocr",
+          "name": "phala/z-ai/glm-ocr",
+          "context_limit": 8192,
+          "output_limit": 8192
+        }
+      ],
+      "sources": [
+        {
+          "label": "Registry Update",
+          "scanner": "models-dev-git",
+          "detected_at": "2026-12-19T04:38:39.133820+00:00",
+          "title": "glm-ocr",
+          "url": "https://codeload.github.com/anomalyco/models.dev/zip/5cfea15519b98320a1d4a0f96dd991887da892d5",
+          "backfill": false,
+          "build": "5cfea15519b98320a1d4a0f96dd991887da892d5",
+          "evidence_path": "data/intelligence/evidence/models-dev-git/907e0557d3218bbc14f88a24b74be66410741ac13c85de5e3146e51da3b5d56c.json.gz"
+        }
+      ],
+      "active_source": {
+        "scanner": "models-dev-git",
+        "label": "Registry Update",
+        "url": "https://codeload.github.com/anomalyco/models.dev/zip/5cfea15519b98320a1d4a0f96dd991887da892d5",
+        "detected_at": "2026-12-19T04:38:39.133820+00:00"
+      },
+      "source_count": 1,
+      "backfill": false,
+      "header": "REGISTRY UPDATE · Z.AI",
+      "card_ids": [
+        "intel-894b8da6191943dca0f7"
+      ],
+      "event_label": "Registry update",
+      "intelligence_only": true,
+      "candidate_only": false,
+      "registry_evidence": [
+        {
+          "id": "phala/z-ai/glm-ocr",
+          "family": "glm-ocr",
+          "file_path": "providers/phala/models/z-ai/glm-ocr.toml",
+          "file_sha256": "bfdc58d183c613e391b5cbbb0b6f23fe353128a1bf96f64d69ccf2ef483bbf74",
+          "excerpt": "{\"phala/z-ai/glm-ocr\": {\"schema\": 2, \"base_model\": \"zhipuai/glm-ocr\", \"base_model_omit\": [\"limit.pdf\", \"limit.image\"], \"v2_only\": false, \"modalities\": {\"input\": [\"text\", \"image/jpeg\", \"image/png\"], \"output\": [\"text\"]}, \"capabilities\": {\"temperature\": true, \"top_p\": true, \"structured_output\": true, \"cache\": {\"implicit\": true}}, \"limit\": {\"context\": 8192, \"output\": 8192}, \"cost\": {\"text\": {\"input\": {\"price\": 0.03, \"cache\": {\"read\": 0.01}}, \"output\": {\"price\": 0.03}}}}}",
+          "canonical_id": "zhipuai/glm-ocr",
+          "provider": "zai",
+          "provider_evidence": "Explicit canonical catalog mapping",
+          "method": "structured catalog definition",
+          "definition_url": "https://github.com/anomalyco/models.dev/blob/5cfea15519b98320a1d4a0f96dd991887da892d5/providers/phala/models/z-ai/glm-ocr.toml",
+          "build": "5cfea15519b98320a1d4a0f96dd991887da892d5",
+          "source_url": "https://codeload.github.com/anomalyco/models.dev/zip/5cfea15519b98320a1d4a0f96dd991887da892d5",
+          "first_seen": "2026-12-19T04:27:56+00:00"
+        }
+      ],
+      "card_headline": "Registry update in models.dev registry",
+      "subject_type": "model",
+      "observations": [
+        {
+          "id": "intel-894b8da6191943dca0f7",
+          "scanner": "models-dev-git",
+          "detected_at": "2026-12-19T04:38:39.133820+00:00",
+          "tracker_observed_at": "2026-12-19T04:38:43.830002+00:00",
+          "links": [
+            {
+              "label": "models.dev source definitions",
+              "url": "https://codeload.github.com/anomalyco/models.dev/zip/5cfea15519b98320a1d4a0f96dd991887da892d5"
+            },
+            {
+              "label": "Release metadata",
+              "url": "https://github.com/anomalyco/models.dev/commit/5cfea15519b98320a1d4a0f96dd991887da892d5"
+            }
+          ],
+          "backfill": false
+        }
+      ],
+      "x_post_text": "Registry Update 5cfea15519b9: glm-ocr\n\nregistry evidence, not a model launch. availability and lab ownership still need verification.\nhttps://codeload.github.com/anomalyco/models.dev/zip/5cfea15519b98320a1d4a0f96dd991887da892d5"
+    },
     {
       "id": "story-intellect-4",
       "group": "intellect-4",
@@ -1486,8 +1581,8 @@
           "source": "OpenRouter Spec Diff",
           "scanner": "openrouter-diff",
           "detected_at": "2026-12-18T14:13:32.635278+00:00",
-          "prior_absent_at": "2026-12-18T23:28:45.996268+00:00",
-          "diff": "--- openrouter.ai/api/v1/models (deepseek/deepseek-v4.1-flash-1214) (2026-12-18T23:28:45.996268+00:00)\n+++ openrouter.ai/api/v1/models (deepseek/deepseek-v4.1-flash-1214) (2026-12-18T23:33:45.613761+00:00)\n- pricing: $0.03 / $0.30 per 1M ($0.002 cached)\n+ pricing: $0.03 / $0.60 per 1M ($0.02 cached)"
+          "prior_absent_at": "2026-12-19T04:18:25.919823+00:00",
+          "diff": "--- openrouter.ai/api/v1/models (deepseek/deepseek-v4.1-flash-1214) (2026-12-19T04:18:25.919823+00:00)\n+++ openrouter.ai/api/v1/models (deepseek/deepseek-v4.1-flash-1214) (2026-12-19T04:28:49.425598+00:00)\n- pricing: $0.03 / $0.60 per 1M ($0.01 cached)\n+ pricing: $0.03 / $0.60 per 1M ($0.02 cached)"
         },
         {
           "source": "OpenRouter Spec Diff",
@@ -1558,7 +1653,7 @@
         },
         {
           "field": "pricing",
-          "before": "$0.03 / $0.30 per 1M ($0.002 cached)",
+          "before": "$0.03 / $0.60 per 1M ($0.01 cached)",
           "after": "$0.03 / $0.60 per 1M ($0.02 cached)"
         },
         {
@@ -1997,8 +2092,8 @@
           "source": "OpenRouter Spec Diff",
           "scanner": "openrouter-diff",
           "detected_at": "2026-12-18T14:13:32.635278+00:00",
-          "prior_absent_at": "2026-12-18T23:28:45.996268+00:00",
-          "diff": "--- openrouter.ai/api/v1/models (~deepseek/deepseek-flash-latest) (2026-12-18T23:28:45.996268+00:00)\n+++ openrouter.ai/api/v1/models (~deepseek/deepseek-flash-latest) (2026-12-18T23:33:45.613761+00:00)\n- pricing: $0.03 / $0.30 per 1M ($0.002 cached)\n+ pricing: $0.03 / $0.60 per 1M ($0.02 cached)"
+          "prior_absent_at": "2026-12-19T04:18:25.919823+00:00",
+          "diff": "--- openrouter.ai/api/v1/models (~deepseek/deepseek-flash-latest) (2026-12-19T04:18:25.919823+00:00)\n+++ openrouter.ai/api/v1/models (~deepseek/deepseek-flash-latest) (2026-12-19T04:28:49.425598+00:00)\n- pricing: $0.03 / $0.60 per 1M ($0.01 cached)\n+ pricing: $0.03 / $0.60 per 1M ($0.02 cached)"
         },
         {
           "source": "OpenRouter Spec Diff",
@@ -2045,7 +2140,7 @@
         },
         {
           "field": "pricing",
-          "before": "$0.03 / $0.30 per 1M ($0.002 cached)",
+          "before": "$0.03 / $0.60 per 1M ($0.01 cached)",
           "after": "$0.03 / $0.60 per 1M ($0.02 cached)"
         },
         {
@@ -4766,6 +4861,807 @@
       "x_post_text": "New Google Model ID: Gemini Argon\n\nFirst detected 19 Dec 00:52 UTC in Antigravity-models\n\nvia @StatsWire"
     },
     {
+      "id": "story-antigravity-hub",
+      "group": "antigravity-hub",
+      "scanner": "obs-antigravity-releases",
+      "scanners": [
+        "obs-antigravity-releases"
+      ],
+      "kind": "leak",
+      "open_weights": false,
+      "title": "Antigravity Hub",
+      "provider_slug": "openrouter",
+      "provider_name": "Openrouter",
+      "accent_color": "#10b981",
+      "detected_at": "2026-12-19T00:52:36.477941+00:00",
+      "updated_at": "2026-12-19T00:52:36.477941+00:00",
+      "first_source": "Antigravity-releases",
+      "lead": "",
+      "released_on": "",
+      "pricing": "",
+      "codenames": [],
+      "models": [
+        {
+          "id": "antigravity-hub",
+          "name": "Antigravity Hub"
+        }
+      ],
+      "sources": [
+        {
+          "label": "Antigravity-releases",
+          "scanner": "obs-antigravity-releases",
+          "detected_at": "2026-12-19T00:52:36.477941+00:00",
+          "title": "Official Announcement: antigravity-hub",
+          "url": "https://antigravity.google/api/releases.json",
+          "backfill": false,
+          "build": "",
+          "evidence_path": ""
+        }
+      ],
+      "active_source": {
+        "scanner": "obs-antigravity-releases",
+        "label": "Antigravity-releases",
+        "url": "https://antigravity.google/api/releases.json",
+        "detected_at": "2026-12-19T00:52:36.477941+00:00"
+      },
+      "source_count": 1,
+      "backfill": false,
+      "header": "LEAK · OPENROUTER",
+      "card_ids": [
+        "obs-antigravity-releases-antigravity-hub-142a5da8"
+      ],
+      "event_label": "",
+      "intelligence_only": false,
+      "candidate_only": false,
+      "registry_evidence": [],
+      "metadata_changes": [
+        {
+          "field": "content_hash",
+          "before": "sha256:36fac9f45b692e8ee804f1a0c31f4df38c62955b9277f7c045ff3cab6a9c5c6c",
+          "after": "sha256:4c6e93c23859eb7c1c0c0b97b168fccebb729faf7dd9e1e96ba681e9f48042be"
+        }
+      ],
+      "subject_type": "model",
+      "observations": [
+        {
+          "id": "obs-antigravity-releases-antigravity-hub-142a5da8",
+          "scanner": "obs-antigravity-releases",
+          "detected_at": "2026-12-19T00:52:36.477941+00:00",
+          "links": [
+            {
+              "label": "antigravity-releases",
+              "url": "https://antigravity.google/api/releases.json"
+            }
+          ]
+        }
+      ],
+      "card_headline": "New OpenRouter Model ID",
+      "discord_alerted_at": "2026-12-19T00:57:58.666431+00:00",
+      "x_post_text": "New OpenRouter Model ID: Antigravity Hub\n\nFirst detected 19 Dec 00:52 UTC in Antigravity-releases\n\nvia @StatsWire"
+    },
+    {
+      "id": "story-antigravity-cli",
+      "group": "antigravity-cli",
+      "scanner": "obs-antigravity-releases",
+      "scanners": [
+        "obs-antigravity-releases"
+      ],
+      "kind": "leak",
+      "open_weights": false,
+      "title": "Antigravity Cli",
+      "provider_slug": "openrouter",
+      "provider_name": "Openrouter",
+      "accent_color": "#10b981",
+      "detected_at": "2026-12-19T00:52:36.477941+00:00",
+      "updated_at": "2026-12-19T00:52:36.477941+00:00",
+      "first_source": "Antigravity-releases",
+      "lead": "",
+      "released_on": "",
+      "pricing": "",
+      "codenames": [],
+      "models": [
+        {
+          "id": "antigravity-cli",
+          "name": "Antigravity Cli"
+        }
+      ],
+      "sources": [
+        {
+          "label": "Antigravity-releases",
+          "scanner": "obs-antigravity-releases",
+          "detected_at": "2026-12-19T00:52:36.477941+00:00",
+          "title": "Official Announcement: antigravity-cli",
+          "url": "https://antigravity.google/api/releases.json",
+          "backfill": false,
+          "build": "",
+          "evidence_path": ""
+        }
+      ],
+      "active_source": {
+        "scanner": "obs-antigravity-releases",
+        "label": "Antigravity-releases",
+        "url": "https://antigravity.google/api/releases.json",
+        "detected_at": "2026-12-19T00:52:36.477941+00:00"
+      },
+      "source_count": 1,
+      "backfill": false,
+      "header": "LEAK · OPENROUTER",
+      "card_ids": [
+        "obs-antigravity-releases-antigravity-cli-d5aa3e7a"
+      ],
+      "event_label": "",
+      "intelligence_only": false,
+      "candidate_only": false,
+      "registry_evidence": [],
+      "metadata_changes": [
+        {
+          "field": "content_hash",
+          "before": "sha256:36fac9f45b692e8ee804f1a0c31f4df38c62955b9277f7c045ff3cab6a9c5c6c",
+          "after": "sha256:4c6e93c23859eb7c1c0c0b97b168fccebb729faf7dd9e1e96ba681e9f48042be"
+        }
+      ],
+      "subject_type": "model",
+      "observations": [
+        {
+          "id": "obs-antigravity-releases-antigravity-cli-d5aa3e7a",
+          "scanner": "obs-antigravity-releases",
+          "detected_at": "2026-12-19T00:52:36.477941+00:00",
+          "links": [
+            {
+              "label": "antigravity-releases",
+              "url": "https://antigravity.google/api/releases.json"
+            }
+          ]
+        }
+      ],
+      "card_headline": "New OpenRouter Model ID",
+      "discord_alerted_at": "2026-12-19T00:57:59.310100+00:00",
+      "x_post_text": "New OpenRouter Model ID: Antigravity Cli\n\nFirst detected 19 Dec 00:52 UTC in Antigravity-releases\n\nvia @StatsWire"
+    },
+    {
+      "id": "story-antigravity-eclipse",
+      "group": "antigravity-eclipse",
+      "scanner": "obs-antigravity-releases",
+      "scanners": [
+        "obs-antigravity-releases"
+      ],
+      "kind": "leak",
+      "open_weights": false,
+      "title": "Antigravity Eclipse",
+      "provider_slug": "openrouter",
+      "provider_name": "Openrouter",
+      "accent_color": "#10b981",
+      "detected_at": "2026-12-19T00:52:36.477941+00:00",
+      "updated_at": "2026-12-19T00:52:36.477941+00:00",
+      "first_source": "Antigravity-releases",
+      "lead": "",
+      "released_on": "",
+      "pricing": "",
+      "codenames": [
+        "eclipse"
+      ],
+      "models": [
+        {
+          "id": "antigravity-eclipse",
+          "name": "Antigravity Eclipse"
+        }
+      ],
+      "sources": [
+        {
+          "label": "Antigravity-releases",
+          "scanner": "obs-antigravity-releases",
+          "detected_at": "2026-12-19T00:52:36.477941+00:00",
+          "title": "Official Announcement: antigravity-eclipse",
+          "url": "https://antigravity.google/api/releases.json",
+          "backfill": false,
+          "build": "",
+          "evidence_path": ""
+        }
+      ],
+      "active_source": {
+        "scanner": "obs-antigravity-releases",
+        "label": "Antigravity-releases",
+        "url": "https://antigravity.google/api/releases.json",
+        "detected_at": "2026-12-19T00:52:36.477941+00:00"
+      },
+      "source_count": 1,
+      "backfill": false,
+      "header": "LEAK · OPENROUTER",
+      "card_ids": [
+        "obs-antigravity-releases-antigravity-eclipse-e8055cde"
+      ],
+      "event_label": "",
+      "intelligence_only": false,
+      "candidate_only": false,
+      "registry_evidence": [],
+      "metadata_changes": [
+        {
+          "field": "content_hash",
+          "before": "sha256:36fac9f45b692e8ee804f1a0c31f4df38c62955b9277f7c045ff3cab6a9c5c6c",
+          "after": "sha256:4c6e93c23859eb7c1c0c0b97b168fccebb729faf7dd9e1e96ba681e9f48042be"
+        }
+      ],
+      "subject_type": "model",
+      "observations": [
+        {
+          "id": "obs-antigravity-releases-antigravity-eclipse-e8055cde",
+          "scanner": "obs-antigravity-releases",
+          "detected_at": "2026-12-19T00:52:36.477941+00:00",
+          "links": [
+            {
+              "label": "antigravity-releases",
+              "url": "https://antigravity.google/api/releases.json"
+            }
+          ]
+        }
+      ],
+      "card_headline": "New OpenRouter Model ID",
+      "discord_alerted_at": "2026-12-19T00:57:59.923591+00:00",
+      "x_post_text": "New OpenRouter Model ID: Antigravity Eclipse\n\nFirst detected 19 Dec 00:52 UTC in Antigravity-releases\nCodename: eclipse\n\nvia @StatsWire"
+    },
+    {
+      "id": "story-antigravity-ide",
+      "group": "antigravity-ide",
+      "scanner": "obs-antigravity-releases",
+      "scanners": [
+        "obs-antigravity-releases"
+      ],
+      "kind": "leak",
+      "open_weights": false,
+      "title": "Antigravity Ide",
+      "provider_slug": "openrouter",
+      "provider_name": "Openrouter",
+      "accent_color": "#10b981",
+      "detected_at": "2026-12-19T00:52:36.477941+00:00",
+      "updated_at": "2026-12-19T00:52:36.477941+00:00",
+      "first_source": "Antigravity-releases",
+      "lead": "",
+      "released_on": "",
+      "pricing": "",
+      "codenames": [],
+      "models": [
+        {
+          "id": "antigravity-ide",
+          "name": "Antigravity Ide"
+        }
+      ],
+      "sources": [
+        {
+          "label": "Antigravity-releases",
+          "scanner": "obs-antigravity-releases",
+          "detected_at": "2026-12-19T00:52:36.477941+00:00",
+          "title": "Official Announcement: antigravity-ide",
+          "url": "https://antigravity.google/api/releases.json",
+          "backfill": false,
+          "build": "",
+          "evidence_path": ""
+        }
+      ],
+      "active_source": {
+        "scanner": "obs-antigravity-releases",
+        "label": "Antigravity-releases",
+        "url": "https://antigravity.google/api/releases.json",
+        "detected_at": "2026-12-19T00:52:36.477941+00:00"
+      },
+      "source_count": 1,
+      "backfill": false,
+      "header": "LEAK · OPENROUTER",
+      "card_ids": [
+        "obs-antigravity-releases-antigravity-ide-0b25debf"
+      ],
+      "event_label": "",
+      "intelligence_only": false,
+      "candidate_only": false,
+      "registry_evidence": [],
+      "metadata_changes": [
+        {
+          "field": "content_hash",
+          "before": "sha256:36fac9f45b692e8ee804f1a0c31f4df38c62955b9277f7c045ff3cab6a9c5c6c",
+          "after": "sha256:4c6e93c23859eb7c1c0c0b97b168fccebb729faf7dd9e1e96ba681e9f48042be"
+        }
+      ],
+      "subject_type": "model",
+      "observations": [
+        {
+          "id": "obs-antigravity-releases-antigravity-ide-0b25debf",
+          "scanner": "obs-antigravity-releases",
+          "detected_at": "2026-12-19T00:52:36.477941+00:00",
+          "links": [
+            {
+              "label": "antigravity-releases",
+              "url": "https://antigravity.google/api/releases.json"
+            }
+          ]
+        }
+      ],
+      "card_headline": "New OpenRouter Model ID",
+      "discord_alerted_at": "2026-12-19T00:58:01.009649+00:00",
+      "x_post_text": "New OpenRouter Model ID: Antigravity Ide\n\nFirst detected 19 Dec 00:52 UTC in Antigravity-releases\n\nvia @StatsWire"
+    },
+    {
+      "id": "story-antigravity-visual-studio",
+      "group": "antigravity-visual-studio",
+      "scanner": "obs-antigravity-releases",
+      "scanners": [
+        "obs-antigravity-releases"
+      ],
+      "kind": "leak",
+      "open_weights": false,
+      "title": "Antigravity Visual Studio",
+      "provider_slug": "openrouter",
+      "provider_name": "Openrouter",
+      "accent_color": "#10b981",
+      "detected_at": "2026-12-19T00:52:36.477941+00:00",
+      "updated_at": "2026-12-19T00:52:36.477941+00:00",
+      "first_source": "Antigravity-releases",
+      "lead": "",
+      "released_on": "",
+      "pricing": "",
+      "codenames": [
+        "studio",
+        "visual"
+      ],
+      "models": [
+        {
+          "id": "antigravity-visual-studio",
+          "name": "Antigravity Visual Studio"
+        }
+      ],
+      "sources": [
+        {
+          "label": "Antigravity-releases",
+          "scanner": "obs-antigravity-releases",
+          "detected_at": "2026-12-19T00:52:36.477941+00:00",
+          "title": "Official Announcement: antigravity-visual-studio",
+          "url": "https://antigravity.google/api/releases.json",
+          "backfill": false,
+          "build": "",
+          "evidence_path": ""
+        }
+      ],
+      "active_source": {
+        "scanner": "obs-antigravity-releases",
+        "label": "Antigravity-releases",
+        "url": "https://antigravity.google/api/releases.json",
+        "detected_at": "2026-12-19T00:52:36.477941+00:00"
+      },
+      "source_count": 1,
+      "backfill": false,
+      "header": "LEAK · OPENROUTER",
+      "card_ids": [
+        "obs-antigravity-releases-antigravity-visual-studio-4fb21ed0"
+      ],
+      "event_label": "",
+      "intelligence_only": false,
+      "candidate_only": false,
+      "registry_evidence": [],
+      "metadata_changes": [
+        {
+          "field": "content_hash",
+          "before": "sha256:36fac9f45b692e8ee804f1a0c31f4df38c62955b9277f7c045ff3cab6a9c5c6c",
+          "after": "sha256:4c6e93c23859eb7c1c0c0b97b168fccebb729faf7dd9e1e96ba681e9f48042be"
+        }
+      ],
+      "subject_type": "model",
+      "observations": [
+        {
+          "id": "obs-antigravity-releases-antigravity-visual-studio-4fb21ed0",
+          "scanner": "obs-antigravity-releases",
+          "detected_at": "2026-12-19T00:52:36.477941+00:00",
+          "links": [
+            {
+              "label": "antigravity-releases",
+              "url": "https://antigravity.google/api/releases.json"
+            }
+          ]
+        }
+      ],
+      "card_headline": "New OpenRouter Model ID",
+      "discord_alerted_at": "2026-12-19T00:58:01.830756+00:00",
+      "x_post_text": "New OpenRouter Model ID: Antigravity Visual Studio\n\nFirst detected 19 Dec 00:52 UTC in Antigravity-releases\nCodename: studio, visual\n\nvia @StatsWire"
+    },
+    {
+      "id": "story-antigravity-vscode",
+      "group": "antigravity-vscode",
+      "scanner": "obs-antigravity-releases",
+      "scanners": [
+        "obs-antigravity-releases"
+      ],
+      "kind": "leak",
+      "open_weights": false,
+      "title": "Antigravity Vscode",
+      "provider_slug": "openrouter",
+      "provider_name": "Openrouter",
+      "accent_color": "#10b981",
+      "detected_at": "2026-12-19T00:52:36.477941+00:00",
+      "updated_at": "2026-12-19T00:52:36.477941+00:00",
+      "first_source": "Antigravity-releases",
+      "lead": "",
+      "released_on": "",
+      "pricing": "",
+      "codenames": [
+        "vscode"
+      ],
+      "models": [
+        {
+          "id": "antigravity-vscode",
+          "name": "Antigravity Vscode"
+        }
+      ],
+      "sources": [
+        {
+          "label": "Antigravity-releases",
+          "scanner": "obs-antigravity-releases",
+          "detected_at": "2026-12-19T00:52:36.477941+00:00",
+          "title": "Official Announcement: antigravity-vscode",
+          "url": "https://antigravity.google/api/releases.json",
+          "backfill": false,
+          "build": "",
+          "evidence_path": ""
+        }
+      ],
+      "active_source": {
+        "scanner": "obs-antigravity-releases",
+        "label": "Antigravity-releases",
+        "url": "https://antigravity.google/api/releases.json",
+        "detected_at": "2026-12-19T00:52:36.477941+00:00"
+      },
+      "source_count": 1,
+      "backfill": false,
+      "header": "LEAK · OPENROUTER",
+      "card_ids": [
+        "obs-antigravity-releases-antigravity-vscode-70e20e18"
+      ],
+      "event_label": "",
+      "intelligence_only": false,
+      "candidate_only": false,
+      "registry_evidence": [],
+      "metadata_changes": [
+        {
+          "field": "content_hash",
+          "before": "sha256:36fac9f45b692e8ee804f1a0c31f4df38c62955b9277f7c045ff3cab6a9c5c6c",
+          "after": "sha256:4c6e93c23859eb7c1c0c0b97b168fccebb729faf7dd9e1e96ba681e9f48042be"
+        }
+      ],
+      "subject_type": "model",
+      "observations": [
+        {
+          "id": "obs-antigravity-releases-antigravity-vscode-70e20e18",
+          "scanner": "obs-antigravity-releases",
+          "detected_at": "2026-12-19T00:52:36.477941+00:00",
+          "links": [
+            {
+              "label": "antigravity-releases",
+              "url": "https://antigravity.google/api/releases.json"
+            }
+          ]
+        }
+      ],
+      "card_headline": "New OpenRouter Model ID",
+      "discord_alerted_at": "2026-12-19T00:58:02.495392+00:00",
+      "x_post_text": "New OpenRouter Model ID: Antigravity Vscode\n\nFirst detected 19 Dec 00:52 UTC in Antigravity-releases\nCodename: vscode\n\nvia @StatsWire"
+    },
+    {
+      "id": "story-antigravity-sdk",
+      "group": "antigravity-sdk",
+      "scanner": "obs-antigravity-releases",
+      "scanners": [
+        "obs-antigravity-releases"
+      ],
+      "kind": "leak",
+      "open_weights": false,
+      "title": "Antigravity Sdk",
+      "provider_slug": "openrouter",
+      "provider_name": "Openrouter",
+      "accent_color": "#10b981",
+      "detected_at": "2026-12-19T00:52:36.477941+00:00",
+      "updated_at": "2026-12-19T00:52:36.477941+00:00",
+      "first_source": "Antigravity-releases",
+      "lead": "",
+      "released_on": "",
+      "pricing": "",
+      "codenames": [],
+      "models": [
+        {
+          "id": "antigravity-sdk",
+          "name": "Antigravity Sdk"
+        }
+      ],
+      "sources": [
+        {
+          "label": "Antigravity-releases",
+          "scanner": "obs-antigravity-releases",
+          "detected_at": "2026-12-19T00:52:36.477941+00:00",
+          "title": "Official Announcement: antigravity-sdk",
+          "url": "https://antigravity.google/api/releases.json",
+          "backfill": false,
+          "build": "",
+          "evidence_path": ""
+        }
+      ],
+      "active_source": {
+        "scanner": "obs-antigravity-releases",
+        "label": "Antigravity-releases",
+        "url": "https://antigravity.google/api/releases.json",
+        "detected_at": "2026-12-19T00:52:36.477941+00:00"
+      },
+      "source_count": 1,
+      "backfill": false,
+      "header": "LEAK · OPENROUTER",
+      "card_ids": [
+        "obs-antigravity-releases-antigravity-sdk-24bc85d7"
+      ],
+      "event_label": "",
+      "intelligence_only": false,
+      "candidate_only": false,
+      "registry_evidence": [],
+      "metadata_changes": [
+        {
+          "field": "content_hash",
+          "before": "sha256:36fac9f45b692e8ee804f1a0c31f4df38c62955b9277f7c045ff3cab6a9c5c6c",
+          "after": "sha256:4c6e93c23859eb7c1c0c0b97b168fccebb729faf7dd9e1e96ba681e9f48042be"
+        }
+      ],
+      "subject_type": "model",
+      "observations": [
+        {
+          "id": "obs-antigravity-releases-antigravity-sdk-24bc85d7",
+          "scanner": "obs-antigravity-releases",
+          "detected_at": "2026-12-19T00:52:36.477941+00:00",
+          "links": [
+            {
+              "label": "antigravity-releases",
+              "url": "https://antigravity.google/api/releases.json"
+            }
+          ]
+        }
+      ],
+      "card_headline": "New OpenRouter Model ID",
+      "discord_alerted_at": "2026-12-19T00:58:03.237724+00:00",
+      "x_post_text": "New OpenRouter Model ID: Antigravity Sdk\n\nFirst detected 19 Dec 00:52 UTC in Antigravity-releases\n\nvia @StatsWire"
+    },
+    {
+      "id": "story-antigravity-jetbrains",
+      "group": "antigravity-jetbrains",
+      "scanner": "obs-antigravity-releases",
+      "scanners": [
+        "obs-antigravity-releases"
+      ],
+      "kind": "leak",
+      "open_weights": false,
+      "title": "Antigravity Jetbrains",
+      "provider_slug": "openrouter",
+      "provider_name": "Openrouter",
+      "accent_color": "#10b981",
+      "detected_at": "2026-12-19T00:52:36.477941+00:00",
+      "updated_at": "2026-12-19T00:52:36.477941+00:00",
+      "first_source": "Antigravity-releases",
+      "lead": "",
+      "released_on": "",
+      "pricing": "",
+      "codenames": [
+        "jetbrains"
+      ],
+      "models": [
+        {
+          "id": "antigravity-jetbrains",
+          "name": "Antigravity Jetbrains"
+        }
+      ],
+      "sources": [
+        {
+          "label": "Antigravity-releases",
+          "scanner": "obs-antigravity-releases",
+          "detected_at": "2026-12-19T00:52:36.477941+00:00",
+          "title": "Official Announcement: antigravity-jetbrains",
+          "url": "https://antigravity.google/api/releases.json",
+          "backfill": false,
+          "build": "",
+          "evidence_path": ""
+        }
+      ],
+      "active_source": {
+        "scanner": "obs-antigravity-releases",
+        "label": "Antigravity-releases",
+        "url": "https://antigravity.google/api/releases.json",
+        "detected_at": "2026-12-19T00:52:36.477941+00:00"
+      },
+      "source_count": 1,
+      "backfill": false,
+      "header": "LEAK · OPENROUTER",
+      "card_ids": [
+        "obs-antigravity-releases-antigravity-jetbrains-aaa18e7b"
+      ],
+      "event_label": "",
+      "intelligence_only": false,
+      "candidate_only": false,
+      "registry_evidence": [],
+      "metadata_changes": [
+        {
+          "field": "content_hash",
+          "before": "sha256:36fac9f45b692e8ee804f1a0c31f4df38c62955b9277f7c045ff3cab6a9c5c6c",
+          "after": "sha256:4c6e93c23859eb7c1c0c0b97b168fccebb729faf7dd9e1e96ba681e9f48042be"
+        }
+      ],
+      "subject_type": "model",
+      "observations": [
+        {
+          "id": "obs-antigravity-releases-antigravity-jetbrains-aaa18e7b",
+          "scanner": "obs-antigravity-releases",
+          "detected_at": "2026-12-19T00:52:36.477941+00:00",
+          "links": [
+            {
+              "label": "antigravity-releases",
+              "url": "https://antigravity.google/api/releases.json"
+            }
+          ]
+        }
+      ],
+      "card_headline": "New OpenRouter Model ID",
+      "discord_alerted_at": "2026-12-19T00:58:03.972705+00:00",
+      "x_post_text": "New OpenRouter Model ID: Antigravity Jetbrains\n\nFirst detected 19 Dec 00:52 UTC in Antigravity-releases\nCodename: jetbrains\n\nvia @StatsWire"
+    },
+    {
+      "id": "story-antigravity-xcode",
+      "group": "antigravity-xcode",
+      "scanner": "obs-antigravity-releases",
+      "scanners": [
+        "obs-antigravity-releases"
+      ],
+      "kind": "leak",
+      "open_weights": false,
+      "title": "Antigravity Xcode",
+      "provider_slug": "openrouter",
+      "provider_name": "Openrouter",
+      "accent_color": "#10b981",
+      "detected_at": "2026-12-19T00:52:36.477941+00:00",
+      "updated_at": "2026-12-19T00:52:36.477941+00:00",
+      "first_source": "Antigravity-releases",
+      "lead": "",
+      "released_on": "",
+      "pricing": "",
+      "codenames": [
+        "xcode"
+      ],
+      "models": [
+        {
+          "id": "antigravity-xcode",
+          "name": "Antigravity Xcode"
+        }
+      ],
+      "sources": [
+        {
+          "label": "Antigravity-releases",
+          "scanner": "obs-antigravity-releases",
+          "detected_at": "2026-12-19T00:52:36.477941+00:00",
+          "title": "Official Announcement: antigravity-xcode",
+          "url": "https://antigravity.google/api/releases.json",
+          "backfill": false,
+          "build": "",
+          "evidence_path": ""
+        }
+      ],
+      "active_source": {
+        "scanner": "obs-antigravity-releases",
+        "label": "Antigravity-releases",
+        "url": "https://antigravity.google/api/releases.json",
+        "detected_at": "2026-12-19T00:52:36.477941+00:00"
+      },
+      "source_count": 1,
+      "backfill": false,
+      "header": "LEAK · OPENROUTER",
+      "card_ids": [
+        "obs-antigravity-releases-antigravity-xcode-adc4cd56"
+      ],
+      "event_label": "",
+      "intelligence_only": false,
+      "candidate_only": false,
+      "registry_evidence": [],
+      "metadata_changes": [
+        {
+          "field": "content_hash",
+          "before": "sha256:36fac9f45b692e8ee804f1a0c31f4df38c62955b9277f7c045ff3cab6a9c5c6c",
+          "after": "sha256:4c6e93c23859eb7c1c0c0b97b168fccebb729faf7dd9e1e96ba681e9f48042be"
+        }
+      ],
+      "subject_type": "model",
+      "observations": [
+        {
+          "id": "obs-antigravity-releases-antigravity-xcode-adc4cd56",
+          "scanner": "obs-antigravity-releases",
+          "detected_at": "2026-12-19T00:52:36.477941+00:00",
+          "links": [
+            {
+              "label": "antigravity-releases",
+              "url": "https://antigravity.google/api/releases.json"
+            }
+          ]
+        }
+      ],
+      "card_headline": "New OpenRouter Model ID",
+      "discord_alerted_at": "2026-12-19T00:58:04.617672+00:00",
+      "x_post_text": "New OpenRouter Model ID: Antigravity Xcode\n\nFirst detected 19 Dec 00:52 UTC in Antigravity-releases\nCodename: xcode\n\nvia @StatsWire"
+    },
+    {
+      "id": "story-antigravity-zed",
+      "group": "antigravity-zed",
+      "scanner": "obs-antigravity-releases",
+      "scanners": [
+        "obs-antigravity-releases"
+      ],
+      "kind": "leak",
+      "open_weights": false,
+      "title": "Antigravity Zed",
+      "provider_slug": "openrouter",
+      "provider_name": "Openrouter",
+      "accent_color": "#10b981",
+      "detected_at": "2026-12-19T00:52:36.477941+00:00",
+      "updated_at": "2026-12-19T00:52:36.477941+00:00",
+      "first_source": "Antigravity-releases",
+      "lead": "",
+      "released_on": "",
+      "pricing": "",
+      "codenames": [],
+      "models": [
+        {
+          "id": "antigravity-zed",
+          "name": "Antigravity Zed"
+        }
+      ],
+      "sources": [
+        {
+          "label": "Antigravity-releases",
+          "scanner": "obs-antigravity-releases",
+          "detected_at": "2026-12-19T00:52:36.477941+00:00",
+          "title": "Official Announcement: antigravity-zed",
+          "url": "https://antigravity.google/api/releases.json",
+          "backfill": false,
+          "build": "",
+          "evidence_path": ""
+        }
+      ],
+      "active_source": {
+        "scanner": "obs-antigravity-releases",
+        "label": "Antigravity-releases",
+        "url": "https://antigravity.google/api/releases.json",
+        "detected_at": "2026-12-19T00:52:36.477941+00:00"
+      },
+      "source_count": 1,
+      "backfill": false,
+      "header": "LEAK · OPENROUTER",
+      "card_ids": [
+        "obs-antigravity-releases-antigravity-zed-892510a2"
+      ],
+      "event_label": "",
+      "intelligence_only": false,
+      "candidate_only": false,
+      "registry_evidence": [],
+      "metadata_changes": [
+        {
+          "field": "content_hash",
+          "before": "sha256:36fac9f45b692e8ee804f1a0c31f4df38c62955b9277f7c045ff3cab6a9c5c6c",
+          "after": "sha256:4c6e93c23859eb7c1c0c0b97b168fccebb729faf7dd9e1e96ba681e9f48042be"
+        }
+      ],
+      "subject_type": "model",
+      "observations": [
+        {
+          "id": "obs-antigravity-releases-antigravity-zed-892510a2",
+          "scanner": "obs-antigravity-releases",
+          "detected_at": "2026-12-19T00:52:36.477941+00:00",
+          "links": [
+            {
+              "label": "antigravity-releases",
+              "url": "https://antigravity.google/api/releases.json"
+            }
+          ]
+        }
+      ],
+      "card_headline": "New OpenRouter Model ID",
+      "discord_alerted_at": "2026-12-19T00:58:05.379256+00:00",
+      "x_post_text": "New OpenRouter Model ID: Antigravity Zed\n\nFirst detected 19 Dec 00:52 UTC in Antigravity-releases\n\nvia @StatsWire"
+    },
+    {
       "id": "story-cli-insights-perplexity-api-changelog-init-December_2026-2c4903cf",
       "group": "cli-insights-perplexity-api-changelog-init-December_2026-2c4903cf",
       "scanner": "official-changelogs",
@@ -6304,8 +7200,8 @@
           "source": "OpenRouter Spec Diff",
           "scanner": "openrouter-diff",
           "detected_at": "2026-12-18T02:27:28.220809+00:00",
-          "prior_absent_at": "2026-12-19T03:58:03.760962+00:00",
-          "diff": "--- openrouter.ai/api/v1/models (qwen/qwen3.6-35b-a3b) (2026-12-19T03:58:03.760962+00:00)\n+++ openrouter.ai/api/v1/models (qwen/qwen3.6-35b-a3b) (2026-12-19T04:03:12.792383+00:00)\n- pricing: $0.11 / $0.83 per 1M ($0.10 cached)\n+ pricing: $0.12 / $0.88 per 1M ($0.10 cached)"
+          "prior_absent_at": "2026-12-19T04:28:49.425598+00:00",
+          "diff": "--- openrouter.ai/api/v1/models (qwen/qwen3.6-35b-a3b) (2026-12-19T04:28:49.425598+00:00)\n+++ openrouter.ai/api/v1/models (qwen/qwen3.6-35b-a3b) (2026-12-19T04:32:23.603949+00:00)\n- pricing: $0.11 / $0.83 per 1M ($0.10 cached)\n+ pricing: $0.12 / $0.88 per 1M ($0.10 cached)"
         },
         {
           "source": "OpenRouter Spec Diff",
@@ -7142,8 +8038,8 @@
           "source": "OpenRouter Spec Diff",
           "scanner": "openrouter-diff",
           "detected_at": "2026-12-18T12:07:48.758896+00:00",
-          "prior_absent_at": "2026-12-19T03:48:43.456983+00:00",
-          "diff": "--- openrouter.ai/api/v1/models (qwen/qwen3.5-9b) (2026-12-19T03:48:43.456983+00:00)\n+++ openrouter.ai/api/v1/models (qwen/qwen3.5-9b) (2026-12-19T03:58:03.760962+00:00)\n- pricing: $0.09 / $0.12 per 1M ($0.08 cached)\n+ pricing: $0.06 / $0.09 per 1M ($0.05 cached)"
+          "prior_absent_at": "2026-12-19T04:18:25.919823+00:00",
+          "diff": "--- openrouter.ai/api/v1/models (qwen/qwen3.5-9b) (2026-12-19T04:18:25.919823+00:00)\n+++ openrouter.ai/api/v1/models (qwen/qwen3.5-9b) (2026-12-19T04:28:49.425598+00:00)\n- pricing: $0.09 / $0.12 per 1M ($0.08 cached)\n+ pricing: $0.06 / $0.09 per 1M ($0.05 cached)"
         },
         {
           "source": "OpenRouter Spec Diff",
@@ -8195,807 +9091,6 @@
       ],
       "discord_alerted_at": "2026-12-18T21:12:19.906693+00:00",
       "x_post_text": "🔎 Anthropic API Changelog (December 18, 2026)\n\n• API Update: Git-synced updates to organization-owned plugins can now wait for their content scan while members keep the version they have.\n\nvia @StatsWire"
-    },
-    {
-      "id": "story-antigravity-hub",
-      "group": "antigravity-hub",
-      "scanner": "obs-antigravity-releases",
-      "scanners": [
-        "obs-antigravity-releases"
-      ],
-      "kind": "leak",
-      "open_weights": false,
-      "title": "Antigravity Hub",
-      "provider_slug": "openrouter",
-      "provider_name": "Openrouter",
-      "accent_color": "#10b981",
-      "detected_at": "2026-12-18T20:47:39.830128+00:00",
-      "updated_at": "2026-12-18T20:47:39.830128+00:00",
-      "first_source": "Antigravity-releases",
-      "lead": "",
-      "released_on": "",
-      "pricing": "",
-      "codenames": [],
-      "models": [
-        {
-          "id": "antigravity-hub",
-          "name": "Antigravity Hub"
-        }
-      ],
-      "sources": [
-        {
-          "label": "Antigravity-releases",
-          "scanner": "obs-antigravity-releases",
-          "detected_at": "2026-12-18T20:47:39.830128+00:00",
-          "title": "Official Announcement: antigravity-hub",
-          "url": "https://antigravity.google/api/releases.json",
-          "backfill": false,
-          "build": "",
-          "evidence_path": ""
-        }
-      ],
-      "active_source": {
-        "scanner": "obs-antigravity-releases",
-        "label": "Antigravity-releases",
-        "url": "https://antigravity.google/api/releases.json",
-        "detected_at": "2026-12-18T20:47:39.830128+00:00"
-      },
-      "source_count": 1,
-      "backfill": false,
-      "header": "LEAK · OPENROUTER",
-      "card_ids": [
-        "obs-antigravity-releases-antigravity-hub-cf6e9478"
-      ],
-      "event_label": "",
-      "intelligence_only": false,
-      "candidate_only": false,
-      "registry_evidence": [],
-      "metadata_changes": [
-        {
-          "field": "content_hash",
-          "before": "sha256:246eb5b7c8f99bf233ee171ec6b9e1048595dd9325fc25eb27854dd90a77d455",
-          "after": "sha256:36fac9f45b692e8ee804f1a0c31f4df38c62955b9277f7c045ff3cab6a9c5c6c"
-        }
-      ],
-      "subject_type": "model",
-      "observations": [
-        {
-          "id": "obs-antigravity-releases-antigravity-hub-cf6e9478",
-          "scanner": "obs-antigravity-releases",
-          "detected_at": "2026-12-18T20:47:39.830128+00:00",
-          "links": [
-            {
-              "label": "antigravity-releases",
-              "url": "https://antigravity.google/api/releases.json"
-            }
-          ]
-        }
-      ],
-      "card_headline": "New OpenRouter Model ID",
-      "discord_alerted_at": "2026-12-19T00:57:58.666431+00:00",
-      "x_post_text": "New OpenRouter Model ID: Antigravity Hub\n\nFirst detected 18 Dec 20:47 UTC in Antigravity-releases\n\nvia @StatsWire"
-    },
-    {
-      "id": "story-antigravity-cli",
-      "group": "antigravity-cli",
-      "scanner": "obs-antigravity-releases",
-      "scanners": [
-        "obs-antigravity-releases"
-      ],
-      "kind": "leak",
-      "open_weights": false,
-      "title": "Antigravity Cli",
-      "provider_slug": "openrouter",
-      "provider_name": "Openrouter",
-      "accent_color": "#10b981",
-      "detected_at": "2026-12-18T20:47:39.830128+00:00",
-      "updated_at": "2026-12-18T20:47:39.830128+00:00",
-      "first_source": "Antigravity-releases",
-      "lead": "",
-      "released_on": "",
-      "pricing": "",
-      "codenames": [],
-      "models": [
-        {
-          "id": "antigravity-cli",
-          "name": "Antigravity Cli"
-        }
-      ],
-      "sources": [
-        {
-          "label": "Antigravity-releases",
-          "scanner": "obs-antigravity-releases",
-          "detected_at": "2026-12-18T20:47:39.830128+00:00",
-          "title": "Official Announcement: antigravity-cli",
-          "url": "https://antigravity.google/api/releases.json",
-          "backfill": false,
-          "build": "",
-          "evidence_path": ""
-        }
-      ],
-      "active_source": {
-        "scanner": "obs-antigravity-releases",
-        "label": "Antigravity-releases",
-        "url": "https://antigravity.google/api/releases.json",
-        "detected_at": "2026-12-18T20:47:39.830128+00:00"
-      },
-      "source_count": 1,
-      "backfill": false,
-      "header": "LEAK · OPENROUTER",
-      "card_ids": [
-        "obs-antigravity-releases-antigravity-cli-21ab086a"
-      ],
-      "event_label": "",
-      "intelligence_only": false,
-      "candidate_only": false,
-      "registry_evidence": [],
-      "metadata_changes": [
-        {
-          "field": "content_hash",
-          "before": "sha256:246eb5b7c8f99bf233ee171ec6b9e1048595dd9325fc25eb27854dd90a77d455",
-          "after": "sha256:36fac9f45b692e8ee804f1a0c31f4df38c62955b9277f7c045ff3cab6a9c5c6c"
-        }
-      ],
-      "subject_type": "model",
-      "observations": [
-        {
-          "id": "obs-antigravity-releases-antigravity-cli-21ab086a",
-          "scanner": "obs-antigravity-releases",
-          "detected_at": "2026-12-18T20:47:39.830128+00:00",
-          "links": [
-            {
-              "label": "antigravity-releases",
-              "url": "https://antigravity.google/api/releases.json"
-            }
-          ]
-        }
-      ],
-      "card_headline": "New OpenRouter Model ID",
-      "discord_alerted_at": "2026-12-19T00:57:59.310100+00:00",
-      "x_post_text": "New OpenRouter Model ID: Antigravity Cli\n\nFirst detected 18 Dec 20:47 UTC in Antigravity-releases\n\nvia @StatsWire"
-    },
-    {
-      "id": "story-antigravity-eclipse",
-      "group": "antigravity-eclipse",
-      "scanner": "obs-antigravity-releases",
-      "scanners": [
-        "obs-antigravity-releases"
-      ],
-      "kind": "leak",
-      "open_weights": false,
-      "title": "Antigravity Eclipse",
-      "provider_slug": "openrouter",
-      "provider_name": "Openrouter",
-      "accent_color": "#10b981",
-      "detected_at": "2026-12-18T20:47:39.830128+00:00",
-      "updated_at": "2026-12-18T20:47:39.830128+00:00",
-      "first_source": "Antigravity-releases",
-      "lead": "",
-      "released_on": "",
-      "pricing": "",
-      "codenames": [
-        "eclipse"
-      ],
-      "models": [
-        {
-          "id": "antigravity-eclipse",
-          "name": "Antigravity Eclipse"
-        }
-      ],
-      "sources": [
-        {
-          "label": "Antigravity-releases",
-          "scanner": "obs-antigravity-releases",
-          "detected_at": "2026-12-18T20:47:39.830128+00:00",
-          "title": "Official Announcement: antigravity-eclipse",
-          "url": "https://antigravity.google/api/releases.json",
-          "backfill": false,
-          "build": "",
-          "evidence_path": ""
-        }
-      ],
-      "active_source": {
-        "scanner": "obs-antigravity-releases",
-        "label": "Antigravity-releases",
-        "url": "https://antigravity.google/api/releases.json",
-        "detected_at": "2026-12-18T20:47:39.830128+00:00"
-      },
-      "source_count": 1,
-      "backfill": false,
-      "header": "LEAK · OPENROUTER",
-      "card_ids": [
-        "obs-antigravity-releases-antigravity-eclipse-62df1f26"
-      ],
-      "event_label": "",
-      "intelligence_only": false,
-      "candidate_only": false,
-      "registry_evidence": [],
-      "metadata_changes": [
-        {
-          "field": "content_hash",
-          "before": "sha256:246eb5b7c8f99bf233ee171ec6b9e1048595dd9325fc25eb27854dd90a77d455",
-          "after": "sha256:36fac9f45b692e8ee804f1a0c31f4df38c62955b9277f7c045ff3cab6a9c5c6c"
-        }
-      ],
-      "subject_type": "model",
-      "observations": [
-        {
-          "id": "obs-antigravity-releases-antigravity-eclipse-62df1f26",
-          "scanner": "obs-antigravity-releases",
-          "detected_at": "2026-12-18T20:47:39.830128+00:00",
-          "links": [
-            {
-              "label": "antigravity-releases",
-              "url": "https://antigravity.google/api/releases.json"
-            }
-          ]
-        }
-      ],
-      "card_headline": "New OpenRouter Model ID",
-      "discord_alerted_at": "2026-12-19T00:57:59.923591+00:00",
-      "x_post_text": "New OpenRouter Model ID: Antigravity Eclipse\n\nFirst detected 18 Dec 20:47 UTC in Antigravity-releases\nCodename: eclipse\n\nvia @StatsWire"
-    },
-    {
-      "id": "story-antigravity-ide",
-      "group": "antigravity-ide",
-      "scanner": "obs-antigravity-releases",
-      "scanners": [
-        "obs-antigravity-releases"
-      ],
-      "kind": "leak",
-      "open_weights": false,
-      "title": "Antigravity Ide",
-      "provider_slug": "openrouter",
-      "provider_name": "Openrouter",
-      "accent_color": "#10b981",
-      "detected_at": "2026-12-18T20:47:39.830128+00:00",
-      "updated_at": "2026-12-18T20:47:39.830128+00:00",
-      "first_source": "Antigravity-releases",
-      "lead": "",
-      "released_on": "",
-      "pricing": "",
-      "codenames": [],
-      "models": [
-        {
-          "id": "antigravity-ide",
-          "name": "Antigravity Ide"
-        }
-      ],
-      "sources": [
-        {
-          "label": "Antigravity-releases",
-          "scanner": "obs-antigravity-releases",
-          "detected_at": "2026-12-18T20:47:39.830128+00:00",
-          "title": "Official Announcement: antigravity-ide",
-          "url": "https://antigravity.google/api/releases.json",
-          "backfill": false,
-          "build": "",
-          "evidence_path": ""
-        }
-      ],
-      "active_source": {
-        "scanner": "obs-antigravity-releases",
-        "label": "Antigravity-releases",
-        "url": "https://antigravity.google/api/releases.json",
-        "detected_at": "2026-12-18T20:47:39.830128+00:00"
-      },
-      "source_count": 1,
-      "backfill": false,
-      "header": "LEAK · OPENROUTER",
-      "card_ids": [
-        "obs-antigravity-releases-antigravity-ide-2e8bd569"
-      ],
-      "event_label": "",
-      "intelligence_only": false,
-      "candidate_only": false,
-      "registry_evidence": [],
-      "metadata_changes": [
-        {
-          "field": "content_hash",
-          "before": "sha256:246eb5b7c8f99bf233ee171ec6b9e1048595dd9325fc25eb27854dd90a77d455",
-          "after": "sha256:36fac9f45b692e8ee804f1a0c31f4df38c62955b9277f7c045ff3cab6a9c5c6c"
-        }
-      ],
-      "subject_type": "model",
-      "observations": [
-        {
-          "id": "obs-antigravity-releases-antigravity-ide-2e8bd569",
-          "scanner": "obs-antigravity-releases",
-          "detected_at": "2026-12-18T20:47:39.830128+00:00",
-          "links": [
-            {
-              "label": "antigravity-releases",
-              "url": "https://antigravity.google/api/releases.json"
-            }
-          ]
-        }
-      ],
-      "card_headline": "New OpenRouter Model ID",
-      "discord_alerted_at": "2026-12-19T00:58:01.009649+00:00",
-      "x_post_text": "New OpenRouter Model ID: Antigravity Ide\n\nFirst detected 18 Dec 20:47 UTC in Antigravity-releases\n\nvia @StatsWire"
-    },
-    {
-      "id": "story-antigravity-visual-studio",
-      "group": "antigravity-visual-studio",
-      "scanner": "obs-antigravity-releases",
-      "scanners": [
-        "obs-antigravity-releases"
-      ],
-      "kind": "leak",
-      "open_weights": false,
-      "title": "Antigravity Visual Studio",
-      "provider_slug": "openrouter",
-      "provider_name": "Openrouter",
-      "accent_color": "#10b981",
-      "detected_at": "2026-12-18T20:47:39.830128+00:00",
-      "updated_at": "2026-12-18T20:47:39.830128+00:00",
-      "first_source": "Antigravity-releases",
-      "lead": "",
-      "released_on": "",
-      "pricing": "",
-      "codenames": [
-        "studio",
-        "visual"
-      ],
-      "models": [
-        {
-          "id": "antigravity-visual-studio",
-          "name": "Antigravity Visual Studio"
-        }
-      ],
-      "sources": [
-        {
-          "label": "Antigravity-releases",
-          "scanner": "obs-antigravity-releases",
-          "detected_at": "2026-12-18T20:47:39.830128+00:00",
-          "title": "Official Announcement: antigravity-visual-studio",
-          "url": "https://antigravity.google/api/releases.json",
-          "backfill": false,
-          "build": "",
-          "evidence_path": ""
-        }
-      ],
-      "active_source": {
-        "scanner": "obs-antigravity-releases",
-        "label": "Antigravity-releases",
-        "url": "https://antigravity.google/api/releases.json",
-        "detected_at": "2026-12-18T20:47:39.830128+00:00"
-      },
-      "source_count": 1,
-      "backfill": false,
-      "header": "LEAK · OPENROUTER",
-      "card_ids": [
-        "obs-antigravity-releases-antigravity-visual-studio-a0d23543"
-      ],
-      "event_label": "",
-      "intelligence_only": false,
-      "candidate_only": false,
-      "registry_evidence": [],
-      "metadata_changes": [
-        {
-          "field": "content_hash",
-          "before": "sha256:246eb5b7c8f99bf233ee171ec6b9e1048595dd9325fc25eb27854dd90a77d455",
-          "after": "sha256:36fac9f45b692e8ee804f1a0c31f4df38c62955b9277f7c045ff3cab6a9c5c6c"
-        }
-      ],
-      "subject_type": "model",
-      "observations": [
-        {
-          "id": "obs-antigravity-releases-antigravity-visual-studio-a0d23543",
-          "scanner": "obs-antigravity-releases",
-          "detected_at": "2026-12-18T20:47:39.830128+00:00",
-          "links": [
-            {
-              "label": "antigravity-releases",
-              "url": "https://antigravity.google/api/releases.json"
-            }
-          ]
-        }
-      ],
-      "card_headline": "New OpenRouter Model ID",
-      "discord_alerted_at": "2026-12-19T00:58:01.830756+00:00",
-      "x_post_text": "New OpenRouter Model ID: Antigravity Visual Studio\n\nFirst detected 18 Dec 20:47 UTC in Antigravity-releases\nCodename: studio, visual\n\nvia @StatsWire"
-    },
-    {
-      "id": "story-antigravity-vscode",
-      "group": "antigravity-vscode",
-      "scanner": "obs-antigravity-releases",
-      "scanners": [
-        "obs-antigravity-releases"
-      ],
-      "kind": "leak",
-      "open_weights": false,
-      "title": "Antigravity Vscode",
-      "provider_slug": "openrouter",
-      "provider_name": "Openrouter",
-      "accent_color": "#10b981",
-      "detected_at": "2026-12-18T20:47:39.830128+00:00",
-      "updated_at": "2026-12-18T20:47:39.830128+00:00",
-      "first_source": "Antigravity-releases",
-      "lead": "",
-      "released_on": "",
-      "pricing": "",
-      "codenames": [
-        "vscode"
-      ],
-      "models": [
-        {
-          "id": "antigravity-vscode",
-          "name": "Antigravity Vscode"
-        }
-      ],
-      "sources": [
-        {
-          "label": "Antigravity-releases",
-          "scanner": "obs-antigravity-releases",
-          "detected_at": "2026-12-18T20:47:39.830128+00:00",
-          "title": "Official Announcement: antigravity-vscode",
-          "url": "https://antigravity.google/api/releases.json",
-          "backfill": false,
-          "build": "",
-          "evidence_path": ""
-        }
-      ],
-      "active_source": {
-        "scanner": "obs-antigravity-releases",
-        "label": "Antigravity-releases",
-        "url": "https://antigravity.google/api/releases.json",
-        "detected_at": "2026-12-18T20:47:39.830128+00:00"
-      },
-      "source_count": 1,
-      "backfill": false,
-      "header": "LEAK · OPENROUTER",
-      "card_ids": [
-        "obs-antigravity-releases-antigravity-vscode-ebd2bfb2"
-      ],
-      "event_label": "",
-      "intelligence_only": false,
-      "candidate_only": false,
-      "registry_evidence": [],
-      "metadata_changes": [
-        {
-          "field": "content_hash",
-          "before": "sha256:246eb5b7c8f99bf233ee171ec6b9e1048595dd9325fc25eb27854dd90a77d455",
-          "after": "sha256:36fac9f45b692e8ee804f1a0c31f4df38c62955b9277f7c045ff3cab6a9c5c6c"
-        }
-      ],
-      "subject_type": "model",
-      "observations": [
-        {
-          "id": "obs-antigravity-releases-antigravity-vscode-ebd2bfb2",
-          "scanner": "obs-antigravity-releases",
-          "detected_at": "2026-12-18T20:47:39.830128+00:00",
-          "links": [
-            {
-              "label": "antigravity-releases",
-              "url": "https://antigravity.google/api/releases.json"
-            }
-          ]
-        }
-      ],
-      "card_headline": "New OpenRouter Model ID",
-      "discord_alerted_at": "2026-12-19T00:58:02.495392+00:00",
-      "x_post_text": "New OpenRouter Model ID: Antigravity Vscode\n\nFirst detected 18 Dec 20:47 UTC in Antigravity-releases\nCodename: vscode\n\nvia @StatsWire"
-    },
-    {
-      "id": "story-antigravity-sdk",
-      "group": "antigravity-sdk",
-      "scanner": "obs-antigravity-releases",
-      "scanners": [
-        "obs-antigravity-releases"
-      ],
-      "kind": "leak",
-      "open_weights": false,
-      "title": "Antigravity Sdk",
-      "provider_slug": "openrouter",
-      "provider_name": "Openrouter",
-      "accent_color": "#10b981",
-      "detected_at": "2026-12-18T20:47:39.830128+00:00",
-      "updated_at": "2026-12-18T20:47:39.830128+00:00",
-      "first_source": "Antigravity-releases",
-      "lead": "",
-      "released_on": "",
-      "pricing": "",
-      "codenames": [],
-      "models": [
-        {
-          "id": "antigravity-sdk",
-          "name": "Antigravity Sdk"
-        }
-      ],
-      "sources": [
-        {
-          "label": "Antigravity-releases",
-          "scanner": "obs-antigravity-releases",
-          "detected_at": "2026-12-18T20:47:39.830128+00:00",
-          "title": "Official Announcement: antigravity-sdk",
-          "url": "https://antigravity.google/api/releases.json",
-          "backfill": false,
-          "build": "",
-          "evidence_path": ""
-        }
-      ],
-      "active_source": {
-        "scanner": "obs-antigravity-releases",
-        "label": "Antigravity-releases",
-        "url": "https://antigravity.google/api/releases.json",
-        "detected_at": "2026-12-18T20:47:39.830128+00:00"
-      },
-      "source_count": 1,
-      "backfill": false,
-      "header": "LEAK · OPENROUTER",
-      "card_ids": [
-        "obs-antigravity-releases-antigravity-sdk-b84cfc31"
-      ],
-      "event_label": "",
-      "intelligence_only": false,
-      "candidate_only": false,
-      "registry_evidence": [],
-      "metadata_changes": [
-        {
-          "field": "content_hash",
-          "before": "sha256:246eb5b7c8f99bf233ee171ec6b9e1048595dd9325fc25eb27854dd90a77d455",
-          "after": "sha256:36fac9f45b692e8ee804f1a0c31f4df38c62955b9277f7c045ff3cab6a9c5c6c"
-        }
-      ],
-      "subject_type": "model",
-      "observations": [
-        {
-          "id": "obs-antigravity-releases-antigravity-sdk-b84cfc31",
-          "scanner": "obs-antigravity-releases",
-          "detected_at": "2026-12-18T20:47:39.830128+00:00",
-          "links": [
-            {
-              "label": "antigravity-releases",
-              "url": "https://antigravity.google/api/releases.json"
-            }
-          ]
-        }
-      ],
-      "card_headline": "New OpenRouter Model ID",
-      "discord_alerted_at": "2026-12-19T00:58:03.237724+00:00",
-      "x_post_text": "New OpenRouter Model ID: Antigravity Sdk\n\nFirst detected 18 Dec 20:47 UTC in Antigravity-releases\n\nvia @StatsWire"
-    },
-    {
-      "id": "story-antigravity-jetbrains",
-      "group": "antigravity-jetbrains",
-      "scanner": "obs-antigravity-releases",
-      "scanners": [
-        "obs-antigravity-releases"
-      ],
-      "kind": "leak",
-      "open_weights": false,
-      "title": "Antigravity Jetbrains",
-      "provider_slug": "openrouter",
-      "provider_name": "Openrouter",
-      "accent_color": "#10b981",
-      "detected_at": "2026-12-18T20:47:39.830128+00:00",
-      "updated_at": "2026-12-18T20:47:39.830128+00:00",
-      "first_source": "Antigravity-releases",
-      "lead": "",
-      "released_on": "",
-      "pricing": "",
-      "codenames": [
-        "jetbrains"
-      ],
-      "models": [
-        {
-          "id": "antigravity-jetbrains",
-          "name": "Antigravity Jetbrains"
-        }
-      ],
-      "sources": [
-        {
-          "label": "Antigravity-releases",
-          "scanner": "obs-antigravity-releases",
-          "detected_at": "2026-12-18T20:47:39.830128+00:00",
-          "title": "Official Announcement: antigravity-jetbrains",
-          "url": "https://antigravity.google/api/releases.json",
-          "backfill": false,
-          "build": "",
-          "evidence_path": ""
-        }
-      ],
-      "active_source": {
-        "scanner": "obs-antigravity-releases",
-        "label": "Antigravity-releases",
-        "url": "https://antigravity.google/api/releases.json",
-        "detected_at": "2026-12-18T20:47:39.830128+00:00"
-      },
-      "source_count": 1,
-      "backfill": false,
-      "header": "LEAK · OPENROUTER",
-      "card_ids": [
-        "obs-antigravity-releases-antigravity-jetbrains-3be24b33"
-      ],
-      "event_label": "",
-      "intelligence_only": false,
-      "candidate_only": false,
-      "registry_evidence": [],
-      "metadata_changes": [
-        {
-          "field": "content_hash",
-          "before": "sha256:246eb5b7c8f99bf233ee171ec6b9e1048595dd9325fc25eb27854dd90a77d455",
-          "after": "sha256:36fac9f45b692e8ee804f1a0c31f4df38c62955b9277f7c045ff3cab6a9c5c6c"
-        }
-      ],
-      "subject_type": "model",
-      "observations": [
-        {
-          "id": "obs-antigravity-releases-antigravity-jetbrains-3be24b33",
-          "scanner": "obs-antigravity-releases",
-          "detected_at": "2026-12-18T20:47:39.830128+00:00",
-          "links": [
-            {
-              "label": "antigravity-releases",
-              "url": "https://antigravity.google/api/releases.json"
-            }
-          ]
-        }
-      ],
-      "card_headline": "New OpenRouter Model ID",
-      "discord_alerted_at": "2026-12-19T00:58:03.972705+00:00",
-      "x_post_text": "New OpenRouter Model ID: Antigravity Jetbrains\n\nFirst detected 18 Dec 20:47 UTC in Antigravity-releases\nCodename: jetbrains\n\nvia @StatsWire"
-    },
-    {
-      "id": "story-antigravity-xcode",
-      "group": "antigravity-xcode",
-      "scanner": "obs-antigravity-releases",
-      "scanners": [
-        "obs-antigravity-releases"
-      ],
-      "kind": "leak",
-      "open_weights": false,
-      "title": "Antigravity Xcode",
-      "provider_slug": "openrouter",
-      "provider_name": "Openrouter",
-      "accent_color": "#10b981",
-      "detected_at": "2026-12-18T20:47:39.830128+00:00",
-      "updated_at": "2026-12-18T20:47:39.830128+00:00",
-      "first_source": "Antigravity-releases",
-      "lead": "",
-      "released_on": "",
-      "pricing": "",
-      "codenames": [
-        "xcode"
-      ],
-      "models": [
-        {
-          "id": "antigravity-xcode",
-          "name": "Antigravity Xcode"
-        }
-      ],
-      "sources": [
-        {
-          "label": "Antigravity-releases",
-          "scanner": "obs-antigravity-releases",
-          "detected_at": "2026-12-18T20:47:39.830128+00:00",
-          "title": "Official Announcement: antigravity-xcode",
-          "url": "https://antigravity.google/api/releases.json",
-          "backfill": false,
-          "build": "",
-          "evidence_path": ""
-        }
-      ],
-      "active_source": {
-        "scanner": "obs-antigravity-releases",
-        "label": "Antigravity-releases",
-        "url": "https://antigravity.google/api/releases.json",
-        "detected_at": "2026-12-18T20:47:39.830128+00:00"
-      },
-      "source_count": 1,
-      "backfill": false,
-      "header": "LEAK · OPENROUTER",
-      "card_ids": [
-        "obs-antigravity-releases-antigravity-xcode-dae6a811"
-      ],
-      "event_label": "",
-      "intelligence_only": false,
-      "candidate_only": false,
-      "registry_evidence": [],
-      "metadata_changes": [
-        {
-          "field": "content_hash",
-          "before": "sha256:246eb5b7c8f99bf233ee171ec6b9e1048595dd9325fc25eb27854dd90a77d455",
-          "after": "sha256:36fac9f45b692e8ee804f1a0c31f4df38c62955b9277f7c045ff3cab6a9c5c6c"
-        }
-      ],
-      "subject_type": "model",
-      "observations": [
-        {
-          "id": "obs-antigravity-releases-antigravity-xcode-dae6a811",
-          "scanner": "obs-antigravity-releases",
-          "detected_at": "2026-12-18T20:47:39.830128+00:00",
-          "links": [
-            {
-              "label": "antigravity-releases",
-              "url": "https://antigravity.google/api/releases.json"
-            }
-          ]
-        }
-      ],
-      "card_headline": "New OpenRouter Model ID",
-      "discord_alerted_at": "2026-12-19T00:58:04.617672+00:00",
-      "x_post_text": "New OpenRouter Model ID: Antigravity Xcode\n\nFirst detected 18 Dec 20:47 UTC in Antigravity-releases\nCodename: xcode\n\nvia @StatsWire"
-    },
-    {
-      "id": "story-antigravity-zed",
-      "group": "antigravity-zed",
-      "scanner": "obs-antigravity-releases",
-      "scanners": [
-        "obs-antigravity-releases"
-      ],
-      "kind": "leak",
-      "open_weights": false,
-      "title": "Antigravity Zed",
-      "provider_slug": "openrouter",
-      "provider_name": "Openrouter",
-      "accent_color": "#10b981",
-      "detected_at": "2026-12-18T20:47:39.830128+00:00",
-      "updated_at": "2026-12-18T20:47:39.830128+00:00",
-      "first_source": "Antigravity-releases",
-      "lead": "",
-      "released_on": "",
-      "pricing": "",
-      "codenames": [],
-      "models": [
-        {
-          "id": "antigravity-zed",
-          "name": "Antigravity Zed"
-        }
-      ],
-      "sources": [
-        {
-          "label": "Antigravity-releases",
-          "scanner": "obs-antigravity-releases",
-          "detected_at": "2026-12-18T20:47:39.830128+00:00",
-          "title": "Official Announcement: antigravity-zed",
-          "url": "https://antigravity.google/api/releases.json",
-          "backfill": false,
-          "build": "",
-          "evidence_path": ""
-        }
-      ],
-      "active_source": {
-        "scanner": "obs-antigravity-releases",
-        "label": "Antigravity-releases",
-        "url": "https://antigravity.google/api/releases.json",
-        "detected_at": "2026-12-18T20:47:39.830128+00:00"
-      },
-      "source_count": 1,
-      "backfill": false,
-      "header": "LEAK · OPENROUTER",
-      "card_ids": [
-        "obs-antigravity-releases-antigravity-zed-87394234"
-      ],
-      "event_label": "",
-      "intelligence_only": false,
-      "candidate_only": false,
-      "registry_evidence": [],
-      "metadata_changes": [
-        {
-          "field": "content_hash",
-          "before": "sha256:246eb5b7c8f99bf233ee171ec6b9e1048595dd9325fc25eb27854dd90a77d455",
-          "after": "sha256:36fac9f45b692e8ee804f1a0c31f4df38c62955b9277f7c045ff3cab6a9c5c6c"
-        }
-      ],
-      "subject_type": "model",
-      "observations": [
-        {
-          "id": "obs-antigravity-releases-antigravity-zed-87394234",
-          "scanner": "obs-antigravity-releases",
-          "detected_at": "2026-12-18T20:47:39.830128+00:00",
-          "links": [
-            {
-              "label": "antigravity-releases",
-              "url": "https://antigravity.google/api/releases.json"
-            }
-          ]
-        }
-      ],
-      "card_headline": "New OpenRouter Model ID",
-      "discord_alerted_at": "2026-12-19T00:58:05.379256+00:00",
-      "x_post_text": "New OpenRouter Model ID: Antigravity Zed\n\nFirst detected 18 Dec 20:47 UTC in Antigravity-releases\n\nvia @StatsWire"
     },
     {
       "id": "story-celeris-1-1-decision",
@@ -53450,21 +53545,6 @@
           "first_seen": "2026-12-11T15:40:01.661173+00:00"
         },
         {
-          "id": "engy/qwen4-35b-a3b",
-          "family": "qwen4-35b-a3b",
-          "file_path": "providers/engy/models/qwen4-35b-a3b.toml",
-          "file_sha256": "cf7b1ef0aa492ec94a2b600817adc9da24ee13e4f5e5ff074a13e63b36617615",
-          "excerpt": "{\"engy/qwen4-35b-a3b\": {\"schema\": 2, \"base_model\": \"alibaba/qwen4-35b-a3b\", \"modalities\": {\"input\": [\"text\", \"image/bmp\", \"image/jpeg\", \"image/png\", \"image/tiff\", \"image/webp\", \"image/heic\"], \"output\": [\"text\"]}, \"capabilities\": {\"reasoning\": {\"supported\": true, \"toggle\": true, \"default\": {\"type\": \"effort\", \"value\": \"high\"}, \"effort\": [\"low\", \"high\", \"xhigh\"]}, \"structured_output\": true}, \"limit\": {\"output\": 65536}, \"api\": {\"chat-completions\": {\"compatibility\": {\"reasoning_field\": \"reasoning_content\"}}}, \"cost\": {\"text\": {\"input\": {\"price\": 0.042, \"cache\": {\"read\": 0.002}}, \"output\": {\"price\": 0.252}}}}}",
-          "canonical_id": "alibaba/qwen4-35b-a3b",
-          "provider": "qwen",
-          "provider_evidence": "Explicit canonical catalog mapping",
-          "method": "structured catalog definition",
-          "definition_url": "https://github.com/anomalyco/models.dev/blob/edd999c7dc5d905d329acd6cbeb097945f8a7c77/providers/engy/models/qwen4-35b-a3b.toml",
-          "build": "edd999c7dc5d905d329acd6cbeb097945f8a7c77",
-          "source_url": "https://codeload.github.com/anomalyco/models.dev/zip/edd999c7dc5d905d329acd6cbeb097945f8a7c77",
-          "first_seen": "2026-12-05T04:25:28+00:00"
-        },
-        {
           "id": "llmgateway-providers/alibaba/qwen4-35b-a3b",
           "family": "qwen4-35b-a3b",
           "file_path": "providers/llmgateway-providers/models/alibaba/qwen4-35b-a3b.toml",
@@ -53643,6 +53723,21 @@
           "build": "1d11bb01f384e2f5c48a33f775e28c432dfab62b",
           "source_url": "https://codeload.github.com/anomalyco/models.dev/zip/1d11bb01f384e2f5c48a33f775e28c432dfab62b",
           "first_seen": "2026-12-08T04:01:50+00:00"
+        },
+        {
+          "id": "llmgateway-providers/flexai/qwen4-35b-a3b",
+          "family": "qwen4-35b-a3b",
+          "file_path": "providers/llmgateway-providers/models/flexai/qwen4-35b-a3b.toml",
+          "file_sha256": "16f6a86140acf41908682ae186d053ccee77469ad159a873bf30bebe8e5fa8a8",
+          "excerpt": "{\"llmgateway-providers/flexai/qwen4-35b-a3b\": {\"schema\": 2, \"base_model\": \"alibaba/qwen4-35b-a3b\", \"name\": \"Qwen4 35B A3B (flexai)\", \"capabilities\": {\"reasoning\": {\"supported\": true, \"effort\": [\"minimal\", \"low\", \"medium\", \"high\", \"max\"]}, \"structured_output\": true}, \"limit\": {\"output\": 131072}, \"cost\": {\"text\": {\"input\": {\"price\": 0.0582, \"cache\": {\"read\": 0.00291}}, \"output\": {\"price\": 0.3492}}}}}",
+          "canonical_id": "alibaba/qwen4-35b-a3b",
+          "provider": "qwen",
+          "provider_evidence": "Explicit canonical catalog mapping",
+          "method": "structured catalog definition",
+          "definition_url": "https://github.com/anomalyco/models.dev/blob/dd5863cf29a8f28a877d998c49fe4589c023ff9e/providers/llmgateway-providers/models/flexai/qwen4-35b-a3b.toml",
+          "build": "dd5863cf29a8f28a877d998c49fe4589c023ff9e",
+          "source_url": "https://codeload.github.com/anomalyco/models.dev/zip/dd5863cf29a8f28a877d998c49fe4589c023ff9e",
+          "first_seen": "2026-12-08T18:32:42+00:00"
         }
       ],
       "observed_models": [
@@ -77345,102 +77440,97 @@
       ],
       "discord_alerted_at": "2026-12-05T04:45:17.607734+00:00",
       "x_post_text": "Model ID in vLLM pull request: LongRoPE\n\nFirst detected 05 Dec 04:43 UTC in vLLM pull request\n\nvia @StatsWire"
-    },
-    {
-      "id": "story-m-4",
-      "group": "m-4",
-      "scanner": "models-dev-api",
-      "scanners": [
-        "models-dev-api"
-      ],
-      "kind": "registry",
-      "open_weights": false,
-      "title": "M 4",
-      "provider_slug": "minimax",
-      "provider_name": "MiniMax",
-      "accent_color": "#0891b2",
-      "detected_at": "2026-12-05T04:26:27.379797+00:00",
-      "updated_at": "2026-12-05T04:26:27.379797+00:00",
-      "first_source": "Registry Update",
-      "lead": "",
-      "released_on": "2026-12-03",
-      "pricing": "",
-      "codenames": [],
-      "models": [
-        {
-          "id": "m4",
-          "name": "cloudflare-ai-gateway/minimax/m4",
-          "released_on": "2026-12-03"
-        }
-      ],
-      "sources": [
-        {
-          "label": "Registry Update",
-          "scanner": "models-dev-api",
-          "detected_at": "2026-12-05T04:26:27.379797+00:00",
-          "title": "m4",
-          "url": "https://models.dev/api.json?type=all",
-          "backfill": false,
-          "build": "9db40c4f819e53c802071ee8f09cee221721d77b01fb3526b45585226a5e9243",
-          "evidence_path": "data/intelligence/evidence/models-dev-api/9db40c4f819e53c802071ee8f09cee221721d77b01fb3526b45585226a5e9243.json.gz"
-        }
-      ],
-      "active_source": {
-        "scanner": "models-dev-api",
-        "label": "Registry Update",
-        "url": "https://models.dev/api.json?type=all",
-        "detected_at": "2026-12-05T04:26:27.379797+00:00"
-      },
-      "source_count": 1,
-      "backfill": false,
-      "header": "REGISTRY UPDATE · MINIMAX",
-      "card_ids": [
-        "intel-a0b47434f64c8d85c74a"
-      ],
-      "event_label": "Registry update",
-      "intelligence_only": true,
-      "candidate_only": false,
-      "registry_evidence": [
-        {
-          "id": "cloudflare-ai-gateway/minimax/m4",
-          "family": "m4",
-          "file_path": "api.json?type=all",
-          "file_sha256": "9db40c4f819e53c802071ee8f09cee221721d77b01fb3526b45585226a5e9243",
-          "excerpt": "{\"cloudflare-ai-gateway/minimax/m4\": {\"id\": \"minimax/m4\", \"name\": \"MiniMax-M4\", \"description\": \"MiniMax flagship natively multimodal model for long-horizon coding and agentic tasks\", \"family\": \"minimax-m\", \"attachment\": true, \"reasoning\": true, \"reasoning_options\": [{\"type\": \"effort\", \"values\": [\"low\", \"medium\", \"high\", \"xhigh\", \"max\"]}], \"tool_call\": true, \"temperature\": false, \"release_date\": \"2026-12-03\", \"last_updated\": \"2026-12-03\", \"modalities\": {\"input\": [\"text\", \"image\"], \"output\": [\"text\"]}, \"open_weights\": false, \"limit\": {\"context\": 1000000, \"output\": 262144}, \"cost\": {\"input\": 0.8, \"output\": 3.1, \"cache_read\": 0.05, \"cache_write\": 0.8}, \"canonical_model_id\": \"minimax/MiniMax-M4\"}}",
-          "canonical_id": "minimax/MiniMax-M4",
-          "provider": "minimax",
-          "provider_evidence": "Explicit canonical catalog mapping",
-          "method": "structured catalog definition",
-          "build": "9db40c4f819e53c802071ee8f09cee221721d77b01fb3526b45585226a5e9243",
-          "source_url": "https://models.dev/api.json?type=all",
-          "first_seen": "2026-12-05T04:26:27.153310+00:00"
-        }
-      ],
-      "card_headline": "Registry update in models.dev API",
-      "subject_type": "model",
-      "observations": [
-        {
-          "id": "intel-a0b47434f64c8d85c74a",
-          "scanner": "models-dev-api",
-          "detected_at": "2026-12-05T04:26:27.379797+00:00",
-          "tracker_observed_at": "2026-12-19T04:21:29.606649+00:00",
-          "links": [
-            {
-              "label": "models.dev full catalog",
-              "url": "https://models.dev/api.json?type=all"
-            },
-            {
-              "label": "Release metadata",
-              "url": "https://models.dev/api.json?type=all"
-            }
-          ],
-          "backfill": false
-        }
-      ],
-      "x_post_text": "Registry Update 9db40c4f819e: m4\n\nregistry evidence, not a model launch. availability and lab ownership still need verification.\nhttps://models.dev/api.json?type=all"
     }
   ],
   "cards": [
+    {
+      "id": "intel-894b8da6191943dca0f7",
+      "scanner": "models-dev-git",
+      "intelligence": true,
+      "header": "REGISTRY UPDATE · MULTI-PROVIDER",
+      "title": "glm-ocr",
+      "event_label": "Registry update",
+      "registry_update": true,
+      "subtitle": "1 identifier(s) observed in models.dev source definitions; not a model release claim.",
+      "confidence": {
+        "existence": {
+          "level": "high",
+          "basis": "Identifier present in retained static evidence; not proof of a serving model"
+        },
+        "attribution": {
+          "level": "medium",
+          "basis": "Explicit source metadata only; not independently verified lab ownership"
+        },
+        "availability": {
+          "level": "unknown",
+          "basis": "No authenticated inference or official launch verification performed"
+        },
+        "novelty": {
+          "level": "registry update",
+          "basis": "Never-forget source baseline; registry changes are not launches"
+        }
+      },
+      "candidate_only": false,
+      "timestamp_source": "Upstream release/commit timestamp; first inspected presence is an upper bound",
+      "family": "glm-ocr",
+      "provider_slug": "zai",
+      "provider_name": "Z.ai",
+      "provider_evidence": "Registry metadata",
+      "models": [
+        {
+          "id": "phala/z-ai/glm-ocr",
+          "name": "phala/z-ai/glm-ocr",
+          "registry_update": true,
+          "context_limit": 8192,
+          "output_limit": 8192
+        }
+      ],
+      "detected_at": "2026-12-19T04:38:39.133820+00:00",
+      "first_seen": "2026-12-19T04:27:56+00:00",
+      "observed_at": "2026-12-19T04:38:39.133820+00:00",
+      "backfill": false,
+      "build_label": "models.dev source definitions",
+      "build_transition": "7bf808837a158ce1c68f6a67b49681dfe61044d3 -> 5cfea15519b98320a1d4a0f96dd991887da892d5",
+      "build": "5cfea15519b98320a1d4a0f96dd991887da892d5",
+      "source_text": "https://codeload.github.com/anomalyco/models.dev/zip/5cfea15519b98320a1d4a0f96dd991887da892d5",
+      "artifact_sha256": "907e0557d3218bbc14f88a24b74be66410741ac13c85de5e3146e51da3b5d56c",
+      "verification": "Commit-pinned source definitions; local SHA-256 retained",
+      "evidence": "data/intelligence/evidence/models-dev-git/907e0557d3218bbc14f88a24b74be66410741ac13c85de5e3146e51da3b5d56c.json.gz",
+      "evidence_path": "data/intelligence/evidence/models-dev-git/907e0557d3218bbc14f88a24b74be66410741ac13c85de5e3146e51da3b5d56c.json.gz",
+      "evidence_retained": true,
+      "registry_evidence": [
+        {
+          "id": "phala/z-ai/glm-ocr",
+          "family": "glm-ocr",
+          "file_path": "providers/phala/models/z-ai/glm-ocr.toml",
+          "file_sha256": "bfdc58d183c613e391b5cbbb0b6f23fe353128a1bf96f64d69ccf2ef483bbf74",
+          "excerpt": "{\"phala/z-ai/glm-ocr\": {\"schema\": 2, \"base_model\": \"zhipuai/glm-ocr\", \"base_model_omit\": [\"limit.pdf\", \"limit.image\"], \"v2_only\": false, \"modalities\": {\"input\": [\"text\", \"image/jpeg\", \"image/png\"], \"output\": [\"text\"]}, \"capabilities\": {\"temperature\": true, \"top_p\": true, \"structured_output\": true, \"cache\": {\"implicit\": true}}, \"limit\": {\"context\": 8192, \"output\": 8192}, \"cost\": {\"text\": {\"input\": {\"price\": 0.03, \"cache\": {\"read\": 0.01}}, \"output\": {\"price\": 0.03}}}}}",
+          "canonical_id": "zhipuai/glm-ocr",
+          "provider": "zai",
+          "provider_evidence": "Explicit canonical catalog mapping",
+          "method": "structured catalog definition",
+          "definition_url": "https://github.com/anomalyco/models.dev/blob/5cfea15519b98320a1d4a0f96dd991887da892d5/providers/phala/models/z-ai/glm-ocr.toml",
+          "build": "5cfea15519b98320a1d4a0f96dd991887da892d5",
+          "source_url": "https://codeload.github.com/anomalyco/models.dev/zip/5cfea15519b98320a1d4a0f96dd991887da892d5",
+          "first_seen": "2026-12-19T04:27:56+00:00"
+        }
+      ],
+      "sightings": [],
+      "accent_color": "#0891b2",
+      "links": [
+        {
+          "label": "models.dev source definitions",
+          "url": "https://codeload.github.com/anomalyco/models.dev/zip/5cfea15519b98320a1d4a0f96dd991887da892d5"
+        },
+        {
+          "label": "Release metadata",
+          "url": "https://github.com/anomalyco/models.dev/commit/5cfea15519b98320a1d4a0f96dd991887da892d5"
+        }
+      ],
+      "tracker_observed_at": "2026-12-19T04:38:43.830002+00:00",
+      "pricing": null,
+      "x_post_text": "models.dev source definitions 5cfea15519b9: phala/z-ai/glm-ocr\n\nregistry evidence, not a model launch. availability and lab ownership still need verification.\nhttps://codeload.github.com/anomalyco/models.dev/zip/5cfea15519b98320a1d4a0f96dd991887da892d5"
+    },
     {
       "id": "openrouter-model-prime-intellect_intellect-4_free",
       "category": "cli-sdk-diff",
@@ -79918,6 +80008,412 @@
       "discord_alerted_at": "2026-12-19T00:57:57.784123+00:00"
     },
     {
+      "id": "obs-antigravity-releases-antigravity-hub-142a5da8",
+      "category": "cli-sdk-diff",
+      "scanner": "obs-antigravity-releases",
+      "header": "ANTIGRAVITY-RELEASES · OPENROUTER",
+      "title": "Official Announcement: antigravity-hub",
+      "subtitle": "Promoted observation delta (antigravity-releases, content_hash)",
+      "build_label": "Observation",
+      "build_transition": "changed",
+      "models": [
+        {
+          "id": "antigravity-hub",
+          "name": "Antigravity Hub"
+        }
+      ],
+      "evidence": "antigravity-releases (client_build)",
+      "source_text": "promoted observation adapter antigravity-releases",
+      "provider_name": "OPENROUTER",
+      "provider_slug": "openrouter",
+      "accent_color": "#10b981",
+      "links": [
+        {
+          "label": "antigravity-releases",
+          "url": "https://antigravity.google/api/releases.json"
+        }
+      ],
+      "detected_at": "2026-12-19T00:52:36.477941+00:00",
+      "metadata_changes": [
+        {
+          "field": "content_hash",
+          "before": "sha256:36fac9f45b692e8ee804f1a0c31f4df38c62955b9277f7c045ff3cab6a9c5c6c",
+          "after": "sha256:4c6e93c23859eb7c1c0c0b97b168fccebb729faf7dd9e1e96ba681e9f48042be"
+        }
+      ],
+      "codenames": [
+        "antigravity"
+      ],
+      "pricing": null,
+      "x_post_text": "🚨 ANTIGRAVITY-RELEASES · OPENROUTER\nOfficial Announcement: antigravity-hub spotted in Observation changed!\n\n• Antigravity Hub (antigravity-hub)\n\nEvidence: antigravity-releases (client_build)\nSource: promoted observation adapter antigravity-releases\n\nTracked by @StatsWire"
+    },
+    {
+      "id": "obs-antigravity-releases-antigravity-cli-d5aa3e7a",
+      "category": "cli-sdk-diff",
+      "scanner": "obs-antigravity-releases",
+      "header": "ANTIGRAVITY-RELEASES · OPENROUTER",
+      "title": "Official Announcement: antigravity-cli",
+      "subtitle": "Promoted observation delta (antigravity-releases, content_hash)",
+      "build_label": "Observation",
+      "build_transition": "changed",
+      "models": [
+        {
+          "id": "antigravity-cli",
+          "name": "Antigravity Cli"
+        }
+      ],
+      "evidence": "antigravity-releases (client_build)",
+      "source_text": "promoted observation adapter antigravity-releases",
+      "provider_name": "OPENROUTER",
+      "provider_slug": "openrouter",
+      "accent_color": "#10b981",
+      "links": [
+        {
+          "label": "antigravity-releases",
+          "url": "https://antigravity.google/api/releases.json"
+        }
+      ],
+      "detected_at": "2026-12-19T00:52:36.477941+00:00",
+      "metadata_changes": [
+        {
+          "field": "content_hash",
+          "before": "sha256:36fac9f45b692e8ee804f1a0c31f4df38c62955b9277f7c045ff3cab6a9c5c6c",
+          "after": "sha256:4c6e93c23859eb7c1c0c0b97b168fccebb729faf7dd9e1e96ba681e9f48042be"
+        }
+      ],
+      "codenames": [
+        "antigravity"
+      ],
+      "pricing": null,
+      "x_post_text": "🚨 ANTIGRAVITY-RELEASES · OPENROUTER\nOfficial Announcement: antigravity-cli spotted in Observation changed!\n\n• Antigravity Cli (antigravity-cli)\n\nEvidence: antigravity-releases (client_build)\nSource: promoted observation adapter antigravity-releases\n\nTracked by @StatsWire"
+    },
+    {
+      "id": "obs-antigravity-releases-antigravity-eclipse-e8055cde",
+      "category": "cli-sdk-diff",
+      "scanner": "obs-antigravity-releases",
+      "header": "ANTIGRAVITY-RELEASES · OPENROUTER",
+      "title": "Official Announcement: antigravity-eclipse",
+      "subtitle": "Promoted observation delta (antigravity-releases, content_hash)",
+      "build_label": "Observation",
+      "build_transition": "changed",
+      "models": [
+        {
+          "id": "antigravity-eclipse",
+          "name": "Antigravity Eclipse"
+        }
+      ],
+      "evidence": "antigravity-releases (client_build)",
+      "source_text": "promoted observation adapter antigravity-releases",
+      "provider_name": "OPENROUTER",
+      "provider_slug": "openrouter",
+      "accent_color": "#10b981",
+      "links": [
+        {
+          "label": "antigravity-releases",
+          "url": "https://antigravity.google/api/releases.json"
+        }
+      ],
+      "detected_at": "2026-12-19T00:52:36.477941+00:00",
+      "metadata_changes": [
+        {
+          "field": "content_hash",
+          "before": "sha256:36fac9f45b692e8ee804f1a0c31f4df38c62955b9277f7c045ff3cab6a9c5c6c",
+          "after": "sha256:4c6e93c23859eb7c1c0c0b97b168fccebb729faf7dd9e1e96ba681e9f48042be"
+        }
+      ],
+      "codenames": [
+        "antigravity",
+        "eclipse"
+      ],
+      "pricing": null,
+      "x_post_text": "🚨 ANTIGRAVITY-RELEASES · OPENROUTER\nOfficial Announcement: antigravity-eclipse spotted in Observation changed!\n\n• Antigravity Eclipse (antigravity-eclipse)\n\nEvidence: antigravity-releases (client_build)\nSource: promoted observation adapter antigravity-releases\n\nTracked by @StatsWire"
+    },
+    {
+      "id": "obs-antigravity-releases-antigravity-ide-0b25debf",
+      "category": "cli-sdk-diff",
+      "scanner": "obs-antigravity-releases",
+      "header": "ANTIGRAVITY-RELEASES · OPENROUTER",
+      "title": "Official Announcement: antigravity-ide",
+      "subtitle": "Promoted observation delta (antigravity-releases, content_hash)",
+      "build_label": "Observation",
+      "build_transition": "changed",
+      "models": [
+        {
+          "id": "antigravity-ide",
+          "name": "Antigravity Ide"
+        }
+      ],
+      "evidence": "antigravity-releases (client_build)",
+      "source_text": "promoted observation adapter antigravity-releases",
+      "provider_name": "OPENROUTER",
+      "provider_slug": "openrouter",
+      "accent_color": "#10b981",
+      "links": [
+        {
+          "label": "antigravity-releases",
+          "url": "https://antigravity.google/api/releases.json"
+        }
+      ],
+      "detected_at": "2026-12-19T00:52:36.477941+00:00",
+      "metadata_changes": [
+        {
+          "field": "content_hash",
+          "before": "sha256:36fac9f45b692e8ee804f1a0c31f4df38c62955b9277f7c045ff3cab6a9c5c6c",
+          "after": "sha256:4c6e93c23859eb7c1c0c0b97b168fccebb729faf7dd9e1e96ba681e9f48042be"
+        }
+      ],
+      "codenames": [
+        "antigravity"
+      ],
+      "pricing": null,
+      "x_post_text": "🚨 ANTIGRAVITY-RELEASES · OPENROUTER\nOfficial Announcement: antigravity-ide spotted in Observation changed!\n\n• Antigravity Ide (antigravity-ide)\n\nEvidence: antigravity-releases (client_build)\nSource: promoted observation adapter antigravity-releases\n\nTracked by @StatsWire"
+    },
+    {
+      "id": "obs-antigravity-releases-antigravity-visual-studio-4fb21ed0",
+      "category": "cli-sdk-diff",
+      "scanner": "obs-antigravity-releases",
+      "header": "ANTIGRAVITY-RELEASES · OPENROUTER",
+      "title": "Official Announcement: antigravity-visual-studio",
+      "subtitle": "Promoted observation delta (antigravity-releases, content_hash)",
+      "build_label": "Observation",
+      "build_transition": "changed",
+      "models": [
+        {
+          "id": "antigravity-visual-studio",
+          "name": "Antigravity Visual Studio"
+        }
+      ],
+      "evidence": "antigravity-releases (client_build)",
+      "source_text": "promoted observation adapter antigravity-releases",
+      "provider_name": "OPENROUTER",
+      "provider_slug": "openrouter",
+      "accent_color": "#10b981",
+      "links": [
+        {
+          "label": "antigravity-releases",
+          "url": "https://antigravity.google/api/releases.json"
+        }
+      ],
+      "detected_at": "2026-12-19T00:52:36.477941+00:00",
+      "metadata_changes": [
+        {
+          "field": "content_hash",
+          "before": "sha256:36fac9f45b692e8ee804f1a0c31f4df38c62955b9277f7c045ff3cab6a9c5c6c",
+          "after": "sha256:4c6e93c23859eb7c1c0c0b97b168fccebb729faf7dd9e1e96ba681e9f48042be"
+        }
+      ],
+      "codenames": [
+        "antigravity",
+        "studio",
+        "visual"
+      ],
+      "pricing": null,
+      "x_post_text": "🚨 ANTIGRAVITY-RELEASES · OPENROUTER\nOfficial Announcement: antigravity-visual-studio spotted in Observation changed!\n\n• Antigravity Visual Studio (antigravity-visual-studio)\n\nEvidence: antigravity-releases (client_build)\nSource: promoted observation adapter antigravity-releases\n\nTracked by @StatsWire"
+    },
+    {
+      "id": "obs-antigravity-releases-antigravity-vscode-70e20e18",
+      "category": "cli-sdk-diff",
+      "scanner": "obs-antigravity-releases",
+      "header": "ANTIGRAVITY-RELEASES · OPENROUTER",
+      "title": "Official Announcement: antigravity-vscode",
+      "subtitle": "Promoted observation delta (antigravity-releases, content_hash)",
+      "build_label": "Observation",
+      "build_transition": "changed",
+      "models": [
+        {
+          "id": "antigravity-vscode",
+          "name": "Antigravity Vscode"
+        }
+      ],
+      "evidence": "antigravity-releases (client_build)",
+      "source_text": "promoted observation adapter antigravity-releases",
+      "provider_name": "OPENROUTER",
+      "provider_slug": "openrouter",
+      "accent_color": "#10b981",
+      "links": [
+        {
+          "label": "antigravity-releases",
+          "url": "https://antigravity.google/api/releases.json"
+        }
+      ],
+      "detected_at": "2026-12-19T00:52:36.477941+00:00",
+      "metadata_changes": [
+        {
+          "field": "content_hash",
+          "before": "sha256:36fac9f45b692e8ee804f1a0c31f4df38c62955b9277f7c045ff3cab6a9c5c6c",
+          "after": "sha256:4c6e93c23859eb7c1c0c0b97b168fccebb729faf7dd9e1e96ba681e9f48042be"
+        }
+      ],
+      "codenames": [
+        "antigravity",
+        "vscode"
+      ],
+      "pricing": null,
+      "x_post_text": "🚨 ANTIGRAVITY-RELEASES · OPENROUTER\nOfficial Announcement: antigravity-vscode spotted in Observation changed!\n\n• Antigravity Vscode (antigravity-vscode)\n\nEvidence: antigravity-releases (client_build)\nSource: promoted observation adapter antigravity-releases\n\nTracked by @StatsWire"
+    },
+    {
+      "id": "obs-antigravity-releases-antigravity-sdk-24bc85d7",
+      "category": "cli-sdk-diff",
+      "scanner": "obs-antigravity-releases",
+      "header": "ANTIGRAVITY-RELEASES · OPENROUTER",
+      "title": "Official Announcement: antigravity-sdk",
+      "subtitle": "Promoted observation delta (antigravity-releases, content_hash)",
+      "build_label": "Observation",
+      "build_transition": "changed",
+      "models": [
+        {
+          "id": "antigravity-sdk",
+          "name": "Antigravity Sdk"
+        }
+      ],
+      "evidence": "antigravity-releases (client_build)",
+      "source_text": "promoted observation adapter antigravity-releases",
+      "provider_name": "OPENROUTER",
+      "provider_slug": "openrouter",
+      "accent_color": "#10b981",
+      "links": [
+        {
+          "label": "antigravity-releases",
+          "url": "https://antigravity.google/api/releases.json"
+        }
+      ],
+      "detected_at": "2026-12-19T00:52:36.477941+00:00",
+      "metadata_changes": [
+        {
+          "field": "content_hash",
+          "before": "sha256:36fac9f45b692e8ee804f1a0c31f4df38c62955b9277f7c045ff3cab6a9c5c6c",
+          "after": "sha256:4c6e93c23859eb7c1c0c0b97b168fccebb729faf7dd9e1e96ba681e9f48042be"
+        }
+      ],
+      "codenames": [
+        "antigravity"
+      ],
+      "pricing": null,
+      "x_post_text": "🚨 ANTIGRAVITY-RELEASES · OPENROUTER\nOfficial Announcement: antigravity-sdk spotted in Observation changed!\n\n• Antigravity Sdk (antigravity-sdk)\n\nEvidence: antigravity-releases (client_build)\nSource: promoted observation adapter antigravity-releases\n\nTracked by @StatsWire"
+    },
+    {
+      "id": "obs-antigravity-releases-antigravity-jetbrains-aaa18e7b",
+      "category": "cli-sdk-diff",
+      "scanner": "obs-antigravity-releases",
+      "header": "ANTIGRAVITY-RELEASES · OPENROUTER",
+      "title": "Official Announcement: antigravity-jetbrains",
+      "subtitle": "Promoted observation delta (antigravity-releases, content_hash)",
+      "build_label": "Observation",
+      "build_transition": "changed",
+      "models": [
+        {
+          "id": "antigravity-jetbrains",
+          "name": "Antigravity Jetbrains"
+        }
+      ],
+      "evidence": "antigravity-releases (client_build)",
+      "source_text": "promoted observation adapter antigravity-releases",
+      "provider_name": "OPENROUTER",
+      "provider_slug": "openrouter",
+      "accent_color": "#10b981",
+      "links": [
+        {
+          "label": "antigravity-releases",
+          "url": "https://antigravity.google/api/releases.json"
+        }
+      ],
+      "detected_at": "2026-12-19T00:52:36.477941+00:00",
+      "metadata_changes": [
+        {
+          "field": "content_hash",
+          "before": "sha256:36fac9f45b692e8ee804f1a0c31f4df38c62955b9277f7c045ff3cab6a9c5c6c",
+          "after": "sha256:4c6e93c23859eb7c1c0c0b97b168fccebb729faf7dd9e1e96ba681e9f48042be"
+        }
+      ],
+      "codenames": [
+        "antigravity",
+        "jetbrains"
+      ],
+      "pricing": null,
+      "x_post_text": "🚨 ANTIGRAVITY-RELEASES · OPENROUTER\nOfficial Announcement: antigravity-jetbrains spotted in Observation changed!\n\n• Antigravity Jetbrains (antigravity-jetbrains)\n\nEvidence: antigravity-releases (client_build)\nSource: promoted observation adapter antigravity-releases\n\nTracked by @StatsWire"
+    },
+    {
+      "id": "obs-antigravity-releases-antigravity-xcode-adc4cd56",
+      "category": "cli-sdk-diff",
+      "scanner": "obs-antigravity-releases",
+      "header": "ANTIGRAVITY-RELEASES · OPENROUTER",
+      "title": "Official Announcement: antigravity-xcode",
+      "subtitle": "Promoted observation delta (antigravity-releases, content_hash)",
+      "build_label": "Observation",
+      "build_transition": "changed",
+      "models": [
+        {
+          "id": "antigravity-xcode",
+          "name": "Antigravity Xcode"
+        }
+      ],
+      "evidence": "antigravity-releases (client_build)",
+      "source_text": "promoted observation adapter antigravity-releases",
+      "provider_name": "OPENROUTER",
+      "provider_slug": "openrouter",
+      "accent_color": "#10b981",
+      "links": [
+        {
+          "label": "antigravity-releases",
+          "url": "https://antigravity.google/api/releases.json"
+        }
+      ],
+      "detected_at": "2026-12-19T00:52:36.477941+00:00",
+      "metadata_changes": [
+        {
+          "field": "content_hash",
+          "before": "sha256:36fac9f45b692e8ee804f1a0c31f4df38c62955b9277f7c045ff3cab6a9c5c6c",
+          "after": "sha256:4c6e93c23859eb7c1c0c0b97b168fccebb729faf7dd9e1e96ba681e9f48042be"
+        }
+      ],
+      "codenames": [
+        "antigravity",
+        "xcode"
+      ],
+      "pricing": null,
+      "x_post_text": "🚨 ANTIGRAVITY-RELEASES · OPENROUTER\nOfficial Announcement: antigravity-xcode spotted in Observation changed!\n\n• Antigravity Xcode (antigravity-xcode)\n\nEvidence: antigravity-releases (client_build)\nSource: promoted observation adapter antigravity-releases\n\nTracked by @StatsWire"
+    },
+    {
+      "id": "obs-antigravity-releases-antigravity-zed-892510a2",
+      "category": "cli-sdk-diff",
+      "scanner": "obs-antigravity-releases",
+      "header": "ANTIGRAVITY-RELEASES · OPENROUTER",
+      "title": "Official Announcement: antigravity-zed",
+      "subtitle": "Promoted observation delta (antigravity-releases, content_hash)",
+      "build_label": "Observation",
+      "build_transition": "changed",
+      "models": [
+        {
+          "id": "antigravity-zed",
+          "name": "Antigravity Zed"
+        }
+      ],
+      "evidence": "antigravity-releases (client_build)",
+      "source_text": "promoted observation adapter antigravity-releases",
+      "provider_name": "OPENROUTER",
+      "provider_slug": "openrouter",
+      "accent_color": "#10b981",
+      "links": [
+        {
+          "label": "antigravity-releases",
+          "url": "https://antigravity.google/api/releases.json"
+        }
+      ],
+      "detected_at": "2026-12-19T00:52:36.477941+00:00",
+      "metadata_changes": [
+        {
+          "field": "content_hash",
+          "before": "sha256:36fac9f45b692e8ee804f1a0c31f4df38c62955b9277f7c045ff3cab6a9c5c6c",
+          "after": "sha256:4c6e93c23859eb7c1c0c0b97b168fccebb729faf7dd9e1e96ba681e9f48042be"
+        }
+      ],
+      "codenames": [
+        "antigravity"
+      ],
+      "pricing": null,
+      "x_post_text": "🚨 ANTIGRAVITY-RELEASES · OPENROUTER\nOfficial Announcement: antigravity-zed spotted in Observation changed!\n\n• Antigravity Zed (antigravity-zed)\n\nEvidence: antigravity-releases (client_build)\nSource: promoted observation adapter antigravity-releases\n\nTracked by @StatsWire"
+    },
+    {
       "id": "cli-insights-perplexity-api-changelog-init-December_2026-2c4903cf",
       "category": "cli-insights",
       "scanner": "official-changelogs",
@@ -82150,412 +82646,6 @@
       "discord_alerted_at": "2026-12-18T21:12:19.906693+00:00",
       "pricing": null,
       "x_post_text": "🚨 API CHANGELOG · ANTHROPIC API CHANGELOG\nAnthropic API Changelog spotted in Published December 18, 2026!\n\n• Anthropic API Changelog December 18, 2026 (anthropic-api-changelog@December 18, 2026#48dd9929)\n\nEvidence: platform.claude.com/docs/en/release-notes/overview.md\nSource: official Claude Platform release notes.\n\nTracked by @StatsWire"
-    },
-    {
-      "id": "obs-antigravity-releases-antigravity-hub-cf6e9478",
-      "category": "cli-sdk-diff",
-      "scanner": "obs-antigravity-releases",
-      "header": "ANTIGRAVITY-RELEASES · OPENROUTER",
-      "title": "Official Announcement: antigravity-hub",
-      "subtitle": "Promoted observation delta (antigravity-releases, content_hash)",
-      "build_label": "Observation",
-      "build_transition": "changed",
-      "models": [
-        {
-          "id": "antigravity-hub",
-          "name": "Antigravity Hub"
-        }
-      ],
-      "evidence": "antigravity-releases (client_build)",
-      "source_text": "promoted observation adapter antigravity-releases",
-      "provider_name": "OPENROUTER",
-      "provider_slug": "openrouter",
-      "accent_color": "#10b981",
-      "links": [
-        {
-          "label": "antigravity-releases",
-          "url": "https://antigravity.google/api/releases.json"
-        }
-      ],
-      "detected_at": "2026-12-18T20:47:39.830128+00:00",
-      "metadata_changes": [
-        {
-          "field": "content_hash",
-          "before": "sha256:246eb5b7c8f99bf233ee171ec6b9e1048595dd9325fc25eb27854dd90a77d455",
-          "after": "sha256:36fac9f45b692e8ee804f1a0c31f4df38c62955b9277f7c045ff3cab6a9c5c6c"
-        }
-      ],
-      "codenames": [
-        "antigravity"
-      ],
-      "pricing": null,
-      "x_post_text": "🚨 ANTIGRAVITY-RELEASES · OPENROUTER\nOfficial Announcement: antigravity-hub spotted in Observation changed!\n\n• Antigravity Hub (antigravity-hub)\n\nEvidence: antigravity-releases (client_build)\nSource: promoted observation adapter antigravity-releases\n\nTracked by @StatsWire"
-    },
-    {
-      "id": "obs-antigravity-releases-antigravity-cli-21ab086a",
-      "category": "cli-sdk-diff",
-      "scanner": "obs-antigravity-releases",
-      "header": "ANTIGRAVITY-RELEASES · OPENROUTER",
-      "title": "Official Announcement: antigravity-cli",
-      "subtitle": "Promoted observation delta (antigravity-releases, content_hash)",
-      "build_label": "Observation",
-      "build_transition": "changed",
-      "models": [
-        {
-          "id": "antigravity-cli",
-          "name": "Antigravity Cli"
-        }
-      ],
-      "evidence": "antigravity-releases (client_build)",
-      "source_text": "promoted observation adapter antigravity-releases",
-      "provider_name": "OPENROUTER",
-      "provider_slug": "openrouter",
-      "accent_color": "#10b981",
-      "links": [
-        {
-          "label": "antigravity-releases",
-          "url": "https://antigravity.google/api/releases.json"
-        }
-      ],
-      "detected_at": "2026-12-18T20:47:39.830128+00:00",
-      "metadata_changes": [
-        {
-          "field": "content_hash",
-          "before": "sha256:246eb5b7c8f99bf233ee171ec6b9e1048595dd9325fc25eb27854dd90a77d455",
-          "after": "sha256:36fac9f45b692e8ee804f1a0c31f4df38c62955b9277f7c045ff3cab6a9c5c6c"
-        }
-      ],
-      "codenames": [
-        "antigravity"
-      ],
-      "pricing": null,
-      "x_post_text": "🚨 ANTIGRAVITY-RELEASES · OPENROUTER\nOfficial Announcement: antigravity-cli spotted in Observation changed!\n\n• Antigravity Cli (antigravity-cli)\n\nEvidence: antigravity-releases (client_build)\nSource: promoted observation adapter antigravity-releases\n\nTracked by @StatsWire"
-    },
-    {
-      "id": "obs-antigravity-releases-antigravity-eclipse-62df1f26",
-      "category": "cli-sdk-diff",
-      "scanner": "obs-antigravity-releases",
-      "header": "ANTIGRAVITY-RELEASES · OPENROUTER",
-      "title": "Official Announcement: antigravity-eclipse",
-      "subtitle": "Promoted observation delta (antigravity-releases, content_hash)",
-      "build_label": "Observation",
-      "build_transition": "changed",
-      "models": [
-        {
-          "id": "antigravity-eclipse",
-          "name": "Antigravity Eclipse"
-        }
-      ],
-      "evidence": "antigravity-releases (client_build)",
-      "source_text": "promoted observation adapter antigravity-releases",
-      "provider_name": "OPENROUTER",
-      "provider_slug": "openrouter",
-      "accent_color": "#10b981",
-      "links": [
-        {
-          "label": "antigravity-releases",
-          "url": "https://antigravity.google/api/releases.json"
-        }
-      ],
-      "detected_at": "2026-12-18T20:47:39.830128+00:00",
-      "metadata_changes": [
-        {
-          "field": "content_hash",
-          "before": "sha256:246eb5b7c8f99bf233ee171ec6b9e1048595dd9325fc25eb27854dd90a77d455",
-          "after": "sha256:36fac9f45b692e8ee804f1a0c31f4df38c62955b9277f7c045ff3cab6a9c5c6c"
-        }
-      ],
-      "codenames": [
-        "antigravity",
-        "eclipse"
-      ],
-      "pricing": null,
-      "x_post_text": "🚨 ANTIGRAVITY-RELEASES · OPENROUTER\nOfficial Announcement: antigravity-eclipse spotted in Observation changed!\n\n• Antigravity Eclipse (antigravity-eclipse)\n\nEvidence: antigravity-releases (client_build)\nSource: promoted observation adapter antigravity-releases\n\nTracked by @StatsWire"
-    },
-    {
-      "id": "obs-antigravity-releases-antigravity-ide-2e8bd569",
-      "category": "cli-sdk-diff",
-      "scanner": "obs-antigravity-releases",
-      "header": "ANTIGRAVITY-RELEASES · OPENROUTER",
-      "title": "Official Announcement: antigravity-ide",
-      "subtitle": "Promoted observation delta (antigravity-releases, content_hash)",
-      "build_label": "Observation",
-      "build_transition": "changed",
-      "models": [
-        {
-          "id": "antigravity-ide",
-          "name": "Antigravity Ide"
-        }
-      ],
-      "evidence": "antigravity-releases (client_build)",
-      "source_text": "promoted observation adapter antigravity-releases",
-      "provider_name": "OPENROUTER",
-      "provider_slug": "openrouter",
-      "accent_color": "#10b981",
-      "links": [
-        {
-          "label": "antigravity-releases",
-          "url": "https://antigravity.google/api/releases.json"
-        }
-      ],
-      "detected_at": "2026-12-18T20:47:39.830128+00:00",
-      "metadata_changes": [
-        {
-          "field": "content_hash",
-          "before": "sha256:246eb5b7c8f99bf233ee171ec6b9e1048595dd9325fc25eb27854dd90a77d455",
-          "after": "sha256:36fac9f45b692e8ee804f1a0c31f4df38c62955b9277f7c045ff3cab6a9c5c6c"
-        }
-      ],
-      "codenames": [
-        "antigravity"
-      ],
-      "pricing": null,
-      "x_post_text": "🚨 ANTIGRAVITY-RELEASES · OPENROUTER\nOfficial Announcement: antigravity-ide spotted in Observation changed!\n\n• Antigravity Ide (antigravity-ide)\n\nEvidence: antigravity-releases (client_build)\nSource: promoted observation adapter antigravity-releases\n\nTracked by @StatsWire"
-    },
-    {
-      "id": "obs-antigravity-releases-antigravity-visual-studio-a0d23543",
-      "category": "cli-sdk-diff",
-      "scanner": "obs-antigravity-releases",
-      "header": "ANTIGRAVITY-RELEASES · OPENROUTER",
-      "title": "Official Announcement: antigravity-visual-studio",
-      "subtitle": "Promoted observation delta (antigravity-releases, content_hash)",
-      "build_label": "Observation",
-      "build_transition": "changed",
-      "models": [
-        {
-          "id": "antigravity-visual-studio",
-          "name": "Antigravity Visual Studio"
-        }
-      ],
-      "evidence": "antigravity-releases (client_build)",
-      "source_text": "promoted observation adapter antigravity-releases",
-      "provider_name": "OPENROUTER",
-      "provider_slug": "openrouter",
-      "accent_color": "#10b981",
-      "links": [
-        {
-          "label": "antigravity-releases",
-          "url": "https://antigravity.google/api/releases.json"
-        }
-      ],
-      "detected_at": "2026-12-18T20:47:39.830128+00:00",
-      "metadata_changes": [
-        {
-          "field": "content_hash",
-          "before": "sha256:246eb5b7c8f99bf233ee171ec6b9e1048595dd9325fc25eb27854dd90a77d455",
-          "after": "sha256:36fac9f45b692e8ee804f1a0c31f4df38c62955b9277f7c045ff3cab6a9c5c6c"
-        }
-      ],
-      "codenames": [
-        "antigravity",
-        "studio",
-        "visual"
-      ],
-      "pricing": null,
-      "x_post_text": "🚨 ANTIGRAVITY-RELEASES · OPENROUTER\nOfficial Announcement: antigravity-visual-studio spotted in Observation changed!\n\n• Antigravity Visual Studio (antigravity-visual-studio)\n\nEvidence: antigravity-releases (client_build)\nSource: promoted observation adapter antigravity-releases\n\nTracked by @StatsWire"
-    },
-    {
-      "id": "obs-antigravity-releases-antigravity-vscode-ebd2bfb2",
-      "category": "cli-sdk-diff",
-      "scanner": "obs-antigravity-releases",
-      "header": "ANTIGRAVITY-RELEASES · OPENROUTER",
-      "title": "Official Announcement: antigravity-vscode",
-      "subtitle": "Promoted observation delta (antigravity-releases, content_hash)",
-      "build_label": "Observation",
-      "build_transition": "changed",
-      "models": [
-        {
-          "id": "antigravity-vscode",
-          "name": "Antigravity Vscode"
-        }
-      ],
-      "evidence": "antigravity-releases (client_build)",
-      "source_text": "promoted observation adapter antigravity-releases",
-      "provider_name": "OPENROUTER",
-      "provider_slug": "openrouter",
-      "accent_color": "#10b981",
-      "links": [
-        {
-          "label": "antigravity-releases",
-          "url": "https://antigravity.google/api/releases.json"
-        }
-      ],
-      "detected_at": "2026-12-18T20:47:39.830128+00:00",
-      "metadata_changes": [
-        {
-          "field": "content_hash",
-          "before": "sha256:246eb5b7c8f99bf233ee171ec6b9e1048595dd9325fc25eb27854dd90a77d455",
-          "after": "sha256:36fac9f45b692e8ee804f1a0c31f4df38c62955b9277f7c045ff3cab6a9c5c6c"
-        }
-      ],
-      "codenames": [
-        "antigravity",
-        "vscode"
-      ],
-      "pricing": null,
-      "x_post_text": "🚨 ANTIGRAVITY-RELEASES · OPENROUTER\nOfficial Announcement: antigravity-vscode spotted in Observation changed!\n\n• Antigravity Vscode (antigravity-vscode)\n\nEvidence: antigravity-releases (client_build)\nSource: promoted observation adapter antigravity-releases\n\nTracked by @StatsWire"
-    },
-    {
-      "id": "obs-antigravity-releases-antigravity-sdk-b84cfc31",
-      "category": "cli-sdk-diff",
-      "scanner": "obs-antigravity-releases",
-      "header": "ANTIGRAVITY-RELEASES · OPENROUTER",
-      "title": "Official Announcement: antigravity-sdk",
-      "subtitle": "Promoted observation delta (antigravity-releases, content_hash)",
-      "build_label": "Observation",
-      "build_transition": "changed",
-      "models": [
-        {
-          "id": "antigravity-sdk",
-          "name": "Antigravity Sdk"
-        }
-      ],
-      "evidence": "antigravity-releases (client_build)",
-      "source_text": "promoted observation adapter antigravity-releases",
-      "provider_name": "OPENROUTER",
-      "provider_slug": "openrouter",
-      "accent_color": "#10b981",
-      "links": [
-        {
-          "label": "antigravity-releases",
-          "url": "https://antigravity.google/api/releases.json"
-        }
-      ],
-      "detected_at": "2026-12-18T20:47:39.830128+00:00",
-      "metadata_changes": [
-        {
-          "field": "content_hash",
-          "before": "sha256:246eb5b7c8f99bf233ee171ec6b9e1048595dd9325fc25eb27854dd90a77d455",
-          "after": "sha256:36fac9f45b692e8ee804f1a0c31f4df38c62955b9277f7c045ff3cab6a9c5c6c"
-        }
-      ],
-      "codenames": [
-        "antigravity"
-      ],
-      "pricing": null,
-      "x_post_text": "🚨 ANTIGRAVITY-RELEASES · OPENROUTER\nOfficial Announcement: antigravity-sdk spotted in Observation changed!\n\n• Antigravity Sdk (antigravity-sdk)\n\nEvidence: antigravity-releases (client_build)\nSource: promoted observation adapter antigravity-releases\n\nTracked by @StatsWire"
-    },
-    {
-      "id": "obs-antigravity-releases-antigravity-jetbrains-3be24b33",
-      "category": "cli-sdk-diff",
-      "scanner": "obs-antigravity-releases",
-      "header": "ANTIGRAVITY-RELEASES · OPENROUTER",
-      "title": "Official Announcement: antigravity-jetbrains",
-      "subtitle": "Promoted observation delta (antigravity-releases, content_hash)",
-      "build_label": "Observation",
-      "build_transition": "changed",
-      "models": [
-        {
-          "id": "antigravity-jetbrains",
-          "name": "Antigravity Jetbrains"
-        }
-      ],
-      "evidence": "antigravity-releases (client_build)",
-      "source_text": "promoted observation adapter antigravity-releases",
-      "provider_name": "OPENROUTER",
-      "provider_slug": "openrouter",
-      "accent_color": "#10b981",
-      "links": [
-        {
-          "label": "antigravity-releases",
-          "url": "https://antigravity.google/api/releases.json"
-        }
-      ],
-      "detected_at": "2026-12-18T20:47:39.830128+00:00",
-      "metadata_changes": [
-        {
-          "field": "content_hash",
-          "before": "sha256:246eb5b7c8f99bf233ee171ec6b9e1048595dd9325fc25eb27854dd90a77d455",
-          "after": "sha256:36fac9f45b692e8ee804f1a0c31f4df38c62955b9277f7c045ff3cab6a9c5c6c"
-        }
-      ],
-      "codenames": [
-        "antigravity",
-        "jetbrains"
-      ],
-      "pricing": null,
-      "x_post_text": "🚨 ANTIGRAVITY-RELEASES · OPENROUTER\nOfficial Announcement: antigravity-jetbrains spotted in Observation changed!\n\n• Antigravity Jetbrains (antigravity-jetbrains)\n\nEvidence: antigravity-releases (client_build)\nSource: promoted observation adapter antigravity-releases\n\nTracked by @StatsWire"
-    },
-    {
-      "id": "obs-antigravity-releases-antigravity-xcode-dae6a811",
-      "category": "cli-sdk-diff",
-      "scanner": "obs-antigravity-releases",
-      "header": "ANTIGRAVITY-RELEASES · OPENROUTER",
-      "title": "Official Announcement: antigravity-xcode",
-      "subtitle": "Promoted observation delta (antigravity-releases, content_hash)",
-      "build_label": "Observation",
-      "build_transition": "changed",
-      "models": [
-        {
-          "id": "antigravity-xcode",
-          "name": "Antigravity Xcode"
-        }
-      ],
-      "evidence": "antigravity-releases (client_build)",
-      "source_text": "promoted observation adapter antigravity-releases",
-      "provider_name": "OPENROUTER",
-      "provider_slug": "openrouter",
-      "accent_color": "#10b981",
-      "links": [
-        {
-          "label": "antigravity-releases",
-          "url": "https://antigravity.google/api/releases.json"
-        }
-      ],
-      "detected_at": "2026-12-18T20:47:39.830128+00:00",
-      "metadata_changes": [
-        {
-          "field": "content_hash",
-          "before": "sha256:246eb5b7c8f99bf233ee171ec6b9e1048595dd9325fc25eb27854dd90a77d455",
-          "after": "sha256:36fac9f45b692e8ee804f1a0c31f4df38c62955b9277f7c045ff3cab6a9c5c6c"
-        }
-      ],
-      "codenames": [
-        "antigravity",
-        "xcode"
-      ],
-      "pricing": null,
-      "x_post_text": "🚨 ANTIGRAVITY-RELEASES · OPENROUTER\nOfficial Announcement: antigravity-xcode spotted in Observation changed!\n\n• Antigravity Xcode (antigravity-xcode)\n\nEvidence: antigravity-releases (client_build)\nSource: promoted observation adapter antigravity-releases\n\nTracked by @StatsWire"
-    },
-    {
-      "id": "obs-antigravity-releases-antigravity-zed-87394234",
-      "category": "cli-sdk-diff",
-      "scanner": "obs-antigravity-releases",
-      "header": "ANTIGRAVITY-RELEASES · OPENROUTER",
-      "title": "Official Announcement: antigravity-zed",
-      "subtitle": "Promoted observation delta (antigravity-releases, content_hash)",
-      "build_label": "Observation",
-      "build_transition": "changed",
-      "models": [
-        {
-          "id": "antigravity-zed",
-          "name": "Antigravity Zed"
-        }
-      ],
-      "evidence": "antigravity-releases (client_build)",
-      "source_text": "promoted observation adapter antigravity-releases",
-      "provider_name": "OPENROUTER",
-      "provider_slug": "openrouter",
-      "accent_color": "#10b981",
-      "links": [
-        {
-          "label": "antigravity-releases",
-          "url": "https://antigravity.google/api/releases.json"
-        }
-      ],
-      "detected_at": "2026-12-18T20:47:39.830128+00:00",
-      "metadata_changes": [
-        {
-          "field": "content_hash",
-          "before": "sha256:246eb5b7c8f99bf233ee171ec6b9e1048595dd9325fc25eb27854dd90a77d455",
-          "after": "sha256:36fac9f45b692e8ee804f1a0c31f4df38c62955b9277f7c045ff3cab6a9c5c6c"
-        }
-      ],
-      "codenames": [
-        "antigravity"
-      ],
-      "pricing": null,
-      "x_post_text": "🚨 ANTIGRAVITY-RELEASES · OPENROUTER\nOfficial Announcement: antigravity-zed spotted in Observation changed!\n\n• Antigravity Zed (antigravity-zed)\n\nEvidence: antigravity-releases (client_build)\nSource: promoted observation adapter antigravity-releases\n\nTracked by @StatsWire"
     },
     {
       "id": "obs-antigravity-releases-gemini-helium-0aed8550",
@@ -88653,9 +88743,9 @@
       "scanner": "openrouter-diff",
       "header": "OPENROUTER SPEC & PRICING DIFF · DEEPSEEK",
       "title": "DeepSeek: DeepSeek V4.1 Flash 1214 Spec Diff",
-      "subtitle": "Model specification or pricing changed on OpenRouter (pricing: $0.03 / $0.30 per 1M ($0.002 cached) -> $0.03 / $0.60 per 1M ($0.02 cached))",
+      "subtitle": "Model specification or pricing changed on OpenRouter (pricing: $0.03 / $0.60 per 1M ($0.01 cached) -> $0.03 / $0.60 per 1M ($0.02 cached))",
       "build_label": "Metadata Diff",
-      "build_transition": "pricing: $0.03 / $0.30 per 1M ($0.002 cached) -> $0.03 / $0.60 per 1M ($0.02 cached)",
+      "build_transition": "pricing: $0.03 / $0.60 per 1M ($0.01 cached) -> $0.03 / $0.60 per 1M ($0.02 cached)",
       "models": [
         {
           "id": "deepseek/deepseek-v4.1-flash-1214",
@@ -88682,12 +88772,12 @@
       "metadata_changes": [
         {
           "field": "pricing",
-          "before": "$0.03 / $0.30 per 1M ($0.002 cached)",
+          "before": "$0.03 / $0.60 per 1M ($0.01 cached)",
           "after": "$0.03 / $0.60 per 1M ($0.02 cached)"
         }
       ],
-      "evidence_diff": "--- openrouter.ai/api/v1/models (deepseek/deepseek-v4.1-flash-1214) (2026-12-18T23:28:45.996268+00:00)\n+++ openrouter.ai/api/v1/models (deepseek/deepseek-v4.1-flash-1214) (2026-12-18T23:33:45.613761+00:00)\n- pricing: $0.03 / $0.30 per 1M ($0.002 cached)\n+ pricing: $0.03 / $0.60 per 1M ($0.02 cached)",
-      "prior_absent_at": "2026-12-18T23:28:45.996268+00:00",
+      "evidence_diff": "--- openrouter.ai/api/v1/models (deepseek/deepseek-v4.1-flash-1214) (2026-12-19T04:18:25.919823+00:00)\n+++ openrouter.ai/api/v1/models (deepseek/deepseek-v4.1-flash-1214) (2026-12-19T04:28:49.425598+00:00)\n- pricing: $0.03 / $0.60 per 1M ($0.01 cached)\n+ pricing: $0.03 / $0.60 per 1M ($0.02 cached)",
+      "prior_absent_at": "2026-12-19T04:18:25.919823+00:00",
       "links": [
         {
           "label": "OpenRouter Model Page",
@@ -88705,7 +88795,7 @@
       ],
       "pricing": null,
       "tracker_observed_at": "2026-12-18T14:13:33.327867+00:00",
-      "x_post_text": "🚨 OPENROUTER SPEC & PRICING DIFF · DEEPSEEK\nDeepSeek: DeepSeek V4.1 Flash 1214 Spec Diff spotted in Metadata Diff pricing: $0.03 / $0.30 per 1M ($0.002 cached) -> $0.03 / $0.60 per 1M ($0.02 cached)!\n\n• DeepSeek: DeepSeek V4.1 Flash 1214 (deepseek/deepseek-v4.1-flash-1214)\n\nEvidence: openrouter.ai/api/v1/models?output_modalities=all\nSource: official public OpenRouter /api/v1/models JSON registry.\n\nTracked by @StatsWire"
+      "x_post_text": "🚨 OPENROUTER SPEC & PRICING DIFF · DEEPSEEK\nDeepSeek: DeepSeek V4.1 Flash 1214 Spec Diff spotted in Metadata Diff pricing: $0.03 / $0.60 per 1M ($0.01 cached) -> $0.03 / $0.60 per 1M ($0.02 cached)!\n\n• DeepSeek: DeepSeek V4.1 Flash 1214 (deepseek/deepseek-v4.1-flash-1214)\n\nEvidence: openrouter.ai/api/v1/models?output_modalities=all\nSource: official public OpenRouter /api/v1/models JSON registry.\n\nTracked by @StatsWire"
     },
     {
       "id": "openrouter-diff-_deepseek_deepseek-flash-latest-d2832328",
@@ -88713,9 +88803,9 @@
       "scanner": "openrouter-diff",
       "header": "OPENROUTER SPEC & PRICING DIFF · ~DEEPSEEK",
       "title": "DeepSeek: DeepSeek Flash Latest Spec Diff",
-      "subtitle": "Model specification or pricing changed on OpenRouter (pricing: $0.03 / $0.30 per 1M ($0.002 cached) -> $0.03 / $0.60 per 1M ($0.02 cached))",
+      "subtitle": "Model specification or pricing changed on OpenRouter (pricing: $0.03 / $0.60 per 1M ($0.01 cached) -> $0.03 / $0.60 per 1M ($0.02 cached))",
       "build_label": "Metadata Diff",
-      "build_transition": "pricing: $0.03 / $0.30 per 1M ($0.002 cached) -> $0.03 / $0.60 per 1M ($0.02 cached)",
+      "build_transition": "pricing: $0.03 / $0.60 per 1M ($0.01 cached) -> $0.03 / $0.60 per 1M ($0.02 cached)",
       "models": [
         {
           "id": "~deepseek/deepseek-flash-latest",
@@ -88742,12 +88832,12 @@
       "metadata_changes": [
         {
           "field": "pricing",
-          "before": "$0.03 / $0.30 per 1M ($0.002 cached)",
+          "before": "$0.03 / $0.60 per 1M ($0.01 cached)",
           "after": "$0.03 / $0.60 per 1M ($0.02 cached)"
         }
       ],
-      "evidence_diff": "--- openrouter.ai/api/v1/models (~deepseek/deepseek-flash-latest) (2026-12-18T23:28:45.996268+00:00)\n+++ openrouter.ai/api/v1/models (~deepseek/deepseek-flash-latest) (2026-12-18T23:33:45.613761+00:00)\n- pricing: $0.03 / $0.30 per 1M ($0.002 cached)\n+ pricing: $0.03 / $0.60 per 1M ($0.02 cached)",
-      "prior_absent_at": "2026-12-18T23:28:45.996268+00:00",
+      "evidence_diff": "--- openrouter.ai/api/v1/models (~deepseek/deepseek-flash-latest) (2026-12-19T04:18:25.919823+00:00)\n+++ openrouter.ai/api/v1/models (~deepseek/deepseek-flash-latest) (2026-12-19T04:28:49.425598+00:00)\n- pricing: $0.03 / $0.60 per 1M ($0.01 cached)\n+ pricing: $0.03 / $0.60 per 1M ($0.02 cached)",
+      "prior_absent_at": "2026-12-19T04:18:25.919823+00:00",
       "links": [
         {
           "label": "OpenRouter Model Page",
@@ -88765,7 +88855,7 @@
       ],
       "pricing": null,
       "tracker_observed_at": "2026-12-18T14:13:33.327867+00:00",
-      "x_post_text": "🚨 OPENROUTER SPEC & PRICING DIFF · ~DEEPSEEK\nDeepSeek: DeepSeek Flash Latest Spec Diff spotted in Metadata Diff pricing: $0.03 / $0.30 per 1M ($0.002 cached) -> $0.03 / $0.60 per 1M ($0.02 cached)!\n\n• DeepSeek: DeepSeek Flash Latest (~deepseek/deepseek-flash-latest)\n\nEvidence: openrouter.ai/api/v1/models?output_modalities=all\nSource: official public OpenRouter /api/v1/models JSON registry.\n\nTracked by @StatsWire"
+      "x_post_text": "🚨 OPENROUTER SPEC & PRICING DIFF · ~DEEPSEEK\nDeepSeek: DeepSeek Flash Latest Spec Diff spotted in Metadata Diff pricing: $0.03 / $0.60 per 1M ($0.01 cached) -> $0.03 / $0.60 per 1M ($0.02 cached)!\n\n• DeepSeek: DeepSeek Flash Latest (~deepseek/deepseek-flash-latest)\n\nEvidence: openrouter.ai/api/v1/models?output_modalities=all\nSource: official public OpenRouter /api/v1/models JSON registry.\n\nTracked by @StatsWire"
     },
     {
       "id": "openrouter-diff-google_gemma-4-31b-it-1ac62840",
@@ -89052,8 +89142,8 @@
           "after": "$0.06 / $0.09 per 1M ($0.05 cached)"
         }
       ],
-      "evidence_diff": "--- openrouter.ai/api/v1/models (qwen/qwen3.5-9b) (2026-12-19T03:48:43.456983+00:00)\n+++ openrouter.ai/api/v1/models (qwen/qwen3.5-9b) (2026-12-19T03:58:03.760962+00:00)\n- pricing: $0.09 / $0.12 per 1M ($0.08 cached)\n+ pricing: $0.06 / $0.09 per 1M ($0.05 cached)",
-      "prior_absent_at": "2026-12-19T03:48:43.456983+00:00",
+      "evidence_diff": "--- openrouter.ai/api/v1/models (qwen/qwen3.5-9b) (2026-12-19T04:18:25.919823+00:00)\n+++ openrouter.ai/api/v1/models (qwen/qwen3.5-9b) (2026-12-19T04:28:49.425598+00:00)\n- pricing: $0.09 / $0.12 per 1M ($0.08 cached)\n+ pricing: $0.06 / $0.09 per 1M ($0.05 cached)",
+      "prior_absent_at": "2026-12-19T04:18:25.919823+00:00",
       "links": [
         {
           "label": "OpenRouter Model Page",
@@ -91455,8 +91545,8 @@
           "after": "$0.12 / $0.88 per 1M ($0.10 cached)"
         }
       ],
-      "evidence_diff": "--- openrouter.ai/api/v1/models (qwen/qwen3.6-35b-a3b) (2026-12-19T03:58:03.760962+00:00)\n+++ openrouter.ai/api/v1/models (qwen/qwen3.6-35b-a3b) (2026-12-19T04:03:12.792383+00:00)\n- pricing: $0.11 / $0.83 per 1M ($0.10 cached)\n+ pricing: $0.12 / $0.88 per 1M ($0.10 cached)",
-      "prior_absent_at": "2026-12-19T03:58:03.760962+00:00",
+      "evidence_diff": "--- openrouter.ai/api/v1/models (qwen/qwen3.6-35b-a3b) (2026-12-19T04:28:49.425598+00:00)\n+++ openrouter.ai/api/v1/models (qwen/qwen3.6-35b-a3b) (2026-12-19T04:32:23.603949+00:00)\n- pricing: $0.11 / $0.83 per 1M ($0.10 cached)\n+ pricing: $0.12 / $0.88 per 1M ($0.10 cached)",
+      "prior_absent_at": "2026-12-19T04:28:49.425598+00:00",
       "links": [
         {
           "label": "OpenRouter Model Page",
@@ -119042,11 +119132,27 @@
           "cost_input": 0.3,
           "cost_output": 1.2,
           "cost_cache_read": 0.006
+        },
+        {
+          "id": "phala/deepseek/deepseek-v4.1-flash-1214",
+          "name": "phala/deepseek/deepseek-v4.1-flash-1214",
+          "registry_update": true,
+          "released_on": "2026-12-14",
+          "knowledge": "2025-05",
+          "reasoning": true,
+          "tool_call": true,
+          "attachment": true,
+          "open_weights": true,
+          "context_limit": 1048576,
+          "output_limit": 393216,
+          "cost_input": 0.3,
+          "cost_output": 1.2,
+          "cost_cache_read": 0.006
         }
       ],
       "detected_at": "2026-12-14T12:42:54.635128+00:00",
       "first_seen": "2026-12-14T12:38:40+00:00",
-      "observed_at": "2026-12-19T04:13:02.906701+00:00",
+      "observed_at": "2026-12-19T04:38:39.133820+00:00",
       "backfill": false,
       "build_label": "models.dev full catalog",
       "build_transition": "a461ad98cbf838f6688d3f7a118d1b2301c4e6b1cdae18a93f85147b398c983a -> 2ecf8f584019b538d79906edc4dbc7fda0a8a51bf7953f48b44aee1d2ba7c1d0",
@@ -119746,6 +119852,7 @@
         "intel-88e7b45791570c98c8c1",
         "intel-6e22b6d7e0037f553dcb",
         "intel-941c00aea2a1fbd525dd",
+        "intel-cf2c22ac325b0d83a069",
         "intel-ce66bf703aeeeb4349b1",
         "intel-6480df4d32b8193433cc",
         "intel-6846eccf69502248048d",
@@ -119794,7 +119901,8 @@
         "intel-088cd7134610a2d5afe5",
         "intel-434bc1ab939e85d0b031",
         "intel-619a31ab25ccb7ebc5d2",
-        "intel-d6f9e69b202654bd29ff"
+        "intel-d6f9e69b202654bd29ff",
+        "intel-f118f3fb68f896074bf6"
       ],
       "pricing": null,
       "x_post_text": "models.dev full catalog 2ecf8f584019: openrouter/deepseek/deepseek-v4.1-flash-1214, deepseek/deepseek-v4.1-flash-1214\n\nregistry evidence, not a model launch. availability and lab ownership still need verification.\nhttps://models.dev/api.json?type=all"
@@ -154739,7 +154847,7 @@
         }
       ],
       "detected_at": "2026-12-05T04:32:29.220429+00:00",
-      "first_seen": "2026-12-05T04:25:28+00:00",
+      "first_seen": "2026-12-05T04:32:28.974452+00:00",
       "observed_at": "2026-12-11T15:40:53.283416+00:00",
       "backfill": false,
       "build_label": "models.dev full catalog",
@@ -155131,21 +155239,6 @@
           "first_seen": "2026-12-11T15:40:01.661173+00:00"
         },
         {
-          "id": "engy/qwen4-35b-a3b",
-          "family": "qwen4-35b-a3b",
-          "file_path": "providers/engy/models/qwen4-35b-a3b.toml",
-          "file_sha256": "cf7b1ef0aa492ec94a2b600817adc9da24ee13e4f5e5ff074a13e63b36617615",
-          "excerpt": "{\"engy/qwen4-35b-a3b\": {\"schema\": 2, \"base_model\": \"alibaba/qwen4-35b-a3b\", \"modalities\": {\"input\": [\"text\", \"image/bmp\", \"image/jpeg\", \"image/png\", \"image/tiff\", \"image/webp\", \"image/heic\"], \"output\": [\"text\"]}, \"capabilities\": {\"reasoning\": {\"supported\": true, \"toggle\": true, \"default\": {\"type\": \"effort\", \"value\": \"high\"}, \"effort\": [\"low\", \"high\", \"xhigh\"]}, \"structured_output\": true}, \"limit\": {\"output\": 65536}, \"api\": {\"chat-completions\": {\"compatibility\": {\"reasoning_field\": \"reasoning_content\"}}}, \"cost\": {\"text\": {\"input\": {\"price\": 0.042, \"cache\": {\"read\": 0.002}}, \"output\": {\"price\": 0.252}}}}}",
-          "canonical_id": "alibaba/qwen4-35b-a3b",
-          "provider": "qwen",
-          "provider_evidence": "Explicit canonical catalog mapping",
-          "method": "structured catalog definition",
-          "definition_url": "https://github.com/anomalyco/models.dev/blob/edd999c7dc5d905d329acd6cbeb097945f8a7c77/providers/engy/models/qwen4-35b-a3b.toml",
-          "build": "edd999c7dc5d905d329acd6cbeb097945f8a7c77",
-          "source_url": "https://codeload.github.com/anomalyco/models.dev/zip/edd999c7dc5d905d329acd6cbeb097945f8a7c77",
-          "first_seen": "2026-12-05T04:25:28+00:00"
-        },
-        {
           "id": "llmgateway-providers/alibaba/qwen4-35b-a3b",
           "family": "qwen4-35b-a3b",
           "file_path": "providers/llmgateway-providers/models/alibaba/qwen4-35b-a3b.toml",
@@ -155324,6 +155417,21 @@
           "build": "1d11bb01f384e2f5c48a33f775e28c432dfab62b",
           "source_url": "https://codeload.github.com/anomalyco/models.dev/zip/1d11bb01f384e2f5c48a33f775e28c432dfab62b",
           "first_seen": "2026-12-08T04:01:50+00:00"
+        },
+        {
+          "id": "llmgateway-providers/flexai/qwen4-35b-a3b",
+          "family": "qwen4-35b-a3b",
+          "file_path": "providers/llmgateway-providers/models/flexai/qwen4-35b-a3b.toml",
+          "file_sha256": "16f6a86140acf41908682ae186d053ccee77469ad159a873bf30bebe8e5fa8a8",
+          "excerpt": "{\"llmgateway-providers/flexai/qwen4-35b-a3b\": {\"schema\": 2, \"base_model\": \"alibaba/qwen4-35b-a3b\", \"name\": \"Qwen4 35B A3B (flexai)\", \"capabilities\": {\"reasoning\": {\"supported\": true, \"effort\": [\"minimal\", \"low\", \"medium\", \"high\", \"max\"]}, \"structured_output\": true}, \"limit\": {\"output\": 131072}, \"cost\": {\"text\": {\"input\": {\"price\": 0.0582, \"cache\": {\"read\": 0.00291}}, \"output\": {\"price\": 0.3492}}}}}",
+          "canonical_id": "alibaba/qwen4-35b-a3b",
+          "provider": "qwen",
+          "provider_evidence": "Explicit canonical catalog mapping",
+          "method": "structured catalog definition",
+          "definition_url": "https://github.com/anomalyco/models.dev/blob/dd5863cf29a8f28a877d998c49fe4589c023ff9e/providers/llmgateway-providers/models/flexai/qwen4-35b-a3b.toml",
+          "build": "dd5863cf29a8f28a877d998c49fe4589c023ff9e",
+          "source_url": "https://codeload.github.com/anomalyco/models.dev/zip/dd5863cf29a8f28a877d998c49fe4589c023ff9e",
+          "first_seen": "2026-12-08T18:32:42+00:00"
         }
       ],
       "sightings": [],
@@ -155361,7 +155469,6 @@
         "intel-0183a4d9beb6261cccf1",
         "intel-07c7f9f9a39013f12375",
         "intel-af91d0e9c72571e43251",
-        "intel-a34f39a1f5e26ab3e211",
         "intel-8ee27fcf0e8edb1832fb",
         "intel-f79d08dd60a1b8c055cc",
         "intel-c354335d009b95c8405a",
@@ -155382,92 +155489,6 @@
       ],
       "pricing": null,
       "x_post_text": "models.dev full catalog 3c9605ba4b70: engy/qwen4-35b-a3b, llmgateway-providers/alibaba/qwen4-35b-a3b, llmgateway/qwen4-35b-a3b\n\nregistry evidence, not a model launch. availability and lab ownership still need verification.\nhttps://models.dev/api.json?type=all"
-    },
-    {
-      "id": "intel-a0b47434f64c8d85c74a",
-      "scanner": "models-dev-api",
-      "intelligence": true,
-      "header": "REGISTRY UPDATE · MULTI-PROVIDER",
-      "title": "m4",
-      "event_label": "Registry update",
-      "registry_update": true,
-      "subtitle": "1 identifier(s) observed in models.dev full catalog; not a model release claim.",
-      "confidence": {
-        "existence": {
-          "level": "high",
-          "basis": "Identifier present in retained static evidence; not proof of a serving model"
-        },
-        "attribution": {
-          "level": "medium",
-          "basis": "Explicit source metadata only; not independently verified lab ownership"
-        },
-        "availability": {
-          "level": "unknown",
-          "basis": "No authenticated inference or official launch verification performed"
-        },
-        "novelty": {
-          "level": "registry update",
-          "basis": "Never-forget source baseline; registry changes are not launches"
-        }
-      },
-      "candidate_only": false,
-      "timestamp_source": "Tracker observation; catalog publication time unavailable",
-      "family": "m4",
-      "provider_slug": "minimax",
-      "provider_name": "MiniMax",
-      "provider_evidence": "Registry metadata",
-      "models": [
-        {
-          "id": "cloudflare-ai-gateway/minimax/m4",
-          "name": "cloudflare-ai-gateway/minimax/m4",
-          "registry_update": true,
-          "released_on": "2026-12-03"
-        }
-      ],
-      "detected_at": "2026-12-05T04:26:27.379797+00:00",
-      "first_seen": "2026-12-05T04:26:27.153310+00:00",
-      "observed_at": "2026-12-05T04:26:27.379797+00:00",
-      "backfill": false,
-      "build_label": "models.dev full catalog",
-      "build_transition": "3e1673ff940f6a1c4b8e61188ef01a1b71e3311bcf52594ec555a8ac27279223 -> 9db40c4f819e53c802071ee8f09cee221721d77b01fb3526b45585226a5e9243",
-      "build": "9db40c4f819e53c802071ee8f09cee221721d77b01fb3526b45585226a5e9243",
-      "source_text": "https://models.dev/api.json?type=all",
-      "artifact_sha256": "9db40c4f819e53c802071ee8f09cee221721d77b01fb3526b45585226a5e9243",
-      "verification": "Published full catalog; local SHA-256 retained",
-      "evidence": "data/intelligence/evidence/models-dev-api/9db40c4f819e53c802071ee8f09cee221721d77b01fb3526b45585226a5e9243.json.gz",
-      "evidence_path": "data/intelligence/evidence/models-dev-api/9db40c4f819e53c802071ee8f09cee221721d77b01fb3526b45585226a5e9243.json.gz",
-      "evidence_retained": true,
-      "registry_evidence": [
-        {
-          "id": "cloudflare-ai-gateway/minimax/m4",
-          "family": "m4",
-          "file_path": "api.json?type=all",
-          "file_sha256": "9db40c4f819e53c802071ee8f09cee221721d77b01fb3526b45585226a5e9243",
-          "excerpt": "{\"cloudflare-ai-gateway/minimax/m4\": {\"id\": \"minimax/m4\", \"name\": \"MiniMax-M4\", \"description\": \"MiniMax flagship natively multimodal model for long-horizon coding and agentic tasks\", \"family\": \"minimax-m\", \"attachment\": true, \"reasoning\": true, \"reasoning_options\": [{\"type\": \"effort\", \"values\": [\"low\", \"medium\", \"high\", \"xhigh\", \"max\"]}], \"tool_call\": true, \"temperature\": false, \"release_date\": \"2026-12-03\", \"last_updated\": \"2026-12-03\", \"modalities\": {\"input\": [\"text\", \"image\"], \"output\": [\"text\"]}, \"open_weights\": false, \"limit\": {\"context\": 1000000, \"output\": 262144}, \"cost\": {\"input\": 0.8, \"output\": 3.1, \"cache_read\": 0.05, \"cache_write\": 0.8}, \"canonical_model_id\": \"minimax/MiniMax-M4\"}}",
-          "canonical_id": "minimax/MiniMax-M4",
-          "provider": "minimax",
-          "provider_evidence": "Explicit canonical catalog mapping",
-          "method": "structured catalog definition",
-          "build": "9db40c4f819e53c802071ee8f09cee221721d77b01fb3526b45585226a5e9243",
-          "source_url": "https://models.dev/api.json?type=all",
-          "first_seen": "2026-12-05T04:26:27.153310+00:00"
-        }
-      ],
-      "sightings": [],
-      "accent_color": "#0891b2",
-      "links": [
-        {
-          "label": "models.dev full catalog",
-          "url": "https://models.dev/api.json?type=all"
-        },
-        {
-          "label": "Release metadata",
-          "url": "https://models.dev/api.json?type=all"
-        }
-      ],
-      "tracker_observed_at": "2026-12-19T04:21:29.606649+00:00",
-      "pricing": null,
-      "x_post_text": "models.dev full catalog 9db40c4f819e: cloudflare-ai-gateway/minimax/m4\n\nregistry evidence, not a model launch. availability and lab ownership still need verification.\nhttps://models.dev/api.json?type=all"
     },
     {
       "id": "ag-acp-1.5.0-1.5.2-diff",
@@ -155746,392 +155767,392 @@
     "models-dev-api": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-19T04:25:58.891800+00:00",
+      "last_attempt": "2026-12-19T04:38:32.616942+00:00",
       "status": "ok",
-      "last_success": "2026-12-19T04:25:59.951341+00:00",
+      "last_success": "2026-12-19T04:38:33.275286+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 1.06,
-      "latest_build": "5a143e661f3ff2f65f4137e839a75c03713f98209ffeadef0e17fcfcd87e669a",
-      "builds_retained": 664,
-      "identifiers": 11589,
+      "duration_seconds": 0.658,
+      "latest_build": "a8ba44a01dce0087e5c22ab90e0f716fbb83b526d749f5e90084ad04176a846d",
+      "builds_retained": 665,
+      "identifiers": 11596,
       "error_detail": null,
       "execution_status": "ok",
-      "last_healthy_coverage": "2026-12-19T04:25:59.951341+00:00"
+      "last_healthy_coverage": "2026-12-19T04:38:33.275286+00:00"
     },
     "litellm-intelligence": {
       "poll_interval_seconds": 180,
       "stale": false,
-      "last_attempt": "2026-12-19T04:25:58.892019+00:00",
+      "last_attempt": "2026-12-19T04:38:32.617202+00:00",
       "status": "ok",
-      "last_success": "2026-12-19T04:26:00.095150+00:00",
+      "last_success": "2026-12-19T04:38:33.416751+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 1.203,
+      "duration_seconds": 0.8,
       "latest_build": "0862d514db51561b85e7dd9b0764c3d407c35d3a",
       "builds_retained": 279,
       "identifiers": 7554,
       "error_detail": null,
       "execution_status": "ok",
-      "last_healthy_coverage": "2026-12-19T04:26:00.095150+00:00"
+      "last_healthy_coverage": "2026-12-19T04:38:33.416751+00:00"
     },
     "models-dev-git": {
       "poll_interval_seconds": 600,
       "stale": false,
-      "last_attempt": "2026-12-19T04:25:59.032664+00:00",
+      "last_attempt": "2026-12-19T04:38:32.702904+00:00",
       "status": "ok",
-      "last_success": "2026-12-19T04:26:08.638978+00:00",
+      "last_success": "2026-12-19T04:38:43.830002+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 9.606,
-      "latest_build": "7bf808837a158ce1c68f6a67b49681dfe61044d3",
-      "builds_retained": 727,
-      "identifiers": 13398,
+      "duration_seconds": 11.127,
+      "latest_build": "5cfea15519b98320a1d4a0f96dd991887da892d5",
+      "builds_retained": 728,
+      "identifiers": 13408,
       "error_detail": null,
       "execution_status": "ok",
-      "last_healthy_coverage": "2026-12-19T04:26:08.638978+00:00"
+      "last_healthy_coverage": "2026-12-19T04:38:43.830002+00:00"
     },
     "devin-cli": {
       "poll_interval_seconds": 300,
       "stale": false,
-      "last_attempt": "2026-12-19T04:21:42.040939+00:00",
+      "last_attempt": "2026-12-19T04:38:36.508491+00:00",
       "status": "ok",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 0.898,
+      "duration_seconds": 0.378,
       "error_detail": null,
-      "last_success": "2026-12-19T04:21:42.939227+00:00",
+      "last_success": "2026-12-19T04:38:36.886763+00:00",
       "latest_build": "3000.17.20",
       "builds_retained": 4,
       "identifiers": 0,
       "note": "latest build has no static embedded model table (server-side catalog)",
       "execution_status": "ok",
-      "last_healthy_coverage": "2026-12-19T04:21:42.939227+00:00"
+      "last_healthy_coverage": "2026-12-19T04:38:36.886763+00:00"
     },
     "devin-desktop": {
       "poll_interval_seconds": 900,
       "stale": false,
-      "last_attempt": "2026-12-19T04:17:18.254830+00:00",
+      "last_attempt": "2026-12-19T04:34:27.763763+00:00",
       "status": "ok",
-      "last_success": "2026-12-19T04:17:18.781964+00:00",
+      "last_success": "2026-12-19T04:34:28.020934+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 0.532,
+      "duration_seconds": 0.257,
       "latest_build": "3.17.21",
       "builds_retained": 11,
       "identifiers": 3505,
       "error_detail": null,
       "execution_status": "ok",
-      "last_healthy_coverage": "2026-12-19T04:17:18.781964+00:00"
+      "last_healthy_coverage": "2026-12-19T04:34:28.020934+00:00"
     }
   },
   "source_health": {
     "npm": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-19T04:25:58.891224+00:00",
+      "last_attempt": "2026-12-19T04:38:32.605176+00:00",
       "status": "ok",
-      "last_success": "2026-12-19T04:26:04.339810+00:00",
+      "last_success": "2026-12-19T04:38:36.508449+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 5.449,
+      "duration_seconds": 3.903,
       "error_detail": null,
       "execution_status": "ok",
-      "last_healthy_coverage": "2026-12-19T04:26:04.339810+00:00"
+      "last_healthy_coverage": "2026-12-19T04:38:36.508449+00:00"
     },
     "antigravity-acp": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-19T04:25:58.891318+00:00",
+      "last_attempt": "2026-12-19T04:38:32.605465+00:00",
       "status": "ok",
-      "last_success": "2026-12-19T04:26:01.784338+00:00",
+      "last_success": "2026-12-19T04:38:34.968559+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 2.893,
+      "duration_seconds": 2.363,
       "error_detail": null,
       "execution_status": "ok",
-      "last_healthy_coverage": "2026-12-19T04:26:01.784338+00:00"
+      "last_healthy_coverage": "2026-12-19T04:38:34.968559+00:00"
     },
     "docs-registries": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-19T04:25:58.891428+00:00",
+      "last_attempt": "2026-12-19T04:38:32.615026+00:00",
       "status": "ok",
-      "last_success": "2026-12-19T04:26:10.123236+00:00",
+      "last_success": "2026-12-19T04:38:46.850236+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 11.232,
+      "duration_seconds": 14.375,
       "error_detail": null,
       "execution_status": "ok",
-      "last_healthy_coverage": "2026-12-19T04:26:10.123236+00:00"
+      "last_healthy_coverage": "2026-12-19T04:38:46.850236+00:00"
     },
     "high-alpha": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-19T04:25:58.891532+00:00",
+      "last_attempt": "2026-12-19T04:38:32.616462+00:00",
       "status": "degraded",
-      "last_success": "2026-12-19T04:26:25.702672+00:00",
+      "last_success": "2026-12-19T04:39:00.596964+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 26.811,
+      "duration_seconds": 27.981,
       "subsources": {
         "cloud-billing": {
           "status": "ok",
-          "scheduled_at": "2026-12-19T04:26:05.222048+00:00",
-          "checked_at": "2026-12-19T04:26:05.222048+00:00",
-          "last_success": "2026-12-19T04:26:05.222048+00:00",
+          "scheduled_at": "2026-12-19T04:38:37.175752+00:00",
+          "checked_at": "2026-12-19T04:38:37.175752+00:00",
+          "last_success": "2026-12-19T04:38:37.175752+00:00",
           "reason": "",
           "stale": false,
-          "last_attempt": "2026-12-19T04:25:58.891532+00:00"
+          "last_attempt": "2026-12-19T04:38:32.616462+00:00"
         },
         "cloud-billing-public": {
           "status": "skipped",
-          "scheduled_at": "2026-12-19T04:26:05.280981+00:00",
+          "scheduled_at": "2026-12-19T04:38:37.775105+00:00",
           "checked_at": "2026-12-17T22:01:16.033248+00:00",
           "last_success": "2026-12-17T22:01:16.033248+00:00",
           "reason": "authenticated_catalog_ok",
           "stale": true,
-          "last_attempt": "2026-12-19T04:25:58.891532+00:00"
+          "last_attempt": "2026-12-19T04:38:32.616462+00:00"
         },
         "gemini-v1alpha": {
           "status": "ok",
-          "scheduled_at": "2026-12-19T04:27:09.589039+00:00",
-          "checked_at": "2026-12-19T04:27:09.589039+00:00",
-          "last_success": "2026-12-19T04:27:09.589039+00:00",
+          "scheduled_at": "2026-12-19T04:39:12.384240+00:00",
+          "checked_at": "2026-12-19T04:39:12.384240+00:00",
+          "last_success": "2026-12-19T04:39:12.384240+00:00",
           "reason": "",
-          "last_attempt": "2026-12-19T04:27:09.400928+00:00",
+          "last_attempt": "2026-12-19T04:39:12.074689+00:00",
           "stale": false
         },
         "gemini-v1beta": {
           "status": "ok",
-          "scheduled_at": "2026-12-19T04:27:09.675285+00:00",
-          "checked_at": "2026-12-19T04:27:09.675285+00:00",
-          "last_success": "2026-12-19T04:27:09.675285+00:00",
+          "scheduled_at": "2026-12-19T04:39:12.548897+00:00",
+          "checked_at": "2026-12-19T04:39:12.548897+00:00",
+          "last_success": "2026-12-19T04:39:12.548897+00:00",
           "reason": "",
-          "last_attempt": "2026-12-19T04:27:09.400928+00:00",
+          "last_attempt": "2026-12-19T04:39:12.074689+00:00",
           "stale": false
         },
         "live-api-openai": {
           "status": "ok",
-          "scheduled_at": "2026-12-19T04:27:10.391094+00:00",
-          "checked_at": "2026-12-19T04:27:10.391094+00:00",
-          "last_success": "2026-12-19T04:27:10.391094+00:00",
+          "scheduled_at": "2026-12-19T04:39:13.225548+00:00",
+          "checked_at": "2026-12-19T04:39:13.225548+00:00",
+          "last_success": "2026-12-19T04:39:13.225548+00:00",
           "reason": "",
-          "last_attempt": "2026-12-19T04:27:09.400928+00:00",
+          "last_attempt": "2026-12-19T04:39:12.074689+00:00",
           "stale": false
         },
         "live-api-anthropic": {
           "status": "ok",
-          "scheduled_at": "2026-12-19T04:27:10.391221+00:00",
-          "checked_at": "2026-12-19T04:27:10.391221+00:00",
-          "last_success": "2026-12-19T04:27:10.391221+00:00",
+          "scheduled_at": "2026-12-19T04:39:13.225662+00:00",
+          "checked_at": "2026-12-19T04:39:13.225662+00:00",
+          "last_success": "2026-12-19T04:39:13.225662+00:00",
           "reason": "",
-          "last_attempt": "2026-12-19T04:27:09.400928+00:00",
+          "last_attempt": "2026-12-19T04:39:12.074689+00:00",
           "stale": false
         },
         "live-api-zai": {
           "status": "ok",
-          "scheduled_at": "2026-12-19T04:27:10.391372+00:00",
-          "checked_at": "2026-12-19T04:27:10.391372+00:00",
-          "last_success": "2026-12-19T04:27:10.391372+00:00",
+          "scheduled_at": "2026-12-19T04:39:13.225751+00:00",
+          "checked_at": "2026-12-19T04:39:13.225751+00:00",
+          "last_success": "2026-12-19T04:39:13.225751+00:00",
           "reason": "",
-          "last_attempt": "2026-12-19T04:27:09.400928+00:00",
+          "last_attempt": "2026-12-19T04:39:12.074689+00:00",
           "stale": false
         },
         "live-api-deepseek": {
           "status": "ok",
-          "scheduled_at": "2026-12-19T04:27:10.391394+00:00",
-          "checked_at": "2026-12-19T04:27:10.391394+00:00",
-          "last_success": "2026-12-19T04:27:10.391394+00:00",
+          "scheduled_at": "2026-12-19T04:39:13.225768+00:00",
+          "checked_at": "2026-12-19T04:39:13.225768+00:00",
+          "last_success": "2026-12-19T04:39:13.225768+00:00",
           "reason": "",
-          "last_attempt": "2026-12-19T04:27:09.400928+00:00",
+          "last_attempt": "2026-12-19T04:39:12.074689+00:00",
           "stale": false
         },
         "live-api-moonshot": {
           "status": "ok",
-          "scheduled_at": "2026-12-19T04:27:10.391496+00:00",
-          "checked_at": "2026-12-19T04:27:10.391496+00:00",
-          "last_success": "2026-12-19T04:27:10.391496+00:00",
+          "scheduled_at": "2026-12-19T04:39:13.225856+00:00",
+          "checked_at": "2026-12-19T04:39:13.225856+00:00",
+          "last_success": "2026-12-19T04:39:13.225856+00:00",
           "reason": "",
-          "last_attempt": "2026-12-19T04:27:09.400928+00:00",
+          "last_attempt": "2026-12-19T04:39:12.074689+00:00",
           "stale": false
         },
         "live-api-groq": {
           "status": "ok",
-          "scheduled_at": "2026-12-19T04:27:10.391519+00:00",
-          "checked_at": "2026-12-19T04:27:10.391519+00:00",
-          "last_success": "2026-12-19T04:27:10.391519+00:00",
+          "scheduled_at": "2026-12-19T04:39:13.225874+00:00",
+          "checked_at": "2026-12-19T04:39:13.225874+00:00",
+          "last_success": "2026-12-19T04:39:13.225874+00:00",
           "reason": "",
-          "last_attempt": "2026-12-19T04:27:09.400928+00:00",
+          "last_attempt": "2026-12-19T04:39:12.074689+00:00",
           "stale": false
         },
         "live-api-cohere": {
           "status": "skipped",
-          "scheduled_at": "2026-12-19T04:27:09.675401+00:00",
+          "scheduled_at": "2026-12-19T04:39:12.548989+00:00",
           "checked_at": "2026-12-19T02:44:13.554188+00:00",
           "last_success": null,
           "reason": "cooldown",
-          "last_attempt": "2026-12-19T04:27:09.400928+00:00",
+          "last_attempt": "2026-12-19T04:39:12.074689+00:00",
           "stale": false
         },
         "design-arena": {
           "status": "ok",
-          "scheduled_at": "2026-12-19T04:27:09.645143+00:00",
-          "checked_at": "2026-12-19T04:27:09.645143+00:00",
-          "last_success": "2026-12-19T04:27:09.645143+00:00",
+          "scheduled_at": "2026-12-19T04:39:12.541794+00:00",
+          "checked_at": "2026-12-19T04:39:12.541794+00:00",
+          "last_success": "2026-12-19T04:39:12.541794+00:00",
           "reason": "",
-          "last_attempt": "2026-12-19T04:27:09.400928+00:00",
+          "last_attempt": "2026-12-19T04:39:12.074689+00:00",
           "stale": false
         },
         "artificial-analysis": {
-          "status": "failed",
-          "scheduled_at": "2026-12-19T04:26:01.450782+00:00",
+          "status": "skipped",
+          "scheduled_at": "2026-12-19T04:38:33.361025+00:00",
           "checked_at": "2026-12-19T04:26:01.450782+00:00",
           "last_success": null,
-          "reason": "HTTPError (HTTP 403)",
-          "last_attempt": "2026-12-19T04:25:58.891532+00:00",
+          "reason": "cooldown",
+          "last_attempt": "2026-12-19T04:38:32.616462+00:00",
           "stale": false
         },
         "keyless-provider-catalogs": {
           "status": "skipped",
-          "scheduled_at": "2026-12-19T04:27:09.499080+00:00",
-          "checked_at": "2026-12-19T04:25:36.007183+00:00",
-          "last_success": "2026-12-19T04:25:36.007183+00:00",
+          "scheduled_at": "2026-12-19T04:39:12.234305+00:00",
+          "checked_at": "2026-12-19T04:38:12.418635+00:00",
+          "last_success": "2026-12-19T04:38:12.418635+00:00",
           "reason": "cooldown",
-          "last_attempt": "2026-12-19T04:27:09.400928+00:00",
+          "last_attempt": "2026-12-19T04:39:12.074689+00:00",
           "stale": false
         },
         "opencode-zen-gateway": {
           "status": "ok",
-          "scheduled_at": "2026-12-19T04:27:09.969028+00:00",
-          "checked_at": "2026-12-19T04:27:09.969028+00:00",
-          "last_success": "2026-12-19T04:27:09.969028+00:00",
+          "scheduled_at": "2026-12-19T04:39:12.741375+00:00",
+          "checked_at": "2026-12-19T04:39:12.741375+00:00",
+          "last_success": "2026-12-19T04:39:12.741375+00:00",
           "reason": "",
-          "last_attempt": "2026-12-19T04:27:09.400928+00:00",
+          "last_attempt": "2026-12-19T04:39:12.074689+00:00",
           "stale": false
         },
         "vercel-ai-gateway": {
           "status": "ok",
-          "scheduled_at": "2026-12-19T04:27:09.969230+00:00",
-          "checked_at": "2026-12-19T04:27:09.969230+00:00",
-          "last_success": "2026-12-19T04:27:09.969230+00:00",
+          "scheduled_at": "2026-12-19T04:39:12.741557+00:00",
+          "checked_at": "2026-12-19T04:39:12.741557+00:00",
+          "last_success": "2026-12-19T04:39:12.741557+00:00",
           "reason": "",
-          "last_attempt": "2026-12-19T04:27:09.400928+00:00",
+          "last_attempt": "2026-12-19T04:39:12.074689+00:00",
           "stale": false
         },
         "deepinfra-gateway": {
           "status": "ok",
-          "scheduled_at": "2026-12-19T04:27:09.970896+00:00",
-          "checked_at": "2026-12-19T04:27:09.970896+00:00",
-          "last_success": "2026-12-19T04:27:09.970896+00:00",
+          "scheduled_at": "2026-12-19T04:39:12.743187+00:00",
+          "checked_at": "2026-12-19T04:39:12.743187+00:00",
+          "last_success": "2026-12-19T04:39:12.743187+00:00",
           "reason": "",
-          "last_attempt": "2026-12-19T04:27:09.400928+00:00",
+          "last_attempt": "2026-12-19T04:39:12.074689+00:00",
           "stale": false
         },
         "chutes-gateway": {
           "status": "ok",
-          "scheduled_at": "2026-12-19T04:27:09.971595+00:00",
-          "checked_at": "2026-12-19T04:27:09.971595+00:00",
-          "last_success": "2026-12-19T04:27:09.971595+00:00",
+          "scheduled_at": "2026-12-19T04:39:12.743876+00:00",
+          "checked_at": "2026-12-19T04:39:12.743876+00:00",
+          "last_success": "2026-12-19T04:39:12.743876+00:00",
           "reason": "",
-          "last_attempt": "2026-12-19T04:27:09.400928+00:00",
+          "last_attempt": "2026-12-19T04:39:12.074689+00:00",
           "stale": false
         },
         "docker-hub-tags": {
           "status": "skipped",
-          "scheduled_at": "2026-12-19T04:26:01.101367+00:00",
-          "checked_at": "2026-12-19T04:17:14.836693+00:00",
-          "last_success": "2026-12-19T04:17:14.836693+00:00",
+          "scheduled_at": "2026-12-19T04:38:33.702370+00:00",
+          "checked_at": "2026-12-19T04:34:25.743959+00:00",
+          "last_success": "2026-12-19T04:34:25.743959+00:00",
           "reason": "cooldown",
-          "last_attempt": "2026-12-19T04:25:58.891532+00:00",
+          "last_attempt": "2026-12-19T04:38:32.616462+00:00",
           "stale": false
         },
         "cloud-catalog-azure": {
           "status": "skipped",
-          "scheduled_at": "2026-12-19T04:26:01.101383+00:00",
+          "scheduled_at": "2026-12-19T04:38:33.702385+00:00",
           "checked_at": "2026-12-17T21:56:30.529548+00:00",
           "last_success": "2026-12-17T21:56:30.529548+00:00",
           "reason": "disabled",
-          "last_attempt": "2026-12-19T04:25:58.891532+00:00"
+          "last_attempt": "2026-12-19T04:38:32.616462+00:00"
         },
         "cloud-catalog-bedrock": {
-          "status": "ok",
-          "scheduled_at": "2026-12-19T04:26:01.448515+00:00",
+          "status": "skipped",
+          "scheduled_at": "2026-12-19T04:38:33.702415+00:00",
           "checked_at": "2026-12-19T04:26:01.448515+00:00",
           "last_success": "2026-12-19T04:26:01.448515+00:00",
-          "reason": "",
-          "last_attempt": "2026-12-19T04:25:58.891532+00:00",
+          "reason": "cooldown",
+          "last_attempt": "2026-12-19T04:38:32.616462+00:00",
           "stale": false
         },
         "media-labs-radar": {
-          "status": "ok",
-          "scheduled_at": "2026-12-19T04:26:04.447443+00:00",
+          "status": "skipped",
+          "scheduled_at": "2026-12-19T04:38:33.729765+00:00",
           "checked_at": "2026-12-19T04:26:04.447443+00:00",
           "last_success": "2026-12-19T04:26:04.447443+00:00",
-          "reason": "",
-          "last_attempt": "2026-12-19T04:25:58.891532+00:00",
+          "reason": "cooldown",
+          "last_attempt": "2026-12-19T04:38:32.616462+00:00",
           "stale": false
         },
         "benchmark-radar": {
-          "status": "ok",
-          "scheduled_at": "2026-12-19T04:26:04.641151+00:00",
+          "status": "skipped",
+          "scheduled_at": "2026-12-19T04:38:33.729770+00:00",
           "checked_at": "2026-12-19T04:26:04.641151+00:00",
           "last_success": "2026-12-19T04:26:04.641151+00:00",
-          "reason": "",
-          "last_attempt": "2026-12-19T04:25:58.891532+00:00",
+          "reason": "cooldown",
+          "last_attempt": "2026-12-19T04:38:32.616462+00:00",
           "stale": false
         },
         "lab-newsrooms-rss": {
           "status": "skipped",
-          "scheduled_at": "2026-12-19T04:26:01.450821+00:00",
-          "checked_at": "2026-12-19T04:17:15.770997+00:00",
-          "last_success": "2026-12-19T04:17:15.770997+00:00",
+          "scheduled_at": "2026-12-19T04:38:33.729784+00:00",
+          "checked_at": "2026-12-19T04:34:26.444139+00:00",
+          "last_success": "2026-12-19T04:34:26.444139+00:00",
           "reason": "cooldown",
-          "last_attempt": "2026-12-19T04:25:58.891532+00:00",
+          "last_attempt": "2026-12-19T04:38:32.616462+00:00",
           "stale": false
         },
         "modelscope-hub": {
           "status": "skipped",
-          "scheduled_at": "2026-12-19T04:26:01.450852+00:00",
+          "scheduled_at": "2026-12-19T04:38:33.729805+00:00",
           "checked_at": null,
           "last_success": null,
           "reason": "cooldown",
-          "last_attempt": "2026-12-19T04:25:58.891532+00:00"
+          "last_attempt": "2026-12-19T04:38:32.616462+00:00"
         },
         "google-discovery-schemas": {
           "status": "skipped",
-          "scheduled_at": "2026-12-19T04:26:01.101327+00:00",
-          "checked_at": "2026-12-19T04:17:15.775364+00:00",
-          "last_success": "2026-12-19T04:17:15.775364+00:00",
+          "scheduled_at": "2026-12-19T04:38:33.702330+00:00",
+          "checked_at": "2026-12-19T04:34:26.733996+00:00",
+          "last_success": "2026-12-19T04:34:26.733996+00:00",
           "reason": "cooldown",
-          "last_attempt": "2026-12-19T04:25:58.891532+00:00",
+          "last_attempt": "2026-12-19T04:38:32.616462+00:00",
           "stale": false
         },
         "live-api-xai": {
           "status": "failed",
-          "scheduled_at": "2026-12-19T04:27:10.391463+00:00",
-          "checked_at": "2026-12-19T04:27:10.391463+00:00",
+          "scheduled_at": "2026-12-19T04:39:13.225833+00:00",
+          "checked_at": "2026-12-19T04:39:13.225833+00:00",
           "last_success": null,
           "reason": "HTTPError (HTTP 403:permission-denied)",
-          "last_attempt": "2026-12-19T04:27:09.400928+00:00",
+          "last_attempt": "2026-12-19T04:39:12.074689+00:00",
           "stale": false
         },
         "eval-leaderboards": {
-          "status": "ok",
-          "scheduled_at": "2026-12-19T04:26:05.140010+00:00",
+          "status": "skipped",
+          "scheduled_at": "2026-12-19T04:38:33.366846+00:00",
           "checked_at": "2026-12-19T04:26:05.140010+00:00",
           "last_success": "2026-12-19T04:26:05.140010+00:00",
-          "reason": "3/3 boards",
-          "last_attempt": "2026-12-19T04:25:58.891532+00:00",
+          "reason": "cooldown",
+          "last_attempt": "2026-12-19T04:38:32.616462+00:00",
           "stale": false
         },
         "chatgpt-workspace": {
           "status": "degraded",
-          "scheduled_at": "2026-12-19T04:27:10.311645+00:00",
-          "checked_at": "2026-12-19T04:27:10.311645+00:00",
+          "scheduled_at": "2026-12-19T04:39:12.997306+00:00",
+          "checked_at": "2026-12-19T04:39:12.997306+00:00",
           "last_success": null,
           "reason": "https://chatgpt.com/codex/pricing yielded 0 workspace models",
-          "last_attempt": "2026-12-19T04:27:09.400928+00:00",
+          "last_attempt": "2026-12-19T04:39:12.074689+00:00",
           "stale": false
         },
         "github-pr-scrub": {
@@ -156142,48 +156163,48 @@
         },
         "official-changelogs": {
           "status": "skipped",
-          "scheduled_at": "2026-12-19T04:26:01.450839+00:00",
-          "checked_at": "2026-12-19T04:17:17.844567+00:00",
-          "last_success": "2026-12-19T04:17:17.844567+00:00",
+          "scheduled_at": "2026-12-19T04:38:33.729795+00:00",
+          "checked_at": "2026-12-19T04:34:28.555221+00:00",
+          "last_success": "2026-12-19T04:34:28.555221+00:00",
           "reason": "cooldown",
-          "last_attempt": "2026-12-19T04:25:58.891532+00:00",
+          "last_attempt": "2026-12-19T04:38:32.616462+00:00",
           "stale": false
         },
         "zai-docs": {
           "status": "ok",
-          "scheduled_at": "2026-12-19T04:26:01.245363+00:00",
-          "checked_at": "2026-12-19T04:26:01.245363+00:00",
-          "last_success": "2026-12-19T04:26:01.245363+00:00",
+          "scheduled_at": "2026-12-19T04:38:33.985302+00:00",
+          "checked_at": "2026-12-19T04:38:33.985302+00:00",
+          "last_success": "2026-12-19T04:38:33.985302+00:00",
           "reason": "",
           "stale": false,
-          "last_attempt": "2026-12-19T04:25:58.891532+00:00"
+          "last_attempt": "2026-12-19T04:38:32.616462+00:00"
         },
         "bigmodel-docs": {
           "status": "ok",
-          "scheduled_at": "2026-12-19T04:26:01.660584+00:00",
-          "checked_at": "2026-12-19T04:26:01.660584+00:00",
-          "last_success": "2026-12-19T04:26:01.660584+00:00",
+          "scheduled_at": "2026-12-19T04:38:34.313071+00:00",
+          "checked_at": "2026-12-19T04:38:34.313071+00:00",
+          "last_success": "2026-12-19T04:38:34.313071+00:00",
           "reason": "",
           "stale": false,
-          "last_attempt": "2026-12-19T04:25:58.891532+00:00"
+          "last_attempt": "2026-12-19T04:38:32.616462+00:00"
         },
         "minimax-docs-cn": {
           "status": "failed",
-          "scheduled_at": "2026-12-19T04:26:06.152613+00:00",
-          "checked_at": "2026-12-19T04:26:06.152613+00:00",
+          "scheduled_at": "2026-12-19T04:38:40.322927+00:00",
+          "checked_at": "2026-12-19T04:38:40.322927+00:00",
           "last_success": null,
           "reason": "ValueError",
           "stale": false,
-          "last_attempt": "2026-12-19T04:25:58.891532+00:00"
+          "last_attempt": "2026-12-19T04:38:32.616462+00:00"
         },
         "minimax-docs": {
           "status": "blind",
-          "scheduled_at": "2026-12-19T04:26:06.298741+00:00",
-          "checked_at": "2026-12-19T04:26:06.298741+00:00",
+          "scheduled_at": "2026-12-19T04:38:40.408416+00:00",
+          "checked_at": "2026-12-19T04:38:40.408416+00:00",
           "last_success": null,
           "reason": "no_structured_model_links",
           "stale": false,
-          "last_attempt": "2026-12-19T04:25:58.891532+00:00"
+          "last_attempt": "2026-12-19T04:38:32.616462+00:00"
         }
       },
       "error_detail": null,
@@ -156192,403 +156213,403 @@
     "models-dev-api": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-19T04:25:58.891800+00:00",
+      "last_attempt": "2026-12-19T04:38:32.616942+00:00",
       "status": "ok",
-      "last_success": "2026-12-19T04:25:59.951341+00:00",
+      "last_success": "2026-12-19T04:38:33.275286+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 1.06,
-      "latest_build": "5a143e661f3ff2f65f4137e839a75c03713f98209ffeadef0e17fcfcd87e669a",
-      "builds_retained": 664,
-      "identifiers": 11589,
+      "duration_seconds": 0.658,
+      "latest_build": "a8ba44a01dce0087e5c22ab90e0f716fbb83b526d749f5e90084ad04176a846d",
+      "builds_retained": 665,
+      "identifiers": 11596,
       "error_detail": null,
       "execution_status": "ok",
-      "last_healthy_coverage": "2026-12-19T04:25:59.951341+00:00"
+      "last_healthy_coverage": "2026-12-19T04:38:33.275286+00:00"
     },
     "litellm-intelligence": {
       "poll_interval_seconds": 180,
       "stale": false,
-      "last_attempt": "2026-12-19T04:25:58.892019+00:00",
+      "last_attempt": "2026-12-19T04:38:32.617202+00:00",
       "status": "ok",
-      "last_success": "2026-12-19T04:26:00.095150+00:00",
+      "last_success": "2026-12-19T04:38:33.416751+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 1.203,
+      "duration_seconds": 0.8,
       "latest_build": "0862d514db51561b85e7dd9b0764c3d407c35d3a",
       "builds_retained": 279,
       "identifiers": 7554,
       "error_detail": null,
       "execution_status": "ok",
-      "last_healthy_coverage": "2026-12-19T04:26:00.095150+00:00"
+      "last_healthy_coverage": "2026-12-19T04:38:33.416751+00:00"
     },
     "models-dev-git": {
       "poll_interval_seconds": 600,
       "stale": false,
-      "last_attempt": "2026-12-19T04:25:59.032664+00:00",
+      "last_attempt": "2026-12-19T04:38:32.702904+00:00",
       "status": "ok",
-      "last_success": "2026-12-19T04:26:08.638978+00:00",
+      "last_success": "2026-12-19T04:38:43.830002+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 9.606,
-      "latest_build": "7bf808837a158ce1c68f6a67b49681dfe61044d3",
-      "builds_retained": 727,
-      "identifiers": 13398,
+      "duration_seconds": 11.127,
+      "latest_build": "5cfea15519b98320a1d4a0f96dd991887da892d5",
+      "builds_retained": 728,
+      "identifiers": 13408,
       "error_detail": null,
       "execution_status": "ok",
-      "last_healthy_coverage": "2026-12-19T04:26:08.638978+00:00"
+      "last_healthy_coverage": "2026-12-19T04:38:43.830002+00:00"
     },
     "devin-cli": {
       "poll_interval_seconds": 300,
       "stale": false,
-      "last_attempt": "2026-12-19T04:21:42.040939+00:00",
+      "last_attempt": "2026-12-19T04:38:36.508491+00:00",
       "status": "ok",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 0.898,
+      "duration_seconds": 0.378,
       "error_detail": null,
-      "last_success": "2026-12-19T04:21:42.939227+00:00",
+      "last_success": "2026-12-19T04:38:36.886763+00:00",
       "latest_build": "3000.17.20",
       "builds_retained": 4,
       "identifiers": 0,
       "note": "latest build has no static embedded model table (server-side catalog)",
       "execution_status": "ok",
-      "last_healthy_coverage": "2026-12-19T04:21:42.939227+00:00"
+      "last_healthy_coverage": "2026-12-19T04:38:36.886763+00:00"
     },
     "devin-desktop": {
       "poll_interval_seconds": 900,
       "stale": false,
-      "last_attempt": "2026-12-19T04:17:18.254830+00:00",
+      "last_attempt": "2026-12-19T04:34:27.763763+00:00",
       "status": "ok",
-      "last_success": "2026-12-19T04:17:18.781964+00:00",
+      "last_success": "2026-12-19T04:34:28.020934+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 0.532,
+      "duration_seconds": 0.257,
       "latest_build": "3.17.21",
       "builds_retained": 11,
       "identifiers": 3505,
       "error_detail": null,
       "execution_status": "ok",
-      "last_healthy_coverage": "2026-12-19T04:17:18.781964+00:00"
+      "last_healthy_coverage": "2026-12-19T04:34:28.020934+00:00"
     },
     "antigravity": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-19T04:25:59.036094+00:00",
+      "last_attempt": "2026-12-19T04:38:32.822248+00:00",
       "status": "ok",
-      "last_success": "2026-12-19T04:26:01.059100+00:00",
+      "last_success": "2026-12-19T04:38:34.634321+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 2.023,
+      "duration_seconds": 1.812,
       "error_detail": null,
       "execution_status": "ok",
-      "last_healthy_coverage": "2026-12-19T04:26:01.059100+00:00"
+      "last_healthy_coverage": "2026-12-19T04:38:34.634321+00:00"
     },
     "antigravity-ide": {
       "poll_interval_seconds": 900,
       "stale": false,
-      "last_attempt": "2026-12-19T04:17:12.647004+00:00",
+      "last_attempt": "2026-12-19T04:34:24.334994+00:00",
       "status": "ok",
-      "last_success": "2026-12-19T04:17:13.117123+00:00",
+      "last_success": "2026-12-19T04:34:25.066557+00:00",
       "error_type": null,
       "error_detail": null,
       "consecutive_failures": 0,
-      "duration_seconds": 0.47,
+      "duration_seconds": 0.732,
       "execution_status": "ok",
-      "last_healthy_coverage": "2026-12-19T04:17:13.117123+00:00"
+      "last_healthy_coverage": "2026-12-19T04:34:25.066557+00:00"
     },
     "antigravity-cli": {
       "poll_interval_seconds": 300,
       "stale": false,
-      "last_attempt": "2026-12-19T04:21:29.222743+00:00",
+      "last_attempt": "2026-12-19T04:38:33.275375+00:00",
       "status": "ok",
-      "last_success": "2026-12-19T04:21:30.013578+00:00",
+      "last_success": "2026-12-19T04:38:33.956999+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 0.791,
+      "duration_seconds": 0.682,
       "error_detail": null,
       "execution_status": "ok",
-      "last_healthy_coverage": "2026-12-19T04:21:30.013578+00:00"
+      "last_healthy_coverage": "2026-12-19T04:38:33.956999+00:00"
     },
     "cli-insights": {
       "poll_interval_seconds": 600,
       "stale": false,
-      "last_attempt": "2026-12-19T04:21:29.559425+00:00",
+      "last_attempt": "2026-12-19T04:34:24.643476+00:00",
       "status": "ok",
-      "last_success": "2026-12-19T04:21:49.984489+00:00",
+      "last_success": "2026-12-19T04:34:28.946386+00:00",
       "error_type": null,
       "error_detail": null,
       "consecutive_failures": 0,
-      "duration_seconds": 20.425,
+      "duration_seconds": 4.303,
       "execution_status": "ok",
-      "last_healthy_coverage": "2026-12-19T04:21:49.984489+00:00"
+      "last_healthy_coverage": "2026-12-19T04:34:28.946386+00:00"
     },
     "kimi-vllm-openrouter": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-19T04:25:59.951420+00:00",
+      "last_attempt": "2026-12-19T04:38:33.416811+00:00",
       "status": "ok",
-      "last_success": "2026-12-19T04:26:03.256651+00:00",
+      "last_success": "2026-12-19T04:38:39.203364+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 3.305,
+      "duration_seconds": 5.787,
       "error_detail": null,
       "subsources": {
         "primary": {
           "status": "ok",
-          "last_attempt": "2026-12-19T04:27:09.401084+00:00",
-          "checked_at": "2026-12-19T04:27:10.278912+00:00",
-          "last_success": "2026-12-19T04:27:10.278912+00:00",
+          "last_attempt": "2026-12-19T04:39:12.074876+00:00",
+          "checked_at": "2026-12-19T04:39:12.768103+00:00",
+          "last_success": "2026-12-19T04:39:12.768103+00:00",
           "stale": false
         },
         "frontend": {
           "status": "disabled",
           "reason": "retired_endpoint",
-          "last_attempt": "2026-12-19T04:27:09.401084+00:00",
-          "checked_at": "2026-12-19T04:27:10.278912+00:00"
+          "last_attempt": "2026-12-19T04:39:12.074876+00:00",
+          "checked_at": "2026-12-19T04:39:12.768103+00:00"
         }
       },
       "execution_status": "ok",
-      "last_healthy_coverage": "2026-12-19T04:26:03.256651+00:00"
+      "last_healthy_coverage": "2026-12-19T04:38:39.203364+00:00"
     },
     "code-references": {
       "poll_interval_seconds": 900,
       "stale": false,
-      "last_attempt": "2026-12-19T04:17:13.666658+00:00",
+      "last_attempt": "2026-12-19T04:34:25.066584+00:00",
       "status": "ok",
-      "last_success": "2026-12-19T04:17:13.977262+00:00",
+      "last_success": "2026-12-19T04:34:25.310289+00:00",
       "error_type": null,
       "error_detail": null,
       "consecutive_failures": 0,
-      "duration_seconds": 0.324,
+      "duration_seconds": 0.244,
       "execution_status": "ok",
-      "last_healthy_coverage": "2026-12-19T04:17:13.977262+00:00"
+      "last_healthy_coverage": "2026-12-19T04:34:25.310289+00:00"
     },
     "arena": {
       "poll_interval_seconds": 180,
       "stale": false,
-      "last_attempt": "2026-12-19T04:26:00.095237+00:00",
+      "last_attempt": "2026-12-19T04:38:33.957030+00:00",
       "status": "ok",
-      "last_success": "2026-12-19T04:26:26.336018+00:00",
+      "last_success": "2026-12-19T04:39:01.132572+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 26.241,
+      "duration_seconds": 27.176,
       "error_detail": null,
       "execution_status": "ok",
-      "last_healthy_coverage": "2026-12-19T04:26:26.336018+00:00"
+      "last_healthy_coverage": "2026-12-19T04:39:01.132572+00:00"
     },
     "huggingface": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-19T04:26:01.059125+00:00",
+      "last_attempt": "2026-12-19T04:38:34.634364+00:00",
       "status": "ok",
-      "last_success": "2026-12-19T04:26:04.786200+00:00",
+      "last_success": "2026-12-19T04:38:37.888109+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 3.727,
+      "duration_seconds": 3.255,
       "error_detail": null,
       "execution_status": "ok",
-      "last_healthy_coverage": "2026-12-19T04:26:04.786200+00:00"
+      "last_healthy_coverage": "2026-12-19T04:38:37.888109+00:00"
     },
     "openai-spec": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-19T04:26:01.784379+00:00",
+      "last_attempt": "2026-12-19T04:38:34.968586+00:00",
       "status": "ok",
-      "last_success": "2026-12-19T04:26:02.200593+00:00",
+      "last_success": "2026-12-19T04:38:35.030252+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 0.416,
+      "duration_seconds": 0.062,
       "error_detail": null,
       "execution_status": "ok",
-      "last_healthy_coverage": "2026-12-19T04:26:02.200593+00:00"
+      "last_healthy_coverage": "2026-12-19T04:38:35.030252+00:00"
     },
     "api-schema-diff": {
       "poll_interval_seconds": 900,
       "stale": false,
-      "last_attempt": "2026-12-19T04:17:16.533417+00:00",
+      "last_attempt": "2026-12-19T04:34:27.044632+00:00",
       "status": "ok",
-      "last_success": "2026-12-19T04:17:18.254799+00:00",
+      "last_success": "2026-12-19T04:34:27.763735+00:00",
       "error_type": null,
       "error_detail": null,
       "consecutive_failures": 0,
-      "duration_seconds": 1.721,
+      "duration_seconds": 0.719,
       "execution_status": "ok",
-      "last_healthy_coverage": "2026-12-19T04:17:18.254799+00:00"
+      "last_healthy_coverage": "2026-12-19T04:34:27.763735+00:00"
     },
     "github-watch": {
       "poll_interval_seconds": 900,
       "stale": false,
-      "last_attempt": "2026-12-19T04:17:16.631995+00:00",
+      "last_attempt": "2026-12-19T04:34:27.215151+00:00",
       "status": "ok",
-      "last_success": "2026-12-19T04:17:20.393367+00:00",
+      "last_success": "2026-12-19T04:34:28.815243+00:00",
       "error_type": null,
       "error_detail": null,
       "consecutive_failures": 0,
-      "duration_seconds": 3.761,
+      "duration_seconds": 1.6,
       "execution_status": "ok",
-      "last_healthy_coverage": "2026-12-19T04:17:20.393367+00:00"
+      "last_healthy_coverage": "2026-12-19T04:34:28.815243+00:00"
     },
     "high-alpha-fast": {
       "poll_interval_seconds": 25,
       "stale": false,
-      "last_attempt": "2026-12-19T04:27:09.400928+00:00",
+      "last_attempt": "2026-12-19T04:39:12.074689+00:00",
       "status": "degraded",
-      "last_success": "2026-12-19T04:27:10.409576+00:00",
+      "last_success": "2026-12-19T04:39:13.308436+00:00",
       "error_type": null,
       "error_detail": null,
       "consecutive_failures": 0,
-      "duration_seconds": 1.009,
+      "duration_seconds": 1.234,
       "subsources": {
         "gemini-v1alpha": {
           "status": "ok",
-          "scheduled_at": "2026-12-19T04:27:09.589039+00:00",
-          "checked_at": "2026-12-19T04:27:09.589039+00:00",
-          "last_success": "2026-12-19T04:27:09.589039+00:00",
+          "scheduled_at": "2026-12-19T04:39:12.384240+00:00",
+          "checked_at": "2026-12-19T04:39:12.384240+00:00",
+          "last_success": "2026-12-19T04:39:12.384240+00:00",
           "reason": "",
-          "last_attempt": "2026-12-19T04:27:09.400928+00:00",
+          "last_attempt": "2026-12-19T04:39:12.074689+00:00",
           "stale": false
         },
         "design-arena": {
           "status": "ok",
-          "scheduled_at": "2026-12-19T04:27:09.645143+00:00",
-          "checked_at": "2026-12-19T04:27:09.645143+00:00",
-          "last_success": "2026-12-19T04:27:09.645143+00:00",
+          "scheduled_at": "2026-12-19T04:39:12.541794+00:00",
+          "checked_at": "2026-12-19T04:39:12.541794+00:00",
+          "last_success": "2026-12-19T04:39:12.541794+00:00",
           "reason": "",
-          "last_attempt": "2026-12-19T04:27:09.400928+00:00",
+          "last_attempt": "2026-12-19T04:39:12.074689+00:00",
           "stale": false
         },
         "gemini-v1beta": {
           "status": "ok",
-          "scheduled_at": "2026-12-19T04:27:09.675285+00:00",
-          "checked_at": "2026-12-19T04:27:09.675285+00:00",
-          "last_success": "2026-12-19T04:27:09.675285+00:00",
+          "scheduled_at": "2026-12-19T04:39:12.548897+00:00",
+          "checked_at": "2026-12-19T04:39:12.548897+00:00",
+          "last_success": "2026-12-19T04:39:12.548897+00:00",
           "reason": "",
-          "last_attempt": "2026-12-19T04:27:09.400928+00:00",
+          "last_attempt": "2026-12-19T04:39:12.074689+00:00",
           "stale": false
         },
         "live-api-cohere": {
           "status": "skipped",
-          "scheduled_at": "2026-12-19T04:27:09.675401+00:00",
+          "scheduled_at": "2026-12-19T04:39:12.548989+00:00",
           "checked_at": null,
           "last_success": null,
           "reason": "cooldown",
-          "last_attempt": "2026-12-19T04:27:09.400928+00:00"
+          "last_attempt": "2026-12-19T04:39:12.074689+00:00"
         },
         "chatgpt-workspace": {
           "status": "degraded",
-          "scheduled_at": "2026-12-19T04:27:10.311645+00:00",
-          "checked_at": "2026-12-19T04:27:10.311645+00:00",
+          "scheduled_at": "2026-12-19T04:39:12.997306+00:00",
+          "checked_at": "2026-12-19T04:39:12.997306+00:00",
           "last_success": null,
           "reason": "https://chatgpt.com/codex/pricing yielded 0 workspace models",
-          "last_attempt": "2026-12-19T04:27:09.400928+00:00",
+          "last_attempt": "2026-12-19T04:39:12.074689+00:00",
           "stale": false
         },
         "live-api-openai": {
           "status": "ok",
-          "scheduled_at": "2026-12-19T04:27:10.391094+00:00",
-          "checked_at": "2026-12-19T04:27:10.391094+00:00",
-          "last_success": "2026-12-19T04:27:10.391094+00:00",
+          "scheduled_at": "2026-12-19T04:39:13.225548+00:00",
+          "checked_at": "2026-12-19T04:39:13.225548+00:00",
+          "last_success": "2026-12-19T04:39:13.225548+00:00",
           "reason": "",
-          "last_attempt": "2026-12-19T04:27:09.400928+00:00",
+          "last_attempt": "2026-12-19T04:39:12.074689+00:00",
           "stale": false
         },
         "live-api-anthropic": {
           "status": "ok",
-          "scheduled_at": "2026-12-19T04:27:10.391221+00:00",
-          "checked_at": "2026-12-19T04:27:10.391221+00:00",
-          "last_success": "2026-12-19T04:27:10.391221+00:00",
+          "scheduled_at": "2026-12-19T04:39:13.225662+00:00",
+          "checked_at": "2026-12-19T04:39:13.225662+00:00",
+          "last_success": "2026-12-19T04:39:13.225662+00:00",
           "reason": "",
-          "last_attempt": "2026-12-19T04:27:09.400928+00:00",
+          "last_attempt": "2026-12-19T04:39:12.074689+00:00",
           "stale": false
         },
         "live-api-zai": {
           "status": "ok",
-          "scheduled_at": "2026-12-19T04:27:10.391372+00:00",
-          "checked_at": "2026-12-19T04:27:10.391372+00:00",
-          "last_success": "2026-12-19T04:27:10.391372+00:00",
+          "scheduled_at": "2026-12-19T04:39:13.225751+00:00",
+          "checked_at": "2026-12-19T04:39:13.225751+00:00",
+          "last_success": "2026-12-19T04:39:13.225751+00:00",
           "reason": "",
-          "last_attempt": "2026-12-19T04:27:09.400928+00:00",
+          "last_attempt": "2026-12-19T04:39:12.074689+00:00",
           "stale": false
         },
         "live-api-deepseek": {
           "status": "ok",
-          "scheduled_at": "2026-12-19T04:27:10.391394+00:00",
-          "checked_at": "2026-12-19T04:27:10.391394+00:00",
-          "last_success": "2026-12-19T04:27:10.391394+00:00",
+          "scheduled_at": "2026-12-19T04:39:13.225768+00:00",
+          "checked_at": "2026-12-19T04:39:13.225768+00:00",
+          "last_success": "2026-12-19T04:39:13.225768+00:00",
           "reason": "",
-          "last_attempt": "2026-12-19T04:27:09.400928+00:00",
+          "last_attempt": "2026-12-19T04:39:12.074689+00:00",
           "stale": false
         },
         "live-api-xai": {
           "status": "failed",
-          "scheduled_at": "2026-12-19T04:27:10.391463+00:00",
-          "checked_at": "2026-12-19T04:27:10.391463+00:00",
+          "scheduled_at": "2026-12-19T04:39:13.225833+00:00",
+          "checked_at": "2026-12-19T04:39:13.225833+00:00",
           "last_success": null,
           "reason": "HTTPError (HTTP 403:permission-denied)",
-          "last_attempt": "2026-12-19T04:27:09.400928+00:00",
+          "last_attempt": "2026-12-19T04:39:12.074689+00:00",
           "stale": false
         },
         "live-api-moonshot": {
           "status": "ok",
-          "scheduled_at": "2026-12-19T04:27:10.391496+00:00",
-          "checked_at": "2026-12-19T04:27:10.391496+00:00",
-          "last_success": "2026-12-19T04:27:10.391496+00:00",
+          "scheduled_at": "2026-12-19T04:39:13.225856+00:00",
+          "checked_at": "2026-12-19T04:39:13.225856+00:00",
+          "last_success": "2026-12-19T04:39:13.225856+00:00",
           "reason": "",
-          "last_attempt": "2026-12-19T04:27:09.400928+00:00",
+          "last_attempt": "2026-12-19T04:39:12.074689+00:00",
           "stale": false
         },
         "live-api-groq": {
           "status": "ok",
-          "scheduled_at": "2026-12-19T04:27:10.391519+00:00",
-          "checked_at": "2026-12-19T04:27:10.391519+00:00",
-          "last_success": "2026-12-19T04:27:10.391519+00:00",
+          "scheduled_at": "2026-12-19T04:39:13.225874+00:00",
+          "checked_at": "2026-12-19T04:39:13.225874+00:00",
+          "last_success": "2026-12-19T04:39:13.225874+00:00",
           "reason": "",
-          "last_attempt": "2026-12-19T04:27:09.400928+00:00",
+          "last_attempt": "2026-12-19T04:39:12.074689+00:00",
           "stale": false
         },
         "keyless-provider-catalogs": {
           "status": "skipped",
-          "scheduled_at": "2026-12-19T04:27:09.499080+00:00",
-          "checked_at": "2026-12-19T04:25:36.007183+00:00",
-          "last_success": "2026-12-19T04:25:36.007183+00:00",
+          "scheduled_at": "2026-12-19T04:39:12.234305+00:00",
+          "checked_at": "2026-12-19T04:38:12.418635+00:00",
+          "last_success": "2026-12-19T04:38:12.418635+00:00",
           "reason": "cooldown",
-          "last_attempt": "2026-12-19T04:27:09.400928+00:00",
+          "last_attempt": "2026-12-19T04:39:12.074689+00:00",
           "stale": false
         },
         "opencode-zen-gateway": {
           "status": "ok",
-          "scheduled_at": "2026-12-19T04:27:09.969028+00:00",
-          "checked_at": "2026-12-19T04:27:09.969028+00:00",
-          "last_success": "2026-12-19T04:27:09.969028+00:00",
+          "scheduled_at": "2026-12-19T04:39:12.741375+00:00",
+          "checked_at": "2026-12-19T04:39:12.741375+00:00",
+          "last_success": "2026-12-19T04:39:12.741375+00:00",
           "reason": "",
-          "last_attempt": "2026-12-19T04:27:09.400928+00:00",
+          "last_attempt": "2026-12-19T04:39:12.074689+00:00",
           "stale": false
         },
         "vercel-ai-gateway": {
           "status": "ok",
-          "scheduled_at": "2026-12-19T04:27:09.969230+00:00",
-          "checked_at": "2026-12-19T04:27:09.969230+00:00",
-          "last_success": "2026-12-19T04:27:09.969230+00:00",
+          "scheduled_at": "2026-12-19T04:39:12.741557+00:00",
+          "checked_at": "2026-12-19T04:39:12.741557+00:00",
+          "last_success": "2026-12-19T04:39:12.741557+00:00",
           "reason": "",
-          "last_attempt": "2026-12-19T04:27:09.400928+00:00",
+          "last_attempt": "2026-12-19T04:39:12.074689+00:00",
           "stale": false
         },
         "deepinfra-gateway": {
           "status": "ok",
-          "scheduled_at": "2026-12-19T04:27:09.970896+00:00",
-          "checked_at": "2026-12-19T04:27:09.970896+00:00",
-          "last_success": "2026-12-19T04:27:09.970896+00:00",
+          "scheduled_at": "2026-12-19T04:39:12.743187+00:00",
+          "checked_at": "2026-12-19T04:39:12.743187+00:00",
+          "last_success": "2026-12-19T04:39:12.743187+00:00",
           "reason": "",
-          "last_attempt": "2026-12-19T04:27:09.400928+00:00",
+          "last_attempt": "2026-12-19T04:39:12.074689+00:00",
           "stale": false
         },
         "chutes-gateway": {
           "status": "ok",
-          "scheduled_at": "2026-12-19T04:27:09.971595+00:00",
-          "checked_at": "2026-12-19T04:27:09.971595+00:00",
-          "last_success": "2026-12-19T04:27:09.971595+00:00",
+          "scheduled_at": "2026-12-19T04:39:12.743876+00:00",
+          "checked_at": "2026-12-19T04:39:12.743876+00:00",
+          "last_success": "2026-12-19T04:39:12.743876+00:00",
           "reason": "",
-          "last_attempt": "2026-12-19T04:27:09.400928+00:00",
+          "last_attempt": "2026-12-19T04:39:12.074689+00:00",
           "stale": false
         }
       },
@@ -156597,55 +156618,55 @@
     "openrouter-fast": {
       "poll_interval_seconds": 25,
       "stale": false,
-      "last_attempt": "2026-12-19T04:27:09.401084+00:00",
+      "last_attempt": "2026-12-19T04:39:12.074876+00:00",
       "status": "ok",
-      "last_success": "2026-12-19T04:27:10.278912+00:00",
+      "last_success": "2026-12-19T04:39:12.768103+00:00",
       "error_type": null,
       "error_detail": null,
       "consecutive_failures": 0,
-      "duration_seconds": 0.878,
+      "duration_seconds": 0.693,
       "subsources": {
         "primary": {
           "status": "ok",
-          "last_attempt": "2026-12-19T04:27:09.401084+00:00",
-          "checked_at": "2026-12-19T04:27:10.278912+00:00",
-          "last_success": "2026-12-19T04:27:10.278912+00:00",
+          "last_attempt": "2026-12-19T04:39:12.074876+00:00",
+          "checked_at": "2026-12-19T04:39:12.768103+00:00",
+          "last_success": "2026-12-19T04:39:12.768103+00:00",
           "stale": false
         },
         "frontend": {
           "status": "disabled",
           "reason": "retired_endpoint",
-          "last_attempt": "2026-12-19T04:27:09.401084+00:00",
-          "checked_at": "2026-12-19T04:27:10.278912+00:00"
+          "last_attempt": "2026-12-19T04:39:12.074876+00:00",
+          "checked_at": "2026-12-19T04:39:12.768103+00:00"
         }
       },
       "execution_status": "ok",
-      "last_healthy_coverage": "2026-12-19T04:27:10.278912+00:00"
+      "last_healthy_coverage": "2026-12-19T04:39:12.768103+00:00"
     },
     "official-changelogs": {
       "poll_interval_seconds": 300,
       "stale": false,
-      "last_attempt": "2026-12-19T04:21:40.974508+00:00",
+      "last_attempt": "2026-12-19T04:38:35.030284+00:00",
       "status": "ok",
-      "last_success": "2026-12-19T04:21:46.676245+00:00",
+      "last_success": "2026-12-19T04:38:40.355328+00:00",
       "error_type": null,
       "error_detail": null,
       "consecutive_failures": 0,
-      "duration_seconds": 5.702,
+      "duration_seconds": 5.325,
       "execution_status": "ok",
-      "last_healthy_coverage": "2026-12-19T04:21:46.676245+00:00"
+      "last_healthy_coverage": "2026-12-19T04:38:40.355328+00:00"
     }
   },
   "identities": {
-    "identifiers": 36046,
-    "declared_aliases": 12609,
+    "identifiers": 36063,
+    "declared_aliases": 12619,
     "pending_candidates": 25
   },
   "intelligence_metrics": {
     "window": "Retained non-backfill cards; not an all-time performance claim",
     "detection_lag": {
-      "samples": 281,
-      "seconds_mean": 62580.883844106764,
+      "samples": 282,
+      "seconds_mean": 62361.24643267375,
       "basis": "Observation minus first inspected build timestamp; upper-bound publication lag, not exact introduction time"
     },
     "missed_discoveries": {
