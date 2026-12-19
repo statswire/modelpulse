@@ -379,11 +379,11 @@
         "discovery_advantage": "Azure Foundry quotas and rate limits table"
       },
       "s08": {
-        "mode": "promote",
-        "recommended_tier": "alert_enabled",
-        "role": "alert_candidate",
+        "mode": "enrichment",
+        "recommended_tier": "enrichment_only",
+        "role": "enrichment_only",
         "event_category": "regional_availability",
-        "reason": "all gates met",
+        "reason": "multi-tenant or infrastructure catalog routed to enrichment_only to avoid reseller noise",
         "success": true,
         "successful_cycles": 2,
         "observing_hours": 3,
@@ -393,7 +393,7 @@
         "novelty_capable": true,
         "independent_corroboration": true,
         "duplicate_prevention": "seed_suppressed_deterministic_key",
-        "discovery_advantage": "Official Google Cloud Vertex Gemini regional availability matrix"
+        "discovery_advantage": "Official Google Cloud Vertex Gemini regional availability matrix (enrichment only; display-name rebrands are not leaks)"
       },
       "s09": {
         "mode": "observation",
@@ -11301,7 +11301,16 @@
       "evidence_statuses": [
         "availability_documented"
       ],
-      "matching_feed_cards": [],
+      "matching_feed_cards": [
+        {
+          "card_id": "obs-s08-Gemini-Argon-3eb69c14",
+          "scanner": "obs-s08",
+          "source_url": null,
+          "origin": "obs-s08",
+          "detected_at": "2026-12-19T05:12:12.928770+00:00",
+          "tracker_observed_at": null
+        }
+      ],
       "observations": [
         {
           "source": "s08",
@@ -11331,7 +11340,16 @@
       "evidence_statuses": [
         "availability_documented"
       ],
-      "matching_feed_cards": [],
+      "matching_feed_cards": [
+        {
+          "card_id": "obs-s08-Gemini-Argon-Cyber-Permissive-2f7a0ca3",
+          "scanner": "obs-s08",
+          "source_url": null,
+          "origin": "obs-s08",
+          "detected_at": "2026-12-19T05:12:12.928770+00:00",
+          "tracker_observed_at": null
+        }
+      ],
       "observations": [
         {
           "source": "s08",
@@ -11391,7 +11409,16 @@
       "evidence_statuses": [
         "availability_documented"
       ],
-      "matching_feed_cards": [],
+      "matching_feed_cards": [
+        {
+          "card_id": "obs-s08-Gemini-Carbon-for-cyber-c9c9ee01",
+          "scanner": "obs-s08",
+          "source_url": null,
+          "origin": "obs-s08",
+          "detected_at": "2026-12-19T05:12:12.928770+00:00",
+          "tracker_observed_at": null
+        }
+      ],
       "observations": [
         {
           "source": "s08",
@@ -11422,6 +11449,14 @@
         "availability_documented"
       ],
       "matching_feed_cards": [
+        {
+          "card_id": "obs-s08-Gemini-Helium-7d18096c",
+          "scanner": "obs-s08",
+          "source_url": null,
+          "origin": "obs-s08",
+          "detected_at": "2026-12-19T05:12:12.928770+00:00",
+          "tracker_observed_at": null
+        },
         {
           "card_id": "design-arena-02ca09d3",
           "scanner": "design-arena",
@@ -11671,7 +11706,16 @@
       "evidence_statuses": [
         "availability_documented"
       ],
-      "matching_feed_cards": [],
+      "matching_feed_cards": [
+        {
+          "card_id": "obs-s08-Gemini-Neon-for-cyber-d0737981",
+          "scanner": "obs-s08",
+          "source_url": null,
+          "origin": "obs-s08",
+          "detected_at": "2026-12-19T05:12:12.928770+00:00",
+          "tracker_observed_at": null
+        }
+      ],
       "observations": [
         {
           "source": "s08",
@@ -20265,12 +20309,12 @@
       ],
       "matching_feed_cards": [
         {
-          "card_id": "intel-497f9225b014c834cdf9",
+          "card_id": "intel-d1c992aaba710ee785e0",
           "scanner": "litellm-intelligence",
           "source_url": null,
           "origin": "litellm-intelligence",
-          "detected_at": "2026-12-19T01:19:18.338774+00:00",
-          "tracker_observed_at": "2026-12-19T01:19:23.003199+00:00"
+          "detected_at": "2026-12-19T05:14:47.633642+00:00",
+          "tracker_observed_at": "2026-12-19T05:15:06.638808+00:00"
         }
       ],
       "observations": [
@@ -21666,12 +21710,12 @@
       ],
       "matching_feed_cards": [
         {
-          "card_id": "intel-ed0b452c32f221526efa",
+          "card_id": "intel-aae807524d618e5b8f85",
           "scanner": "litellm-intelligence",
           "source_url": null,
           "origin": "litellm-intelligence",
-          "detected_at": "2026-12-19T01:19:18.338774+00:00",
-          "tracker_observed_at": "2026-12-19T01:19:23.003199+00:00"
+          "detected_at": "2026-12-19T05:14:47.633642+00:00",
+          "tracker_observed_at": "2026-12-19T05:15:06.638808+00:00"
         }
       ],
       "observations": [
@@ -22340,16 +22384,7 @@
       "evidence_statuses": [
         "client_listed"
       ],
-      "matching_feed_cards": [
-        {
-          "card_id": "obs-antigravity-releases-antigravity-cli-21ab086a",
-          "scanner": "obs-antigravity-releases",
-          "source_url": null,
-          "origin": "obs-antigravity-releases",
-          "detected_at": "2026-12-18T20:47:39.830128+00:00",
-          "tracker_observed_at": null
-        }
-      ],
+      "matching_feed_cards": [],
       "observations": [
         {
           "source": "antigravity-releases",
@@ -22382,16 +22417,7 @@
       "evidence_statuses": [
         "client_listed"
       ],
-      "matching_feed_cards": [
-        {
-          "card_id": "obs-antigravity-releases-antigravity-eclipse-62df1f26",
-          "scanner": "obs-antigravity-releases",
-          "source_url": null,
-          "origin": "obs-antigravity-releases",
-          "detected_at": "2026-12-18T20:47:39.830128+00:00",
-          "tracker_observed_at": null
-        }
-      ],
+      "matching_feed_cards": [],
       "observations": [
         {
           "source": "antigravity-releases",
@@ -22424,16 +22450,7 @@
       "evidence_statuses": [
         "client_listed"
       ],
-      "matching_feed_cards": [
-        {
-          "card_id": "obs-antigravity-releases-antigravity-hub-cf6e9478",
-          "scanner": "obs-antigravity-releases",
-          "source_url": null,
-          "origin": "obs-antigravity-releases",
-          "detected_at": "2026-12-18T20:47:39.830128+00:00",
-          "tracker_observed_at": null
-        }
-      ],
+      "matching_feed_cards": [],
       "observations": [
         {
           "source": "antigravity-releases",
@@ -22466,16 +22483,7 @@
       "evidence_statuses": [
         "client_listed"
       ],
-      "matching_feed_cards": [
-        {
-          "card_id": "obs-antigravity-releases-antigravity-ide-2e8bd569",
-          "scanner": "obs-antigravity-releases",
-          "source_url": null,
-          "origin": "obs-antigravity-releases",
-          "detected_at": "2026-12-18T20:47:39.830128+00:00",
-          "tracker_observed_at": null
-        }
-      ],
+      "matching_feed_cards": [],
       "observations": [
         {
           "source": "antigravity-releases",
@@ -22508,16 +22516,7 @@
       "evidence_statuses": [
         "client_listed"
       ],
-      "matching_feed_cards": [
-        {
-          "card_id": "obs-antigravity-releases-antigravity-jetbrains-3be24b33",
-          "scanner": "obs-antigravity-releases",
-          "source_url": null,
-          "origin": "obs-antigravity-releases",
-          "detected_at": "2026-12-18T20:47:39.830128+00:00",
-          "tracker_observed_at": null
-        }
-      ],
+      "matching_feed_cards": [],
       "observations": [
         {
           "source": "antigravity-releases",
@@ -22550,16 +22549,7 @@
       "evidence_statuses": [
         "client_listed"
       ],
-      "matching_feed_cards": [
-        {
-          "card_id": "obs-antigravity-releases-antigravity-sdk-b84cfc31",
-          "scanner": "obs-antigravity-releases",
-          "source_url": null,
-          "origin": "obs-antigravity-releases",
-          "detected_at": "2026-12-18T20:47:39.830128+00:00",
-          "tracker_observed_at": null
-        }
-      ],
+      "matching_feed_cards": [],
       "observations": [
         {
           "source": "antigravity-releases",
@@ -22592,16 +22582,7 @@
       "evidence_statuses": [
         "client_listed"
       ],
-      "matching_feed_cards": [
-        {
-          "card_id": "obs-antigravity-releases-antigravity-visual-studio-a0d23543",
-          "scanner": "obs-antigravity-releases",
-          "source_url": null,
-          "origin": "obs-antigravity-releases",
-          "detected_at": "2026-12-18T20:47:39.830128+00:00",
-          "tracker_observed_at": null
-        }
-      ],
+      "matching_feed_cards": [],
       "observations": [
         {
           "source": "antigravity-releases",
@@ -22634,16 +22615,7 @@
       "evidence_statuses": [
         "client_listed"
       ],
-      "matching_feed_cards": [
-        {
-          "card_id": "obs-antigravity-releases-antigravity-vscode-ebd2bfb2",
-          "scanner": "obs-antigravity-releases",
-          "source_url": null,
-          "origin": "obs-antigravity-releases",
-          "detected_at": "2026-12-18T20:47:39.830128+00:00",
-          "tracker_observed_at": null
-        }
-      ],
+      "matching_feed_cards": [],
       "observations": [
         {
           "source": "antigravity-releases",
@@ -22676,16 +22648,7 @@
       "evidence_statuses": [
         "client_listed"
       ],
-      "matching_feed_cards": [
-        {
-          "card_id": "obs-antigravity-releases-antigravity-xcode-dae6a811",
-          "scanner": "obs-antigravity-releases",
-          "source_url": null,
-          "origin": "obs-antigravity-releases",
-          "detected_at": "2026-12-18T20:47:39.830128+00:00",
-          "tracker_observed_at": null
-        }
-      ],
+      "matching_feed_cards": [],
       "observations": [
         {
           "source": "antigravity-releases",
@@ -22718,16 +22681,7 @@
       "evidence_statuses": [
         "client_listed"
       ],
-      "matching_feed_cards": [
-        {
-          "card_id": "obs-antigravity-releases-antigravity-zed-87394234",
-          "scanner": "obs-antigravity-releases",
-          "source_url": null,
-          "origin": "obs-antigravity-releases",
-          "detected_at": "2026-12-18T20:47:39.830128+00:00",
-          "tracker_observed_at": null
-        }
-      ],
+      "matching_feed_cards": [],
       "observations": [
         {
           "source": "antigravity-releases",
@@ -26921,12 +26875,12 @@
       ],
       "matching_feed_cards": [
         {
-          "card_id": "intel-33912caf0ad503df2f89",
+          "card_id": "intel-d4775cfb804958332d09",
           "scanner": "litellm-intelligence",
           "source_url": null,
           "origin": "litellm-intelligence",
-          "detected_at": "2026-12-19T01:19:18.338774+00:00",
-          "tracker_observed_at": "2026-12-19T01:19:23.003199+00:00"
+          "detected_at": "2026-12-19T05:14:47.633642+00:00",
+          "tracker_observed_at": "2026-12-19T05:15:06.638808+00:00"
         }
       ],
       "observations": [
@@ -41489,20 +41443,20 @@
           "tracker_observed_at": "2026-12-18T21:59:52.834453+00:00"
         },
         {
-          "card_id": "obs-antigravity-releases-gemini-helium-0aed8550",
-          "scanner": "obs-antigravity-releases",
-          "source_url": null,
-          "origin": "obs-antigravity-releases",
-          "detected_at": "2026-12-18T20:47:39.830128+00:00",
-          "tracker_observed_at": null
-        },
-        {
           "card_id": "zai-gateway-model-gemini-helium",
           "scanner": "zai-gateway",
           "source_url": null,
           "origin": "zai-gateway",
           "detected_at": "2026-12-18T17:20:54.504161+00:00",
           "tracker_observed_at": "2026-12-18T17:20:57.113423+00:00"
+        },
+        {
+          "card_id": "obs-s11-gemini-helium-ce3364a7",
+          "scanner": "obs-s11",
+          "source_url": null,
+          "origin": "obs-s11",
+          "detected_at": "2026-12-18T15:56:18.457180+00:00",
+          "tracker_observed_at": null
         },
         {
           "card_id": "live-api-gemini-97202a93",
@@ -61413,12 +61367,12 @@
       ],
       "matching_feed_cards": [
         {
-          "card_id": "intel-d0ea6c13794ce259df94",
+          "card_id": "intel-216b5eb708248fc7d657",
           "scanner": "litellm-intelligence",
           "source_url": null,
           "origin": "litellm-intelligence",
-          "detected_at": "2026-12-19T01:19:18.338774+00:00",
-          "tracker_observed_at": "2026-12-19T01:19:23.003199+00:00"
+          "detected_at": "2026-12-19T05:14:47.633642+00:00",
+          "tracker_observed_at": "2026-12-19T05:15:06.638808+00:00"
         }
       ],
       "observations": [
@@ -63046,12 +63000,12 @@
       ],
       "matching_feed_cards": [
         {
-          "card_id": "intel-769782f0e0ed10261aca",
+          "card_id": "intel-7d9e27657e282f7ac793",
           "scanner": "litellm-intelligence",
           "source_url": null,
           "origin": "litellm-intelligence",
-          "detected_at": "2026-12-19T01:19:18.338774+00:00",
-          "tracker_observed_at": "2026-12-19T01:19:23.003199+00:00"
+          "detected_at": "2026-12-19T05:14:47.633642+00:00",
+          "tracker_observed_at": "2026-12-19T05:15:06.638808+00:00"
         }
       ],
       "observations": [
@@ -108607,222 +108561,6 @@
         "verification": "public_source",
         "source_url": "https://antigravity.google/docs/models.md",
         "count": 12
-      }
-    },
-    {
-      "seq": 3984,
-      "source": "s08",
-      "identifier": "Gemini Helium",
-      "scope": "section=Deployments and endpoints Stay organized with collections Save and categorize content based on your preferences. > Global endpoint > Limitations > Click to view supported models for the global endpoint when using Provisioned Throughput | latest_supported_model_version=gemini-helium",
-      "kind": "availability",
-      "event": "first_observed",
-      "event_category": "regional_availability",
-      "observed": "2026-12-19T05:12:12.928770+00:00",
-      "metadata": {
-        "latest_supported_model_version": "gemini-helium",
-        "model": "Gemini Helium"
-      },
-      "previous_metadata": null,
-      "changed_fields": [
-        "latest_supported_model_version",
-        "model"
-      ],
-      "source_url": "https://docs.cloud.google.com/gemini/platform/resources/locations",
-      "proof": {
-        "url": "https://docs.cloud.google.com/gemini/platform/resources/locations",
-        "sha256": "b4b9b8a94288b5b0f63fa675f8ebea47296bdf54efbcb3f311d85f8eae040393",
-        "verification": "public_table",
-        "source_url": "https://docs.cloud.google.com/gemini/platform/resources/locations",
-        "count": 28
-      }
-    },
-    {
-      "seq": 3985,
-      "source": "s08",
-      "identifier": "Gemini Neon",
-      "scope": "section=Deployments and endpoints Stay organized with collections Save and categorize content based on your preferences. > Global endpoint > Limitations > Click to view supported models for the global endpoint when using Provisioned Throughput | latest_supported_model_version=gemini-4-neon",
-      "kind": "availability",
-      "event": "first_observed",
-      "event_category": "regional_availability",
-      "observed": "2026-12-19T05:12:12.928770+00:00",
-      "metadata": {
-        "latest_supported_model_version": "gemini-4-neon",
-        "model": "Gemini Neon"
-      },
-      "previous_metadata": null,
-      "changed_fields": [
-        "latest_supported_model_version",
-        "model"
-      ],
-      "source_url": "https://docs.cloud.google.com/gemini/platform/resources/locations",
-      "proof": {
-        "url": "https://docs.cloud.google.com/gemini/platform/resources/locations",
-        "sha256": "b4b9b8a94288b5b0f63fa675f8ebea47296bdf54efbcb3f311d85f8eae040393",
-        "verification": "public_table",
-        "source_url": "https://docs.cloud.google.com/gemini/platform/resources/locations",
-        "count": 28
-      }
-    },
-    {
-      "seq": 3986,
-      "source": "s08",
-      "identifier": "Gemini Neon for cyber",
-      "scope": "section=Deployments and endpoints Stay organized with collections Save and categorize content based on your preferences. > Global endpoint > Limitations > Click to view supported models for the global endpoint when using Provisioned Throughput | latest_supported_model_version=gemini-4-neon-cyber-permissive",
-      "kind": "availability",
-      "event": "first_observed",
-      "event_category": "regional_availability",
-      "observed": "2026-12-19T05:12:12.928770+00:00",
-      "metadata": {
-        "latest_supported_model_version": "gemini-4-neon-cyber-permissive",
-        "model": "Gemini Neon for cyber"
-      },
-      "previous_metadata": null,
-      "changed_fields": [
-        "latest_supported_model_version",
-        "model"
-      ],
-      "source_url": "https://docs.cloud.google.com/gemini/platform/resources/locations",
-      "proof": {
-        "url": "https://docs.cloud.google.com/gemini/platform/resources/locations",
-        "sha256": "b4b9b8a94288b5b0f63fa675f8ebea47296bdf54efbcb3f311d85f8eae040393",
-        "verification": "public_table",
-        "source_url": "https://docs.cloud.google.com/gemini/platform/resources/locations",
-        "count": 28
-      }
-    },
-    {
-      "seq": 3987,
-      "source": "s08",
-      "identifier": "Gemini Hydrogen",
-      "scope": "section=Deployments and endpoints Stay organized with collections Save and categorize content based on your preferences. > Global endpoint > Limitations > Click to view supported models for the global endpoint when using Provisioned Throughput | latest_supported_model_version=gemini-4-hydrogen",
-      "kind": "availability",
-      "event": "first_observed",
-      "event_category": "regional_availability",
-      "observed": "2026-12-19T05:12:12.928770+00:00",
-      "metadata": {
-        "latest_supported_model_version": "gemini-4-hydrogen",
-        "model": "Gemini Hydrogen"
-      },
-      "previous_metadata": null,
-      "changed_fields": [
-        "latest_supported_model_version",
-        "model"
-      ],
-      "source_url": "https://docs.cloud.google.com/gemini/platform/resources/locations",
-      "proof": {
-        "url": "https://docs.cloud.google.com/gemini/platform/resources/locations",
-        "sha256": "b4b9b8a94288b5b0f63fa675f8ebea47296bdf54efbcb3f311d85f8eae040393",
-        "verification": "public_table",
-        "source_url": "https://docs.cloud.google.com/gemini/platform/resources/locations",
-        "count": 28
-      }
-    },
-    {
-      "seq": 3988,
-      "source": "s08",
-      "identifier": "Gemini Carbon",
-      "scope": "section=Deployments and endpoints Stay organized with collections Save and categorize content based on your preferences. > Global endpoint > Limitations > Click to view supported models for the global endpoint when using Provisioned Throughput | latest_supported_model_version=gemini-4-carbon",
-      "kind": "availability",
-      "event": "first_observed",
-      "event_category": "regional_availability",
-      "observed": "2026-12-19T05:12:12.928770+00:00",
-      "metadata": {
-        "latest_supported_model_version": "gemini-4-carbon",
-        "model": "Gemini Carbon"
-      },
-      "previous_metadata": null,
-      "changed_fields": [
-        "latest_supported_model_version",
-        "model"
-      ],
-      "source_url": "https://docs.cloud.google.com/gemini/platform/resources/locations",
-      "proof": {
-        "url": "https://docs.cloud.google.com/gemini/platform/resources/locations",
-        "sha256": "b4b9b8a94288b5b0f63fa675f8ebea47296bdf54efbcb3f311d85f8eae040393",
-        "verification": "public_table",
-        "source_url": "https://docs.cloud.google.com/gemini/platform/resources/locations",
-        "count": 28
-      }
-    },
-    {
-      "seq": 3989,
-      "source": "s08",
-      "identifier": "Gemini Carbon for cyber",
-      "scope": "section=Deployments and endpoints Stay organized with collections Save and categorize content based on your preferences. > Global endpoint > Limitations > Click to view supported models for the global endpoint when using Provisioned Throughput | latest_supported_model_version=gemini-4-carbon-cyber-permissive",
-      "kind": "availability",
-      "event": "first_observed",
-      "event_category": "regional_availability",
-      "observed": "2026-12-19T05:12:12.928770+00:00",
-      "metadata": {
-        "latest_supported_model_version": "gemini-4-carbon-cyber-permissive",
-        "model": "Gemini Carbon for cyber"
-      },
-      "previous_metadata": null,
-      "changed_fields": [
-        "latest_supported_model_version",
-        "model"
-      ],
-      "source_url": "https://docs.cloud.google.com/gemini/platform/resources/locations",
-      "proof": {
-        "url": "https://docs.cloud.google.com/gemini/platform/resources/locations",
-        "sha256": "b4b9b8a94288b5b0f63fa675f8ebea47296bdf54efbcb3f311d85f8eae040393",
-        "verification": "public_table",
-        "source_url": "https://docs.cloud.google.com/gemini/platform/resources/locations",
-        "count": 28
-      }
-    },
-    {
-      "seq": 3990,
-      "source": "s08",
-      "identifier": "Gemini Argon",
-      "scope": "section=Deployments and endpoints Stay organized with collections Save and categorize content based on your preferences. > Global endpoint > Limitations > Click to view supported models for the global endpoint when using Provisioned Throughput | latest_supported_model_version=gemini-4-argon",
-      "kind": "availability",
-      "event": "first_observed",
-      "event_category": "regional_availability",
-      "observed": "2026-12-19T05:12:12.928770+00:00",
-      "metadata": {
-        "latest_supported_model_version": "gemini-4-argon",
-        "model": "Gemini Argon"
-      },
-      "previous_metadata": null,
-      "changed_fields": [
-        "latest_supported_model_version",
-        "model"
-      ],
-      "source_url": "https://docs.cloud.google.com/gemini/platform/resources/locations",
-      "proof": {
-        "url": "https://docs.cloud.google.com/gemini/platform/resources/locations",
-        "sha256": "b4b9b8a94288b5b0f63fa675f8ebea47296bdf54efbcb3f311d85f8eae040393",
-        "verification": "public_table",
-        "source_url": "https://docs.cloud.google.com/gemini/platform/resources/locations",
-        "count": 28
-      }
-    },
-    {
-      "seq": 3991,
-      "source": "s08",
-      "identifier": "Gemini Argon Cyber Permissive",
-      "scope": "section=Deployments and endpoints Stay organized with collections Save and categorize content based on your preferences. > Global endpoint > Limitations > Click to view supported models for the global endpoint when using Provisioned Throughput | latest_supported_model_version=gemini-4-argon-cyber-permissive",
-      "kind": "availability",
-      "event": "first_observed",
-      "event_category": "regional_availability",
-      "observed": "2026-12-19T05:12:12.928770+00:00",
-      "metadata": {
-        "latest_supported_model_version": "gemini-4-argon-cyber-permissive",
-        "model": "Gemini Argon Cyber Permissive"
-      },
-      "previous_metadata": null,
-      "changed_fields": [
-        "latest_supported_model_version",
-        "model"
-      ],
-      "source_url": "https://docs.cloud.google.com/gemini/platform/resources/locations",
-      "proof": {
-        "url": "https://docs.cloud.google.com/gemini/platform/resources/locations",
-        "sha256": "b4b9b8a94288b5b0f63fa675f8ebea47296bdf54efbcb3f311d85f8eae040393",
-        "verification": "public_table",
-        "source_url": "https://docs.cloud.google.com/gemini/platform/resources/locations",
-        "count": 28
       }
     }
   ]
