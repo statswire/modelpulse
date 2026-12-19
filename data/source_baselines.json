@@ -1,5 +1,5 @@
 {
-  "aa_last_checked": "2026-12-19T05:41:13.587993+00:00",
+  "aa_last_checked": "2026-12-19T06:30:14.618842+00:00",
   "acp_releases": {
     "1.4.0": {
       "active_count": 453,
@@ -3579,7 +3579,7 @@
   },
   "ag_insiders_seen_features": {
     "latest_card": {
-      "id": "cli-insights-antigravity-insiders-2.42.0-1.0.20261218175939__Insiders_",
+      "id": "cli-insights-antigravity-insiders-2.42.0-1.0.20261219020012__Insiders_",
       "category": "cli-insights",
       "scanner": "antigravity",
       "header": "CLI INSIGHTS \u00b7 ANTIGRAVITY INSIDERS",
@@ -3589,31 +3589,31 @@
       "insights_tool": "Antigravity Insiders",
       "insights_tool_slug": "antigravity-insiders",
       "insights_icon_slug": "antigravity",
-      "subtitle": "Version 2.42.0 -> 1.0.20261218175939 (Insiders)",
+      "subtitle": "Version 2.42.0 -> 1.0.20261219020012 (Insiders)",
       "build_label": "Version",
-      "build_transition": "2.42.0 -> 1.0.20261218175939 (Insiders)",
+      "build_transition": "2.42.0 -> 1.0.20261219020012 (Insiders)",
       "old_version": "2.42.0",
-      "new_version": "1.0.20261218175939 (Insiders)",
+      "new_version": "1.0.20261219020012 (Insiders)",
       "cli_insights": [
         {
-          "topic": "MCP Support",
-          "text": "New compiled-in endpoint/flag `ProbeMcpServerAuth` **detected in binary diff**."
+          "topic": "Model Slot Config",
+          "text": "Configured 6 embedded model placeholder slot(s) in 1.0.20261219020012 (Insiders) (M568, M569, M570, M571, M572 -> MODEL_PLACEHOLDER_M471; M573 -> MODEL_PLACEHOLDER_M537; profiles: MODEL_PLACEHOLDER_M427, MODEL_PLACEHOLDER_M471, MODEL_PLACEHOLDER_M525). Unannounced internal slot mapping."
         },
         {
-          "topic": "Hooks, Plugins & Skills",
-          "text": "New compiled-in endpoint/flag `SetPluginSidecarArguments` **detected in binary diff**."
+          "topic": "Feature Config",
+          "text": "Added embedded model/agent config flag(s) in 1.0.20261219020012 (Insiders): `local-machine-webchannel-url=aicode-webchannel.googleapis.com:443`."
         }
       ],
       "is_cli_insights": true,
       "models": [
         {
-          "id": "antigravity-insiders@1.0.20261218175939 (Insiders)",
-          "name": "Antigravity Insiders 2.42.0 -> 1.0.20261218175939 (Insiders)"
+          "id": "antigravity-insiders@1.0.20261219020012 (Insiders)",
+          "name": "Antigravity Insiders 2.42.0 -> 1.0.20261219020012 (Insiders)"
         }
       ],
       "evidence": "resources/bin/language_server (.rodata upcoming feature diff)",
       "source_text": "official public Antigravity Linux x64 release archives.",
-      "disclaimer_1": "Verified feature diff between official Antigravity Insiders releases (2.42.0 -> 1.0.20261218175939 (Insiders)).",
+      "disclaimer_1": "Verified feature diff between official Antigravity Insiders releases (2.42.0 -> 1.0.20261219020012 (Insiders)).",
       "disclaimer_2": "Summarized directly from official release notes and compiled CLI artifacts.",
       "provider_name": "Google",
       "provider_slug": "google",
@@ -3625,12 +3625,12 @@
         },
         {
           "label": "Official build",
-          "url": "https://storage.googleapis.com/antigravity-public/insiders/1.0.20261218175939/unsigned/language_server-linux-x64"
+          "url": "https://storage.googleapis.com/antigravity-public/insiders/1.0.20261219020012/unsigned/language_server-linux-x64"
         }
       ],
-      "detected_at": "2026-12-18T17:59:39Z"
+      "detected_at": "2026-12-19T02:00:12Z"
     },
-    "latest_version": "1.0.20261218175939 (Insiders)",
+    "latest_version": "1.0.20261219020012 (Insiders)",
     "tokens": [
       "ClaimBankedQuotaResetTemporary",
       "CreateUserPlugin",
@@ -3673,7 +3673,18 @@
       "vpixelbot:v1"
     ],
     "proto_tokens": [],
-    "cfg_tokens": []
+    "cfg_tokens": [
+      "flag:local-machine-webchannel-url",
+      "profile:MODEL_PLACEHOLDER_M427",
+      "profile:MODEL_PLACEHOLDER_M471",
+      "profile:MODEL_PLACEHOLDER_M525",
+      "slot:MODEL_PLACEHOLDER_M568",
+      "slot:MODEL_PLACEHOLDER_M569",
+      "slot:MODEL_PLACEHOLDER_M570",
+      "slot:MODEL_PLACEHOLDER_M571",
+      "slot:MODEL_PLACEHOLDER_M572",
+      "slot:MODEL_PLACEHOLDER_M573"
+    ]
   },
   "ag_stable_seen_features": {
     "latest_card": {
@@ -3694,8 +3705,12 @@
       "new_version": "2.42.0",
       "cli_insights": [
         {
-          "topic": "Thinking Level",
-          "text": "Promoted public ThinkingLevel enum value(s): THINKING_LEVEL_MAX in 2.42.0 (prev: THINKING_LEVEL_HIGH, THINKING_LEVEL_LOW, THINKING_LEVEL_MEDIUM, THINKING_LEVEL_MINIMAL, THINKING_LEVEL_MODEL_DEFAULT, THINKING_LEVEL_XHIGH). Verified binary schema diff; rollout unconfirmed."
+          "topic": "Model Slot Config",
+          "text": "Configured 15 embedded model placeholder slot(s) in 2.42.0 (M471, M472, M473, M474, M486, M487, M488, M489\u2026 -> MODEL_PLACEHOLDER_M465). Unannounced internal slot mapping."
+        },
+        {
+          "topic": "Feature Config",
+          "text": "Added embedded model/agent config flag(s) in 2.42.0: `computer-subagent-default-model=inherit`, `enable-browser-site-data-controls=True`."
         }
       ],
       "is_cli_insights": true,
@@ -3789,6 +3804,25 @@
     ],
     "proto_tokens": [
       "THINKING_LEVEL_MAX"
+    ],
+    "cfg_tokens": [
+      "flag:computer-subagent-default-model",
+      "flag:enable-browser-site-data-controls",
+      "slot:MODEL_PLACEHOLDER_M471",
+      "slot:MODEL_PLACEHOLDER_M472",
+      "slot:MODEL_PLACEHOLDER_M473",
+      "slot:MODEL_PLACEHOLDER_M474",
+      "slot:MODEL_PLACEHOLDER_M486",
+      "slot:MODEL_PLACEHOLDER_M487",
+      "slot:MODEL_PLACEHOLDER_M488",
+      "slot:MODEL_PLACEHOLDER_M489",
+      "slot:MODEL_PLACEHOLDER_M556",
+      "slot:MODEL_PLACEHOLDER_M557",
+      "slot:MODEL_PLACEHOLDER_M558",
+      "slot:MODEL_PLACEHOLDER_M559",
+      "slot:MODEL_PLACEHOLDER_M560",
+      "slot:MODEL_PLACEHOLDER_M561",
+      "slot:MODEL_PLACEHOLDER_M562"
     ]
   },
   "amp_cli": {
@@ -5831,8 +5865,8 @@
     "minimax-h3-max": {
       "org": "minimax",
       "provider": "fal",
-      "caps": "in:text, out:video",
-      "model_id": "01a04421-8705-7ac3-b814-0b4750bf2ea3",
+      "caps": "in:text, in:image, out:video",
+      "model_id": "01a04423-3cd2-767a-9f26-0593ff09d518",
       "route": "code",
       "seen_ids": [
         "01a04421-8705-7ac3-b814-0b4750bf2ea3",
@@ -5982,8 +6016,8 @@
     "pika-v2.2": {
       "org": "pika",
       "provider": "fal",
-      "caps": "in:text, out:video",
-      "model_id": "86de5aea-fc0c-4c36-b65a-7afc443a32d2",
+      "caps": "in:text, in:image, out:video",
+      "model_id": "f9b9f030-9ebc-4765-bf76-c64a82a72dfd",
       "route": "code"
     },
     "polaris": {
@@ -7170,7 +7204,7 @@
     "models": 2349,
     "rsc_ckpts": 126,
     "empty_samples": [
-      "https://arena.ai/ len=203951 rsc=49047 title='Arena AI: The Official AI Ranking &amp; LLM Leaderboard' flags=next_f,initialModels",
+      "https://arena.ai/ len=205270 rsc=49042 title='Arena AI: The Official AI Ranking &amp; LLM Leaderboard' flags=next_f,initialModels",
       "https://arena.ai/leaderboard/code len=71167 rsc=27277 title='AI Coding Leaderboard: Best AI Models for Coding' flags=next_f"
     ]
   },
@@ -29141,7 +29175,7 @@
     "xai.grok-4.3",
     "xai.grok-4.6"
   ],
-  "cloud_catalog_bedrock_last_checked": "2026-12-19T05:41:16.841316+00:00",
+  "cloud_catalog_bedrock_last_checked": "2026-12-19T06:30:18.150828+00:00",
   "cloud_catalogs_last_checked": "2026-12-06T03:50:03.301175+00:00",
   "code_ref_alerted": [
     "Tinker model_info.py|deepseek-v3.1",
@@ -29183,7 +29217,7 @@
     "Tinker model_info.py|qwen3.8-27b",
     "Tinker model_info.py|qwen4-35b-a3b"
   ],
-  "code_ref_last_checked": "2026-12-19T06:02:23.372193+00:00",
+  "code_ref_last_checked": "2026-12-19T06:30:00.674697+00:00",
   "code_ref_pending": {
     "Tinker model_info.py|deepseek-v3.1": 2,
     "Tinker model_info.py|deepseek-v3.1-base": 2,
@@ -34420,7 +34454,7 @@
       "website": ""
     }
   },
-  "docker_hub_last_checked": "2026-12-19T06:02:34.567165+00:00",
+  "docker_hub_last_checked": "2026-12-19T06:30:17.772539+00:00",
   "docker_hub_seen_cores": {
     "lmsysorg/sglang": [
       "cann9-2-0-950",
@@ -34514,6 +34548,7 @@
       "dev-k31pro-agentx",
       "dev-muse-glimmer-15",
       "dev-muse-spark-agentx",
+      "dev-tpu",
       "ergo-optimization-09fd6f4",
       "ergo-optimization-b8d2b21",
       "ergo-optimization-gb300-fab0560",
@@ -34557,6 +34592,7 @@
       "nightly-dev-cu13-20261213-f157ba0e",
       "nightly-dev-cu13-20261214-42783e2d",
       "nightly-dev-cu13-20261215-2e64d25d",
+      "nightly-dev-tpu-20261219-605c0ce",
       "qwen38-fn-gb300-1cb9601",
       "qwen38-fn-gb300-1cb9601-unlabelled",
       "qwen38-fn-gb300-291e2cb",
@@ -36519,7 +36555,6 @@
       1757
     ],
     "ollama/ollama": [
-      20411,
       20413,
       20414,
       20415,
@@ -36718,13 +36753,10 @@
       20674,
       20675,
       20676,
-      20677
+      20677,
+      20678
     ],
     "sgl-project/sglang": [
-      59359,
-      59360,
-      59361,
-      59362,
       59363,
       59364,
       59365,
@@ -36920,11 +36952,13 @@
       59578,
       59579,
       59580,
-      59581
+      59581,
+      59582,
+      59583,
+      59584,
+      59585
     ],
     "vllm-project/vllm": [
-      75516,
-      75517,
       75518,
       75519,
       75520,
@@ -37122,7 +37156,9 @@
       75754,
       75755,
       75756,
-      75757
+      75757,
+      75758,
+      75760
     ]
   },
   "eval_leaderboards": {
@@ -37232,7 +37268,7 @@
           "anthropic-claude-opus-4": 8.6,
           "openai-o3": 6.5
         },
-        "updated_at": "2026-12-19T05:41:13.588315+00:00"
+        "updated_at": "2026-12-19T06:30:14.621061+00:00"
       },
       "livebench": {
         "ranks": {
@@ -37293,7 +37329,7 @@
           "nemotron-super-vl-3-5": 43.67,
           "nemotron-super-vl-3-5-nvfp4": 39.28
         },
-        "updated_at": "2026-12-19T05:41:13.588315+00:00"
+        "updated_at": "2026-12-19T06:30:14.621061+00:00"
       },
       "terminal-bench": {
         "ranks": {
@@ -37393,10 +37429,10 @@
           "nemotron-3-5-super-vl-none-mini-swe-agent": 0.3,
           "inkling-none-mini-swe-agent": 0.0
         },
-        "updated_at": "2026-12-19T05:41:13.588315+00:00"
+        "updated_at": "2026-12-19T06:30:14.621061+00:00"
       }
     },
-    "last_checked": "2026-12-19T05:41:13.588315+00:00"
+    "last_checked": "2026-12-19T06:30:14.621061+00:00"
   },
   "factory_droid_cli": {
     "current_models": [
@@ -38124,7 +38160,7 @@
       ]
     },
     "livekit_realtime_commits": {
-      "etag": "\"6bc821c9257979ef0b3884ef0aed22cf2dc52ce2f8621855b689844416ed2e05\"",
+      "etag": "\"8a2198635783c3c8f5d126ba9a29fd01e46d0da565e17b642ff18fde011b09f8\"",
       "latest_card": {
         "id": "cli-insights-gh-livekit-17ffe59-821c25c",
         "category": "cli-insights",
@@ -38244,7 +38280,7 @@
       ]
     },
     "llamacpp_models": {
-      "etag": "\"3b01ce803602fa1b56f7b06ae57ccc3a87051cdd\"",
+      "etag": "\"f4662854bcd88755ace624a028d1c0fc90b66bec\"",
       "latest_card": {
         "id": "cli-insights-gh-llamacpp-2026.12.17-2026.12.17",
         "category": "cli-insights",
@@ -39663,7 +39699,7 @@
     "veo-3.1-lite-generate-preview"
   ],
   "google_schema_radar": {
-    "last_checked_at": "2026-12-19T06:02:33.329640+00:00",
+    "last_checked_at": "2026-12-19T06:30:17.524655+00:00",
     "revisions": {
       "aiplatform-v1beta1": "20261218",
       "generativelanguage-v1alpha": "20261218",
@@ -40245,7 +40281,7 @@
       "XAI_USER"
     ]
   },
-  "hf_last_checked_at": "2026-12-19T06:02:57.066277+00:00",
+  "hf_last_checked_at": "2026-12-19T06:30:41.333971+00:00",
   "hf_pending_mirror_checks": {
     "nvidia": {
       "nvidia/Qwen4-35B-A3B-NVFP4": {
@@ -40255,7 +40291,7 @@
           "id": "nvidia/Qwen4-35B-A3B-NVFP4",
           "pipeline_tag": "text-generation"
         },
-        "last_attempt": "2026-12-19T06:02:57.066277+00:00",
+        "last_attempt": "2026-12-19T06:30:41.333971+00:00",
         "prior_absent_at": "2026-12-15T23:37:52.148254+00:00"
       },
       "nvidia/Qwen4-35B-NVFP4": {
@@ -40265,7 +40301,7 @@
           "id": "nvidia/Qwen4-35B-NVFP4",
           "pipeline_tag": "text-generation"
         },
-        "last_attempt": "2026-12-19T06:02:57.066277+00:00",
+        "last_attempt": "2026-12-19T06:30:41.333971+00:00",
         "prior_absent_at": "2026-12-15T15:34:23.451945+00:00"
       }
     }
@@ -51779,7 +51815,7 @@
       "zai-org/GLM-5.3-Flash"
     ]
   },
-  "mdev_provider_discoveries_last_checked": "2026-12-19T06:05:48.217231+00:00",
+  "mdev_provider_discoveries_last_checked": "2026-12-19T06:30:14.435501+00:00",
   "mdev_recent_canonical": {
     "abliterationabliteratedmodellargeflashv2": "2026-12-16",
     "arrow25": "2026-12-15",
@@ -51823,7 +51859,7 @@
     "kimik31pro": "2026-12-19",
     "glm53": "2026-12-19"
   },
-  "media_bench_last_checked": "2026-12-19T05:41:17.299552+00:00",
+  "media_bench_last_checked": "2026-12-19T06:30:18.556329+00:00",
   "media_labs_seen_models": {
     "bfl": [
       "flux-2-flex",
@@ -58905,6 +58941,7 @@
     "opencode/glm-5.1",
     "opencode/glm-5.2",
     "opencode/glm-5.3",
+    "opencode/glm-5.3-fast",
     "opencode/glm-5.3-flash",
     "opencode/glm-5.3-flash-free",
     "opencode/gpt-5",
@@ -58955,6 +58992,7 @@
     "opencode/kimi-k2.6",
     "opencode/kimi-k3",
     "opencode/kimi-k3.1-pro",
+    "opencode/kimi-k3.1-pro-fast",
     "opencode/laguna-s-2.1-free",
     "opencode/ling-2.6-flash-free",
     "opencode/ling-3.0-flash-fin-free",
@@ -63814,14 +63852,14 @@
     "zhipuai/glm-5v-turbo",
     "zhipuai/glm-ocr"
   ],
-  "modelscope_last_checked_at": "2026-12-19T06:02:35.688685+00:00",
+  "modelscope_last_checked_at": "2026-12-19T06:30:19.793593+00:00",
   "ms_copilot_waza_evals_v2": [
     "gpt-5.5",
     "gpt-5.6-terra",
     "gpt-6.1-sol",
     "gpt-6.1-terra"
   ],
-  "newsroom_last_checked": "2026-12-19T06:02:35.402093+00:00",
+  "newsroom_last_checked": "2026-12-19T06:30:19.152624+00:00",
   "npm_binary_models": {
     "@anthropic-ai/claude-code-linux-x64@2.1.348": [
       "claude-fable-5-2claude-opus-4-5",
@@ -65280,7 +65318,7 @@
       "last_updated": "2026-12-18T22:57:48.381637+00:00"
     }
   },
-  "official_changelog_last_checked": "2026-12-19T06:02:35.472534+00:00",
+  "official_changelog_last_checked": "2026-12-19T06:30:19.202204+00:00",
   "official_changelog_seen_entries": {
     "anthropic-api-release-notes": [
       "1d2a872100557fa9",
@@ -67493,6 +67531,7 @@
     "gemini-omni-1.2-flash",
     "gemini-transcribe-1",
     "glm-5.3",
+    "glm-5.3-fast",
     "glm-5.3-flash",
     "gpt-5",
     "gpt-5-codex",
@@ -67542,6 +67581,7 @@
     "jev-1.16",
     "kimi-k3",
     "kimi-k3.1-pro",
+    "kimi-k3.1-pro-fast",
     "kokoro-82m",
     "mimo-v2.6-flash-free",
     "minimax-m2.5",
@@ -67583,7 +67623,7 @@
     "whisper-large-v3-turbo"
   ],
   "openrouter_all_modalities_seeded": true,
-  "openrouter_last_checked_at": "2026-12-19T06:04:11.214313+00:00",
+  "openrouter_last_checked_at": "2026-12-19T06:30:31.879494+00:00",
   "openrouter_live_prev": [
     "aion-labs/aion-2.0",
     "aion-labs/aion-3.0",
@@ -74208,7 +74248,7 @@
     },
     "qwen/qwen3.6-35b-a3b": {
       "context_length": 262144,
-      "pricing": "$0.12 / $0.88 per 1M ($0.10 cached)",
+      "pricing": "$0.11 / $0.83 per 1M ($0.10 cached)",
       "in": [
         "text",
         "image",
@@ -74774,7 +74814,7 @@
     },
     "qwen/qwen3.5-9b": {
       "context_length": 262144,
-      "pricing": "$0.06 / $0.09 per 1M ($0.05 cached)",
+      "pricing": "$0.05 / $0.08 per 1M ($0.05 cached)",
       "in": [
         "text",
         "image",
@@ -77795,7 +77835,7 @@
       "glm-5.4"
     ]
   },
-  "public_gateways_last_checked_at": "2026-12-19T06:07:08.236799+00:00",
+  "public_gateways_last_checked_at": "2026-12-19T06:30:14.435501+00:00",
   "vercel_gateway_models": [
     "alibaba/happywan",
     "alibaba/happywan-prime",
@@ -79750,7 +79790,7 @@
       "veo-3.0-fast-generate-001",
       "veo-3.1-generate-preview"
     ],
-    "gemini_web_build_key": "boq-gemini-web-uiserver.BardChatUi.en_US.evI6sn3T4bw.2025.O",
+    "gemini_web_build_key": "boq-gemini-web-uiserver.BardChatUi.en_US.tlZZnvZ56jI.2025.O",
     "gemini_web_models": [
       "gemini-2.0-flash",
       "gemini-2.5-flash",
@@ -79823,7 +79863,7 @@
     "grok-4-6",
     "grok-4-7"
   ],
-  "zai_gateway_last_checked_at": "2026-12-19T06:02:43.573747+00:00",
+  "zai_gateway_last_checked_at": "2026-12-19T06:30:25.714376+00:00",
   "zai_gateway_models": [
     "deep-research-max-preview-04-2026",
     "deep-research-preview-04-2026",
