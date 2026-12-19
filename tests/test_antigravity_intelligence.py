@@ -403,7 +403,7 @@ Thinking levels include `MINIMAL`, `LOW`, `MEDIUM`, `HIGH`, `EXTRA_HIGH`, `xhigh
         }
         with tempfile.TemporaryDirectory() as tmp:
             with patch.object(scanners, "CACHE_DIR", pathlib.Path(tmp) / "cache"), \
-                 patch.object(scanner, "get_full_rodata_for_build", return_value=b"\x00no-json-in-rodata\x00"), \
+                 patch.object(scanner, "get_full_rodata_for_build", return_value=b"\x00" * 1_000_010), \
                  patch.object(
                      scanners,
                      "find_in_elf_section",
@@ -413,6 +413,82 @@ Thinking levels include `MINIMAL`, `LOW`, `MEDIUM`, `HIGH`, `EXTRA_HIGH`, `xhigh
                 mock_find.assert_called_once()
                 self.assertEqual(got["models"]["MODEL_PLACEHOLDER_M556"], "MODEL_PLACEHOLDER_M471")
                 self.assertIn("gemini-helium", got["base"]["orchestrator-model-roles"])
+
+    def test_elf_range_boundaries_malformed_multiple_configs_and_fail_closed(self) -> None:
+        import re
+        import struct
+        from tracker import extractor
+
+        def build_synthetic_elf(section_payload: bytes, *, section_name: bytes = b".noptrdata") -> bytes:
+            ehdr_size = 64
+            shstrtab = b"\x00.shstrtab\x00" + section_name + b"\x00"
+            shstr_off = ehdr_size
+            sec_off = shstr_off + len(shstrtab)
+            sh_off = sec_off + len(section_payload)
+            ehdr = bytearray(64)
+            ehdr[0:4] = b"\x7fELF"
+            ehdr[4] = 2  # 64-bit
+            struct.pack_into("<Q", ehdr, 40, sh_off)
+            struct.pack_into("<HHH", ehdr, 58, 64, 3, 1)  # shentsize=64, shnum=3, shstrndx=1
+
+            def shdr(name_idx: int, off: int, sz: int) -> bytes:
+                b = bytearray(64)
+                struct.pack_into("<I", b, 0, name_idx)
+                struct.pack_into("<QQ", b, 24, off, sz)
+                return bytes(b)
+
+            sh0 = shdr(0, 0, 0)
+            sh1 = shdr(1, shstr_off, len(shstrtab))
+            sh2 = shdr(1 + len(b".shstrtab\x00"), sec_off, len(section_payload))
+            return bytes(ehdr) + shstrtab + section_payload + sh0 + sh1 + sh2
+
+        # 1) Multiple embedded configs (decoy first, real pretty-printed second straddling chunk boundary)
+        decoy = b'{"base":{"foo":1}}'
+        real_cfg = json.dumps(
+            {
+                "base": {"orchestrator-model-roles": '{"executors":["gemini-helium"]}'},
+                "models": {"MODEL_PLACEHOLDER_M471": "MODEL_PLACEHOLDER_M471"},
+                "model_profiles": {},
+                "subclients": {},
+            },
+            indent=2,
+        ).encode("utf-8")
+        # Place real_cfg header right across a 256-byte chunk boundary
+        pad = b"\x00" * (252 - len(decoy) - 10)
+        payload = b"\x00" * 10 + decoy + pad + real_cfg + b"\x00" * 32
+        elf_bytes = build_synthetic_elf(payload)
+
+        def fake_range(_url: str, start: int, end: int, timeout: int = 20) -> bytes:
+            return elf_bytes[start : end + 1]
+
+        with patch.object(extractor, "fetch_range", side_effect=fake_range):
+            win = extractor.find_in_elf_section(
+                "https://storage.googleapis.com/antigravity-public/test",
+                ".noptrdata",
+                re.compile(rb'\{\s*"base"\s*:\s*\{'),
+                window_after=4096,
+                chunk_size=256,
+                validator=lambda w: bool(scanners.extract_antigravity_embedded_config(w).get("models")),
+            )
+        decoded = scanners.extract_antigravity_embedded_config(win)
+        self.assertEqual(decoded["models"], {"MODEL_PLACEHOLDER_M471": "MODEL_PLACEHOLDER_M471"})
+
+        # 2) Malformed ELF headers / out-of-range shstrndx / truncated header return b"" cleanly
+        for bad_elf in (b"NOT_ELF", b"\x7fELF\x01" + b"\x00" * 59, b"\x7fELF\x02" + b"\x00" * 59):
+            with patch.object(extractor, "fetch_range", side_effect=lambda _u, s, e, timeout=20, b=bad_elf: b[s : e + 1]):
+                self.assertEqual(
+                    extractor.find_in_elf_section("https://ex/bad", ".noptrdata", b'{"base":{'),
+                    b"",
+                )
+
+        # 3) Failed extraction (empty new_cfg or old_cfg) MUST fail closed (0 false removals/additions)
+        empty_cfg = scanners.extract_antigravity_embedded_config(b"")
+        diff_fail_new = scanners.diff_antigravity_embedded_configs(decoded, empty_cfg)
+        self.assertEqual(diff_fail_new["removed_placeholder_slots"], {})
+        self.assertEqual(diff_fail_new["added_placeholder_slots"], {})
+        diff_fail_old = scanners.diff_antigravity_embedded_configs(empty_cfg, decoded)
+        self.assertEqual(diff_fail_old["added_placeholder_slots"], {})
+        self.assertEqual(diff_fail_old["removed_placeholder_slots"], {})
 
 
 if __name__ == "__main__":

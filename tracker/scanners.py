@@ -880,9 +880,23 @@ def extract_antigravity_embedded_config(full_rodata: bytes) -> Dict[str, Any]:
 
 
 def diff_antigravity_embedded_configs(old_cfg: Dict[str, Any], new_cfg: Dict[str, Any]) -> Dict[str, Any]:
-    """Compare two decoded embedded Antigravity JSON configs for slot/profile/flag changes."""
+    """Compare two decoded embedded Antigravity JSON configs for slot/profile/flag changes.
+
+    Fails closed when either side failed embedded-config extraction (empty ``models``)
+    so partial/failed downloads can never emit false removal or false addition alerts.
+    """
     old_models = old_cfg.get("models") or {}
     new_models = new_cfg.get("models") or {}
+    if not old_models or not new_models:
+        return {
+            "added_placeholder_slots": {},
+            "removed_placeholder_slots": {},
+            "changed_placeholder_slots": {},
+            "added_model_profiles": [],
+            "added_base_flags": {},
+            "changed_base_flags": {},
+            "added_subclient_flags": {},
+        }
     added_slots = {k: new_models[k] for k in sorted(new_models.keys()) if k not in old_models}
     removed_slots = {k: old_models[k] for k in sorted(old_models.keys()) if k not in new_models}
     changed_slots = {
@@ -1139,15 +1153,18 @@ class AntigravityDesktopScanner:
                 pass
         extracted = extract_antigravity_embedded_config(ro)
         # Modern Go ELF language_server builds place go:embed JSON inside `.noptrdata`
-        # rather than `.rodata`. Fall back to a bounded Range scan of `.noptrdata`.
+        # rather than `.rodata`. Fall back to a bounded Range scan of `.noptrdata`
+        # matching both compact and pretty-printed `{"base":{` headers and validating
+        # that the decoded JSON carries `models` (skipping decoy JSON objects).
         bin_url = str(build.get("binary_url") or "")
-        if not extracted.get("models") and bin_url.startswith(ANTIGRAVITY_GCS_BASE):
+        if not extracted.get("models") and len(ro) >= 1_000_000 and bin_url.startswith(ANTIGRAVITY_GCS_BASE):
             try:
                 noptr_win = find_in_elf_section(
                     bin_url,
                     ".noptrdata",
-                    b'{"base":{',
+                    re.compile(rb'\{\s*"base"\s*:\s*\{'),
                     window_after=524_288,
+                    validator=lambda w: bool(extract_antigravity_embedded_config(w).get("models")),
                 )
                 if noptr_win:
                     noptr_cfg = extract_antigravity_embedded_config(noptr_win)
@@ -1155,11 +1172,13 @@ class AntigravityDesktopScanner:
                         extracted = noptr_cfg
             except Exception:
                 pass
-        try:
-            CACHE_DIR.mkdir(parents=True, exist_ok=True)
-            cache_p.write_text(json.dumps(extracted), encoding="utf-8")
-        except Exception:
-            pass
+        # Never cache failed/empty extractions so transient network errors self-heal next cycle.
+        if extracted.get("models"):
+            try:
+                CACHE_DIR.mkdir(parents=True, exist_ok=True)
+                cache_p.write_text(json.dumps(extracted), encoding="utf-8")
+            except Exception:
+                pass
         return extracted
 
     @staticmethod

@@ -231,35 +231,56 @@ def find_in_elf_section(
     chunk_size: int = 4_000_000,
     max_section_bytes: int = 80_000_000,
     timeout: int = 20,
+    validator: Optional[Any] = None,
 ) -> bytes:
-    """Locate ``needle`` inside a named ELF64 section (e.g. ``.noptrdata``) via chunked HTTP Range requests.
+    """Locate ``needle`` (or a compiled ``re.Pattern[bytes]``) inside a named ELF64 section
+    (e.g. ``.noptrdata``) via chunked HTTP Range requests.
 
-    Stops as soon as the first match is found and returns up to ``window_after`` bytes
-    starting at the match offset, avoiding caching multi-tens-of-MB sections to disk.
+    Handles chunk-boundary straddling, malformed ELF section tables, and multiple
+    candidate matches (when ``validator`` is supplied, continues scanning until a
+    candidate window passes validation). Avoids caching multi-tens-of-MB sections to disk.
     """
     if not url or not section_name or not needle:
         return b""
 
     ehdr = fetch_range(url, 0, 63, timeout=timeout)
-    if len(ehdr) < 64 or ehdr[:4] != b"\x7fELF":
+    if len(ehdr) < 64 or ehdr[:4] != b"\x7fELF" or ehdr[4] != 2:
         return b""
 
     (e_shoff,) = struct.unpack_from("<Q", ehdr, 40)
     e_shentsize, e_shnum, e_shstrndx = struct.unpack_from("<HHH", ehdr, 58)
-    shdrs = fetch_range(url, e_shoff, e_shoff + e_shentsize * e_shnum - 1, timeout=timeout)
+    if (
+        not e_shoff
+        or e_shentsize < 64
+        or e_shnum == 0
+        or e_shnum > 4096
+        or e_shstrndx >= e_shnum
+    ):
+        return b""
+
+    shdrs_len = e_shentsize * e_shnum
+    shdrs = fetch_range(url, e_shoff, e_shoff + shdrs_len - 1, timeout=timeout)
+    if len(shdrs) < shdrs_len:
+        return b""
 
     str_sh_off = e_shstrndx * e_shentsize
     shstr_offset, shstr_size = struct.unpack_from("<QQ", shdrs, str_sh_off + 24)
+    if not shstr_offset or not shstr_size or shstr_size > 16_000_000:
+        return b""
     shstrtab = fetch_range(url, shstr_offset, shstr_offset + shstr_size - 1, timeout=timeout)
+    if not shstrtab:
+        return b""
 
     sec_offset = 0
     sec_size = 0
     for i in range(e_shnum):
         off = i * e_shentsize
         (sh_name,) = struct.unpack_from("<I", shdrs, off)
+        if sh_name >= len(shstrtab):
+            continue
         sh_offset, sh_size = struct.unpack_from("<QQ", shdrs, off + 24)
         end_idx = shstrtab.find(b"\x00", sh_name)
-        name = shstrtab[sh_name:end_idx].decode("ascii", "ignore")
+        name = (shstrtab[sh_name:end_idx] if end_idx != -1 else shstrtab[sh_name:]).decode("ascii", "ignore")
         if name == section_name:
             sec_offset = sh_offset
             sec_size = sh_size
@@ -268,8 +289,10 @@ def find_in_elf_section(
     if not sec_offset or not sec_size:
         return b""
 
+    is_regex = isinstance(needle, re.Pattern)
+    overlap = 64 if is_regex else max(len(needle), 16)
     scan_limit = min(sec_size, max_section_bytes)
-    overlap = max(len(needle), 16)
+    seen_abs: Set[int] = set()
     pos = 0
     while pos < scan_limit:
         read_start = sec_offset + pos
@@ -277,18 +300,41 @@ def find_in_elf_section(
         chunk = fetch_range(url, read_start, read_end, timeout=timeout)
         if not chunk:
             break
-        hit = chunk.find(needle)
-        if hit != -1:
+
+        # Find all candidate offsets in this chunk
+        cand_offsets: List[int] = []
+        if is_regex:
+            cand_offsets = [m.start() for m in needle.finditer(chunk)]
+        else:
+            idx = 0
+            while True:
+                hit = chunk.find(needle, idx)
+                if hit == -1:
+                    break
+                cand_offsets.append(hit)
+                idx = hit + 1
+
+        for hit in cand_offsets:
             abs_hit = read_start + hit
+            if abs_hit in seen_abs:
+                continue
+            seen_abs.add(abs_hit)
             avail = len(chunk) - hit
             if avail >= window_after or abs_hit + avail >= sec_offset + sec_size:
-                return chunk[hit : hit + window_after]
-            tail_end = min(sec_offset + sec_size - 1, abs_hit + window_after - 1)
-            extra = fetch_range(url, read_end + 1, tail_end, timeout=timeout)
-            return chunk[hit:] + extra
-        if read_end >= sec_offset + scan_limit - 1:
+                window = chunk[hit : hit + window_after]
+            else:
+                tail_end = min(sec_offset + sec_size - 1, abs_hit + window_after - 1)
+                extra = fetch_range(url, read_start + len(chunk), tail_end, timeout=timeout)
+                window = chunk[hit:] + extra
+            if validator is None or validator(window):
+                return window
+
+        if read_start + len(chunk) >= sec_offset + scan_limit:
             break
-        pos += max(1, chunk_size - overlap)
+        advance = len(chunk) - overlap
+        if advance <= 0:
+            break
+        pos += advance
 
     return b""
 
