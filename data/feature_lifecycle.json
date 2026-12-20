@@ -158,9 +158,9 @@
     },
     "antigravity-cua-bg-first": {
       "feature_id": "antigravity-cua-bg-first",
-      "display_name": "Background-First Computer Use (bg_first)",
+      "display_name": "Background-First Computer Use (bg_first) & Dynamic Foreground Tiling",
       "first_seen_at": "2026-12-17T00:00:00+00:00",
-      "latest_change_at": "2026-12-19T12:52:01+00:00",
+      "latest_change_at": "2026-12-20T03:01:30+00:00",
       "current_stage": 5,
       "current_stage_label": "Rollout and eligibility preparation",
       "availability_status": "rollout_prep",
@@ -182,6 +182,15 @@
           "build_version": "1.0.20261219110026",
           "channel": "insiders",
           "summary": "Major app.asar expansion (+65.6 KB computerActuatorHandler.js, occludedFreezePolicy.js, parkedOps.js, non-focus-stealing fgStage.js); public availability not inferred from flag alone."
+        },
+        {
+          "event": "feature_config_change",
+          "from_stage": 5,
+          "to_stage": 5,
+          "observed_at": "2026-12-20T03:01:30+00:00",
+          "build_version": "1.0.20261220010728",
+          "channel": "insiders",
+          "summary": "bin/agy-desktop-helper +487 KB; app.asar +34.3 KB (fgStage.js +20.6 KB, host.js +5.3 KB, index.js +5.1 KB, appLock.js +3.1 KB) adding cross-platform dynamic foreground tiling (FG_TILED, fg_stage_colocate, fg_stage_flex, FG_STAGE_WIN32_HUB_RATIO, CGWindowID, desktophelper_windows, actorTakeoverEpoch, flushUserExitFocus) plus telemetry strings computer_use_ready & computer_use_turn."
         }
       ],
       "associated_models": [],
@@ -193,6 +202,42 @@
           "url": "https://storage.googleapis.com/antigravity-public/insiders/1.0.20261219110026/Antigravity-arm64-mac.zip",
           "artifact_section": "app.asar",
           "symbols": ["bg_first_timing", "formatOccludedBackgroundStatus", "GATE_BG_UNRESOLVABLE"]
+        },
+        {
+          "url": "https://storage.googleapis.com/antigravity-public/insiders/1.0.20261220010728/Antigravity-arm64-mac.zip",
+          "artifact_section": "app.asar+bin/agy-desktop-helper",
+          "symbols": ["FG_TILED", "fg_stage_colocate", "fg_stage_flex", "FG_STAGE_WIN32_HUB_RATIO", "desktophelper_windows", "actorTakeoverEpoch", "computer_use_ready", "computer_use_turn"]
+        }
+      ]
+    },
+    "antigravity-remote-session-snooze": {
+      "feature_id": "antigravity-remote-session-snooze",
+      "display_name": "Remote Agent Session Snooze",
+      "first_seen_at": "2026-12-20T03:01:30+00:00",
+      "latest_change_at": "2026-12-20T03:01:30+00:00",
+      "current_stage": 2,
+      "current_stage_label": "Configuration or protocol defined",
+      "availability_status": "unreleased",
+      "stage_history": [
+        {
+          "event": "initial_observation",
+          "from_stage": null,
+          "to_stage": 2,
+          "observed_at": "2026-12-20T03:01:30+00:00",
+          "build_version": "1.0.20261220010728",
+          "channel": "insiders",
+          "summary": "Added snooze_until_time (Timestamp) and clear_snooze to google.gca.aicode.v1main.AgentRemoteSessionViewerState and UpdateAgentRemoteSessionViewerStateRequest."
+        }
+      ],
+      "associated_models": [],
+      "config_keys": [],
+      "flag_values": {},
+      "eligibility_rules": [],
+      "evidence": [
+        {
+          "url": "https://storage.googleapis.com/antigravity-public/insiders/1.0.20261220010728/unsigned/language_server-linux-x64",
+          "artifact_section": ".rodata",
+          "symbols": ["snooze_until_time", "clear_snooze", "AgentRemoteSessionViewerState"]
         }
       ]
     },

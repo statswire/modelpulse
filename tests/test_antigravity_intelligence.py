@@ -490,6 +490,18 @@ Thinking levels include `MINIMAL`, `LOW`, `MEDIUM`, `HIGH`, `EXTRA_HIGH`, `xhigh
         self.assertEqual(diff_fail_old["added_placeholder_slots"], {})
         self.assertEqual(diff_fail_old["removed_placeholder_slots"], {})
 
+    def test_cua_token_extraction_trims_go_rodata_concatenation(self) -> None:
+        ro = (
+            b"git clone failed: computer_use_readyenable-plugin-auth"
+            b"computer_confirm:computer_use_turnrecoverable_errorstatfs failed: %v"
+        )
+        feats = scanners.extract_antigravity_upcoming_features(ro)
+        flags = set(feats["flags"])
+        self.assertIn("computer_use_ready", flags)
+        self.assertIn("computer_use_turn", flags)
+        self.assertNotIn("computer_use_readyenable", flags)
+        self.assertNotIn("computer_use_turnrecoverable_errorstatfs", flags)
+
 
 if __name__ == "__main__":
     unittest.main()

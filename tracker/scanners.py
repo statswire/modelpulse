@@ -702,6 +702,24 @@ _AG_UPCOMING_KEBAB_FLAG_RE = re.compile(
 _AG_UPCOMING_CUA_TOKEN_RE = re.compile(
     rb"\b(?:ax_menu|resolve_apps|cua_shell|vpixelbot:v\d+|computer_use_[a-z0-9_]{2,28})\b"
 )
+_AG_CUA_GLUED_SUFFIX_RE = re.compile(
+    r"(?:(?:enable|disable|recoverable_error|statfs|failed|error|warning|permission_denied|web_renderer|plugin)+)$"
+)
+
+
+def _trim_go_cua_token(tok: str, full_rodata: bytes) -> str:
+    """Trim Go .rodata string-table concatenation off `computer_use_*` tokens.
+
+    Example: `computer_use_readyenable-plugin-auth` -> `computer_use_ready`,
+    `computer_use_turnrecoverable_errorstatfs` -> `computer_use_turn`.
+    """
+    if not tok.startswith("computer_use_"):
+        return tok
+    trimmed = _AG_CUA_GLUED_SUFFIX_RE.sub("", tok).rstrip("_")
+    # Only accept trim if the core token keeps a meaningful suffix after `computer_use_`
+    if trimmed and trimmed != tok and len(trimmed) > len("computer_use_") + 2:
+        return trimmed
+    return tok
 _AG_UPCOMING_RPC_IGNORE = {
     "FetchQuotaStatus",
     "GetUserQuotaSummary",
@@ -754,6 +772,8 @@ def extract_antigravity_upcoming_features(full_rodata: bytes) -> Dict[str, List[
         for m in pat.finditer(full_rodata):
             tok = m.group(0).decode("ascii", "ignore").strip()
             if tok:
+                if pat is _AG_UPCOMING_CUA_TOKEN_RE:
+                    tok = _trim_go_cua_token(tok, full_rodata)
                 flags.add(tok)
 
     return {"rpcs": sorted(rpcs), "flags": sorted(flags)}
