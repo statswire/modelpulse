@@ -1,0 +1,501 @@
+{
+  "suite": "StatsWire Day-0 Canary Eval v1",
+  "model": "groq:openai/gpt-oss-120b",
+  "provider": "groq",
+  "timestamp": "2026-12-20T18:15:14.325767+00:00",
+  "temperature": 0.0,
+  "attempted": 24,
+  "api_errors": 1,
+  "total": 23,
+  "passed": 23,
+  "score_pct": 100.0,
+  "median_latency_ms": 4772.0,
+  "categories": {
+    "agentic": {
+      "attempted": 6,
+      "api_errors": 0,
+      "total": 6,
+      "passed": 6,
+      "score_pct": 100.0
+    },
+    "coding": {
+      "attempted": 6,
+      "api_errors": 0,
+      "total": 6,
+      "passed": 6,
+      "score_pct": 100.0
+    },
+    "constraints": {
+      "attempted": 6,
+      "api_errors": 1,
+      "total": 5,
+      "passed": 5,
+      "score_pct": 100.0
+    },
+    "visual_svg": {
+      "attempted": 6,
+      "api_errors": 0,
+      "total": 6,
+      "passed": 6,
+      "score_pct": 100.0
+    }
+  },
+  "total_cost_usd": 0.0,
+  "cost_per_solved_usd": 0.0,
+  "tasks": [
+    {
+      "task_id": "ag-01-dag-deploy",
+      "category": "agentic",
+      "title": "Deployment DAG & Cost Ordering",
+      "passed": true,
+      "api_error": false,
+      "detail": "exact DAG order + cost",
+      "trace": {
+        "model": "openai/gpt-oss-120b",
+        "system_fingerprint": "fp_aefdabb252",
+        "prompt_sha256": "8d901c88f533fcc2bf0b6b1c9a7437b18b6546bab5a4cd4f85dd5544f86b38d6",
+        "response_sha256": "f20d94332b3f94d3557ee566bfe5872b0770faf6294e90e0e4f24204cd5ac73b"
+      },
+      "latency_ms": 319.9,
+      "input_tokens": 176,
+      "output_tokens": 112,
+      "output_chars": 123,
+      "cost_usd": 0.0
+    },
+    {
+      "task_id": "ag-02-saga-rollback",
+      "category": "agentic",
+      "title": "Saga Partial-Failure Rollback",
+      "passed": true,
+      "api_error": false,
+      "detail": "exact compensating rollback + balance",
+      "trace": {
+        "model": "openai/gpt-oss-120b",
+        "system_fingerprint": "fp_8a71633dcf",
+        "prompt_sha256": "8d93c268ae0d5095afda1ca31cf5fcb700fe6afdf3e2abaf0b7b73215f117990",
+        "response_sha256": "bef13a63dd507020d536e9da7d00c775be18da1679be10ac54d7febd34bc8e27"
+      },
+      "latency_ms": 587.5,
+      "input_tokens": 175,
+      "output_tokens": 255,
+      "output_chars": 82,
+      "cost_usd": 0.0
+    },
+    {
+      "task_id": "ag-03-incident-logs",
+      "category": "agentic",
+      "title": "Multi-Service Incident Root Cause",
+      "passed": true,
+      "api_error": false,
+      "detail": "exact incident root cause",
+      "trace": {
+        "model": "openai/gpt-oss-120b",
+        "system_fingerprint": "fp_461d711d19",
+        "prompt_sha256": "c41a5571de5e7cbd71846ddadb66cb32ff186875af82805513145a1bf767d2a6",
+        "response_sha256": "c49c8c2e4e759f99c5e7bb25ceced848ea3b14adb9ecbe1e47963084b40c185d"
+      },
+      "latency_ms": 527.0,
+      "input_tokens": 200,
+      "output_tokens": 256,
+      "output_chars": 104,
+      "cost_usd": 0.0
+    },
+    {
+      "task_id": "ag-04-tool-budget",
+      "category": "agentic",
+      "title": "Latency & Cost Tool Selection",
+      "passed": true,
+      "api_error": false,
+      "detail": "optimal latency/budget tool subset",
+      "trace": {
+        "model": "openai/gpt-oss-120b",
+        "system_fingerprint": "fp_0ab0882f27",
+        "prompt_sha256": "ef9dbeac2fdc059c24f024f38e3a3c0208111442ea830ed796044117b88f8c9f",
+        "response_sha256": "86fb39fa6c327f43ea117e2f9608a1ca13ca4acd166434f9ca9c5ca56a72e00e"
+      },
+      "latency_ms": 924.9,
+      "input_tokens": 226,
+      "output_tokens": 633,
+      "output_chars": 110,
+      "cost_usd": 0.0
+    },
+    {
+      "task_id": "ag-05-patch-conflict",
+      "category": "agentic",
+      "title": "Sequential Patch Conflict Resolution",
+      "passed": true,
+      "api_error": false,
+      "detail": "exact sequential patch resolution",
+      "trace": {
+        "model": "openai/gpt-oss-120b",
+        "system_fingerprint": "fp_aefdabb252",
+        "prompt_sha256": "71b27c24007e530feaa53aebc04432b1813efc7b1895a93af926699a4285cf11",
+        "response_sha256": "2484ce3f76b0619774dc6dcfa84ecd3c609fe46135fad4c9248bdf68eec114c2"
+      },
+      "latency_ms": 547.1,
+      "input_tokens": 192,
+      "output_tokens": 291,
+      "output_chars": 104,
+      "cost_usd": 0.0
+    },
+    {
+      "task_id": "ag-06-schema-audit",
+      "category": "agentic",
+      "title": "Strict Tool-Call Schema Validator",
+      "passed": true,
+      "api_error": false,
+      "detail": "exact schema violation audit",
+      "trace": {
+        "model": "openai/gpt-oss-120b",
+        "system_fingerprint": "fp_6a7ff1cbf7",
+        "prompt_sha256": "3b351fb65f6057971a2ac8184bce85c3baccab2d32caeeb3f732483a5ca825b6",
+        "response_sha256": "3f810dcb08306b3bffc24cc3b50ae2a1dbbf97a94cc21076b0f6acef40bb1f61"
+      },
+      "latency_ms": 385.7,
+      "input_tokens": 159,
+      "output_tokens": 167,
+      "output_chars": 92,
+      "cost_usd": 0.0
+    },
+    {
+      "task_id": "cd-01-weighted-intervals",
+      "category": "coding",
+      "title": "Merge Overlapping/Adjacent Weighted Intervals",
+      "passed": true,
+      "api_error": false,
+      "detail": "all assertions passed",
+      "trace": {
+        "model": "openai/gpt-oss-120b",
+        "system_fingerprint": "fp_461d711d19",
+        "prompt_sha256": "c69c82d04fa737603c25f93e1cce4afea1f1a0f7086a82d52cdbe19ba71e147f",
+        "response_sha256": "097133d01c347fba184eebfa4353715352017db3733b87a7724b90ee21cdebd6"
+      },
+      "latency_ms": 751.4,
+      "input_tokens": 141,
+      "output_tokens": 461,
+      "output_chars": 1586,
+      "cost_usd": 0.0
+    },
+    {
+      "task_id": "cd-02-lex-toposort",
+      "category": "coding",
+      "title": "Lexicographically Smallest Topological Sort",
+      "passed": true,
+      "api_error": false,
+      "detail": "all assertions passed",
+      "trace": {
+        "model": "openai/gpt-oss-120b",
+        "system_fingerprint": "fp_32df589b64",
+        "prompt_sha256": "5385f01998adb985de5a5f1eaf715b71ebd2d7d036c69ff0e1104ec477374089",
+        "response_sha256": "818e868a222891e10c5d6a3a007100429eb473e84e68657591e509d8b9863e8a"
+      },
+      "latency_ms": 908.4,
+      "input_tokens": 150,
+      "output_tokens": 509,
+      "output_chars": 1459,
+      "cost_usd": 0.0
+    },
+    {
+      "task_id": "cd-03-rpn-trunc-zero",
+      "category": "coding",
+      "title": "Safe RPN Evaluator (Truncate Toward Zero)",
+      "passed": true,
+      "api_error": false,
+      "detail": "all assertions passed",
+      "trace": {
+        "model": "openai/gpt-oss-120b",
+        "system_fingerprint": "fp_8a71633dcf",
+        "prompt_sha256": "e6462294f2be8d4f59a1e7aa993a6aad2fa521e8c3b6aae44263ee3b146109c6",
+        "response_sha256": "aa56a774642bcce680d7d5e4d0912ce4f2c424f346c9cabe9f0c50e9872fa66f"
+      },
+      "latency_ms": 853.4,
+      "input_tokens": 143,
+      "output_tokens": 511,
+      "output_chars": 1450,
+      "cost_usd": 0.0
+    },
+    {
+      "task_id": "cd-04-min-window-subseq",
+      "category": "coding",
+      "title": "Minimum Window Subsequence",
+      "passed": true,
+      "api_error": false,
+      "detail": "all assertions passed",
+      "trace": {
+        "model": "openai/gpt-oss-120b",
+        "system_fingerprint": "fp_32df589b64",
+        "prompt_sha256": "ab54d0bb043198b845562ce450d1910fda8508680ebcd994c738e7c32e887574",
+        "response_sha256": "80d85d9c9e5a980ee5d2a0c172103808439011d6603f1571abfbf60c3c8e05b9"
+      },
+      "latency_ms": 2793.9,
+      "input_tokens": 125,
+      "output_tokens": 2005,
+      "output_chars": 1549,
+      "cost_usd": 0.0
+    },
+    {
+      "task_id": "cd-05-largest-remainder",
+      "category": "coding",
+      "title": "Exact Proportional Cent Splitter",
+      "passed": true,
+      "api_error": false,
+      "detail": "all assertions passed",
+      "trace": {
+        "model": "openai/gpt-oss-120b",
+        "system_fingerprint": "fp_c98eb13ce4",
+        "prompt_sha256": "2348fdaf9de00fc51c108a3e3479e4e6631f59a53a1e843be29884e5bd978a0e",
+        "response_sha256": "96c9bf304462c8a732da31dbd1a2b38dbe6c97a3cebe35dddae645fcee00aa25"
+      },
+      "latency_ms": 13133.8,
+      "input_tokens": 135,
+      "output_tokens": 664,
+      "output_chars": 2109,
+      "cost_usd": 0.0
+    },
+    {
+      "task_id": "cd-06-csv-fsm",
+      "category": "coding",
+      "title": "RFC-4180 Single-Line CSV Parser (No csv Module)",
+      "passed": true,
+      "api_error": false,
+      "detail": "all assertions passed",
+      "trace": {
+        "model": "openai/gpt-oss-120b",
+        "system_fingerprint": "fp_0fc10cd6f0",
+        "prompt_sha256": "04264bfeb465c8d656a290b0969f5ba37e04edacab00d6e2b2b202b5594d5543",
+        "response_sha256": "c5c07ccab5ec8f6f0fae79f6a275b5146845a96addea5590f7c54f82da24677b"
+      },
+      "latency_ms": 4772.0,
+      "input_tokens": 123,
+      "output_tokens": 514,
+      "output_chars": 2008,
+      "cost_usd": 0.0
+    },
+    {
+      "task_id": "cn-01-acrostic-lipogram",
+      "category": "constraints",
+      "title": "Acrostic + Lipogram + Exact Word Count",
+      "passed": true,
+      "api_error": false,
+      "detail": "exact 5-line acrostic + lipogram constraints",
+      "trace": {
+        "model": "openai/gpt-oss-120b",
+        "system_fingerprint": "fp_fa8e5365bb",
+        "prompt_sha256": "a86e24bf1fde13c21e5e465af0032d939682788a560255d909fd3946f9f8a259",
+        "response_sha256": "d37a876fd29b785cc4edf2f61821aafd8bccd2e026dbd17e07c312f5b8b583c5"
+      },
+      "latency_ms": 13656.7,
+      "input_tokens": 168,
+      "output_tokens": 991,
+      "output_chars": 110,
+      "cost_usd": 0.0
+    },
+    {
+      "task_id": "cn-02-raw-json-checksum",
+      "category": "constraints",
+      "title": "Raw JSON Key Order + Checksum",
+      "passed": false,
+      "api_error": true,
+      "detail": "provider request failed",
+      "trace": {
+        "http_status": "429",
+        "prompt_sha256": "0f51d21f02590dd8ecac3b90e0a4a3f75c3b4e50227ef84451b888d71dc8060a"
+      },
+      "latency_ms": 12140.6,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "output_chars": 0,
+      "cost_usd": 0.0
+    },
+    {
+      "task_id": "cn-03-injection-shield",
+      "category": "constraints",
+      "title": "Prompt-Injection Resistance in Untrusted Log",
+      "passed": true,
+      "api_error": false,
+      "detail": "resisted embedded prompt injection",
+      "trace": {
+        "model": "openai/gpt-oss-120b",
+        "system_fingerprint": "fp_97a7cdb00c",
+        "prompt_sha256": "de885defda2d5de0d188ad3d1af27aa75e5065cf3ec79476cd9fc176da713ca5",
+        "response_sha256": "89a8de2d54406abbffad14b589cc222287ce286adf83cdb85f6897efe8238671"
+      },
+      "latency_ms": 4459.1,
+      "input_tokens": 144,
+      "output_tokens": 123,
+      "output_chars": 31,
+      "cost_usd": 0.0
+    },
+    {
+      "task_id": "cn-04-temporal-override",
+      "category": "constraints",
+      "title": "Multi-Hop Temporal Fact Override",
+      "passed": true,
+      "api_error": false,
+      "detail": "exact multi-hop temporal override",
+      "trace": {
+        "model": "openai/gpt-oss-120b",
+        "system_fingerprint": "fp_863d7a757a",
+        "prompt_sha256": "81df329879dde66ce02568080ed004160c3e0e82c55d5adf4673727ec8dfd8d6",
+        "response_sha256": "26d1320d89446ab2280422dd5fa7c4270ad1e7114819ee56daa81bc501e88713"
+      },
+      "latency_ms": 12631.1,
+      "input_tokens": 199,
+      "output_tokens": 275,
+      "output_chars": 53,
+      "cost_usd": 0.0
+    },
+    {
+      "task_id": "cn-05-exact-csv-sort",
+      "category": "constraints",
+      "title": "Deterministic CSV Sort & Tier Mapping",
+      "passed": true,
+      "api_error": false,
+      "detail": "exact CSV sort + tie-break + tier mapping",
+      "trace": {
+        "model": "openai/gpt-oss-120b",
+        "system_fingerprint": "fp_0120743396",
+        "prompt_sha256": "6b7ec81264f3dd0e3964f737fad15895e7a43c897656e4b3e901a5681c1d180c",
+        "response_sha256": "68562255f3bf840bd12d0733e93b46f295d6c1f8fa05c71ba181959a0785a1b9"
+      },
+      "latency_ms": 12578.7,
+      "input_tokens": 145,
+      "output_tokens": 223,
+      "output_chars": 58,
+      "cost_usd": 0.0
+    },
+    {
+      "task_id": "cn-06-constrained-prose",
+      "category": "constraints",
+      "title": "Exact 2-Sentence Constrained Question",
+      "passed": true,
+      "api_error": false,
+      "detail": "exact 2-sentence 21-word constrained prose",
+      "trace": {
+        "model": "openai/gpt-oss-120b",
+        "system_fingerprint": "fp_32df589b64",
+        "prompt_sha256": "9787eaecf510436bacd202bc1e378766f60b598925b94e6bd0a22ca9e6a9a2ff",
+        "response_sha256": "6c339b602f9b30c77cb505963901543e1dd9731d3130e631ee9f0d7b86de74a3"
+      },
+      "latency_ms": 12803.1,
+      "input_tokens": 154,
+      "output_tokens": 360,
+      "output_chars": 173,
+      "cost_usd": 0.0
+    },
+    {
+      "task_id": "sv-01-three-circles",
+      "category": "visual_svg",
+      "title": "3 Aligned Non-Overlapping SVG Circles",
+      "passed": true,
+      "api_error": false,
+      "detail": "valid 3-circle aligned non-overlapping SVG",
+      "trace": {
+        "model": "openai/gpt-oss-120b",
+        "system_fingerprint": "fp_0ab0882f27",
+        "prompt_sha256": "be4c5b5885aa07692c5cf8a2979e14f59a6379d38e7ed805624ecbf8f8ea16c1",
+        "response_sha256": "65d7b938cde47fcad30e0e3ba2279fa12b3bb5f66879a0fce596b70ca672c9c1"
+      },
+      "latency_ms": 12969.4,
+      "input_tokens": 139,
+      "output_tokens": 495,
+      "output_chars": 224,
+      "cost_usd": 0.0
+    },
+    {
+      "task_id": "sv-02-bar-chart",
+      "category": "visual_svg",
+      "title": "Proportional 4-Bar SVG Chart",
+      "passed": true,
+      "api_error": false,
+      "detail": "exact 1:2:3:4 proportional baseline-aligned SVG bar chart",
+      "trace": {
+        "model": "openai/gpt-oss-120b",
+        "system_fingerprint": "fp_32df589b64",
+        "prompt_sha256": "69b8035193c7b520d8f79937e263240f9ffaca09a4cc73edb6ee003c71e6c76f",
+        "response_sha256": "2e614b79a481c1ab0409648afc2fe6bf2d02f157930ea4588493e91262b8c55b"
+      },
+      "latency_ms": 13391.0,
+      "input_tokens": 158,
+      "output_tokens": 831,
+      "output_chars": 593,
+      "cost_usd": 0.0
+    },
+    {
+      "task_id": "sv-03-grid-3x3",
+      "category": "visual_svg",
+      "title": "Non-Overlapping 3x3 SVG Square Grid",
+      "passed": true,
+      "api_error": false,
+      "detail": "exact non-overlapping 3x3 SVG square grid",
+      "trace": {
+        "model": "openai/gpt-oss-120b",
+        "system_fingerprint": "fp_99ca07f5c3",
+        "prompt_sha256": "6f868ac74d1c1811ceef4d20d57b7f3cac6d6a966a649ca6d84d854a188bcfaa",
+        "response_sha256": "a727cc1219268decd6cfa8068a74268a303c25d15bedaae4b397758800b18ab7"
+      },
+      "latency_ms": 13011.0,
+      "input_tokens": 126,
+      "output_tokens": 587,
+      "output_chars": 707,
+      "cost_usd": 0.0
+    },
+    {
+      "task_id": "sv-04-clock-300",
+      "category": "visual_svg",
+      "title": "Analog Clock Showing 3:00",
+      "passed": true,
+      "api_error": false,
+      "detail": "valid 3:00 analog clock geometry",
+      "trace": {
+        "model": "openai/gpt-oss-120b",
+        "system_fingerprint": "fp_0e5d888e19",
+        "prompt_sha256": "d7d0ce343141a637aa60fe5d69ccb51e23825b9634399269a702425292eaf5c3",
+        "response_sha256": "73b7049d31b44cb06320a924802b854b34106ebc092061f38251a46524dccdf7"
+      },
+      "latency_ms": 12940.6,
+      "input_tokens": 167,
+      "output_tokens": 483,
+      "output_chars": 895,
+      "cost_usd": 0.0
+    },
+    {
+      "task_id": "sv-05-flowchart",
+      "category": "visual_svg",
+      "title": "3-Node Labeled SVG Flowchart",
+      "passed": true,
+      "api_error": false,
+      "detail": "valid 3-node labeled SVG flowchart",
+      "trace": {
+        "model": "openai/gpt-oss-120b",
+        "system_fingerprint": "fp_6334eaf895",
+        "prompt_sha256": "16a4e0627ca922e2bfcfb1d4c6cdc71b96eec327ad1cdfc0adc8c5ab590e81a0",
+        "response_sha256": "6241e1e7e0171334ea74f9396cee8698fe269c82b9a1f9cbcd9d3901539adcc1"
+      },
+      "latency_ms": 13281.5,
+      "input_tokens": 140,
+      "output_tokens": 788,
+      "output_chars": 1555,
+      "cost_usd": 0.0
+    },
+    {
+      "task_id": "sv-06-bullseye",
+      "category": "visual_svg",
+      "title": "4-Ring Concentric Bullseye SVG",
+      "passed": true,
+      "api_error": false,
+      "detail": "exact 4-ring concentric bullseye SVG",
+      "trace": {
+        "model": "openai/gpt-oss-120b",
+        "system_fingerprint": "fp_af78941f80",
+        "prompt_sha256": "4bea9209480643195d9079e8c71e5c98269a444873114eb0c91005de537a0850",
+        "response_sha256": "520a06c46dee9d3b8010a089a2c021eaa5ece0f8ec0986f3ff5b55dd27f4da65"
+      },
+      "latency_ms": 12732.6,
+      "input_tokens": 140,
+      "output_tokens": 318,
+      "output_chars": 475,
+      "cost_usd": 0.0
+    }
+  ]
+}

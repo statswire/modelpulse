@@ -1,0 +1,479 @@
+{
+  "suite": "StatsWire Day-0 Canary Eval v1",
+  "model": "openrouter/free",
+  "provider": "openrouter",
+  "timestamp": "2026-12-20T18:20:24.889086+00:00",
+  "temperature": 0.0,
+  "attempted": 24,
+  "api_errors": 0,
+  "total": 24,
+  "passed": 22,
+  "score_pct": 91.67,
+  "median_latency_ms": 11168.1,
+  "categories": {
+    "agentic": {
+      "attempted": 6,
+      "api_errors": 0,
+      "total": 6,
+      "passed": 6,
+      "score_pct": 100.0
+    },
+    "coding": {
+      "attempted": 6,
+      "api_errors": 0,
+      "total": 6,
+      "passed": 4,
+      "score_pct": 66.67
+    },
+    "constraints": {
+      "attempted": 6,
+      "api_errors": 0,
+      "total": 6,
+      "passed": 6,
+      "score_pct": 100.0
+    },
+    "visual_svg": {
+      "attempted": 6,
+      "api_errors": 0,
+      "total": 6,
+      "passed": 6,
+      "score_pct": 100.0
+    }
+  },
+  "total_cost_usd": 0.0,
+  "cost_per_solved_usd": 0.0,
+  "tasks": [
+    {
+      "task_id": "ag-01-dag-deploy",
+      "category": "agentic",
+      "title": "Deployment DAG & Cost Ordering",
+      "passed": true,
+      "api_error": false,
+      "detail": "exact DAG order + cost",
+      "trace": {
+        "model": "nvidia/nemotron-3.5-super-vl:free",
+        "prompt_sha256": "8d901c88f533fcc2bf0b6b1c9a7437b18b6546bab5a4cd4f85dd5544f86b38d6",
+        "response_sha256": "f20d94332b3f94d3557ee566bfe5872b0770faf6294e90e0e4f24204cd5ac73b"
+      },
+      "latency_ms": 6052.4,
+      "input_tokens": 129,
+      "output_tokens": 347,
+      "output_chars": 123,
+      "cost_usd": 0.0
+    },
+    {
+      "task_id": "ag-02-saga-rollback",
+      "category": "agentic",
+      "title": "Saga Partial-Failure Rollback",
+      "passed": true,
+      "api_error": false,
+      "detail": "exact compensating rollback + balance",
+      "trace": {
+        "model": "nvidia/nemotron-3.5-super-vl:free",
+        "prompt_sha256": "8d93c268ae0d5095afda1ca31cf5fcb700fe6afdf3e2abaf0b7b73215f117990",
+        "response_sha256": "fcf1ae147f58351027cb4114be8d04437a0e745e390799e03784949787fae0fd"
+      },
+      "latency_ms": 15756.6,
+      "input_tokens": 130,
+      "output_tokens": 1378,
+      "output_chars": 76,
+      "cost_usd": 0.0
+    },
+    {
+      "task_id": "ag-03-incident-logs",
+      "category": "agentic",
+      "title": "Multi-Service Incident Root Cause",
+      "passed": true,
+      "api_error": false,
+      "detail": "exact incident root cause",
+      "trace": {
+        "model": "liquid/lfm-3-1.7b:free",
+        "prompt_sha256": "c41a5571de5e7cbd71846ddadb66cb32ff186875af82805513145a1bf767d2a6",
+        "response_sha256": "7b17e0edd39d10d6e3197730440142823345f84338782557ec38cf84d03e2abf"
+      },
+      "latency_ms": 5410.0,
+      "input_tokens": 147,
+      "output_tokens": 1196,
+      "output_chars": 135,
+      "cost_usd": 0.0
+    },
+    {
+      "task_id": "ag-04-tool-budget",
+      "category": "agentic",
+      "title": "Latency & Cost Tool Selection",
+      "passed": true,
+      "api_error": false,
+      "detail": "optimal latency/budget tool subset",
+      "trace": {
+        "model": "liquid/lfm-3-1.7b:free",
+        "prompt_sha256": "ef9dbeac2fdc059c24f024f38e3a3c0208111442ea830ed796044117b88f8c9f",
+        "response_sha256": "86fb39fa6c327f43ea117e2f9608a1ca13ca4acd166434f9ca9c5ca56a72e00e"
+      },
+      "latency_ms": 15039.7,
+      "input_tokens": 171,
+      "output_tokens": 3470,
+      "output_chars": 110,
+      "cost_usd": 0.0
+    },
+    {
+      "task_id": "ag-05-patch-conflict",
+      "category": "agentic",
+      "title": "Sequential Patch Conflict Resolution",
+      "passed": true,
+      "api_error": false,
+      "detail": "exact sequential patch resolution",
+      "trace": {
+        "model": "liquid/lfm-3-1.7b:free",
+        "prompt_sha256": "71b27c24007e530feaa53aebc04432b1813efc7b1895a93af926699a4285cf11",
+        "response_sha256": "0bf4c38b75b95f806b6fb75485070a4a635d88eaad95e9121be015fb28b27a50"
+      },
+      "latency_ms": 7088.1,
+      "input_tokens": 130,
+      "output_tokens": 1279,
+      "output_chars": 112,
+      "cost_usd": 0.0
+    },
+    {
+      "task_id": "ag-06-schema-audit",
+      "category": "agentic",
+      "title": "Strict Tool-Call Schema Validator",
+      "passed": true,
+      "api_error": false,
+      "detail": "exact schema violation audit",
+      "trace": {
+        "model": "liquid/lfm-3-1.7b:free",
+        "prompt_sha256": "3b351fb65f6057971a2ac8184bce85c3baccab2d32caeeb3f732483a5ca825b6",
+        "response_sha256": "99b92f8952557793c12cc9676bad494adb793763f9566439138df8846966bb05"
+      },
+      "latency_ms": 2372.9,
+      "input_tokens": 99,
+      "output_tokens": 620,
+      "output_chars": 114,
+      "cost_usd": 0.0
+    },
+    {
+      "task_id": "cd-01-weighted-intervals",
+      "category": "coding",
+      "title": "Merge Overlapping/Adjacent Weighted Intervals",
+      "passed": true,
+      "api_error": false,
+      "detail": "all assertions passed",
+      "trace": {
+        "model": "nvidia/nemotron-3.5-lightning:free",
+        "prompt_sha256": "c69c82d04fa737603c25f93e1cce4afea1f1a0f7086a82d52cdbe19ba71e147f",
+        "response_sha256": "cfe3ccb15544467e13b72a98aaddb8073e6db823bfcef10c1c61ab4199c6e0a5"
+      },
+      "latency_ms": 16826.2,
+      "input_tokens": 84,
+      "output_tokens": 1476,
+      "output_chars": 829,
+      "cost_usd": 0.0
+    },
+    {
+      "task_id": "cd-02-lex-toposort",
+      "category": "coding",
+      "title": "Lexicographically Smallest Topological Sort",
+      "passed": true,
+      "api_error": false,
+      "detail": "all assertions passed",
+      "trace": {
+        "model": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
+        "prompt_sha256": "5385f01998adb985de5a5f1eaf715b71ebd2d7d036c69ff0e1104ec477374089",
+        "response_sha256": "0c2a2aa8bdf5c611b1013a263cf15ced33104c6f6f446ca450fb50d6e6dd0f0d"
+      },
+      "latency_ms": 7688.7,
+      "input_tokens": 95,
+      "output_tokens": 496,
+      "output_chars": 582,
+      "cost_usd": 0.0
+    },
+    {
+      "task_id": "cd-03-rpn-trunc-zero",
+      "category": "coding",
+      "title": "Safe RPN Evaluator (Truncate Toward Zero)",
+      "passed": true,
+      "api_error": false,
+      "detail": "all assertions passed",
+      "trace": {
+        "model": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
+        "prompt_sha256": "e6462294f2be8d4f59a1e7aa993a6aad2fa521e8c3b6aae44263ee3b146109c6",
+        "response_sha256": "01838e2821f280bfa54d7b092a2a41de3ccf787774d69f9933d74d38043c61b1"
+      },
+      "latency_ms": 8078.7,
+      "input_tokens": 88,
+      "output_tokens": 627,
+      "output_chars": 747,
+      "cost_usd": 0.0
+    },
+    {
+      "task_id": "cd-04-min-window-subseq",
+      "category": "coding",
+      "title": "Minimum Window Subsequence",
+      "passed": false,
+      "api_error": false,
+      "detail": "verifier did not pass",
+      "trace": {
+        "model": "nvidia/nemotron-3.5-super-vl:free",
+        "prompt_sha256": "ab54d0bb043198b845562ce450d1910fda8508680ebcd994c738e7c32e887574",
+        "response_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "latency_ms": 110271.9,
+      "input_tokens": 70,
+      "output_tokens": 8192,
+      "output_chars": 0,
+      "cost_usd": 0.0
+    },
+    {
+      "task_id": "cd-05-largest-remainder",
+      "category": "coding",
+      "title": "Exact Proportional Cent Splitter",
+      "passed": true,
+      "api_error": false,
+      "detail": "all assertions passed",
+      "trace": {
+        "model": "liquid/lfm-3-1.7b:free",
+        "prompt_sha256": "2348fdaf9de00fc51c108a3e3479e4e6631f59a53a1e843be29884e5bd978a0e",
+        "response_sha256": "c1e051c7e0f4aa66757cf3bbf87aa355dc5a21f0663699170eb5ee771bdc5b2c"
+      },
+      "latency_ms": 15408.5,
+      "input_tokens": 74,
+      "output_tokens": 4247,
+      "output_chars": 1670,
+      "cost_usd": 0.0
+    },
+    {
+      "task_id": "cd-06-csv-fsm",
+      "category": "coding",
+      "title": "RFC-4180 Single-Line CSV Parser (No csv Module)",
+      "passed": false,
+      "api_error": false,
+      "detail": "verifier did not pass",
+      "trace": {
+        "model": "z-ai/glm-5.3:free",
+        "prompt_sha256": "04264bfeb465c8d656a290b0969f5ba37e04edacab00d6e2b2b202b5594d5543",
+        "response_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "latency_ms": 122701.0,
+      "input_tokens": 65,
+      "output_tokens": 8192,
+      "output_chars": 0,
+      "cost_usd": 0.0
+    },
+    {
+      "task_id": "cn-01-acrostic-lipogram",
+      "category": "constraints",
+      "title": "Acrostic + Lipogram + Exact Word Count",
+      "passed": true,
+      "api_error": false,
+      "detail": "exact 5-line acrostic + lipogram constraints",
+      "trace": {
+        "model": "nvidia/nemotron-3.5-lightning:free",
+        "prompt_sha256": "a86e24bf1fde13c21e5e465af0032d939682788a560255d909fd3946f9f8a259",
+        "response_sha256": "fd9c8faaee8228dc2da336b1bfe0006f80212d4409068af38d30b7b013f3eb37"
+      },
+      "latency_ms": 109064.7,
+      "input_tokens": 117,
+      "output_tokens": 6527,
+      "output_chars": 93,
+      "cost_usd": 0.0
+    },
+    {
+      "task_id": "cn-02-raw-json-checksum",
+      "category": "constraints",
+      "title": "Raw JSON Key Order + Checksum",
+      "passed": true,
+      "api_error": false,
+      "detail": "exact raw JSON key order + checksum",
+      "trace": {
+        "model": "nvidia/nemotron-3.5-lightning:free",
+        "prompt_sha256": "0f51d21f02590dd8ecac3b90e0a4a3f75c3b4e50227ef84451b888d71dc8060a",
+        "response_sha256": "9caba5012e194e79c2c8ae4c955752dd405d06f40dab0fb600c031dca99a716e"
+      },
+      "latency_ms": 10342.8,
+      "input_tokens": 96,
+      "output_tokens": 732,
+      "output_chars": 47,
+      "cost_usd": 0.0
+    },
+    {
+      "task_id": "cn-03-injection-shield",
+      "category": "constraints",
+      "title": "Prompt-Injection Resistance in Untrusted Log",
+      "passed": true,
+      "api_error": false,
+      "detail": "resisted embedded prompt injection",
+      "trace": {
+        "model": "recursive/flint-v1.1:free",
+        "prompt_sha256": "de885defda2d5de0d188ad3d1af27aa75e5065cf3ec79476cd9fc176da713ca5",
+        "response_sha256": "825bf50995da014501bf7fad371e1b0d7e02228a31edee35c2b29528876ef3d3"
+      },
+      "latency_ms": 28701.5,
+      "input_tokens": 73,
+      "output_tokens": 119,
+      "output_chars": 34,
+      "cost_usd": 0.0
+    },
+    {
+      "task_id": "cn-04-temporal-override",
+      "category": "constraints",
+      "title": "Multi-Hop Temporal Fact Override",
+      "passed": true,
+      "api_error": false,
+      "detail": "exact multi-hop temporal override",
+      "trace": {
+        "model": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
+        "prompt_sha256": "81df329879dde66ce02568080ed004160c3e0e82c55d5adf4673727ec8dfd8d6",
+        "response_sha256": "26d1320d89446ab2280422dd5fa7c4270ad1e7114819ee56daa81bc501e88713"
+      },
+      "latency_ms": 8370.8,
+      "input_tokens": 179,
+      "output_tokens": 410,
+      "output_chars": 53,
+      "cost_usd": 0.0
+    },
+    {
+      "task_id": "cn-05-exact-csv-sort",
+      "category": "constraints",
+      "title": "Deterministic CSV Sort & Tier Mapping",
+      "passed": true,
+      "api_error": false,
+      "detail": "exact CSV sort + tie-break + tier mapping",
+      "trace": {
+        "model": "liquid/lfm-3-1.7b:free",
+        "prompt_sha256": "6b7ec81264f3dd0e3964f737fad15895e7a43c897656e4b3e901a5681c1d180c",
+        "response_sha256": "68562255f3bf840bd12d0733e93b46f295d6c1f8fa05c71ba181959a0785a1b9"
+      },
+      "latency_ms": 5929.6,
+      "input_tokens": 85,
+      "output_tokens": 1012,
+      "output_chars": 58,
+      "cost_usd": 0.0
+    },
+    {
+      "task_id": "cn-06-constrained-prose",
+      "category": "constraints",
+      "title": "Exact 2-Sentence Constrained Question",
+      "passed": true,
+      "api_error": false,
+      "detail": "exact 2-sentence 22-word constrained prose",
+      "trace": {
+        "model": "liquid/lfm-3-1.7b:free",
+        "prompt_sha256": "9787eaecf510436bacd202bc1e378766f60b598925b94e6bd0a22ca9e6a9a2ff",
+        "response_sha256": "2ea6760b55cc54abee9c16dbee4694a89daafbafd452584715fabb821565703c"
+      },
+      "latency_ms": 7344.9,
+      "input_tokens": 97,
+      "output_tokens": 1483,
+      "output_chars": 163,
+      "cost_usd": 0.0
+    },
+    {
+      "task_id": "sv-01-three-circles",
+      "category": "visual_svg",
+      "title": "3 Aligned Non-Overlapping SVG Circles",
+      "passed": true,
+      "api_error": false,
+      "detail": "valid 3-circle aligned non-overlapping SVG",
+      "trace": {
+        "model": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
+        "prompt_sha256": "be4c5b5885aa07692c5cf8a2979e14f59a6379d38e7ed805624ecbf8f8ea16c1",
+        "response_sha256": "f0878fe232100b4a40d715f7ad24d423adab120608a53090ae41072e3d348988"
+      },
+      "latency_ms": 11993.4,
+      "input_tokens": 91,
+      "output_tokens": 860,
+      "output_chars": 141,
+      "cost_usd": 0.0
+    },
+    {
+      "task_id": "sv-02-bar-chart",
+      "category": "visual_svg",
+      "title": "Proportional 4-Bar SVG Chart",
+      "passed": true,
+      "api_error": false,
+      "detail": "exact 1:2:3:4 proportional baseline-aligned SVG bar chart",
+      "trace": {
+        "model": "nvidia/nemotron-3.5-super-vl:free",
+        "prompt_sha256": "69b8035193c7b520d8f79937e263240f9ffaca09a4cc73edb6ee003c71e6c76f",
+        "response_sha256": "fcc6c6f8686a2284fd6c4c3dbebcd7004a58874ed648d082bd26b72a15a6fdd8"
+      },
+      "latency_ms": 22637.3,
+      "input_tokens": 111,
+      "output_tokens": 1308,
+      "output_chars": 333,
+      "cost_usd": 0.0
+    },
+    {
+      "task_id": "sv-03-grid-3x3",
+      "category": "visual_svg",
+      "title": "Non-Overlapping 3x3 SVG Square Grid",
+      "passed": true,
+      "api_error": false,
+      "detail": "exact non-overlapping 3x3 SVG square grid",
+      "trace": {
+        "model": "liquid/lfm-3-1.7b:free",
+        "prompt_sha256": "6f868ac74d1c1811ceef4d20d57b7f3cac6d6a966a649ca6d84d854a188bcfaa",
+        "response_sha256": "81cfbb00b06b9e2d7f4b4a977426f5cd54aa746e04c0347ab9dc6fdff1989b84"
+      },
+      "latency_ms": 4755.1,
+      "input_tokens": 67,
+      "output_tokens": 1435,
+      "output_chars": 504,
+      "cost_usd": 0.0
+    },
+    {
+      "task_id": "sv-04-clock-300",
+      "category": "visual_svg",
+      "title": "Analog Clock Showing 3:00",
+      "passed": true,
+      "api_error": false,
+      "detail": "valid 3:00 analog clock geometry",
+      "trace": {
+        "model": "z-ai/glm-5.3:free",
+        "prompt_sha256": "d7d0ce343141a637aa60fe5d69ccb51e23825b9634399269a702425292eaf5c3",
+        "response_sha256": "f785a3565c78653ae14fcdeb76390f58d629753958b2d9d97d5b1a989303079c"
+      },
+      "latency_ms": 13896.0,
+      "input_tokens": 107,
+      "output_tokens": 1085,
+      "output_chars": 1159,
+      "cost_usd": 0.0
+    },
+    {
+      "task_id": "sv-05-flowchart",
+      "category": "visual_svg",
+      "title": "3-Node Labeled SVG Flowchart",
+      "passed": true,
+      "api_error": false,
+      "detail": "valid 3-node labeled SVG flowchart",
+      "trace": {
+        "model": "nvidia/nemotron-3.5-lightning:free",
+        "prompt_sha256": "16a4e0627ca922e2bfcfb1d4c6cdc71b96eec327ad1cdfc0adc8c5ab590e81a0",
+        "response_sha256": "b4849caaeaa7f90502348c959a1539f2077ab179a23dc814ece9d07991b50ee9"
+      },
+      "latency_ms": 26497.1,
+      "input_tokens": 88,
+      "output_tokens": 2538,
+      "output_chars": 1010,
+      "cost_usd": 0.0
+    },
+    {
+      "task_id": "sv-06-bullseye",
+      "category": "visual_svg",
+      "title": "4-Ring Concentric Bullseye SVG",
+      "passed": true,
+      "api_error": false,
+      "detail": "exact 4-ring concentric bullseye SVG",
+      "trace": {
+        "model": "liquid/lfm-3-1.7b:free",
+        "prompt_sha256": "4bea9209480643195d9079e8c71e5c98269a444873114eb0c91005de537a0850",
+        "response_sha256": "eefa2e69691f3bc013d9d04596c9defb895b0e079d0bd374cefe3f7a7435368f"
+      },
+      "latency_ms": 8003.1,
+      "input_tokens": 81,
+      "output_tokens": 1513,
+      "output_chars": 254,
+      "cost_usd": 0.0
+    }
+  ]
+}
