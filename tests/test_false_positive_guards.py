@@ -173,6 +173,95 @@ class TestRetiredNoisyCards(unittest.TestCase):
         self.assertNotIn("github-pr-scrub", scheduled_names)
         self.assertNotIn("github-code-leaks", scheduled_names)
 
+    def test_dec20_audit_retired_cards_and_vllm_schema_filter(self) -> None:
+        self.assertTrue(engine._is_retired_card({"id": "vllm-arch-3cdbbd469b", "scanner": "vllm-registry"}))
+        self.assertTrue(engine._is_retired_card({"id": "vertex-quota-google-658ec557", "scanner": "vertex-ai-quotas"}))
+        self.assertTrue(
+            engine._is_retired_card(
+                {"id": "ag-2.42.0-1.0.20261220110037__Insiders_-gemini-transcribe-1", "scanner": "antigravity"}
+            )
+        )
+        self.assertTrue(
+            engine._is_retired_card(
+                {
+                    "id": "vllm-arch-deadbeef01",
+                    "scanner": "vllm-registry",
+                    "models": [{"id": "Clef2 Joint Schema"}],
+                }
+            )
+        )
+        self.assertTrue(scanners.KimiCodeAndRouterScanner.VLLM_NON_MODEL_ARCH_RE.search("Clef2JointSchema"))
+        self.assertIsNone(scanners.KimiCodeAndRouterScanner.VLLM_NON_MODEL_ARCH_RE.search("MistralForCausalLM"))
+
+    def test_dec20_audit_provider_attribution(self) -> None:
+        from tracker.extractor import infer_provider
+        from tracker.pricing import PricingCatalog
+        from tracker.stories import build_stories
+
+        self.assertEqual(infer_provider("prime-intellect/intellect-4:free")["slug"], "prime-intellect")
+        self.assertEqual(infer_provider("meshy-7.1-v2")["slug"], "meshy")
+        self.assertEqual(infer_provider("seedream-5.5")["name"], "BYTEDANCE")
+
+        chutes_card = {
+            "id": "chutes-gateway-diff-00671676",
+            "category": "cli-sdk-diff",
+            "scanner": "gateway-radar",
+            "gateway_name": "Chutes",
+            "header": "CHUTES PUBLIC CATALOG DIFF · LIVE MODELS",
+            "title": "New Model on Chutes: sn120/SN120-I-9B-TEE",
+            "models": [{"id": "sn120/SN120-I-9B-TEE", "name": "SN120 I 9B TEE"}],
+            "provider_name": "CHUTES",
+            "provider_slug": "openrouter",
+            "detected_at": "2026-12-19T15:14:00+00:00",
+        }
+        with patch("tracker.stories.get_pricing_catalog", return_value=PricingCatalog({})):
+            stories = build_stories([chutes_card], catalog=None)
+        self.assertEqual(len(stories), 1)
+        self.assertNotEqual(stories[0]["provider_slug"], "openrouter")
+        self.assertEqual(stories[0]["provider_slug"], "sn120")
+
+    def test_vertex_qcd_alias_suppressed_for_known_base_model(self) -> None:
+        scanner = scanners.HighAlphaLeakChannelsScanner()
+        baselines = {
+            "vertex_ai_quotas": {
+                "seen_base_models": ["gemini-helium", "gemini-4-neon"],
+                "current_live_models": ["gemini-helium", "gemini-4-neon"],
+                "last_source_mode": "serviceusage-quotas-api",
+                "seeded_services": ["aiplatform.googleapis.com", "generativelanguage.googleapis.com"],
+            }
+        }
+
+        def _fake_http_json(url, *args, **kwargs):
+            if "aiplatform.googleapis.com" in url and "consumerQuotaMetrics" in url:
+                return {
+                    "metrics": [
+                        {
+                            "metric": "aiplatform.googleapis.com/generate_content_requests",
+                            "consumerQuotaLimits": [
+                                {
+                                    "quotaBuckets": [
+                                        {"dimensions": {"base_model": "gemini-helium"}},
+                                        {"dimensions": {"base_model": "gemini-4-neon"}},
+                                        {"dimensions": {"base_model": "gemini-4-helium-qcd"}},
+                                        {"dimensions": {"base_model": "gemini-4-neon-2-qcd"}},
+                                    ]
+                                }
+                            ],
+                        }
+                    ]
+                }
+            return {"metrics": []}
+
+        with patch.object(scanner, "_mint_gcp_bearer_token", return_value=("tok", "proj-test")), patch.object(
+            scanners, "_http_get_json", side_effect=_fake_http_json
+        ), patch.object(scanners, "_http_get_text", side_effect=RuntimeError("skip public docs")), patch(
+            "tracker.quota_metadata.save_quota_metadata_store"
+        ), patch("tracker.quota_metadata.save_sanitized_evidence_snapshot"):
+            cards, _ = scanner._scan_vertex_ai_quotas(baselines, set())
+        emitted_ids = [m["id"] for c in cards for m in c.get("models", [])]
+        self.assertNotIn("gemini-4-helium-qcd", emitted_ids)
+        self.assertIn("gemini-4-neon-2-qcd", emitted_ids)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -389,23 +389,23 @@
     /* Top-20 Benchmark Leaderboard Grid */
     .lb-grid {
       list-style: none; padding: 0; margin: 4px 0 0;
-      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px 18px;
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px 12px;
     }
     .lb-row {
-      display: flex; align-items: center; gap: 7px; min-width: 0;
-      font-size: 0.84rem; line-height: 1.35; padding: 2px 0;
+      display: flex; align-items: center; gap: 5px; min-width: 0;
+      font-size: 0.82rem; line-height: 1.35; padding: 2px 0;
     }
-    .lb-rank { min-width: 24px; font-weight: 800; color: var(--muted); text-align: right; flex-shrink: 0; }
+    .lb-rank { min-width: 22px; font-weight: 800; color: var(--muted); text-align: right; flex-shrink: 0; }
     .lb-name { font-weight: 700; color: #f1f5f9; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; min-width: 0; }
     .lb-score {
-      font-family: "JetBrains Mono", monospace; font-size: 0.76rem; font-weight: 700;
+      font-family: "JetBrains Mono", monospace; font-size: 0.74rem; font-weight: 700;
       background: var(--bg-pill); border: 1px solid #35373d; color: #e2e8f0;
-      padding: 1px 6px; border-radius: 5px; flex-shrink: 0;
+      padding: 1px 5px; border-radius: 5px; flex-shrink: 0;
     }
     .lb-new {
-      font-size: 0.68rem; font-weight: 800; letter-spacing: 0.03em;
+      font-size: 0.65rem; font-weight: 800; letter-spacing: 0.03em;
       background: rgba(35, 165, 90, 0.2); color: #4ade80; border: 1px solid rgba(74, 222, 128, 0.4);
-      padding: 1px 6px; border-radius: 4px; flex-shrink: 0;
+      padding: 1px 5px; border-radius: 4px; flex-shrink: 0;
     }
     .lb-delta { font-size: 0.74rem; font-weight: 700; flex-shrink: 0; }
     .lb-delta.up { color: #4ade80; }
@@ -752,9 +752,13 @@
       opensource: { color: "#34d399", name: "Open-Weight", mention: "@OpenSource" },
       "black-forest-labs": { color: "#38bdf8", name: "Black Forest Labs", mention: "@BlackForestLabs" },
       thinkingmachines: { color: "#a78bfa", name: "Thinking Machines", mention: "@ThinkingMachines" },
+      bytedance: { color: "#06b6d4", name: "ByteDance", mention: "@ByteDance" },
+      "prime-intellect": { color: "#8b5cf6", name: "Prime Intellect", mention: "@PrimeIntellect" },
+      meshy: { color: "#14b8a6", name: "Meshy", mention: "@Meshy" },
+      chutes: { color: "#38bdf8", name: "Chutes", mention: "@Chutes" },
       multi: { color: "#6366f1", name: "AI Model Identifiers", mention: "@AI" },
     };
-    const PROVIDER_SLUG_ALIASES = { bfl: "black-forest-labs", black_forest_labs: "black-forest-labs" };
+    const PROVIDER_SLUG_ALIASES = { bfl: "black-forest-labs", black_forest_labs: "black-forest-labs", "bytedance-seed": "bytedance" };
     function canonSlug(slug) {
       const s = String(slug || "").toLowerCase().trim().replace(/^~/, "");
       return PROVIDER_SLUG_ALIASES[s] || s;
@@ -948,6 +952,17 @@
       insights: "CLI INSIGHTS",
       billing: "PRICING",
     };
+    function stageLabelForStory(s, stage) {
+      if (stage === "insights") {
+        const hdr = String(s?.header || "").toUpperCase();
+        const sub = String(s?.insights_subtitle || "").toLowerCase();
+        const tool = String(s?.insights_tool_slug || "").toLowerCase();
+        if (hdr.includes("API CHANGELOG") || sub.includes("changelog")) return "API CHANGELOG";
+        if (tool.startsWith("gh-") || tool.includes("github")) return "REPO INSIGHTS";
+        return "CLI INSIGHTS";
+      }
+      return STAGE_LABEL[stage] || "NEW";
+    }
 
     function storiesFromFeed(feed) {
       if (Array.isArray(feed.stories)) return feed.stories.filter(s => {
@@ -1185,6 +1200,7 @@
       const srcScanner = String(source.scanner || "").toLowerCase();
       const kind = String(s.kind || "").toLowerCase();
       if (srcScanner === "live-api-diff" && kind !== "registry") return `New ${disp} Model${models.length > 1 ? "s" : ""}`;
+      if (String(label || "").toLowerCase().includes("deprecation")) return `Listed in ${label}`;
       if (["gateway-radar","openrouter","zai-gateway","huggingface","modelscope","cloud-catalog","design-arena","lmarena"].includes(srcScanner)) return `Listed on ${label}`;
       if (srcScanner === "docker-hub") return "New model image tag on Docker Hub";
       if (srcScanner === "engine-pr-leak") return `Model ID in ${label}`;
@@ -1279,7 +1295,7 @@
           const scoreTxt = `${Number(r.score || 0).toFixed(2)}${lbUnit}`;
           const deltaNum = Number(r.delta || 0);
           let badge = "";
-          if (r.is_new) badge = '<span class="lb-new">NEW ENTRY</span>';
+          if (r.is_new) badge = '<span class="lb-new" title="New entry on leaderboard">NEW</span>';
           else if (deltaNum > 0) badge = `<span class="lb-delta up">↑${deltaNum}</span>`;
           else if (deltaNum < 0) badge = `<span class="lb-delta down">↓${Math.abs(deltaNum)}</span>`;
           return `<li class="lb-row"><span class="lb-rank">${rankTok}</span><span class="lb-name" title="${escapeHtml(r.name || "")}">${escapeHtml(r.name || r.slug || "")}</span><span class="lb-score">${scoreTxt}</span>${badge}</li>`;
@@ -1315,7 +1331,7 @@
       if (s.pulled_from_api || s.is_removal) noteParts.push("Pulled / removed from live catalog.");
       else if (s.account_visible) noteParts.push("Account-visible listing.");
       if (s.context_length) noteParts.push(`Context: ${Number(s.context_length).toLocaleString("en-US")}`);
-      const modMap = { text: "✍️ Text", image: "🖼️ Image", video: "🎬 Video", audio: "🎙️ Audio", file: "📄 File" };
+      const modMap = { text: "✍️ Text", image: "🖼️ Image", video: "🎬 Video", audio: "🎙️ Audio", file: "📄 File", pdf: "📄 PDF" };
       if ((s.input_modalities || []).length) {
         noteParts.push(`Input: ${s.input_modalities.map(x => modMap[String(x).toLowerCase()] || x).join(", ")}`);
       }
@@ -1326,7 +1342,7 @@
         noteParts.push(s.title);
       }
       if (isLb) noteParts.push(`Data: ${s.leaderboard_source || "artificialanalysis.ai"}`);
-      const relDates = (isLb || isInsights || isBilling || isCkpt) ? [] : [...new Set(models.map(m => m && m.released_on).filter(d => d && d !== "1970-01-01" && !/-01-01$/.test(d)))];
+      const relDates = (isLb || isInsights || isBilling || isCkpt) ? [] : [...new Set(models.map(m => m && m.released_on).filter(d => d && d !== "1970-01-01" && !/-01-01$/.test(d)))].sort();
       if (relDates.length) noteParts.push(relDates.length === 1 ? `Released ${relDates[0]}` : `Released ${relDates[0]} – ${relDates[relDates.length - 1]}`);
       if (s.pricing) noteParts.push(`Pricing: ${s.pricing}`);
       if (minted && !isCkpt) noteParts.push(`DB minted ${minted}`);
@@ -1372,7 +1388,7 @@
                     <span class="disc-label">Discovered:</span>
                     <span class="ts-pill">${escapeHtml(tsStr)}</span>
                     ${srcEl}
-                    <span class="kind-tag ${stage}">${STAGE_LABEL[stage] || "NEW"}</span>
+                    <span class="kind-tag ${stage}">${stageLabelForStory(s, stage)}</span>
                     ${extraBadges}
                   </div>
                   ${bodyHtml}
@@ -1487,11 +1503,20 @@
 
     function allHealthEntries() {
       const out = [];
+      const seen = new Set();
       Object.entries(FEED.source_health || {}).forEach(([name, state]) => {
         if (!state || typeof state !== "object") return;
-        out.push([name, state]);
+        const key = String(name || "").toLowerCase();
+        if (!seen.has(key)) {
+          seen.add(key);
+          out.push([name, state]);
+        }
         Object.entries(state.subsources || {}).forEach(([subName, subState]) => {
-          if (subState && typeof subState === "object") out.push([subName, subState]);
+          if (!subState || typeof subState !== "object") return;
+          const subKey = String(subName || "").toLowerCase();
+          if (seen.has(subKey)) return;
+          seen.add(subKey);
+          out.push([subName, subState]);
         });
       });
       return out;
@@ -2569,7 +2594,7 @@
         const activeSrc = displaySource(story);
         const srcLbl = (activeSrc && activeSrc.label) || story.first_source || story.sources?.[0]?.label || "";
         const stage = stageOf(story);
-        const stageText = STAGE_LABEL[stage] || "NEW";
+        const stageText = stageLabelForStory(story, stage);
         const STAGE_CANVAS_STYLE = {
           leak: { color: "#facc15", bg: "rgba(240, 178, 50, 0.16)", border: "rgba(250, 204, 21, 0.35)" },
           release: { color: "#4ade80", bg: "rgba(35, 165, 90, 0.18)", border: "rgba(74, 222, 128, 0.35)" },
@@ -2623,14 +2648,15 @@
         if (story.pulled_from_api || story.is_removal) noteParts.push("Pulled / removed from live catalog.");
         else if (story.account_visible) noteParts.push("Account-visible listing.");
         if (story.context_length) noteParts.push(`Context: ${Number(story.context_length).toLocaleString("en-US")}`);
-        const inMods = (story.input_modalities || []).map(x => String(x).charAt(0).toUpperCase() + String(x).slice(1));
-        const outMods = (story.output_modalities || []).map(x => String(x).charAt(0).toUpperCase() + String(x).slice(1));
+        const fmtMod = x => { const s = String(x); return s.toLowerCase() === "pdf" ? "PDF" : s.charAt(0).toUpperCase() + s.slice(1); };
+        const inMods = (story.input_modalities || []).map(fmtMod);
+        const outMods = (story.output_modalities || []).map(fmtMod);
         if (inMods.length) noteParts.push(`Input: ${inMods.join(", ")}`);
         if (outMods.length) noteParts.push(`Output: ${outMods.join(", ")}`);
         if (story.title && !models.some(m => String(m.id || "").toLowerCase() === String(story.title).toLowerCase()) && !headline.toLowerCase().includes(String(story.title).toLowerCase())) {
           noteParts.push(story.title);
         }
-        const relDates = isCkpt ? [] : [...new Set(models.map(m => m && m.released_on).filter(d => d && d !== "1970-01-01" && !/-01-01$/.test(d)))];
+        const relDates = isCkpt ? [] : [...new Set(models.map(m => m && m.released_on).filter(d => d && d !== "1970-01-01" && !/-01-01$/.test(d)))].sort();
         if (relDates.length) noteParts.push(relDates.length === 1 ? `Released ${relDates[0]}` : `Released ${relDates[0]} – ${relDates[relDates.length - 1]}`);
         if (story.pricing) noteParts.push(`Pricing: ${String(story.pricing).split(",")[0].trim()}`);
         const minted = extractMintedTs(story);
@@ -2965,7 +2991,7 @@
           <div class="modal-head-left">
             <div class="modal-logo">${logo}</div>
             <div>
-              <div class="modal-title">${escapeHtml(headline)} <span class="kind-tag ${stage}" style="vertical-align:middle;margin-left:6px;">${STAGE_LABEL[stage] || "NEW"}</span></div>
+              <div class="modal-title">${escapeHtml(headline)} <span class="kind-tag ${stage}" style="vertical-align:middle;margin-left:6px;">${stageLabelForStory(s, stage)}</span></div>
               <div class="modal-sub">${escapeHtml(s.title || "")} · ${sortedSrcs.length} source sighting${sortedSrcs.length === 1 ? "" : "s"}${s.group ? ` · <a href="./models/${slugifyModelGroup(s.group)}.html" target="_blank" rel="noopener">Model page ↗</a>` : ""}</div>
             </div>
           </div>

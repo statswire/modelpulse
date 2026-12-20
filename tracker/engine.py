@@ -53,6 +53,15 @@ from tracker.scanners import (
 )
 
 RETIRED_CARD_IDS: Set[str] = {
+    # 2026-12-20 audit: vLLM internal schema artifact, Vertex -qcd alias of released Helium,
+    # Antigravity window-shift re-triggers of Dec 10 gemini-transcribe-1, and duplicate standalone LEAK cards
+    "vllm-arch-3cdbbd469b",
+    "vertex-quota-google-658ec557",
+    "ag-2.42.0-1.0.20261220110037__Insiders_-gemini-transcribe-1",
+    "ag-2.42.0-1.0.20261220010728__Insiders_-gemini-transcribe-1",
+    "ag-2.42.0-1.0.20261219110026__Insiders_-gemini-transcribe-1",
+    "obs-antigravity-models-gemini-argon-f14dae8b",
+    "docker-hub-vllm_vllm-openai-25da19d8",
     "cli-insights-google-aistudio-changelog-init-December_1__2026-1c2d34e7",
     "hf-kyutai_helium-1-fasttext-combined-classifier",
     "hf-kyutai_helium-1-fasttext-edu-classifier",
@@ -307,8 +316,16 @@ def _is_retired_card(card: Dict[str, Any]) -> bool:
         # Promoted antigravity-releases client-build hash churn & s08 Vertex Locations heading rebrands (not model leaks)
         or scanner in ("obs-antigravity-releases", "obs-s08")
         or cid.startswith(("obs-antigravity-releases-", "obs-s08-"))
-        # Go .rodata filename gluing, x86_64 NOP-byte (0x66='f'), & internal engine class false positives
+        # Go .rodata filename gluing, x86_64 NOP-byte (0x66='f'), & internal engine class/schema false positives
         or cid == "engine-pr-sgl-project_sglang-58942"
+        or (
+            (scanner == "vllm-registry" or cid.startswith("vllm-arch-"))
+            and bool(card.get("models"))
+            and all(
+                re.search(r"(?:^|\s|_|-)(?:schema|config|registry|processor|tokenizer|handler|kernel|parser|renderer|mixin|adapter)$", str(m.get("id") or "").strip(), re.IGNORECASE)
+                for m in (card.get("models") or [])
+            )
+        )
         or any(
             ".json" in str(model.get("id") or "").lower()
             or "credentials" in str(model.get("id") or "").lower()

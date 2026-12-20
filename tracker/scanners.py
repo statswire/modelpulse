@@ -1520,6 +1520,10 @@ class AntigravityDesktopScanner:
         if added:
             family_groups = group_models_by_family(added)
             lifecycle_state = _load_baselines().get("antigravity_lifecycle") or {}
+            is_insiders_vs_stable = (
+                "insiders" in str(new_build.get("version") or "").lower()
+                and "insiders" not in str(old_build.get("version") or "").lower()
+            )
 
             priority_order = sorted(
                 family_groups.keys(),
@@ -1531,6 +1535,27 @@ class AntigravityDesktopScanner:
 
             for fam_key in priority_order:
                 mids = sorted(family_groups[fam_key])
+                if is_insiders_vs_stable and mids:
+                    # Do not re-emit already-known Insiders models on every subsequent Insiders build
+                    # just because they have not landed in Stable yet (prevents daily duplicate cards).
+                    def _already_known_in_earlier_insiders(mid: str) -> bool:
+                        ent = lifecycle_state.get(mid)
+                        if not isinstance(ent, dict):
+                            return False
+                        ins_rec = (ent.get("channels") or {}).get("insiders")
+                        if not isinstance(ins_rec, dict):
+                            return False
+                        first_ver = str(ins_rec.get("version") or "")
+                        if not first_ver or first_ver == new_build["version"]:
+                            return False
+                        # Allow re-alert if the model was previously removed from Insiders and just reappeared
+                        rem_rec = ins_rec.get("removed_in")
+                        if isinstance(rem_rec, dict) and rem_rec.get("version") and rem_rec.get("version") != first_ver:
+                            return False
+                        return True
+
+                    if all(_already_known_in_earlier_insiders(m) for m in mids):
+                        continue
                 provider = infer_provider(mids[0])
                 title = infer_family_title(mids)
                 grad_meta = next((graduations[m] for m in mids if m in graduations), None)
@@ -4819,6 +4844,9 @@ class KimiCodeAndRouterScanner:
     COMMUNITY_RE = re.compile(r"(?:uncensored|abliterat|heretic|roleplay|nsfw|venice-edition)", re.IGNORECASE)
     KIMI_ID_RE = re.compile(r"\b(kimi-[a-z0-9][a-z0-9._-]{1,40}|k[2-9](?:\.[0-9]+)?(?:-[a-z0-9._-]{1,30})?)\b")
     VLLM_ARCH_RE = re.compile(r'^\s*"([A-Z][A-Za-z0-9_]{3,90})":\s*\(', re.MULTILINE)
+    VLLM_NON_MODEL_ARCH_RE = re.compile(
+        r"(?:Schema|Config|Registry|Processor|Tokenizer|Handler|Kernel|Parser|Renderer|Mixin|Adapter|Plugin|Wrapper|Helper|Factory|Builder|Interface|Protocol)$"
+    )
 
     @staticmethod
     def _format_openrouter_pricing(pricing_obj: Any) -> str:
@@ -5366,7 +5394,7 @@ class KimiCodeAndRouterScanner:
         # 2. vLLM model architecture registry: new model classes land here before weight drops
         try:
             vllm_txt = _http_get_text(self.VLLM_REGISTRY_URL, timeout=12)
-            archs = set(self.VLLM_ARCH_RE.findall(vllm_txt))
+            archs = {a for a in self.VLLM_ARCH_RE.findall(vllm_txt) if not self.VLLM_NON_MODEL_ARCH_RE.search(a)}
             if len(archs) < 50:
                 raise ValueError(f"registry.py parse returned only {len(archs)} architectures")
             added = self._new_ids(baselines, "vllm_archs", archs)
@@ -8672,7 +8700,7 @@ class HighAlphaLeakChannelsScanner:
                         "disclaimer_1": "",
                         "disclaimer_2": "",
                         "provider_name": inferred["name"] if inferred["slug"] != "openrouter" else "OPENCODE ZEN",
-                        "provider_slug": inferred["slug"],
+                        "provider_slug": inferred["slug"] if inferred["slug"] != "openrouter" else "opencode",
                         "accent_color": inferred["color"],
                         "links": [{"label": "OpenCode Zen Models JSON", "url": self.OPENCODE_ZEN_URL}],
                         "detected_at": now_iso,
@@ -8947,7 +8975,7 @@ class HighAlphaLeakChannelsScanner:
                         "disclaimer_1": "",
                         "disclaimer_2": "",
                         "provider_name": inferred["name"] if inferred["slug"] != "openrouter" else "CHUTES",
-                        "provider_slug": inferred["slug"],
+                        "provider_slug": inferred["slug"] if inferred["slug"] != "openrouter" else "chutes",
                         "accent_color": inferred["color"],
                         "links": [
                             {"label": "Chutes Models API", "url": self.CHUTES_MODELS_URL},
@@ -12746,10 +12774,26 @@ class HighAlphaLeakChannelsScanner:
             baselines["vertex_ai_quotas"] = vq_state
             return cards, True
 
+        def _is_known_qcd_alias(mid: str) -> bool:
+            """Suppress internal Vertex -qcd quota-control-dimension mirrors for already-known models
+            (e.g. gemini-4-helium-qcd when gemini-helium is already tracked), while keeping genuinely
+            new -qcd models (e.g. gemini-4-neon-2-qcd, gemini-4-titanium-cyber-permissive-qcd)."""
+            if not mid.endswith("-qcd"):
+                return False
+            base = mid[:-4]
+            candidates = {base}
+            m_gen = re.match(r"^(gemini)-\d+(?:\.\d+)?-([a-z][a-z0-9-]*)$", base)
+            if m_gen:
+                candidates.add(f"{m_gen.group(1)}-{m_gen.group(2)}")
+            return any(c in seen_all or _canonical_model_slug(c) in known_canon for c in candidates)
+
         added = sorted(
             m
             for m in live_found
-            if m not in seen_all and not is_legacy_model_id(m) and _canonical_model_slug(m) not in known_canon
+            if m not in seen_all
+            and not is_legacy_model_id(m)
+            and _canonical_model_slug(m) not in known_canon
+            and not _is_known_qcd_alias(m)
         )
 
         prev_live = set(vq_state.get("current_live_models", []))

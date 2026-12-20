@@ -968,7 +968,11 @@ def _infer_provider_uncached(model_id: str) -> Dict[str, str]:
     if mid.startswith(("grok", "x-ai/", "xai/")):
         return {"name": "XAI", "slug": "xai", "color": "#e2e8f0"}
     if mid.startswith(("seedance", "seedream", "seed-", "bytedance/", "doubao")):
-        return {"name": "BYTEDANCE SEED", "slug": "bytedance", "color": "#06b6d4"}
+        return {"name": "BYTEDANCE", "slug": "bytedance", "color": "#06b6d4"}
+    if mid.startswith(("prime-intellect/", "intellect-")):
+        return {"name": "PRIME INTELLECT", "slug": "prime-intellect", "color": "#8b5cf6"}
+    if mid.startswith(("meshy-", "meshy/")):
+        return {"name": "MESHY", "slug": "meshy", "color": "#14b8a6"}
     if mid.startswith(("magi-", "sand-ai/", "sandai/")):
         return {"name": "SAND AI", "slug": "sandai", "color": "#f43f5e"}
     if mid.startswith(("pixverse",)):

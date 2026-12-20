@@ -29,6 +29,7 @@ PROVIDER_NAMES: Dict[str, str] = {
     "stepfun": "StepFun",
     "cohere": "Cohere", "perplexity": "Perplexity", "cursor": "Cursor", "thinkingmachines": "Thinking Machines",
     "sensetime": "SenseTime", "bfl": "Black Forest Labs", "elevenlabs": "ElevenLabs", "kling": "Kling AI",
+    "bytedance": "ByteDance", "prime-intellect": "Prime Intellect", "meshy": "Meshy", "chutes": "Chutes",
 }
 LITELLM_PREFIX_PROVIDERS: Dict[str, Tuple[str, str]] = {
     "azure": ("azure", "Azure"),
@@ -55,7 +56,8 @@ LITELLM_PREFIX_PROVIDERS: Dict[str, Tuple[str, str]] = {
 ORG_NAMES: Dict[str, str] = {
     "liquidai": "Liquid AI", "inclusionai": "Ant Group", "ibm-granite": "IBM", "ai21labs": "AI21 Labs",
     "allenai": "Ai2", "internlm": "InternLM", "baidu": "Baidu", "tencent": "Tencent", "apple": "Apple",
-    "bytedance-seed": "ByteDance Seed", "meituan-longcat": "Meituan LongCat", "wan-ai": "Alibaba Wan",
+    "bytedance-seed": "ByteDance", "meituan-longcat": "Meituan LongCat", "wan-ai": "Alibaba Wan",
+    "prime-intellect": "Prime Intellect", "meshy": "Meshy",
     "rednote-hilab": "RedNote", "xiaomimimo": "Xiaomi MiMo", "stepfun-ai": "StepFun", "openbmb": "OpenBMB",
     "black-forest-labs": "Black Forest Labs", "stabilityai": "Stability AI", "microsoft-ai": "Microsoft AI",
 }
@@ -64,7 +66,8 @@ ARENA_ORGS: Dict[str, str] = {
     "microsoft-ai": "microsoft", "microsoft": "microsoft", "deepseek": "deepseek", "alibaba": "qwen",
     "moonshot": "kimi", "zhipu": "zai", "zai": "zai", "mistral": "mistral", "amazon": "amazon",
     "minimax": "minimax", "nvidia": "nvidia", "cohere": "cohere", "sensetime": "sensetime",
-    "bfl": "bfl", "elevenlabs": "elevenlabs", "kling": "kling",
+    "bfl": "bfl", "elevenlabs": "elevenlabs", "kling": "kling", "meshy": "meshy",
+    "prime-intellect": "prime-intellect", "bytedance": "bytedance", "bytedance-seed": "bytedance",
 }
 
 SCANNER_LABELS: Dict[str, str] = {
@@ -976,6 +979,8 @@ def _make_story(
                 provider_slug, provider_name = slug, PROVIDER_NAMES.get(slug, org)
             elif org:
                 provider_name = ORG_NAMES.get(org, org.capitalize() if org.islower() else org)
+                if provider_slug in GENERIC_PROVIDERS:
+                    provider_slug = re.sub(r"[^a-z0-9-]+", "-", org).strip("-") or provider_slug
         if not provider_name and models:
             m0 = str(models[0].get("id") or "").lower()
             m_dot = re.match(r"^(?:us-gov|us|eu|global|apac|jp|au)\.([a-z0-9-]+)\.", m0)
@@ -1227,9 +1232,14 @@ def _make_story(
         story_accent = lab.get("accent_color", "#38bdf8")
 
     if not provider_name and not intelligence_only:
-        if "openrouter" in scanners or provider_slug == "openrouter":
+        if "openrouter" in scanners or (provider_slug == "openrouter" and "gateway-radar" not in scanners):
             provider_slug = "openrouter"
             provider_name = "OpenRouter"
+        elif provider_slug == "openrouter" and "gateway-radar" in scanners:
+            gw_name = str(updated_at_src.get("gateway_name") or first.get("gateway_name") or "").strip()
+            gw_slug = re.sub(r"[^a-z0-9]+", "-", gw_name.lower()).strip("-") or "opensource"
+            provider_slug = gw_slug
+            provider_name = PROVIDER_NAMES.get(gw_slug, gw_name or "Gateway")
         elif scanners & OPEN_WEIGHT_SCANNERS or provider_slug == "opensource":
             provider_slug = "opensource"
             provider_name = "Open-Weight"
