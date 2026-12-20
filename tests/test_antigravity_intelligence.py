@@ -494,6 +494,8 @@ Thinking levels include `MINIMAL`, `LOW`, `MEDIUM`, `HIGH`, `EXTRA_HIGH`, `xhigh
         ro = (
             b"git clone failed: computer_use_readyenable-plugin-auth"
             b"computer_confirm:computer_use_turnrecoverable_errorstatfs failed: %v"
+            b"\x00computer_use_parse_error\x00computer_use_auth_warning\x00"
+            b"computer_use_browser_plugin\x00computer_use_step_failed\x00"
         )
         feats = scanners.extract_antigravity_upcoming_features(ro)
         flags = set(feats["flags"])
@@ -501,6 +503,11 @@ Thinking levels include `MINIMAL`, `LOW`, `MEDIUM`, `HIGH`, `EXTRA_HIGH`, `xhigh
         self.assertIn("computer_use_turn", flags)
         self.assertNotIn("computer_use_readyenable", flags)
         self.assertNotIn("computer_use_turnrecoverable_errorstatfs", flags)
+        # Ensure legitimate snake_case identifiers ending in error/warning/plugin/failed are preserved!
+        self.assertIn("computer_use_parse_error", flags)
+        self.assertIn("computer_use_auth_warning", flags)
+        self.assertIn("computer_use_browser_plugin", flags)
+        self.assertIn("computer_use_step_failed", flags)
 
 
 if __name__ == "__main__":

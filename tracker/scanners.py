@@ -710,13 +710,33 @@ _AG_CUA_GLUED_SUFFIX_RE = re.compile(
 def _trim_go_cua_token(tok: str, full_rodata: bytes) -> str:
     """Trim Go .rodata string-table concatenation off `computer_use_*` tokens.
 
-    Example: `computer_use_readyenable-plugin-auth` -> `computer_use_ready`,
-    `computer_use_turnrecoverable_errorstatfs` -> `computer_use_turn`.
+    Preserves legitimate snake_case identifiers ending in `_error`, `_warning`,
+    `_plugin`, `_failed`, etc. (where an underscore precedes the suffix).
+    Only trims when the glued suffix is directly concatenated without an
+    underscore separator OR immediately continues into a known adjacent Go
+    literal (e.g. `enable-`, `disable-`, `statfs failed`).
     """
     if not tok.startswith("computer_use_"):
         return tok
-    trimmed = _AG_CUA_GLUED_SUFFIX_RE.sub("", tok).rstrip("_")
-    # Only accept trim if the core token keeps a meaningful suffix after `computer_use_`
+    m = _AG_CUA_GLUED_SUFFIX_RE.search(tok)
+    if not m:
+        return tok
+    prefix_end = m.start()
+    if prefix_end <= len("computer_use_") + 2:
+        return tok
+    # Legitimate snake_case identifiers like `computer_use_parse_error` or
+    # `computer_use_auth_plugin` have an underscore right before the suffix.
+    if tok[prefix_end - 1] == "_":
+        # Only trim if the exact token is immediately followed by `-` (a kebab flag)
+        # or ` failed:` (a Go error string) inside full_rodata.
+        tok_b = tok.encode("ascii", "ignore")
+        pos = full_rodata.find(tok_b)
+        if pos == -1:
+            return tok
+        tail = full_rodata[pos + len(tok_b) : pos + len(tok_b) + 12]
+        if not (tail.startswith(b"-") or tail.startswith(b" failed:")):
+            return tok
+    trimmed = tok[:prefix_end].rstrip("_")
     if trimmed and trimmed != tok and len(trimmed) > len("computer_use_") + 2:
         return trimmed
     return tok
