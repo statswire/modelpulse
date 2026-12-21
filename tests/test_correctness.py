@@ -383,6 +383,7 @@ class ProjectionTests(unittest.TestCase):
                 FEED_FILE=root / "feed.json", DOCS_FEED_FILE=docs_data / "feed.json",
                 SEEN_FILE=root / "seen.json", SCANNER_RUNS_FILE=root / "runs.json",
             ))
+            stack.enter_context(patch("tracker.scanners.BASELINES_FILE", root / "source_baselines.json"))
             stack.enter_context(patch.object(pulse, "intelligence_scanners", []))
             for attr in (
                 "npm_scanner", "ag_acp_scanner", "docs_scanner", "high_alpha_scanner",
