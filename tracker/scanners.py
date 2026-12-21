@@ -13364,7 +13364,16 @@ class HighAlphaLeakChannelsScanner:
         seen_sku_keys: Set[str] = set()
         price_re = re.compile(r"\(\s*([0-9]+(?:\.[0-9]+)?)\s*USD\s+per\s+1,000,000\s+(count|hour)\s*\)", re.I)
 
-        for sku in sku_entries:
+        def _sku_priority_key(sku: Any) -> Tuple[int, int, int]:
+            if not isinstance(sku, dict):
+                return (2, 2, 2)
+            d = str(sku.get("rawDescription") or sku.get("description") or "").lower()
+            is_reg = 1 if ("regional" in d and "global" not in d) else 0
+            is_glob = 0 if "global" in d else 1
+            is_text = 0 if re.search(r"\btext\b", d) else 1
+            return (is_reg, is_glob, is_text)
+
+        for sku in sorted(sku_entries, key=_sku_priority_key):
             if not isinstance(sku, dict):
                 continue
             dedup_key = cls._sku_dedup_key(sku)
@@ -13406,7 +13415,7 @@ class HighAlphaLeakChannelsScanner:
             is_output = "output" in low
             is_input = "input" in low and not is_output
             is_priority = "priority" in low
-            is_batch = any(t in low for t in ("batch", "flex", "offpeak"))
+            is_batch = any(t in low for t in ("batch", "flex", "offpeak", "deferred"))
             tier = "priority" if is_priority else ("batch" if is_batch else "standard")
 
             if is_input and not is_cached:
@@ -13415,8 +13424,7 @@ class HighAlphaLeakChannelsScanner:
                         input_mods.append(mod_lbl)
 
             if is_cached:
-                if "text" in low or f"{tier}_cached_in" not in prices:
-                    prices[f"{tier}_cached_in"] = val
+                prices.setdefault(f"{tier}_cached_in", val)
             elif is_output:
                 if re.search(r"\bimage\b", low):
                     prices.setdefault(f"{tier}_image_out", val)
@@ -13427,8 +13435,7 @@ class HighAlphaLeakChannelsScanner:
                 else:
                     prices.setdefault(f"{tier}_text_out", val)
             elif is_input:
-                if re.search(r"\btext\b", low) or f"{tier}_text_in" not in prices:
-                    prices[f"{tier}_text_in"] = val
+                prices.setdefault(f"{tier}_text_in", val)
 
         rows: List[Dict[str, str]] = []
         fmt = cls._fmt_usd_price
@@ -13481,6 +13488,7 @@ class HighAlphaLeakChannelsScanner:
             headline_price = f"{fmt(prices['standard_image_out'])} / 1M image out"
 
         return {
+            "schema_v": 2,
             "total_skus": matched_cnt,
             "gemini_api_skus": gemini_cnt,
             "vertex_ai_skus": vertex_cnt,
@@ -13501,7 +13509,16 @@ class HighAlphaLeakChannelsScanner:
     ) -> None:
         """Extract model family slugs and deduplicated SKU records from billing catalog entries."""
         dedup_keys = seen_sku_keys if seen_sku_keys is not None else set()
-        for sku in sku_entries:
+        def _sku_priority_key(sku: Any) -> Tuple[int, int, int]:
+            if not isinstance(sku, dict):
+                return (2, 2, 2)
+            d = str(sku.get("rawDescription") or sku.get("description") or "").lower()
+            is_reg = 1 if ("regional" in d and "global" not in d) else 0
+            is_glob = 0 if "global" in d else 1
+            is_text = 0 if re.search(r"\btext\b", d) else 1
+            return (is_reg, is_glob, is_text)
+
+        for sku in sorted(sku_entries, key=_sku_priority_key):
             if not isinstance(sku, dict):
                 continue
             dedup_key = self._sku_dedup_key(sku)

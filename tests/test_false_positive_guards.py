@@ -262,6 +262,79 @@ class TestRetiredNoisyCards(unittest.TestCase):
         self.assertNotIn("gemini-4-helium-qcd", emitted_ids)
         self.assertIn("gemini-4-neon-2-qcd", emitted_ids)
 
+    def test_openrouter_diff_followup_suppressed_even_with_extra_historical_sources(self) -> None:
+        import json
+        from pathlib import Path
+        import tempfile
+
+        pulse = engine.TrackerEngine()
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            ed_dir = tmp_path / "editorial"
+            ed_dir.mkdir()
+            (ed_dir / "follow-ups.json").write_text(
+                json.dumps(
+                    {
+                        "follow_ups": [
+                            {
+                                "identifier": "deepseek/deepseek-v4.1-flash-1214",
+                                "follow_up_type": "pricing_change",
+                                "before_value": "$0.07 / $0.30 per 1M",
+                                "after_value": "$0.03 / $0.60 per 1M",
+                                "sources": ["gateway-radar", "models-dev-api", "openrouter", "openrouter-diff"],
+                                "observed_at": "2026-12-21T03:23:17+00:00",
+                            },
+                            {
+                                "identifier": "deepseek/deepseek-v4.1-flash",
+                                "follow_up_type": "pricing_change",
+                                "before_value": "$0.05 / $0.20 per 1M",
+                                "after_value": "$0.13 / $0.59 per 1M",
+                                "sources": ["https://docs.arcee.ai/get-started/pricing.md", "openrouter-diff"],
+                                "observed_at": "2026-12-21T01:06:04+00:00",
+                            },
+                            {
+                                "identifier": "google/gemini-titanium",
+                                "follow_up_type": "pricing_change",
+                                "before_value": "$6.00 / $30.00 per 1M",
+                                "after_value": "$5.00 / $25.00 per 1M",
+                                "sources": ["cloud-billing", "openrouter-diff"],
+                                "observed_at": "2026-12-21T04:00:00+00:00",
+                            },
+                        ]
+                    }
+                ),
+                encoding="utf-8",
+            )
+            delivered_ids = []
+            seen_ids = {engine.FOLLOWUP_ALERT_VERSION}
+            with patch("tracker.engine.DOCS_DATA_DIR", tmp_path), patch.object(
+                pulse, "_deliver_item", side_effect=lambda d, *a, **k: (delivered_ids.append(d["identifier"]), True)[1]
+            ):
+                pulse.notify_verified_follow_ups(True, seen_ids, datetime(2026, 12, 21, 5, 0, tzinfo=timezone.utc))
+            self.assertEqual(delivered_ids, ["google/gemini-titanium"])
+
+    def test_billing_summary_treats_deferred_as_batch_and_prefers_global_over_regional(self) -> None:
+        skus = [
+            {"skuId": "1", "serviceId": "C7E2-9256-1C43", "serviceName": "Vertex AI", "rawDescription": "Gemini Titanium Regional Text Output - Priority Predictions", "description": "Gemini Titanium Regional Text Output - Priority Predictions (59.4 USD per 1,000,000 count)"},
+            {"skuId": "2", "serviceId": "C7E2-9256-1C43", "serviceName": "Vertex AI", "rawDescription": "Gemini Titanium Global Text Output - Deferred Predictions", "description": "Gemini Titanium Global Text Output - Deferred Predictions (15 USD per 1,000,000 count)"},
+            {"skuId": "3", "serviceId": "C7E2-9256-1C43", "serviceName": "Vertex AI", "rawDescription": "Gemini Titanium Regional Multimodal Input - Batch Predictions", "description": "Gemini Titanium Regional Multimodal Input - Batch Predictions (3.3 USD per 1,000,000 count)"},
+            {"skuId": "4", "serviceId": "C7E2-9256-1C43", "serviceName": "Vertex AI", "rawDescription": "Gemini Titanium Global Multimodal Input - Online Predictions", "description": "Gemini Titanium Global Multimodal Input - Online Predictions (6 USD per 1,000,000 count)"},
+            {"skuId": "5", "serviceId": "C7E2-9256-1C43", "serviceName": "Vertex AI", "rawDescription": "Gemini Titanium Global Text Output - Online Predictions", "description": "Gemini Titanium Global Text Output - Online Predictions (30 USD per 1,000,000 count)"},
+            {"skuId": "6", "serviceId": "C7E2-9256-1C43", "serviceName": "Vertex AI", "rawDescription": "Gemini Titanium Global Cached Input - Deferred Predictions", "description": "Gemini Titanium Global Cached Input - Deferred Predictions (0.15 USD per 1,000,000 count)"},
+            {"skuId": "7", "serviceId": "C7E2-9256-1C43", "serviceName": "Vertex AI", "rawDescription": "Gemini Titanium Global Cached Input - Online Predictions", "description": "Gemini Titanium Global Cached Input - Online Predictions (0.3 USD per 1,000,000 count)"},
+            {"skuId": "8", "serviceId": "C7E2-9256-1C43", "serviceName": "Vertex AI", "rawDescription": "Gemini Titanium Global Multimodal Input - Batch Predictions", "description": "Gemini Titanium Global Multimodal Input - Batch Predictions (3 USD per 1,000,000 count)"},
+            {"skuId": "9", "serviceId": "C7E2-9256-1C43", "serviceName": "Vertex AI", "rawDescription": "Gemini Titanium Global Multimodal Input - Priority Predictions", "description": "Gemini Titanium Global Multimodal Input - Priority Predictions (10.8 USD per 1,000,000 count)"},
+            {"skuId": "10", "serviceId": "C7E2-9256-1C43", "serviceName": "Vertex AI", "rawDescription": "Gemini Titanium Global Text Output - Priority Predictions", "description": "Gemini Titanium Global Text Output - Priority Predictions (54 USD per 1,000,000 count)"},
+        ]
+        bp = scanners.HighAlphaLeakChannelsScanner._summarize_billing_skus(skus, "gemini-titanium")
+        self.assertEqual(bp["headline_price"], "$6.00 / $30.00 per 1M")
+        std_row = next(r["text"] for r in bp["rows"] if r["label"] == "Standard")
+        batch_row = next(r["text"] for r in bp["rows"] if r["label"] == "Batch / Flex")
+        self.assertIn("$6.00 / $30.00", std_row)
+        self.assertIn("$0.30", std_row)
+        self.assertIn("$3.00 / $15.00", batch_row)
+        self.assertIn("Priority `$10.80 / $54.00`", batch_row)
+
 
 if __name__ == "__main__":
     unittest.main()

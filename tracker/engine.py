@@ -663,8 +663,23 @@ class TrackerEngine:
                 continue
             # Suppress noisy third-party OpenRouter reseller price/context jitter (openrouter-diff cards are skip_discord=True)
             fu_sources = {str(s).strip().lower() for s in (fu.get("sources") or []) if str(s).strip()}
+            fu_type = str(fu.get("follow_up_type") or "").strip().lower()
             if fu_sources and fu_sources <= {"openrouter-diff", "openrouter"}:
                 continue
+            _third_party_aggregators = {
+                "openrouter-diff",
+                "openrouter",
+                "gateway-radar",
+                "models-dev-api",
+                "models-dev-git",
+                "litellm",
+            }
+            _first_party_pricing = {"cloud-billing", "official-pricing"}
+            if fu_type in {"pricing_change", "context_window_change", "capability_change"}:
+                if "openrouter-diff" in fu_sources and not (fu_sources & _first_party_pricing):
+                    continue
+                if fu_sources and fu_sources <= _third_party_aggregators:
+                    continue
             if _norm_fu_val(fu.get("before_value")) == _norm_fu_val(fu.get("after_value")):
                 continue
             obs = str(fu.get("observed_at") or "")
@@ -976,7 +991,19 @@ class TrackerEngine:
                     ]
                     if not card["models"]:
                         continue
-                    if not fast_only and not card.get("billing_pricing"):
+                    bp_cur = card.get("billing_pricing")
+                    needs_bp_refresh = (
+                        not bp_cur
+                        or (
+                            isinstance(bp_cur, dict)
+                            and int(bp_cur.get("schema_v") or 0) < 2
+                            and any(
+                                tok in (str(card.get("evidence_diff") or "") + " " + " ".join(card.get("sku_samples") or [])).lower()
+                                for tok in ("deferred", "regional")
+                            )
+                        )
+                    )
+                    if not fast_only and needs_bp_refresh:
                         try:
                             from tracker.scanners import humanize_model_id
 
