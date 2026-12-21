@@ -4105,7 +4105,7 @@
   ],
   "api_schema_capabilities": {
     "anthropic": {
-      "latest_version": "1.23.0",
+      "latest_version": "1.24.0",
       "seeded_at": "2026-12-13T10:38:10.828808+00:00",
       "seen_tokens": [
         "beta_headers:admin-ip-allowlist-2026-10-22",
@@ -4159,6 +4159,7 @@
         "beta_headers:task-budgets-2026-03-13",
         "beta_headers:telemetry-destinations-2026-08-11",
         "beta_headers:thinking-binding-controls-2026-08-01",
+        "beta_headers:thinking-display-titles-2026-12-01",
         "beta_headers:thinking-display-updates-2026-08-18",
         "beta_headers:thinking-token-count-2026-05-13",
         "beta_headers:token-efficient-tools-2025-02-19",
@@ -4202,7 +4203,7 @@
         "tool_types:web_search_20260318"
       ],
       "latest_card": {
-        "id": "cli-insights-anthropic-api-schema-1.22.0-1.23.0",
+        "id": "cli-insights-anthropic-api-schema-1.23.0-1.24.0",
         "category": "cli-insights",
         "scanner": "api-schema-diff",
         "header": "CLI INSIGHTS \u00b7 ANTHROPIC API SCHEMA",
@@ -4212,27 +4213,27 @@
         "insights_tool": "Anthropic API Schema",
         "insights_tool_slug": "anthropic-api-schema",
         "insights_icon_slug": "anthropic",
-        "subtitle": "Version 1.22.0 -> 1.23.0",
+        "subtitle": "Version 1.23.0 -> 1.24.0",
         "build_label": "Version",
-        "build_transition": "1.22.0 -> 1.23.0",
-        "old_version": "1.22.0",
-        "new_version": "1.23.0",
+        "build_transition": "1.23.0 -> 1.24.0",
+        "old_version": "1.23.0",
+        "new_version": "1.24.0",
         "cli_insights": [
           {
             "topic": "API Beta Headers",
-            "text": "New API beta header `mcp-client-2026-11-21` **added to live Anthropic API schema**."
+            "text": "New API beta header `thinking-display-titles-2026-12-01` **added to live Anthropic API schema**."
           }
         ],
         "is_cli_insights": true,
         "models": [
           {
-            "id": "anthropic-api-schema@1.23.0",
-            "name": "Anthropic API Schema 1.22.0 -> 1.23.0"
+            "id": "anthropic-api-schema@1.24.0",
+            "name": "Anthropic API Schema 1.23.0 -> 1.24.0"
           }
         ],
-        "evidence": "@anthropic-ai/sdk@1.23.0 TypeScript API definitions",
+        "evidence": "@anthropic-ai/sdk@1.24.0 TypeScript API definitions",
         "source_text": "official Anthropic TypeScript SDK release.",
-        "disclaimer_1": "Verified feature diff between official Anthropic API Schema releases (1.22.0 -> 1.23.0).",
+        "disclaimer_1": "Verified feature diff between official Anthropic API Schema releases (1.23.0 -> 1.24.0).",
         "disclaimer_2": "Summarized directly from official release notes and compiled CLI artifacts.",
         "provider_name": "Anthropic",
         "provider_slug": "anthropic",
@@ -4243,10 +4244,10 @@
             "url": "https://www.npmjs.com/package/@anthropic-ai/sdk?activeTab=versions"
           }
         ],
-        "detected_at": "2026-12-18T18:54:16.120281+00:00",
+        "detected_at": "2026-12-21T19:54:16.533139+00:00",
         "capability_changes": {
           "beta_headers": [
-            "mcp-client-2026-11-21"
+            "thinking-display-titles-2026-12-01"
           ]
         }
       }
@@ -7242,7 +7243,7 @@
     "models": 2295,
     "rsc_ckpts": 126,
     "empty_samples": [
-      "https://arena.ai/ len=204670 rsc=48630 title='Arena AI: The Official AI Ranking &amp; LLM Leaderboard' flags=next_f,initialModels",
+      "https://arena.ai/ len=204663 rsc=48623 title='Arena AI: The Official AI Ranking &amp; LLM Leaderboard' flags=next_f,initialModels",
       "https://arena.ai/leaderboard/code len=71203 rsc=27311 title='AI Coding Leaderboard: Best AI Models for Coding' flags=next_f"
     ]
   },
@@ -29256,7 +29257,7 @@
     "Tinker model_info.py|qwen3.8-27b",
     "Tinker model_info.py|qwen4-35b-a3b"
   ],
-  "code_ref_last_checked": "2026-12-21T19:38:25.278654+00:00",
+  "code_ref_last_checked": "2026-12-21T19:54:06.838088+00:00",
   "code_ref_pending": {
     "Tinker model_info.py|deepseek-v3.1": 2,
     "Tinker model_info.py|deepseek-v3.1-base": 2,
@@ -36196,7 +36197,6 @@
       1118
     ],
     "ggml-org/llama.cpp": [
-      35148,
       35149,
       35150,
       35151,
@@ -36395,7 +36395,8 @@
       35447,
       35448,
       35449,
-      35450
+      35450,
+      35451
     ],
     "huggingface/transformers": [
       52062,
@@ -36844,7 +36845,6 @@
       20766
     ],
     "sgl-project/sglang": [
-      60058,
       60061,
       60063,
       60064,
@@ -37043,11 +37043,10 @@
       60289,
       60290,
       60291,
-      60292
+      60292,
+      60293
     ],
     "vllm-project/vllm": [
-      76161,
-      76162,
       76164,
       76165,
       76166,
@@ -37245,7 +37244,9 @@
       76518,
       76520,
       76521,
-      76522
+      76522,
+      76523,
+      76524
     ]
   },
   "eval_leaderboards": {
@@ -38118,7 +38119,7 @@
       ]
     },
     "livekit_plugins": {
-      "etag": "\"f983324cc2d21a7a8e3815c5a5ee942549e004dc\"",
+      "etag": "\"fdc079f1e110eb92c7bd0fb3909ba30605dcbdaa\"",
       "latest_card": {
         "accent_color": "#a78bfa",
         "build_label": "Version",
@@ -38261,7 +38262,7 @@
       ]
     },
     "livekit_realtime_commits": {
-      "etag": "\"4d6823910643ddb1480b6d66b33f76faf4e3ff3b7cf7fcd051c1bc08f7d57378\"",
+      "etag": "\"b0e00115192b72f338eb2816e76985a804f69382d99589f4888220c77166495c\"",
       "latest_card": {
         "id": "cli-insights-gh-livekit-17ffe59-821c25c",
         "category": "cli-insights",
@@ -38338,6 +38339,7 @@
         "4f5cf3fe5c",
         "51bd828824",
         "5435692ec6",
+        "5ab3ae47d1",
         "62095ce314",
         "715ebda693",
         "72449b3266",
@@ -39603,7 +39605,7 @@
       ]
     },
     "vercel_anthropic": {
-      "etag": "\"c971402add816cb1a0546c4f562c2cacb7b4367bccc993edca441da9730527fb\"",
+      "etag": "\"9f5b03d9d20feb2be9b4742c5b9d863dfb66796e6c22995477b7d05e2070a88e\"",
       "seeded_at": "2026-12-13T12:56:51.062293+00:00",
       "seen_models": [
         "claude-fable-5",
@@ -39612,8 +39614,10 @@
         "claude-haiku-5-5",
         "claude-opus-5",
         "claude-opus-5-5",
+        "claude-opus-5-6",
         "claude-sonnet-5",
-        "claude-sonnet-5-5"
+        "claude-sonnet-5-5",
+        "claude-sonnet-5-6"
       ]
     },
     "vercel_google": {
@@ -39816,7 +39820,7 @@
     "veo-3.1-lite-generate-preview"
   ],
   "google_schema_radar": {
-    "last_checked_at": "2026-12-21T19:38:24.579819+00:00",
+    "last_checked_at": "2026-12-21T19:54:06.460215+00:00",
     "revisions": {
       "aiplatform-v1beta1": "20261218",
       "generativelanguage-v1alpha": "20261221",
@@ -40398,7 +40402,7 @@
       "XAI_USER"
     ]
   },
-  "hf_last_checked_at": "2026-12-21T19:38:27.273132+00:00",
+  "hf_last_checked_at": "2026-12-21T19:54:10.697878+00:00",
   "hf_pending_mirror_checks": {
     "nvidia": {
       "nvidia/Qwen4-35B-A3B-NVFP4": {
@@ -40408,7 +40412,7 @@
           "id": "nvidia/Qwen4-35B-A3B-NVFP4",
           "pipeline_tag": "text-generation"
         },
-        "last_attempt": "2026-12-21T19:48:24.279092+00:00",
+        "last_attempt": "2026-12-21T19:54:10.697878+00:00",
         "prior_absent_at": "2026-12-15T23:37:52.148254+00:00"
       },
       "nvidia/Qwen4-35B-NVFP4": {
@@ -40418,7 +40422,7 @@
           "id": "nvidia/Qwen4-35B-NVFP4",
           "pipeline_tag": "text-generation"
         },
-        "last_attempt": "2026-12-21T19:48:24.279092+00:00",
+        "last_attempt": "2026-12-21T19:54:10.697878+00:00",
         "prior_absent_at": "2026-12-15T15:34:23.451945+00:00"
       }
     }
@@ -51963,7 +51967,7 @@
       "zai-org/GLM-5.3-Flash"
     ]
   },
-  "mdev_provider_discoveries_last_checked": "2026-12-21T19:49:21.163708+00:00",
+  "mdev_provider_discoveries_last_checked": "2026-12-21T19:52:21.342408+00:00",
   "mdev_recent_canonical": {
     "abliterationabliteratedmodellargeflashv2": "2026-12-16",
     "arrow25": "2026-12-15",
@@ -56097,6 +56101,7 @@
     "kilo/anthropic/claude-sonnet-4.6",
     "kilo/anthropic/claude-sonnet-5",
     "kilo/anthropic/claude-sonnet-5.5",
+    "kilo/anthropic/claude-sonnet-5.6",
     "kilo/baidu/ernie-5.5-flash-preview",
     "kilo/baidu/ernie-light-dt-1.0-intl",
     "kilo/bytedance-seed/seed-2-1-turbo",
@@ -56131,6 +56136,7 @@
     "kilo/deepseek/deepseek-v4.1-flash-1017:tee",
     "kilo/deepseek/deepseek-v4.1-flash-1214",
     "kilo/deepseek/deepseek-v4.1-flash-1214-fast",
+    "kilo/deepseek/deepseek-v4.1-flash-1214-ultrafast",
     "kilo/deepseek/deepseek-v4.1-flash-1214:tee",
     "kilo/deepseek/deepseek-v4.1-flash-fast",
     "kilo/elorian/glimpse",
@@ -56831,6 +56837,7 @@
     "llmgateway-providers/consensusprotocol/gpt-oss-20b",
     "llmgateway-providers/consensusprotocol/qwen3.8-27b",
     "llmgateway-providers/consensusprotocol/qwen4-35b-a3b",
+    "llmgateway-providers/corvex-ai/deepseek-v4.1-flash-1017",
     "llmgateway-providers/deepinfra/deepseek-v3.2",
     "llmgateway-providers/deepinfra/deepseek-v4-flash",
     "llmgateway-providers/deepinfra/deepseek-v4-flash-0731",
@@ -58258,7 +58265,6 @@
     "nano-gpt/inference-net/schematron-v2-small",
     "nano-gpt/inference-net/schematron-v2-turbo",
     "nano-gpt/inflatebot/MN-12B-Mag-Mell-R1",
-    "nano-gpt/jcartu/deepseek-v4.1-flash-1017-abliterated-lossless-csf",
     "nano-gpt/lightonai/LightOnOCR-2-1B",
     "nano-gpt/liquid/lfm-2.5-2.6b",
     "nano-gpt/liquid/lfm-2.5-24b-a2b",
@@ -59333,6 +59339,7 @@
     "openrouter/anthropic/claude-sonnet-4.6",
     "openrouter/anthropic/claude-sonnet-5",
     "openrouter/anthropic/claude-sonnet-5.5",
+    "openrouter/anthropic/claude-sonnet-5.6",
     "openrouter/baidu/ernie-5.5-flash-preview",
     "openrouter/baidu/ernie-light-dt-1.0-intl",
     "openrouter/baseten/bison-1",
@@ -59651,6 +59658,7 @@
     "openrouter/scaledown/toolcall:free",
     "openrouter/stepfun/step-3.7-flash",
     "openrouter/stepfun/step-5",
+    "openrouter/subquadratic/subq-savant-1.5",
     "openrouter/tencent/hy-mt2-1.8b",
     "openrouter/tencent/hy-mt2-30b-a3b",
     "openrouter/tencent/hy-mt2-7b",
@@ -61889,10 +61897,12 @@
     "venice/claude-opus-5",
     "venice/claude-opus-5-5",
     "venice/claude-opus-5-5-fast",
+    "venice/claude-opus-5-6",
     "venice/claude-opus-5-fast",
     "venice/claude-sonnet-4-6",
     "venice/claude-sonnet-5",
     "venice/claude-sonnet-5-5",
+    "venice/claude-sonnet-5-6",
     "venice/deepseek-v3.2",
     "venice/deepseek-v4-1-flash",
     "venice/deepseek-v4-1-flash-1017",
@@ -62063,10 +62073,12 @@
     "vercel/anthropic/claude-opus-5-fast",
     "vercel/anthropic/claude-opus-5.5",
     "vercel/anthropic/claude-opus-5.5-fast",
+    "vercel/anthropic/claude-opus-5.6",
     "vercel/anthropic/claude-sonnet-4.5",
     "vercel/anthropic/claude-sonnet-4.6",
     "vercel/anthropic/claude-sonnet-5",
     "vercel/anthropic/claude-sonnet-5.5",
+    "vercel/anthropic/claude-sonnet-5.6",
     "vercel/baseten/bison-1",
     "vercel/baseten/elephant-1",
     "vercel/baseten/groundhog-1",
@@ -62122,6 +62134,7 @@
     "vercel/deepseek/deepseek-v4.1-flash-1017-ultrafast",
     "vercel/deepseek/deepseek-v4.1-flash-1214",
     "vercel/deepseek/deepseek-v4.1-flash-1214-fast",
+    "vercel/deepseek/deepseek-v4.1-flash-1214-ultrafast",
     "vercel/deepseek/deepseek-v4.1-flash-fast",
     "vercel/elorian/glimpse",
     "vercel/fireworks/ember-1",
@@ -63186,7 +63199,6 @@
     "deepseek-v4.1-flash-0910-uncensored",
     "deepseek-v4.1-flash-0910-uncensored:thinking",
     "deepseek-v4.1-flash-1017-abliterated",
-    "deepseek-v4.1-flash-1017-abliterated-lossless-csf",
     "deepseek-v4.1-flash-1017-abliterated:thinking",
     "deepseek-v4.1-flash-1017-economy",
     "deepseek-v4.1-flash-1017-ultrafast",
@@ -63194,6 +63206,7 @@
     "deepseek-v4.1-flash-1017-uncensored:thinking",
     "deepseek-v4.1-flash-1214-abliterated",
     "deepseek-v4.1-flash-1214-abliterated:thinking",
+    "deepseek-v4.1-flash-1214-ultrafast",
     "deepseek-v4.1-flash-1214-uncensored",
     "deepseek-v4.1-flash-1214-uncensored:thinking",
     "deepseek-v4.1-flash-abliterated",
@@ -64037,7 +64050,6 @@
     "quiverai/arrow-2-telos",
     "qwen-2.5-72b-instruct",
     "qwen-3-6-plus",
-    "qwen-audio-3.1-understanding",
     "qwen-deep-research",
     "qwen-doc-turbo",
     "qwen-flash",
@@ -64393,7 +64405,7 @@
     "zhipuai/glm-5v-turbo",
     "zhipuai/glm-ocr"
   ],
-  "modelscope_last_checked_at": "2026-12-21T19:42:58.426481+00:00",
+  "modelscope_last_checked_at": "2026-12-21T19:54:07.026616+00:00",
   "ms_copilot_waza_evals_v2": [
     "gpt-5.5",
     "gpt-5.6-terra",
@@ -68318,7 +68330,7 @@
     "whisper-large-v3-turbo"
   ],
   "openrouter_all_modalities_seeded": true,
-  "openrouter_last_checked_at": "2026-12-21T19:49:57.948287+00:00",
+  "openrouter_last_checked_at": "2026-12-21T19:52:21.260678+00:00",
   "openrouter_live_prev": [
     "aion-labs/aion-2.0",
     "aion-labs/aion-3.0",
@@ -75127,7 +75139,7 @@
     },
     "deepseek/deepseek-v4-pro": {
       "context_length": 1048576,
-      "pricing": "$0.81 / $1.57 per 1M ($0.20 cached)",
+      "pricing": "$0.80 / $1.57 per 1M ($0.20 cached)",
       "in": [
         "text"
       ],
@@ -75633,7 +75645,7 @@
     },
     "qwen/qwen3.5-9b": {
       "context_length": 262144,
-      "pricing": "$0.08 / $0.12 per 1M ($0.07 cached)",
+      "pricing": "$0.07 / $0.11 per 1M ($0.07 cached)",
       "in": [
         "text",
         "image",
@@ -80703,7 +80715,7 @@
     "grok-4-6",
     "grok-4-7"
   ],
-  "zai_gateway_last_checked_at": "2026-12-21T19:48:15.874851+00:00",
+  "zai_gateway_last_checked_at": "2026-12-21T19:54:06.643101+00:00",
   "zai_gateway_models": [
     "deep-research-max-preview-04-2026",
     "deep-research-preview-04-2026",
@@ -85772,69 +85784,6 @@
         "text"
       ],
       "pricing": "$4.00 / $20.00 per 1M ($0.40 cached)"
-    }
-  },
-  "_pending_discoveries_v1": {
-    "openrouter-diff-qwen_qwen3.5-9b-c46ba447": {
-      "id": "openrouter-diff-qwen_qwen3.5-9b-c46ba447",
-      "category": "cli-sdk-diff",
-      "scanner": "openrouter-diff",
-      "header": "OPENROUTER SPEC & PRICING DIFF \u00b7 QWEN",
-      "title": "Qwen: Qwen3.5-9B Spec Diff",
-      "subtitle": "Model specification or pricing changed on OpenRouter (pricing: $0.07 / $0.11 per 1M ($0.07 cached) -> $0.08 / $0.12 per 1M ($0.07 cached))",
-      "build_label": "Metadata Diff",
-      "build_transition": "pricing: $0.07 / $0.11 per 1M ($0.07 cached) -> $0.08 / $0.12 per 1M ($0.07 cached)",
-      "models": [
-        {
-          "id": "qwen/qwen3.5-9b",
-          "name": "Qwen: Qwen3.5-9B",
-          "context_length": 262144,
-          "pricing": "$0.08 / $0.12 per 1M ($0.07 cached)",
-          "input_modalities": [
-            "text",
-            "image",
-            "video"
-          ],
-          "output_modalities": [
-            "text"
-          ]
-        }
-      ],
-      "evidence": "openrouter.ai/api/v1/models?output_modalities=all",
-      "source_text": "official public OpenRouter /api/v1/models JSON registry.",
-      "disclaimer_1": "",
-      "disclaimer_2": "",
-      "provider_name": "QWEN",
-      "provider_slug": "qwen",
-      "accent_color": "#3b82f6",
-      "is_metadata_diff": true,
-      "skip_discord": true,
-      "metadata_changes": [
-        {
-          "field": "pricing",
-          "before": "$0.07 / $0.11 per 1M ($0.07 cached)",
-          "after": "$0.08 / $0.12 per 1M ($0.07 cached)"
-        }
-      ],
-      "evidence_diff": "--- openrouter.ai/api/v1/models (qwen/qwen3.5-9b) (2026-12-21T19:48:33.750086+00:00)\n+++ openrouter.ai/api/v1/models (qwen/qwen3.5-9b) (2026-12-21T19:49:57.948287+00:00)\n- pricing: $0.07 / $0.11 per 1M ($0.07 cached)\n+ pricing: $0.08 / $0.12 per 1M ($0.07 cached)",
-      "prior_absent_at": "2026-12-21T19:48:33.750086+00:00",
-      "links": [
-        {
-          "label": "OpenRouter Model Page",
-          "url": "https://openrouter.ai/qwen/qwen3.5-9b"
-        }
-      ],
-      "detected_at": "2026-12-21T19:49:57.948287+00:00",
-      "context_length": 262144,
-      "input_modalities": [
-        "text",
-        "image",
-        "video"
-      ],
-      "output_modalities": [
-        "text"
-      ],
-      "pricing": "$0.08 / $0.12 per 1M ($0.07 cached)"
     }
   }
 }
