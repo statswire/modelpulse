@@ -1,5 +1,5 @@
 {
-  "aa_last_checked": "2026-12-21T19:13:58.787413+00:00",
+  "aa_last_checked": "2026-12-21T19:48:12.259094+00:00",
   "acp_releases": {
     "1.4.0": {
       "active_count": 453,
@@ -7242,7 +7242,7 @@
     "models": 2295,
     "rsc_ckpts": 126,
     "empty_samples": [
-      "https://arena.ai/ len=204665 rsc=48628 title='Arena AI: The Official AI Ranking &amp; LLM Leaderboard' flags=next_f,initialModels",
+      "https://arena.ai/ len=204670 rsc=48630 title='Arena AI: The Official AI Ranking &amp; LLM Leaderboard' flags=next_f,initialModels",
       "https://arena.ai/leaderboard/code len=71203 rsc=27311 title='AI Coding Leaderboard: Best AI Models for Coding' flags=next_f"
     ]
   },
@@ -7912,10 +7912,10 @@
   },
   "cli_insights_baselines": {
     "claude-code": {
-      "version": "2.1.353",
-      "detected_at": "2026-12-18T20:46:04.298353+00:00",
+      "version": "2.1.354",
+      "detected_at": "2026-12-21T19:48:13.946068+00:00",
       "card": {
-        "id": "cli-insights-claude-code-2.1.352-2.1.353",
+        "id": "cli-insights-claude-code-2.1.353-2.1.354",
         "category": "cli-insights",
         "scanner": "claude-code-insights",
         "header": "CLI INSIGHTS \u00b7 CLAUDE CODE",
@@ -7925,35 +7925,35 @@
         "insights_tool": "Claude Code",
         "insights_tool_slug": "claude-code",
         "insights_icon_slug": "anthropic",
-        "subtitle": "Version 2.1.352 -> 2.1.353",
+        "subtitle": "Version 2.1.353 -> 2.1.354",
         "build_label": "Version",
-        "build_transition": "2.1.352 -> 2.1.353",
-        "old_version": "2.1.352",
-        "new_version": "2.1.353",
+        "build_transition": "2.1.353 -> 2.1.354",
+        "old_version": "2.1.353",
+        "new_version": "2.1.354",
         "cli_insights": [
           {
-            "topic": "Conversation Maintenance",
-            "text": "Added image thumbnails to the fullscreen transcript in Ghostty and kitty, except on third-party providers; click to enlarge, or set `CLAUDE_CODE_IMAGE_THUMBNAILS=0` to turn them off."
-          },
-          {
             "topic": "Model & Endpoint Support",
-            "text": "Added retirement warnings for Claude Opus 4.1, which retires on Bedrock on January 8, 2027 and was retired on Vertex on September 14, 2026; use `/model` to switch."
+            "text": "Added Claude Opus 5.6 (`claude-opus-5-6`), now the default Opus model on most plans and providers \u2014 1M context, $4/$20 per Mtok."
           },
           {
-            "topic": "Terminal & UI Experience",
-            "text": "Added a hand pointer over buttons and links in fullscreen in Ghostty, kitty and foot, except on third-party providers."
+            "topic": "New Capability",
+            "text": "Added saving files that connectors offer, in `connector-downloads` under `~/.claude/projects` (terminal, VS Code, desktop app; not `-p`). On Team and Enterprise, an owner turns on File transfers."
+          },
+          {
+            "topic": "Auth, Security & Sandbox",
+            "text": "Added `sandbox.filesystem.ask`: paths that sandboxed commands can't open until you allow them on a prompt."
           }
         ],
         "is_cli_insights": true,
         "models": [
           {
-            "id": "claude-code@2.1.353",
-            "name": "Claude Code 2.1.352 -> 2.1.353"
+            "id": "claude-code@2.1.354",
+            "name": "Claude Code 2.1.353 -> 2.1.354"
           }
         ],
         "evidence": "anthropics/claude-code CHANGELOG.md",
         "source_text": "official Anthropic Claude Code changelog.",
-        "disclaimer_1": "Verified feature diff between official Claude Code releases (2.1.352 -> 2.1.353).",
+        "disclaimer_1": "Verified feature diff between official Claude Code releases (2.1.353 -> 2.1.354).",
         "disclaimer_2": "Summarized directly from official release notes and compiled CLI artifacts.",
         "provider_name": "Anthropic",
         "provider_slug": "anthropic",
@@ -7964,21 +7964,9 @@
             "url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md"
           }
         ],
-        "detected_at": "2026-12-18T20:46:04.298353+00:00"
+        "detected_at": "2026-12-21T19:48:13.946068+00:00"
       },
       "seen_bullets": [
-        "self-hosted runner: added `--health-host 127.0.0.1`, a `/readyz` page on the orchestrator, and metrics for refused model requests and for how sessions are released",
-        "self-hosted runner: added `--hide-token-from-sandbox` (not on windows), which gives commands in the bash sandbox a stand-in for the session token",
-        "self-hosted runner: added `claude_code_self_hosted_runner_session_queue_wait_seconds`, how long sessions waited for a runner, to each runner's `/metrics`",
-        "self-hosted runner: added a daily log warning, from 30 days before the environment secret expires, and a metric with its expiry time",
-        "self-hosted runner: added a log line that says what to do when a session can't start because git has no credentials",
-        "self-hosted runner: added a log warning and two `/metrics` gauges for low memory on linux, and `connected` and `last_error` in `get /healthz`, which show why a runner isn't polling",
-        "self-hosted runner: added log lines and metrics on how long each step of a session's start takes, and on tool calls that a failing `pretooluse` hook didn't check",
-        "self-hosted runner: added log warnings for a broken `managed-mcp.json`, invalid managed settings, `mcpservers` in `settings.json` (ignored there), and a host's mcp server that fails or needs a sign-in",
-        "self-hosted runner: added orchestrator metrics that show when every `spawn-runner` hook slot is busy, and failures that could not be reported to anthropic",
-        "self-hosted runner: added secret rotation without a restart: the orchestrator picks up a new secret from `--environment-secret-file`",
-        "self-hosted runner: added startup warnings for hooks that can't run and host config that can't be read",
-        "self-hosted runner: added support for claude tag configurations on self-hosted environments through `claude self-hosted-agent-proxy` (public beta, linux)",
         "self-hosted runner: added warnings when anthropic stops trying to start a runner for a session, and when `--exec-path` names a file that can't be run",
         "self-hosted runner: changed (breaking) `--nested-model-access` to work as in 2.1.346: no nested model access under server-managed settings or anthropic-managed git",
         "self-hosted runner: changed (breaking) `enterworktree`, with workspace trust, to refuse a submodule or a repository the session didn't start with; use `cd`, or add `--add-dir <path>` in your wrapper",
@@ -8002,9 +7990,12 @@
         "self-hosted runner: changed log lines that your alerts may match: look for `account workload drained` when a runner exits, and for `refreshtoken call:` and `issuesessiontoken call:`",
         "self-hosted runner: changed on-demand runners: they keep trying to register, and `/healthz` doesn't answer meanwhile. give a liveness probe two minutes or more",
         "self-hosted runner: changed resumed sessions on a kept disk with `--push-outcome-on-release`: old copies of files can undo a teammate's work when you commit. use a new disk for each session",
+        "self-hosted runner: changed the default opus and sonnet; without access or quota, sessions can fail, hang or switch model. set both `anthropic_default_opus_model` and `anthropic_default_sonnet_model`",
+        "self-hosted runner: changed the error for a refused repository setting to name the file and the entry. update alerts that match the old text: look for `[runner:session] repo-committed`",
         "self-hosted runner: changed the git commands that start a session; a `git` wrapper must allow new ones, such as `symbolic-ref`, `for-each-ref`, `version` and fetches into `refs/worktree/`",
         "self-hosted runner: changed the orchestrator to delete the files it wrote to `--debug-dir` when it exits",
         "self-hosted runner: fixed `git fetch` being cut off after two minutes while gerrit or an older git server prepares a large repository; it now waits up to ten minutes",
+        "self-hosted runner: fixed `git status`, `git diff` and other git reads failing without workspace trust on a split index, unless `index.sparse` is in use too (regression in 2.1.353)",
         "self-hosted runner: fixed a setup or stop hook running twice at once when user settings list it in the background and project settings in the foreground",
         "self-hosted runner: fixed all sessions ending when the runner ran out of open files, and sessions left running after the runner had an internal error",
         "self-hosted runner: fixed auto mode sessions moving to an older model behind a gateway that answers their safety check with a 403 (regression in 2.1.352)",
@@ -8015,17 +8006,24 @@
         "self-hosted runner: fixed sessions failing to start when anthropic's api asked the runner to wait, when their tool lists were very long, and after some failed or leftover git fetches",
         "self-hosted runner: fixed sessions with `--push-outcome-on-release` losing their commits after a slow push",
         "self-hosted runner: fixed sessions' worktrees being deleted when the server or a proxy refused the session, and sessions picking up another conversation",
+        "self-hosted runner: fixed start-up reporting `found <none>`, as if git were missing, when `git --version` fails or hangs, for example on a malformed git config file",
         "self-hosted runner: fixed the runner exiting, and stopping all its sessions, when reading one session's output failed",
         "self-hosted runner: fixed the runner not exiting while a program that a post-session hook started still runs, and ignoring time limits and shutdowns when a hook prints without end",
+        "self-hosted runner: those two variables don't cover a session sent `claude-opus-5-6` by name. if your gateway lacks it, add it, or set `\"fallbackmodel\": [\"claude-opus-5-5\"]` in the runner's settings",
         "skills from mcp servers are now generally available",
         "updated claude apps gateway defaults: to stay on an older opus or sonnet, set `anthropic_default_opus_model` or `anthropic_default_sonnet_model`",
+        "updated the `/claude-api` skill for opus 5.6 and sonnet 5.6, with migration and prompting guidance, and to offer a one-line install of the `ant` cli on linux, wsl and macos",
         "windows: added a check that refuses an `rm` of your home folder typed directly in a git bash command, though not one in a script, `bash -c` or powershell",
         "windows: changed `claude purge` to leave data in place and exit with status 1 in a few setups, such as `~/.claude` linked to a network share; its output lists what to delete by hand",
         "windows: changed auto mode to assume you have uncommitted work when `git` comes from cygwin or msys2. to let it check, put git for windows first on `path`",
         "windows: changed bash commands to ask before they write, move or delete shortcuts (`.lnk`) and system files",
         "windows: changed bash to refuse most commands whose backslashes a `pretooluse` hook doubled. remove such a hook: since 2.1.340 it isn't needed, and it can make `rm` delete the wrong files",
         "windows: changed how bash commands treat backslashes, to match git bash; check skills and instructions for commands with two backslashes in a row",
+        "windows: changed project agents, commands and `.mcp.json` files that link to a network share to load once the folder is trusted",
+        "windows: fixed \"emfile: too many open files\" errors in auto mode in repositories with hundreds of git worktrees (regression in 2.1.348)",
+        "windows: fixed `/desktop` and `claude --desktop` saying that claude desktop isn't installed on pcs where company policy blocks registry tools",
         "windows: fixed a crash at startup when astrill vpn is installed",
+        "windows: fixed claude's reply briefly disappearing or showing late when a background task or queued prompt started the next turn",
         "windows: fixed commands that claude runs continuing after you quit the app, and background commands after you rewind",
         "windows: fixed commands that hang or keep running after you stop them, on an unreachable network drive or over ssh",
         "windows: fixed conversation history losing messages when antivirus, backup or sync software briefly locked the transcript file",
@@ -8033,12 +8031,14 @@
         "windows: fixed folders that you trusted in vs code being asked about again in a terminal, and the other way round",
         "windows: fixed garbled command output in japanese, chinese and korean, and slow downloads and zip commands in powershell",
         "windows: fixed glob and grep finding nothing for a pattern such as `src/*.ts` when searching a folder below the working directory",
+        "windows: fixed long commands being refused or failing to start: bash over about 30,000 characters, such as one that writes a long file, and powershell over about 32,000",
         "windows: fixed mcp servers added in a terminal missing in vs code for the same folder, and the other way round",
         "windows: fixed most cases of editors and scripts failing to save large files, or to move or rewrite files in a slow git repository, while claude runs shell commands",
         "windows: fixed most cases of scripts failing to move files right after you stopped a command in a slow git repository (regression in 2.1.348)",
         "windows: fixed programs such as `tail`, `grep` and dev servers running on after a monitor or `npm run` was stopped",
         "windows: fixed rows shifting one column further left on each line after opening a background session, until the window was resized",
         "windows: fixed scripts that claude pipes to another program in windows powershell 5.1 losing their first command, and mouse hover in fullscreen in older versions of windows terminal",
+        "windows: fixed some grep and glob searches, mostly in subagents, failing with \"refusing to search\" when a relative `read` deny rule is set",
         "windows: fixed subagents and workflows failing when your computer wakes from sleep",
         "windows: fixed tools of local python mcp servers hanging when they start another program, such as git",
         "windows: improved bash command speed on some slow pcs where git bash takes over 10 seconds to start; `ssh` there now needs an ssh agent for keys with a passphrase",
@@ -29214,7 +29214,7 @@
     "xai.grok-4.3",
     "xai.grok-4.6"
   ],
-  "cloud_catalog_bedrock_last_checked": "2026-12-21T19:13:59.789496+00:00",
+  "cloud_catalog_bedrock_last_checked": "2026-12-21T19:48:14.290129+00:00",
   "cloud_catalogs_last_checked": "2026-12-06T03:50:03.301175+00:00",
   "code_ref_alerted": [
     "Tinker model_info.py|deepseek-v3.1",
@@ -34505,7 +34505,7 @@
       "website": ""
     }
   },
-  "docker_hub_last_checked": "2026-12-21T19:29:09.060932+00:00",
+  "docker_hub_last_checked": "2026-12-21T19:48:13.922834+00:00",
   "docker_hub_seen_cores": {
     "lmsysorg/sglang": [
       "cann9-2-0-950",
@@ -36196,7 +36196,6 @@
       1118
     ],
     "ggml-org/llama.cpp": [
-      35147,
       35148,
       35149,
       35150,
@@ -36395,7 +36394,8 @@
       35446,
       35447,
       35448,
-      35449
+      35449,
+      35450
     ],
     "huggingface/transformers": [
       52062,
@@ -37046,8 +37046,6 @@
       60292
     ],
     "vllm-project/vllm": [
-      76159,
-      76160,
       76161,
       76162,
       76164,
@@ -37245,7 +37243,9 @@
       76516,
       76517,
       76518,
-      76520
+      76520,
+      76521,
+      76522
     ]
   },
   "eval_leaderboards": {
@@ -37355,7 +37355,7 @@
           "anthropic-claude-opus-4": 8.6,
           "openai-o3": 6.5
         },
-        "updated_at": "2026-12-21T19:13:58.790068+00:00"
+        "updated_at": "2026-12-21T19:48:12.259409+00:00"
       },
       "livebench": {
         "ranks": {
@@ -37416,7 +37416,7 @@
           "nemotron-super-vl-3-5": 43.67,
           "nemotron-super-vl-3-5-nvfp4": 39.28
         },
-        "updated_at": "2026-12-21T19:13:58.790068+00:00"
+        "updated_at": "2026-12-21T19:48:12.259409+00:00"
       },
       "terminal-bench": {
         "ranks": {
@@ -37517,10 +37517,10 @@
           "nemotron-3-5-super-vl-none-mini-swe-agent": 0.3,
           "inkling-none-mini-swe-agent": 0.0
         },
-        "updated_at": "2026-12-21T19:13:58.790068+00:00"
+        "updated_at": "2026-12-21T19:48:12.259409+00:00"
       }
     },
-    "last_checked": "2026-12-21T19:13:58.790068+00:00"
+    "last_checked": "2026-12-21T19:48:12.259409+00:00"
   },
   "factory_droid_cli": {
     "current_models": [
@@ -40408,7 +40408,7 @@
           "id": "nvidia/Qwen4-35B-A3B-NVFP4",
           "pipeline_tag": "text-generation"
         },
-        "last_attempt": "2026-12-21T19:43:04.874781+00:00",
+        "last_attempt": "2026-12-21T19:48:24.279092+00:00",
         "prior_absent_at": "2026-12-15T23:37:52.148254+00:00"
       },
       "nvidia/Qwen4-35B-NVFP4": {
@@ -40418,7 +40418,7 @@
           "id": "nvidia/Qwen4-35B-NVFP4",
           "pipeline_tag": "text-generation"
         },
-        "last_attempt": "2026-12-21T19:43:04.874781+00:00",
+        "last_attempt": "2026-12-21T19:48:24.279092+00:00",
         "prior_absent_at": "2026-12-15T15:34:23.451945+00:00"
       }
     }
@@ -51963,7 +51963,7 @@
       "zai-org/GLM-5.3-Flash"
     ]
   },
-  "mdev_provider_discoveries_last_checked": "2026-12-21T19:42:20.253839+00:00",
+  "mdev_provider_discoveries_last_checked": "2026-12-21T19:49:21.163708+00:00",
   "mdev_recent_canonical": {
     "abliterationabliteratedmodellargeflashv2": "2026-12-16",
     "arrow25": "2026-12-15",
@@ -52012,9 +52012,11 @@
     "affinei9b": "2026-12-18",
     "abliteratedmodellargeflashv2": "2026-12-20",
     "auto": "2026-12-17",
-    "subqsavant15": "2026-12-21"
+    "subqsavant15": "2026-12-21",
+    "claudesonnet56": "2026-12-21",
+    "claudeopus56": "2026-12-21"
   },
-  "media_bench_last_checked": "2026-12-21T19:13:59.911275+00:00",
+  "media_bench_last_checked": "2026-12-21T19:48:15.054793+00:00",
   "media_labs_seen_models": {
     "bfl": [
       "flux-2-flex",
@@ -53167,6 +53169,7 @@
     "anthropic/claude-sonnet-4-6",
     "anthropic/claude-sonnet-5",
     "anthropic/claude-sonnet-5-5",
+    "anthropic/claude-sonnet-5-6",
     "anyapi/anthropic/claude-haiku-4-5",
     "anyapi/anthropic/claude-opus-4-6",
     "anyapi/anthropic/claude-opus-4-7",
@@ -62989,6 +62992,7 @@
     "anthropic/claude-sonnet-4-6",
     "anthropic/claude-sonnet-5",
     "anthropic/claude-sonnet-5-5",
+    "anthropic/claude-sonnet-5-6",
     "apertus-v1.5-70b",
     "apex",
     "arc-sage-1.0",
@@ -64396,7 +64400,7 @@
     "gpt-6.1-sol",
     "gpt-6.1-terra"
   ],
-  "newsroom_last_checked": "2026-12-21T19:29:09.331860+00:00",
+  "newsroom_last_checked": "2026-12-21T19:48:15.162477+00:00",
   "npm_binary_models": {
     "@anthropic-ai/claude-code-linux-x64@2.1.349": [
       "claude-fable-5-2",
@@ -64620,7 +64624,7 @@
       ]
     },
     "@anthropic-ai/sdk": {
-      "version": "1.23.0",
+      "version": "1.24.0",
       "models": [
         "claude-fable-5",
         "claude-fable-5-1",
@@ -64632,8 +64636,10 @@
         "claude-mythos-preview",
         "claude-opus-5",
         "claude-opus-5-5",
+        "claude-opus-5-6",
         "claude-sonnet-5",
-        "claude-sonnet-5-5"
+        "claude-sonnet-5-5",
+        "claude-sonnet-5-6"
       ]
     },
     "@github/copilot-sdk": {
@@ -65900,7 +65906,7 @@
         "ide extensions v1 2 1 dynamic toolbar theme contrast synchronization improved navigation handlin",
         "ide extensions v1 5 0 multi root workspace support per turn token breakdowns expanded model opti"
       ],
-      "etag": "\"6b29771d-c9307\"",
+      "etag": "\"6b297dc5-c9307\"",
       "seeded_at": "2026-12-18T08:47:54.847787+00:00",
       "latest_card": {
         "id": "cli-insights-antigravity-changelog-init-December_17__2026-1dd35c3a",
@@ -65961,7 +65967,7 @@
       "last_updated": "2026-12-18T22:57:48.381637+00:00"
     }
   },
-  "official_changelog_last_checked": "2026-12-21T19:29:10.307779+00:00",
+  "official_changelog_last_checked": "2026-12-21T19:48:16.217503+00:00",
   "official_changelog_seen_entries": {
     "anthropic-api-release-notes": [
       "1d2a872100557fa9",
@@ -66485,7 +66491,9 @@
       "20b4da8b42557f9e",
       "26d3dccb7ad605ec",
       "ff8694d31811bc7f",
-      "a768653d217be006"
+      "a768653d217be006",
+      "56b4155ebf7aa7f8",
+      "b0ebc48eb8fdf1aa"
     ],
     "deepseek-api-updates": [
       "28a0ad430761d3b0",
@@ -68310,7 +68318,7 @@
     "whisper-large-v3-turbo"
   ],
   "openrouter_all_modalities_seeded": true,
-  "openrouter_last_checked_at": "2026-12-21T19:44:13.433974+00:00",
+  "openrouter_last_checked_at": "2026-12-21T19:49:57.948287+00:00",
   "openrouter_live_prev": [
     "aion-labs/aion-2.0",
     "aion-labs/aion-3.0",
@@ -80695,7 +80703,7 @@
     "grok-4-6",
     "grok-4-7"
   ],
-  "zai_gateway_last_checked_at": "2026-12-21T19:42:58.255749+00:00",
+  "zai_gateway_last_checked_at": "2026-12-21T19:48:15.874851+00:00",
   "zai_gateway_models": [
     "deep-research-max-preview-04-2026",
     "deep-research-preview-04-2026",
@@ -85764,6 +85772,69 @@
         "text"
       ],
       "pricing": "$4.00 / $20.00 per 1M ($0.40 cached)"
+    }
+  },
+  "_pending_discoveries_v1": {
+    "openrouter-diff-qwen_qwen3.5-9b-c46ba447": {
+      "id": "openrouter-diff-qwen_qwen3.5-9b-c46ba447",
+      "category": "cli-sdk-diff",
+      "scanner": "openrouter-diff",
+      "header": "OPENROUTER SPEC & PRICING DIFF \u00b7 QWEN",
+      "title": "Qwen: Qwen3.5-9B Spec Diff",
+      "subtitle": "Model specification or pricing changed on OpenRouter (pricing: $0.07 / $0.11 per 1M ($0.07 cached) -> $0.08 / $0.12 per 1M ($0.07 cached))",
+      "build_label": "Metadata Diff",
+      "build_transition": "pricing: $0.07 / $0.11 per 1M ($0.07 cached) -> $0.08 / $0.12 per 1M ($0.07 cached)",
+      "models": [
+        {
+          "id": "qwen/qwen3.5-9b",
+          "name": "Qwen: Qwen3.5-9B",
+          "context_length": 262144,
+          "pricing": "$0.08 / $0.12 per 1M ($0.07 cached)",
+          "input_modalities": [
+            "text",
+            "image",
+            "video"
+          ],
+          "output_modalities": [
+            "text"
+          ]
+        }
+      ],
+      "evidence": "openrouter.ai/api/v1/models?output_modalities=all",
+      "source_text": "official public OpenRouter /api/v1/models JSON registry.",
+      "disclaimer_1": "",
+      "disclaimer_2": "",
+      "provider_name": "QWEN",
+      "provider_slug": "qwen",
+      "accent_color": "#3b82f6",
+      "is_metadata_diff": true,
+      "skip_discord": true,
+      "metadata_changes": [
+        {
+          "field": "pricing",
+          "before": "$0.07 / $0.11 per 1M ($0.07 cached)",
+          "after": "$0.08 / $0.12 per 1M ($0.07 cached)"
+        }
+      ],
+      "evidence_diff": "--- openrouter.ai/api/v1/models (qwen/qwen3.5-9b) (2026-12-21T19:48:33.750086+00:00)\n+++ openrouter.ai/api/v1/models (qwen/qwen3.5-9b) (2026-12-21T19:49:57.948287+00:00)\n- pricing: $0.07 / $0.11 per 1M ($0.07 cached)\n+ pricing: $0.08 / $0.12 per 1M ($0.07 cached)",
+      "prior_absent_at": "2026-12-21T19:48:33.750086+00:00",
+      "links": [
+        {
+          "label": "OpenRouter Model Page",
+          "url": "https://openrouter.ai/qwen/qwen3.5-9b"
+        }
+      ],
+      "detected_at": "2026-12-21T19:49:57.948287+00:00",
+      "context_length": 262144,
+      "input_modalities": [
+        "text",
+        "image",
+        "video"
+      ],
+      "output_modalities": [
+        "text"
+      ],
+      "pricing": "$0.08 / $0.12 per 1M ($0.07 cached)"
     }
   }
 }
