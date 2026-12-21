@@ -1,101 +1,29 @@
 {
-  "generated_at": "2026-12-21T19:38:23.563859+00:00",
-  "scan_completed_at": "2026-12-21T19:39:54.513003+00:00",
+  "generated_at": "2026-12-21T19:41:14.460671+00:00",
+  "scan_completed_at": "2026-12-21T19:41:16.640465+00:00",
   "github_user": "statswire",
   "stats": {
     "stories": 607,
     "leaks": 161,
     "releases": 148,
-    "stories_24h": 60,
+    "stories_24h": 56,
     "sources_ok": 21,
     "sources_total": 23,
     "children_ok": 32,
     "children_total": 39,
     "health_version": 2,
-    "total_cards": 1043,
-    "new_in_this_scan": 0,
+    "total_cards": 1044,
+    "new_in_this_scan": 1,
     "scan_mode": "fast"
   },
   "stories": [
     {
-      "id": "story-claude-opus-5-6-and-sonnet-5-6",
-      "group": "claude-opus-5-6-and-sonnet-5-6",
-      "scanner": "docs-radar",
-      "scanners": [
-        "docs-radar"
-      ],
-      "kind": "leak",
-      "open_weights": false,
-      "title": "Claude Opus 5.6 And Sonnet 5 6",
-      "provider_slug": "anthropic",
-      "provider_name": "Anthropic",
-      "accent_color": "#f97316",
-      "detected_at": "2026-12-21T19:38:29.955696+00:00",
-      "updated_at": "2026-12-21T19:38:29.955696+00:00",
-      "first_source": "Anthropic Cms Sitemap",
-      "lead": "",
-      "released_on": "",
-      "pricing": "",
-      "codenames": [],
-      "models": [
-        {
-          "id": "claude-opus-5-6-and-sonnet-5-6",
-          "name": "Claude Opus 5.6 And Sonnet 5 6"
-        }
-      ],
-      "sources": [
-        {
-          "label": "Anthropic Cms Sitemap",
-          "scanner": "docs-radar",
-          "detected_at": "2026-12-21T19:38:29.955696+00:00",
-          "title": "New Claude Model Route Indexed in Sitemap: claude-opus-5-6-and-sonnet-5-6",
-          "url": "https://www.anthropic.com/sitemap.xml",
-          "backfill": false,
-          "build": "",
-          "evidence_path": ""
-        }
-      ],
-      "active_source": {
-        "scanner": "docs-radar",
-        "label": "Anthropic Cms Sitemap",
-        "url": "https://www.anthropic.com/sitemap.xml",
-        "detected_at": "2026-12-21T19:38:29.955696+00:00"
-      },
-      "source_count": 1,
-      "backfill": false,
-      "header": "LEAK · ANTHROPIC",
-      "card_ids": [
-        "pre-release-anthropic_sitemap_routes-0b026013"
-      ],
-      "event_label": "",
-      "intelligence_only": false,
-      "candidate_only": false,
-      "registry_evidence": [],
-      "card_headline": "New model ID in Anthropic Cms Sitemap",
-      "subject_type": "model",
-      "observations": [
-        {
-          "id": "pre-release-anthropic_sitemap_routes-0b026013",
-          "scanner": "docs-radar",
-          "detected_at": "2026-12-21T19:38:29.955696+00:00",
-          "tracker_observed_at": "2026-12-21T19:38:33.994259+00:00",
-          "links": [
-            {
-              "label": "Source Feed",
-              "url": "https://www.anthropic.com/sitemap.xml"
-            }
-          ]
-        }
-      ],
-      "x_post_text": "New model ID in Anthropic Cms Sitemap: Claude Opus 5.6 And Sonnet 5 6\n\nFirst detected 21 Dec 19:38 UTC in Anthropic Cms Sitemap\n\nvia @StatsWire",
-      "discord_alerted_at": "2026-12-21T19:38:52.893711+00:00"
-    },
-    {
       "id": "story-claude-opus-5-6",
       "group": "claude-opus-5-6",
-      "scanner": "vertex-ai-quotas",
+      "scanner": "gateway-radar",
       "scanners": [
         "docs-radar",
+        "gateway-radar",
         "live-api-diff",
         "npm",
         "official-changelog",
@@ -109,7 +37,7 @@
       "provider_name": "Anthropic",
       "accent_color": "#f97316",
       "detected_at": "2026-12-21T18:19:03.304Z",
-      "updated_at": "2026-12-21T19:34:01.127366+00:00",
+      "updated_at": "2026-12-21T19:41:14.581119+00:00",
       "first_source": "npm SDK release",
       "lead": "",
       "released_on": "",
@@ -117,8 +45,9 @@
       "codenames": [],
       "models": [
         {
-          "id": "claude-opus-5-6",
-          "name": "base_model:claude-opus-5-6"
+          "id": "claude-opus-5.6",
+          "name": "Claude Opus 5.6",
+          "pricing": "$4.00 / $20.00 per 1M ($0.20 cached)"
         }
       ],
       "sources": [
@@ -211,15 +140,25 @@
           "backfill": false,
           "build": "",
           "evidence_path": ""
+        },
+        {
+          "label": "Vercel AI Gateway",
+          "scanner": "gateway-radar",
+          "detected_at": "2026-12-21T19:41:14.581119+00:00",
+          "title": "New Model on Vercel AI Gateway: Claude Opus 5.6",
+          "url": "https://ai-gateway.vercel.sh/v1/models",
+          "backfill": false,
+          "build": "",
+          "evidence_path": ""
         }
       ],
       "active_source": {
-        "scanner": "vertex-ai-quotas",
-        "label": "Vertex AI Quotas registry",
-        "url": "https://console.cloud.google.com/iam-admin/quotas",
-        "detected_at": "2026-12-21T19:34:01.127366+00:00"
+        "scanner": "gateway-radar",
+        "label": "Vercel AI Gateway",
+        "url": "https://ai-gateway.vercel.sh/v1/models",
+        "detected_at": "2026-12-21T19:41:14.581119+00:00"
       },
-      "source_count": 9,
+      "source_count": 10,
       "backfill": false,
       "header": "LISTING · ANTHROPIC",
       "card_ids": [
@@ -234,12 +173,28 @@
         "pre-release-anthropic_llms_model_routes-922210f3",
         "pricing-radar-anthropic_pricing_md-586bba4a",
         "pre-release-gh_anthropic_sdk_union-922210f3",
-        "vertex-quota-anthropic-a3256914"
+        "vertex-quota-anthropic-a3256914",
+        "vercel-gateway-diff-7df19536"
       ],
       "event_label": "",
       "intelligence_only": false,
       "candidate_only": false,
       "registry_evidence": [],
+      "context_length": 1000000,
+      "observed_models": [
+        {
+          "id": "anthropic/claude-opus-5.6",
+          "name": "Claude Opus 5.6"
+        }
+      ],
+      "input_modalities": [
+        "text",
+        "image",
+        "pdf"
+      ],
+      "output_modalities": [
+        "text"
+      ],
       "prior_absent_at": "2026-12-18T16:00:30.573275+00:00",
       "evidence_diffs": [
         {
@@ -269,10 +224,30 @@
           "detected_at": "2026-12-21T19:34:01.127366+00:00",
           "prior_absent_at": "",
           "diff": "+ base_model:claude-opus-5-6"
+        },
+        {
+          "source": "Vercel AI Gateway",
+          "scanner": "gateway-radar",
+          "detected_at": "2026-12-21T19:41:14.581119+00:00",
+          "prior_absent_at": "2026-12-21T19:21:16.966216+00:00",
+          "diff": "--- ai-gateway.vercel.sh/v1/models (2026-12-21T19:21:16.966216+00:00)\n+++ ai-gateway.vercel.sh/v1/models (2026-12-21T19:41:14.581119+00:00)\n+ id: anthropic/claude-opus-5.6\n+   context_window: 1,000,000\n+   pricing: $4.00 / $20.00 per 1M ($0.20 cached)\n+ id: anthropic/claude-opus-5.6-batch\n+   context_window: 1,000,000\n+   pricing: $2.00 / $10.00 per 1M ($0.10 cached)\n+ id: anthropic/claude-sonnet-5.6\n+   context_window: 1,000,000\n+   pricing: $2.00 / $10.00 per 1M ($0.10 cached)\n+ id: anthropic/claude-sonnet-5.6-batch\n+   context_window: 1,000,000\n+   pricing: $1.00 / $5.00 per 1M ($0.05 cached)"
         }
       ],
+      "card_headline": "Listed on Vercel AI Gateway",
       "subject_type": "model",
       "observations": [
+        {
+          "id": "vercel-gateway-diff-7df19536",
+          "scanner": "gateway-radar",
+          "detected_at": "2026-12-21T19:41:14.581119+00:00",
+          "tracker_observed_at": "2026-12-21T19:41:15.475790+00:00",
+          "links": [
+            {
+              "label": "Vercel AI Gateway Models",
+              "url": "https://ai-gateway.vercel.sh/v1/models"
+            }
+          ]
+        },
         {
           "id": "vertex-quota-anthropic-a3256914",
           "scanner": "vertex-ai-quotas",
@@ -458,16 +433,16 @@
           "discord_alerted_at": "2026-12-21T18:24:18.293714+00:00"
         }
       ],
-      "card_headline": "New Anthropic Model",
       "discord_alerted_at": "2026-12-21T19:29:38.087176+00:00",
-      "x_post_text": "New Anthropic Model: Claude Opus 5.6\n\nFirst detected 21 Dec 18:19 UTC in npm SDK release\nAlso observed in Live Provider API, Official Changelog, Anthropic Platform Models Docs +5\n\nvia @StatsWire"
+      "x_post_text": "Listed on Vercel AI Gateway: Claude Opus 5.6\n\nFirst detected 21 Dec 18:19 UTC in npm SDK release\nAlso observed in Live Provider API, Official Changelog, Anthropic Platform Models Docs +6\nIDs: anthropic/claude-opus-5.6\n\nvia @StatsWire"
     },
     {
       "id": "story-claude-sonnet-5-6",
       "group": "claude-sonnet-5-6",
-      "scanner": "docs-radar",
+      "scanner": "gateway-radar",
       "scanners": [
         "docs-radar",
+        "gateway-radar",
         "live-api-diff",
         "npm",
         "official-changelog",
@@ -481,7 +456,7 @@
       "provider_name": "Anthropic",
       "accent_color": "#f97316",
       "detected_at": "2026-12-21T18:19:03.304Z",
-      "updated_at": "2026-12-21T19:33:51.917249+00:00",
+      "updated_at": "2026-12-21T19:41:14.581119+00:00",
       "first_source": "npm SDK release",
       "lead": "",
       "released_on": "",
@@ -489,8 +464,9 @@
       "codenames": [],
       "models": [
         {
-          "id": "claude-sonnet-5-6",
-          "name": "Claude Sonnet 5.6"
+          "id": "claude-sonnet-5.6",
+          "name": "Claude Sonnet 5.6",
+          "pricing": "$2.00 / $10.00 per 1M ($0.10 cached)"
         }
       ],
       "sources": [
@@ -583,15 +559,25 @@
           "backfill": false,
           "build": "",
           "evidence_path": ""
+        },
+        {
+          "label": "Vercel AI Gateway",
+          "scanner": "gateway-radar",
+          "detected_at": "2026-12-21T19:41:14.581119+00:00",
+          "title": "New Model on Vercel AI Gateway: Claude Opus 5.6",
+          "url": "https://ai-gateway.vercel.sh/v1/models",
+          "backfill": false,
+          "build": "",
+          "evidence_path": ""
         }
       ],
       "active_source": {
-        "scanner": "docs-radar",
-        "label": "Anthropic SDK GitHub Main",
-        "url": "https://github.com/anthropics/anthropic-sdk-typescript/commits/main/src/resources/messages/messages.ts",
-        "detected_at": "2026-12-21T19:33:51.917249+00:00"
+        "scanner": "gateway-radar",
+        "label": "Vercel AI Gateway",
+        "url": "https://ai-gateway.vercel.sh/v1/models",
+        "detected_at": "2026-12-21T19:41:14.581119+00:00"
       },
-      "source_count": 9,
+      "source_count": 10,
       "backfill": false,
       "header": "LISTING · ANTHROPIC",
       "card_ids": [
@@ -605,12 +591,28 @@
         "pre-release-anthropic_llms_model_routes-922210f3",
         "pricing-radar-anthropic_pricing_md-586bba4a",
         "vertex-quota-anthropic-dfff4d50",
-        "pre-release-gh_anthropic_sdk_union-922210f3"
+        "pre-release-gh_anthropic_sdk_union-922210f3",
+        "vercel-gateway-diff-7df19536"
       ],
       "event_label": "",
       "intelligence_only": false,
       "candidate_only": false,
       "registry_evidence": [],
+      "context_length": 1000000,
+      "observed_models": [
+        {
+          "id": "anthropic/claude-sonnet-5.6",
+          "name": "Claude Sonnet 5.6"
+        }
+      ],
+      "input_modalities": [
+        "text",
+        "image",
+        "pdf"
+      ],
+      "output_modalities": [
+        "text"
+      ],
       "prior_absent_at": "2026-12-18T16:00:30.573275+00:00",
       "evidence_diffs": [
         {
@@ -640,11 +642,30 @@
           "detected_at": "2026-12-21T19:29:27.817956+00:00",
           "prior_absent_at": "",
           "diff": "+ base_model:claude-sonnet-5-6"
+        },
+        {
+          "source": "Vercel AI Gateway",
+          "scanner": "gateway-radar",
+          "detected_at": "2026-12-21T19:41:14.581119+00:00",
+          "prior_absent_at": "2026-12-21T19:21:16.966216+00:00",
+          "diff": "--- ai-gateway.vercel.sh/v1/models (2026-12-21T19:21:16.966216+00:00)\n+++ ai-gateway.vercel.sh/v1/models (2026-12-21T19:41:14.581119+00:00)\n+ id: anthropic/claude-opus-5.6\n+   context_window: 1,000,000\n+   pricing: $4.00 / $20.00 per 1M ($0.20 cached)\n+ id: anthropic/claude-opus-5.6-batch\n+   context_window: 1,000,000\n+   pricing: $2.00 / $10.00 per 1M ($0.10 cached)\n+ id: anthropic/claude-sonnet-5.6\n+   context_window: 1,000,000\n+   pricing: $2.00 / $10.00 per 1M ($0.10 cached)\n+ id: anthropic/claude-sonnet-5.6-batch\n+   context_window: 1,000,000\n+   pricing: $1.00 / $5.00 per 1M ($0.05 cached)"
         }
       ],
-      "card_headline": "New model ID in Anthropic SDK GitHub Main",
+      "card_headline": "Listed on Vercel AI Gateway",
       "subject_type": "model",
       "observations": [
+        {
+          "id": "vercel-gateway-diff-7df19536",
+          "scanner": "gateway-radar",
+          "detected_at": "2026-12-21T19:41:14.581119+00:00",
+          "tracker_observed_at": "2026-12-21T19:41:15.475790+00:00",
+          "links": [
+            {
+              "label": "Vercel AI Gateway Models",
+              "url": "https://ai-gateway.vercel.sh/v1/models"
+            }
+          ]
+        },
         {
           "id": "pre-release-gh_anthropic_sdk_union-922210f3",
           "scanner": "docs-radar",
@@ -813,8 +834,82 @@
           "discord_alerted_at": "2026-12-21T18:24:18.293714+00:00"
         }
       ],
-      "discord_alerted_at": "2026-12-21T19:29:37.449671+00:00",
-      "x_post_text": "New model ID in Anthropic SDK GitHub Main: Claude Sonnet 5.6\n\nFirst detected 21 Dec 18:19 UTC in npm SDK release\nAlso observed in Live Provider API, Official Changelog, Anthropic Platform Models Docs +5\n\nvia @StatsWire"
+      "discord_alerted_at": "2026-12-21T19:41:16.615767+00:00",
+      "x_post_text": "Listed on Vercel AI Gateway: Claude Sonnet 5.6\n\nFirst detected 21 Dec 18:19 UTC in npm SDK release\nAlso observed in Live Provider API, Official Changelog, Anthropic Platform Models Docs +6\nIDs: anthropic/claude-sonnet-5.6\n\nvia @StatsWire"
+    },
+    {
+      "id": "story-claude-opus-5-6-and-sonnet-5-6",
+      "group": "claude-opus-5-6-and-sonnet-5-6",
+      "scanner": "docs-radar",
+      "scanners": [
+        "docs-radar"
+      ],
+      "kind": "leak",
+      "open_weights": false,
+      "title": "Claude Opus 5.6 And Sonnet 5 6",
+      "provider_slug": "anthropic",
+      "provider_name": "Anthropic",
+      "accent_color": "#f97316",
+      "detected_at": "2026-12-21T19:38:29.955696+00:00",
+      "updated_at": "2026-12-21T19:38:29.955696+00:00",
+      "first_source": "Anthropic Cms Sitemap",
+      "lead": "",
+      "released_on": "",
+      "pricing": "",
+      "codenames": [],
+      "models": [
+        {
+          "id": "claude-opus-5-6-and-sonnet-5-6",
+          "name": "Claude Opus 5.6 And Sonnet 5 6"
+        }
+      ],
+      "sources": [
+        {
+          "label": "Anthropic Cms Sitemap",
+          "scanner": "docs-radar",
+          "detected_at": "2026-12-21T19:38:29.955696+00:00",
+          "title": "New Claude Model Route Indexed in Sitemap: claude-opus-5-6-and-sonnet-5-6",
+          "url": "https://www.anthropic.com/sitemap.xml",
+          "backfill": false,
+          "build": "",
+          "evidence_path": ""
+        }
+      ],
+      "active_source": {
+        "scanner": "docs-radar",
+        "label": "Anthropic Cms Sitemap",
+        "url": "https://www.anthropic.com/sitemap.xml",
+        "detected_at": "2026-12-21T19:38:29.955696+00:00"
+      },
+      "source_count": 1,
+      "backfill": false,
+      "header": "LEAK · ANTHROPIC",
+      "card_ids": [
+        "pre-release-anthropic_sitemap_routes-0b026013"
+      ],
+      "event_label": "",
+      "intelligence_only": false,
+      "candidate_only": false,
+      "registry_evidence": [],
+      "card_headline": "New model ID in Anthropic Cms Sitemap",
+      "subject_type": "model",
+      "observations": [
+        {
+          "id": "pre-release-anthropic_sitemap_routes-0b026013",
+          "scanner": "docs-radar",
+          "detected_at": "2026-12-21T19:38:29.955696+00:00",
+          "tracker_observed_at": "2026-12-21T19:38:33.994259+00:00",
+          "links": [
+            {
+              "label": "Source Feed",
+              "url": "https://www.anthropic.com/sitemap.xml"
+            }
+          ],
+          "discord_alerted_at": "2026-12-21T19:38:52.893711+00:00"
+        }
+      ],
+      "discord_alerted_at": "2026-12-21T19:38:52.893711+00:00",
+      "x_post_text": "New model ID in Anthropic Cms Sitemap: Claude Opus 5.6 And Sonnet 5 6\n\nFirst detected 21 Dec 19:38 UTC in Anthropic Cms Sitemap\n\nvia @StatsWire"
     },
     {
       "id": "story-cli-insights-anthropic-api-changelog-init-December_21__2026-b62fc594",
@@ -14753,7 +14848,8 @@
               "label": "s11",
               "url": "https://aistudio.google.com/docs/pricing"
             }
-          ]
+          ],
+          "discord_alerted_at": "2026-12-18T19:00:21.888772+00:00"
         },
         {
           "id": "live-api-gemini-97202a93",
@@ -18803,8 +18899,8 @@
           "source": "OpenRouter Spec Diff",
           "scanner": "openrouter-diff",
           "detected_at": "2026-12-18T01:59:19.193556+00:00",
-          "prior_absent_at": "2026-12-21T19:05:13.164848+00:00",
-          "diff": "--- openrouter.ai/api/v1/models (qwen/qwen3.6-35b-a3b) (2026-12-21T19:05:13.164848+00:00)\n+++ openrouter.ai/api/v1/models (qwen/qwen3.6-35b-a3b) (2026-12-21T19:08:09.209594+00:00)\n- pricing: $0.12 / $0.88 per 1M ($0.10 cached)\n+ pricing: $0.12 / $0.90 per 1M ($0.11 cached)"
+          "prior_absent_at": "2026-12-21T19:38:59.264908+00:00",
+          "diff": "--- openrouter.ai/api/v1/models (qwen/qwen3.6-35b-a3b) (2026-12-21T19:38:59.264908+00:00)\n+++ openrouter.ai/api/v1/models (qwen/qwen3.6-35b-a3b) (2026-12-21T19:40:12.859379+00:00)\n- pricing: $0.12 / $0.88 per 1M ($0.10 cached)\n+ pricing: $0.12 / $0.90 per 1M ($0.11 cached)"
         },
         {
           "source": "OpenRouter Spec Diff",
@@ -81239,6 +81335,108 @@
   ],
   "cards": [
     {
+      "id": "vercel-gateway-diff-7df19536",
+      "category": "cli-sdk-diff",
+      "scanner": "gateway-radar",
+      "gateway_name": "Vercel AI Gateway",
+      "header": "VERCEL AI GATEWAY CATALOG DIFF · LIVE MODELS",
+      "title": "New Model on Vercel AI Gateway: Claude Opus 5.6",
+      "subtitle": "Detected in ai-gateway.vercel.sh/v1/models (+4 new)",
+      "build_label": "Gateway Diff",
+      "build_transition": "+4 new model(s)",
+      "models": [
+        {
+          "id": "anthropic/claude-opus-5.6",
+          "name": "Claude Opus 5.6",
+          "context_length": 1000000,
+          "max_completion_tokens": 128000,
+          "input_modalities": [
+            "text",
+            "image",
+            "pdf"
+          ],
+          "output_modalities": [
+            "text"
+          ],
+          "pricing": "$4.00 / $20.00 per 1M ($0.20 cached)"
+        },
+        {
+          "id": "anthropic/claude-opus-5.6-batch",
+          "name": "Claude Opus 5.6 (Batch)",
+          "context_length": 1000000,
+          "max_completion_tokens": 128000,
+          "input_modalities": [
+            "text",
+            "image",
+            "pdf"
+          ],
+          "output_modalities": [
+            "text"
+          ],
+          "pricing": "$2.00 / $10.00 per 1M ($0.10 cached)"
+        },
+        {
+          "id": "anthropic/claude-sonnet-5.6",
+          "name": "Claude Sonnet 5.6",
+          "context_length": 1000000,
+          "max_completion_tokens": 128000,
+          "input_modalities": [
+            "text",
+            "image",
+            "pdf"
+          ],
+          "output_modalities": [
+            "text"
+          ],
+          "pricing": "$2.00 / $10.00 per 1M ($0.10 cached)"
+        },
+        {
+          "id": "anthropic/claude-sonnet-5.6-batch",
+          "name": "Claude Sonnet 5.6 (Batch)",
+          "context_length": 1000000,
+          "max_completion_tokens": 128000,
+          "input_modalities": [
+            "text",
+            "image",
+            "pdf"
+          ],
+          "output_modalities": [
+            "text"
+          ],
+          "pricing": "$1.00 / $5.00 per 1M ($0.05 cached)"
+        }
+      ],
+      "evidence": "ai-gateway.vercel.sh/v1/models",
+      "source_text": "public Vercel AI Gateway /v1/models catalog.",
+      "disclaimer_1": "",
+      "disclaimer_2": "",
+      "provider_name": "ANTHROPIC",
+      "provider_slug": "anthropic",
+      "accent_color": "#f97316",
+      "links": [
+        {
+          "label": "Vercel AI Gateway Models",
+          "url": "https://ai-gateway.vercel.sh/v1/models"
+        }
+      ],
+      "detected_at": "2026-12-21T19:41:14.581119+00:00",
+      "evidence_diff": "--- ai-gateway.vercel.sh/v1/models (2026-12-21T19:21:16.966216+00:00)\n+++ ai-gateway.vercel.sh/v1/models (2026-12-21T19:41:14.581119+00:00)\n+ id: anthropic/claude-opus-5.6\n+   context_window: 1,000,000\n+   pricing: $4.00 / $20.00 per 1M ($0.20 cached)\n+ id: anthropic/claude-opus-5.6-batch\n+   context_window: 1,000,000\n+   pricing: $2.00 / $10.00 per 1M ($0.10 cached)\n+ id: anthropic/claude-sonnet-5.6\n+   context_window: 1,000,000\n+   pricing: $2.00 / $10.00 per 1M ($0.10 cached)\n+ id: anthropic/claude-sonnet-5.6-batch\n+   context_window: 1,000,000\n+   pricing: $1.00 / $5.00 per 1M ($0.05 cached)",
+      "prior_absent_at": "2026-12-21T19:21:16.966216+00:00",
+      "context_length": 1000000,
+      "input_modalities": [
+        "text",
+        "image",
+        "pdf"
+      ],
+      "output_modalities": [
+        "text"
+      ],
+      "tracker_observed_at": "2026-12-21T19:41:15.475790+00:00",
+      "pricing": null,
+      "x_post_text": "🚨 VERCEL AI GATEWAY CATALOG DIFF · LIVE MODELS\nNew Model on Vercel AI Gateway: Claude Opus 5.6 spotted in Gateway Diff +4 new model(s)!\n\n• Claude Opus 5.6 (anthropic/claude-opus-5.6)\n• Claude Opus 5.6 (Batch) (anthropic/claude-opus-5.6-batch)\n• Claude Sonnet 5.6 (anthropic/claude-sonnet-5.6)\n• Claude Sonnet 5.6 (Batch) (anthropic/claude-sonnet-5.6-batch)\n\nEvidence: ai-gateway.vercel.sh/v1/models\nSource: public Vercel AI Gateway /v1/models catalog.\n\nTracked by @StatsWire",
+      "discord_alerted_at": "2026-12-21T19:41:16.615767+00:00"
+    },
+    {
       "id": "pre-release-anthropic_sitemap_routes-0b026013",
       "category": "cli-sdk-diff",
       "scanner": "docs-radar",
@@ -102156,7 +102354,8 @@
       ],
       "detected_at": "2026-12-18T15:56:18.457180+00:00",
       "pricing": null,
-      "x_post_text": "🚨 AI STUDIO PRICING · GOOGLE\nPricing Change: gemini-helium spotted in Observation first_observed!\n\n• Gemini Helium (gemini-helium)\n\nEvidence: s11 (pricing)\nSource: promoted observation adapter s11\n\nTracked by @StatsWire"
+      "x_post_text": "🚨 AI STUDIO PRICING · GOOGLE\nPricing Change: gemini-helium spotted in Observation first_observed!\n\n• Gemini Helium (gemini-helium)\n\nEvidence: s11 (pricing)\nSource: promoted observation adapter s11\n\nTracked by @StatsWire",
+      "discord_alerted_at": "2026-12-18T19:00:21.888772+00:00"
     },
     {
       "id": "live-api-gemini-97202a93",
@@ -105332,8 +105531,8 @@
           "after": "$0.12 / $0.90 per 1M ($0.11 cached)"
         }
       ],
-      "evidence_diff": "--- openrouter.ai/api/v1/models (qwen/qwen3.6-35b-a3b) (2026-12-21T19:05:13.164848+00:00)\n+++ openrouter.ai/api/v1/models (qwen/qwen3.6-35b-a3b) (2026-12-21T19:08:09.209594+00:00)\n- pricing: $0.12 / $0.88 per 1M ($0.10 cached)\n+ pricing: $0.12 / $0.90 per 1M ($0.11 cached)",
-      "prior_absent_at": "2026-12-21T19:05:13.164848+00:00",
+      "evidence_diff": "--- openrouter.ai/api/v1/models (qwen/qwen3.6-35b-a3b) (2026-12-21T19:38:59.264908+00:00)\n+++ openrouter.ai/api/v1/models (qwen/qwen3.6-35b-a3b) (2026-12-21T19:40:12.859379+00:00)\n- pricing: $0.12 / $0.88 per 1M ($0.10 cached)\n+ pricing: $0.12 / $0.90 per 1M ($0.11 cached)",
+      "prior_absent_at": "2026-12-21T19:38:59.264908+00:00",
       "links": [
         {
           "label": "OpenRouter Model Page",
@@ -165958,92 +166157,92 @@
         },
         "gemini-v1alpha": {
           "status": "ok",
-          "scheduled_at": "2026-12-21T19:39:53.019688+00:00",
-          "checked_at": "2026-12-21T19:39:53.019688+00:00",
-          "last_success": "2026-12-21T19:39:53.019688+00:00",
+          "scheduled_at": "2026-12-21T19:41:14.662351+00:00",
+          "checked_at": "2026-12-21T19:41:14.662351+00:00",
+          "last_success": "2026-12-21T19:41:14.662351+00:00",
           "reason": "",
-          "last_attempt": "2026-12-21T19:39:52.823539+00:00",
+          "last_attempt": "2026-12-21T19:41:14.461028+00:00",
           "stale": false
         },
         "gemini-v1beta": {
           "status": "ok",
-          "scheduled_at": "2026-12-21T19:39:53.119597+00:00",
-          "checked_at": "2026-12-21T19:39:53.119597+00:00",
-          "last_success": "2026-12-21T19:39:53.119597+00:00",
+          "scheduled_at": "2026-12-21T19:41:14.725899+00:00",
+          "checked_at": "2026-12-21T19:41:14.725899+00:00",
+          "last_success": "2026-12-21T19:41:14.725899+00:00",
           "reason": "",
-          "last_attempt": "2026-12-21T19:39:52.823539+00:00",
+          "last_attempt": "2026-12-21T19:41:14.461028+00:00",
           "stale": false
         },
         "live-api-openai": {
           "status": "ok",
-          "scheduled_at": "2026-12-21T19:39:53.770426+00:00",
-          "checked_at": "2026-12-21T19:39:53.770426+00:00",
-          "last_success": "2026-12-21T19:39:53.770426+00:00",
+          "scheduled_at": "2026-12-21T19:41:15.315822+00:00",
+          "checked_at": "2026-12-21T19:41:15.315822+00:00",
+          "last_success": "2026-12-21T19:41:15.315822+00:00",
           "reason": "",
-          "last_attempt": "2026-12-21T19:39:52.823539+00:00",
+          "last_attempt": "2026-12-21T19:41:14.461028+00:00",
           "stale": false
         },
         "live-api-anthropic": {
           "status": "ok",
-          "scheduled_at": "2026-12-21T19:39:53.770555+00:00",
-          "checked_at": "2026-12-21T19:39:53.770555+00:00",
-          "last_success": "2026-12-21T19:39:53.770555+00:00",
+          "scheduled_at": "2026-12-21T19:41:15.315962+00:00",
+          "checked_at": "2026-12-21T19:41:15.315962+00:00",
+          "last_success": "2026-12-21T19:41:15.315962+00:00",
           "reason": "",
-          "last_attempt": "2026-12-21T19:39:52.823539+00:00",
+          "last_attempt": "2026-12-21T19:41:14.461028+00:00",
           "stale": false
         },
         "live-api-zai": {
           "status": "ok",
-          "scheduled_at": "2026-12-21T19:39:53.770667+00:00",
-          "checked_at": "2026-12-21T19:39:53.770667+00:00",
-          "last_success": "2026-12-21T19:39:53.770667+00:00",
+          "scheduled_at": "2026-12-21T19:41:15.316094+00:00",
+          "checked_at": "2026-12-21T19:41:15.316094+00:00",
+          "last_success": "2026-12-21T19:41:15.316094+00:00",
           "reason": "",
-          "last_attempt": "2026-12-21T19:39:52.823539+00:00",
+          "last_attempt": "2026-12-21T19:41:14.461028+00:00",
           "stale": false
         },
         "live-api-deepseek": {
           "status": "ok",
-          "scheduled_at": "2026-12-21T19:39:53.770689+00:00",
-          "checked_at": "2026-12-21T19:39:53.770689+00:00",
-          "last_success": "2026-12-21T19:39:53.770689+00:00",
+          "scheduled_at": "2026-12-21T19:41:15.316118+00:00",
+          "checked_at": "2026-12-21T19:41:15.316118+00:00",
+          "last_success": "2026-12-21T19:41:15.316118+00:00",
           "reason": "",
-          "last_attempt": "2026-12-21T19:39:52.823539+00:00",
+          "last_attempt": "2026-12-21T19:41:14.461028+00:00",
           "stale": false
         },
         "live-api-moonshot": {
           "status": "ok",
-          "scheduled_at": "2026-12-21T19:39:53.770789+00:00",
-          "checked_at": "2026-12-21T19:39:53.770789+00:00",
-          "last_success": "2026-12-21T19:39:53.770789+00:00",
+          "scheduled_at": "2026-12-21T19:41:15.316217+00:00",
+          "checked_at": "2026-12-21T19:41:15.316217+00:00",
+          "last_success": "2026-12-21T19:41:15.316217+00:00",
           "reason": "",
-          "last_attempt": "2026-12-21T19:39:52.823539+00:00",
+          "last_attempt": "2026-12-21T19:41:14.461028+00:00",
           "stale": false
         },
         "live-api-groq": {
           "status": "ok",
-          "scheduled_at": "2026-12-21T19:39:53.770808+00:00",
-          "checked_at": "2026-12-21T19:39:53.770808+00:00",
-          "last_success": "2026-12-21T19:39:53.770808+00:00",
+          "scheduled_at": "2026-12-21T19:41:15.316237+00:00",
+          "checked_at": "2026-12-21T19:41:15.316237+00:00",
+          "last_success": "2026-12-21T19:41:15.316237+00:00",
           "reason": "",
-          "last_attempt": "2026-12-21T19:39:52.823539+00:00",
+          "last_attempt": "2026-12-21T19:41:14.461028+00:00",
           "stale": false
         },
         "live-api-cohere": {
           "status": "skipped",
-          "scheduled_at": "2026-12-21T19:39:53.119726+00:00",
+          "scheduled_at": "2026-12-21T19:41:14.726047+00:00",
           "checked_at": "2026-12-21T18:35:31.105483+00:00",
           "last_success": null,
           "reason": "cooldown",
-          "last_attempt": "2026-12-21T19:39:52.823539+00:00",
+          "last_attempt": "2026-12-21T19:41:14.461028+00:00",
           "stale": false
         },
         "design-arena": {
           "status": "ok",
-          "scheduled_at": "2026-12-21T19:39:53.011995+00:00",
-          "checked_at": "2026-12-21T19:39:53.011995+00:00",
-          "last_success": "2026-12-21T19:39:53.011995+00:00",
+          "scheduled_at": "2026-12-21T19:41:14.687745+00:00",
+          "checked_at": "2026-12-21T19:41:14.687745+00:00",
+          "last_success": "2026-12-21T19:41:14.687745+00:00",
           "reason": "",
-          "last_attempt": "2026-12-21T19:39:52.823539+00:00",
+          "last_attempt": "2026-12-21T19:41:14.461028+00:00",
           "stale": false
         },
         "artificial-analysis": {
@@ -166057,47 +166256,47 @@
         },
         "keyless-provider-catalogs": {
           "status": "skipped",
-          "scheduled_at": "2026-12-21T19:39:52.936581+00:00",
+          "scheduled_at": "2026-12-21T19:41:14.581144+00:00",
           "checked_at": "2026-12-21T19:38:39.847452+00:00",
           "last_success": "2026-12-21T19:38:39.847452+00:00",
           "reason": "cooldown",
-          "last_attempt": "2026-12-21T19:39:52.823539+00:00",
+          "last_attempt": "2026-12-21T19:41:14.461028+00:00",
           "stale": false
         },
         "opencode-zen-gateway": {
           "status": "ok",
-          "scheduled_at": "2026-12-21T19:39:53.761786+00:00",
-          "checked_at": "2026-12-21T19:39:53.761786+00:00",
-          "last_success": "2026-12-21T19:39:53.761786+00:00",
+          "scheduled_at": "2026-12-21T19:41:14.936139+00:00",
+          "checked_at": "2026-12-21T19:41:14.936139+00:00",
+          "last_success": "2026-12-21T19:41:14.936139+00:00",
           "reason": "",
-          "last_attempt": "2026-12-21T19:39:52.823539+00:00",
+          "last_attempt": "2026-12-21T19:41:14.461028+00:00",
           "stale": false
         },
         "vercel-ai-gateway": {
           "status": "ok",
-          "scheduled_at": "2026-12-21T19:39:53.762077+00:00",
-          "checked_at": "2026-12-21T19:39:53.762077+00:00",
-          "last_success": "2026-12-21T19:39:53.762077+00:00",
+          "scheduled_at": "2026-12-21T19:41:14.936358+00:00",
+          "checked_at": "2026-12-21T19:41:14.936358+00:00",
+          "last_success": "2026-12-21T19:41:14.936358+00:00",
           "reason": "",
-          "last_attempt": "2026-12-21T19:39:52.823539+00:00",
+          "last_attempt": "2026-12-21T19:41:14.461028+00:00",
           "stale": false
         },
         "deepinfra-gateway": {
           "status": "ok",
-          "scheduled_at": "2026-12-21T19:39:53.764217+00:00",
-          "checked_at": "2026-12-21T19:39:53.764217+00:00",
-          "last_success": "2026-12-21T19:39:53.764217+00:00",
+          "scheduled_at": "2026-12-21T19:41:14.938822+00:00",
+          "checked_at": "2026-12-21T19:41:14.938822+00:00",
+          "last_success": "2026-12-21T19:41:14.938822+00:00",
           "reason": "",
-          "last_attempt": "2026-12-21T19:39:52.823539+00:00",
+          "last_attempt": "2026-12-21T19:41:14.461028+00:00",
           "stale": false
         },
         "chutes-gateway": {
           "status": "ok",
-          "scheduled_at": "2026-12-21T19:39:53.765194+00:00",
-          "checked_at": "2026-12-21T19:39:53.765194+00:00",
-          "last_success": "2026-12-21T19:39:53.765194+00:00",
+          "scheduled_at": "2026-12-21T19:41:14.939665+00:00",
+          "checked_at": "2026-12-21T19:41:14.939665+00:00",
+          "last_success": "2026-12-21T19:41:14.939665+00:00",
           "reason": "",
-          "last_attempt": "2026-12-21T19:39:52.823539+00:00",
+          "last_attempt": "2026-12-21T19:41:14.461028+00:00",
           "stale": false
         },
         "docker-hub-tags": {
@@ -166172,11 +166371,11 @@
         },
         "live-api-xai": {
           "status": "failed",
-          "scheduled_at": "2026-12-21T19:39:53.770760+00:00",
-          "checked_at": "2026-12-21T19:39:53.770760+00:00",
+          "scheduled_at": "2026-12-21T19:41:15.316187+00:00",
+          "checked_at": "2026-12-21T19:41:15.316187+00:00",
           "last_success": null,
           "reason": "HTTPError (HTTP 403:permission-denied)",
-          "last_attempt": "2026-12-21T19:39:52.823539+00:00",
+          "last_attempt": "2026-12-21T19:41:14.461028+00:00",
           "stale": false
         },
         "eval-leaderboards": {
@@ -166190,11 +166389,11 @@
         },
         "chatgpt-workspace": {
           "status": "degraded",
-          "scheduled_at": "2026-12-21T19:39:53.476351+00:00",
-          "checked_at": "2026-12-21T19:39:53.476351+00:00",
+          "scheduled_at": "2026-12-21T19:41:15.365485+00:00",
+          "checked_at": "2026-12-21T19:41:15.365485+00:00",
           "last_success": null,
           "reason": "https://chatgpt.com/codex/pricing yielded 0 workspace models",
-          "last_attempt": "2026-12-21T19:39:52.823539+00:00",
+          "last_attempt": "2026-12-21T19:41:14.461028+00:00",
           "stale": false
         },
         "github-pr-scrub": {
@@ -166398,16 +166597,16 @@
       "subsources": {
         "primary": {
           "status": "ok",
-          "last_attempt": "2026-12-21T19:39:52.823745+00:00",
-          "checked_at": "2026-12-21T19:39:54.458774+00:00",
-          "last_success": "2026-12-21T19:39:54.458774+00:00",
+          "last_attempt": "2026-12-21T19:41:14.461237+00:00",
+          "checked_at": "2026-12-21T19:41:15.359181+00:00",
+          "last_success": "2026-12-21T19:41:15.359181+00:00",
           "stale": false
         },
         "frontend": {
           "status": "disabled",
           "reason": "retired_endpoint",
-          "last_attempt": "2026-12-21T19:39:52.823745+00:00",
-          "checked_at": "2026-12-21T19:39:54.458774+00:00"
+          "last_attempt": "2026-12-21T19:41:14.461237+00:00",
+          "checked_at": "2026-12-21T19:41:15.359181+00:00"
         }
       },
       "execution_status": "ok",
@@ -166494,164 +166693,164 @@
     "high-alpha-fast": {
       "poll_interval_seconds": 25,
       "stale": false,
-      "last_attempt": "2026-12-21T19:39:52.823539+00:00",
+      "last_attempt": "2026-12-21T19:41:14.461028+00:00",
       "status": "degraded",
-      "last_success": "2026-12-21T19:39:54.255511+00:00",
+      "last_success": "2026-12-21T19:41:15.475790+00:00",
       "error_type": null,
       "error_detail": null,
       "consecutive_failures": 0,
-      "duration_seconds": 1.432,
+      "duration_seconds": 1.015,
       "subsources": {
         "gemini-v1alpha": {
           "status": "ok",
-          "scheduled_at": "2026-12-21T19:39:53.019688+00:00",
-          "checked_at": "2026-12-21T19:39:53.019688+00:00",
-          "last_success": "2026-12-21T19:39:53.019688+00:00",
+          "scheduled_at": "2026-12-21T19:41:14.662351+00:00",
+          "checked_at": "2026-12-21T19:41:14.662351+00:00",
+          "last_success": "2026-12-21T19:41:14.662351+00:00",
           "reason": "",
-          "last_attempt": "2026-12-21T19:39:52.823539+00:00",
+          "last_attempt": "2026-12-21T19:41:14.461028+00:00",
           "stale": false
         },
         "design-arena": {
           "status": "ok",
-          "scheduled_at": "2026-12-21T19:39:53.011995+00:00",
-          "checked_at": "2026-12-21T19:39:53.011995+00:00",
-          "last_success": "2026-12-21T19:39:53.011995+00:00",
+          "scheduled_at": "2026-12-21T19:41:14.687745+00:00",
+          "checked_at": "2026-12-21T19:41:14.687745+00:00",
+          "last_success": "2026-12-21T19:41:14.687745+00:00",
           "reason": "",
-          "last_attempt": "2026-12-21T19:39:52.823539+00:00",
+          "last_attempt": "2026-12-21T19:41:14.461028+00:00",
           "stale": false
         },
         "gemini-v1beta": {
           "status": "ok",
-          "scheduled_at": "2026-12-21T19:39:53.119597+00:00",
-          "checked_at": "2026-12-21T19:39:53.119597+00:00",
-          "last_success": "2026-12-21T19:39:53.119597+00:00",
+          "scheduled_at": "2026-12-21T19:41:14.725899+00:00",
+          "checked_at": "2026-12-21T19:41:14.725899+00:00",
+          "last_success": "2026-12-21T19:41:14.725899+00:00",
           "reason": "",
-          "last_attempt": "2026-12-21T19:39:52.823539+00:00",
+          "last_attempt": "2026-12-21T19:41:14.461028+00:00",
           "stale": false
         },
         "live-api-cohere": {
           "status": "skipped",
-          "scheduled_at": "2026-12-21T19:39:53.119726+00:00",
+          "scheduled_at": "2026-12-21T19:41:14.726047+00:00",
           "checked_at": null,
           "last_success": null,
           "reason": "cooldown",
-          "last_attempt": "2026-12-21T19:39:52.823539+00:00"
+          "last_attempt": "2026-12-21T19:41:14.461028+00:00"
         },
         "chatgpt-workspace": {
           "status": "degraded",
-          "scheduled_at": "2026-12-21T19:39:53.476351+00:00",
-          "checked_at": "2026-12-21T19:39:53.476351+00:00",
+          "scheduled_at": "2026-12-21T19:41:15.365485+00:00",
+          "checked_at": "2026-12-21T19:41:15.365485+00:00",
           "last_success": null,
           "reason": "https://chatgpt.com/codex/pricing yielded 0 workspace models",
-          "last_attempt": "2026-12-21T19:39:52.823539+00:00",
+          "last_attempt": "2026-12-21T19:41:14.461028+00:00",
           "stale": false
         },
         "live-api-openai": {
           "status": "ok",
-          "scheduled_at": "2026-12-21T19:39:53.770426+00:00",
-          "checked_at": "2026-12-21T19:39:53.770426+00:00",
-          "last_success": "2026-12-21T19:39:53.770426+00:00",
+          "scheduled_at": "2026-12-21T19:41:15.315822+00:00",
+          "checked_at": "2026-12-21T19:41:15.315822+00:00",
+          "last_success": "2026-12-21T19:41:15.315822+00:00",
           "reason": "",
-          "last_attempt": "2026-12-21T19:39:52.823539+00:00",
+          "last_attempt": "2026-12-21T19:41:14.461028+00:00",
           "stale": false
         },
         "live-api-anthropic": {
           "status": "ok",
-          "scheduled_at": "2026-12-21T19:39:53.770555+00:00",
-          "checked_at": "2026-12-21T19:39:53.770555+00:00",
-          "last_success": "2026-12-21T19:39:53.770555+00:00",
+          "scheduled_at": "2026-12-21T19:41:15.315962+00:00",
+          "checked_at": "2026-12-21T19:41:15.315962+00:00",
+          "last_success": "2026-12-21T19:41:15.315962+00:00",
           "reason": "",
-          "last_attempt": "2026-12-21T19:39:52.823539+00:00",
+          "last_attempt": "2026-12-21T19:41:14.461028+00:00",
           "stale": false
         },
         "live-api-zai": {
           "status": "ok",
-          "scheduled_at": "2026-12-21T19:39:53.770667+00:00",
-          "checked_at": "2026-12-21T19:39:53.770667+00:00",
-          "last_success": "2026-12-21T19:39:53.770667+00:00",
+          "scheduled_at": "2026-12-21T19:41:15.316094+00:00",
+          "checked_at": "2026-12-21T19:41:15.316094+00:00",
+          "last_success": "2026-12-21T19:41:15.316094+00:00",
           "reason": "",
-          "last_attempt": "2026-12-21T19:39:52.823539+00:00",
+          "last_attempt": "2026-12-21T19:41:14.461028+00:00",
           "stale": false
         },
         "live-api-deepseek": {
           "status": "ok",
-          "scheduled_at": "2026-12-21T19:39:53.770689+00:00",
-          "checked_at": "2026-12-21T19:39:53.770689+00:00",
-          "last_success": "2026-12-21T19:39:53.770689+00:00",
+          "scheduled_at": "2026-12-21T19:41:15.316118+00:00",
+          "checked_at": "2026-12-21T19:41:15.316118+00:00",
+          "last_success": "2026-12-21T19:41:15.316118+00:00",
           "reason": "",
-          "last_attempt": "2026-12-21T19:39:52.823539+00:00",
+          "last_attempt": "2026-12-21T19:41:14.461028+00:00",
           "stale": false
         },
         "live-api-xai": {
           "status": "failed",
-          "scheduled_at": "2026-12-21T19:39:53.770760+00:00",
-          "checked_at": "2026-12-21T19:39:53.770760+00:00",
+          "scheduled_at": "2026-12-21T19:41:15.316187+00:00",
+          "checked_at": "2026-12-21T19:41:15.316187+00:00",
           "last_success": null,
           "reason": "HTTPError (HTTP 403:permission-denied)",
-          "last_attempt": "2026-12-21T19:39:52.823539+00:00",
+          "last_attempt": "2026-12-21T19:41:14.461028+00:00",
           "stale": false
         },
         "live-api-moonshot": {
           "status": "ok",
-          "scheduled_at": "2026-12-21T19:39:53.770789+00:00",
-          "checked_at": "2026-12-21T19:39:53.770789+00:00",
-          "last_success": "2026-12-21T19:39:53.770789+00:00",
+          "scheduled_at": "2026-12-21T19:41:15.316217+00:00",
+          "checked_at": "2026-12-21T19:41:15.316217+00:00",
+          "last_success": "2026-12-21T19:41:15.316217+00:00",
           "reason": "",
-          "last_attempt": "2026-12-21T19:39:52.823539+00:00",
+          "last_attempt": "2026-12-21T19:41:14.461028+00:00",
           "stale": false
         },
         "live-api-groq": {
           "status": "ok",
-          "scheduled_at": "2026-12-21T19:39:53.770808+00:00",
-          "checked_at": "2026-12-21T19:39:53.770808+00:00",
-          "last_success": "2026-12-21T19:39:53.770808+00:00",
+          "scheduled_at": "2026-12-21T19:41:15.316237+00:00",
+          "checked_at": "2026-12-21T19:41:15.316237+00:00",
+          "last_success": "2026-12-21T19:41:15.316237+00:00",
           "reason": "",
-          "last_attempt": "2026-12-21T19:39:52.823539+00:00",
+          "last_attempt": "2026-12-21T19:41:14.461028+00:00",
           "stale": false
         },
         "keyless-provider-catalogs": {
           "status": "skipped",
-          "scheduled_at": "2026-12-21T19:39:52.936581+00:00",
+          "scheduled_at": "2026-12-21T19:41:14.581144+00:00",
           "checked_at": "2026-12-21T19:38:39.847452+00:00",
           "last_success": "2026-12-21T19:38:39.847452+00:00",
           "reason": "cooldown",
-          "last_attempt": "2026-12-21T19:39:52.823539+00:00",
+          "last_attempt": "2026-12-21T19:41:14.461028+00:00",
           "stale": false
         },
         "opencode-zen-gateway": {
           "status": "ok",
-          "scheduled_at": "2026-12-21T19:39:53.761786+00:00",
-          "checked_at": "2026-12-21T19:39:53.761786+00:00",
-          "last_success": "2026-12-21T19:39:53.761786+00:00",
+          "scheduled_at": "2026-12-21T19:41:14.936139+00:00",
+          "checked_at": "2026-12-21T19:41:14.936139+00:00",
+          "last_success": "2026-12-21T19:41:14.936139+00:00",
           "reason": "",
-          "last_attempt": "2026-12-21T19:39:52.823539+00:00",
+          "last_attempt": "2026-12-21T19:41:14.461028+00:00",
           "stale": false
         },
         "vercel-ai-gateway": {
           "status": "ok",
-          "scheduled_at": "2026-12-21T19:39:53.762077+00:00",
-          "checked_at": "2026-12-21T19:39:53.762077+00:00",
-          "last_success": "2026-12-21T19:39:53.762077+00:00",
+          "scheduled_at": "2026-12-21T19:41:14.936358+00:00",
+          "checked_at": "2026-12-21T19:41:14.936358+00:00",
+          "last_success": "2026-12-21T19:41:14.936358+00:00",
           "reason": "",
-          "last_attempt": "2026-12-21T19:39:52.823539+00:00",
+          "last_attempt": "2026-12-21T19:41:14.461028+00:00",
           "stale": false
         },
         "deepinfra-gateway": {
           "status": "ok",
-          "scheduled_at": "2026-12-21T19:39:53.764217+00:00",
-          "checked_at": "2026-12-21T19:39:53.764217+00:00",
-          "last_success": "2026-12-21T19:39:53.764217+00:00",
+          "scheduled_at": "2026-12-21T19:41:14.938822+00:00",
+          "checked_at": "2026-12-21T19:41:14.938822+00:00",
+          "last_success": "2026-12-21T19:41:14.938822+00:00",
           "reason": "",
-          "last_attempt": "2026-12-21T19:39:52.823539+00:00",
+          "last_attempt": "2026-12-21T19:41:14.461028+00:00",
           "stale": false
         },
         "chutes-gateway": {
           "status": "ok",
-          "scheduled_at": "2026-12-21T19:39:53.765194+00:00",
-          "checked_at": "2026-12-21T19:39:53.765194+00:00",
-          "last_success": "2026-12-21T19:39:53.765194+00:00",
+          "scheduled_at": "2026-12-21T19:41:14.939665+00:00",
+          "checked_at": "2026-12-21T19:41:14.939665+00:00",
+          "last_success": "2026-12-21T19:41:14.939665+00:00",
           "reason": "",
-          "last_attempt": "2026-12-21T19:39:52.823539+00:00",
+          "last_attempt": "2026-12-21T19:41:14.461028+00:00",
           "stale": false
         }
       },
@@ -166660,30 +166859,30 @@
     "openrouter-fast": {
       "poll_interval_seconds": 25,
       "stale": false,
-      "last_attempt": "2026-12-21T19:39:52.823745+00:00",
+      "last_attempt": "2026-12-21T19:41:14.461237+00:00",
       "status": "ok",
-      "last_success": "2026-12-21T19:39:54.458774+00:00",
+      "last_success": "2026-12-21T19:41:15.359181+00:00",
       "error_type": null,
       "error_detail": null,
       "consecutive_failures": 0,
-      "duration_seconds": 1.635,
+      "duration_seconds": 0.898,
       "subsources": {
         "primary": {
           "status": "ok",
-          "last_attempt": "2026-12-21T19:39:52.823745+00:00",
-          "checked_at": "2026-12-21T19:39:54.458774+00:00",
-          "last_success": "2026-12-21T19:39:54.458774+00:00",
+          "last_attempt": "2026-12-21T19:41:14.461237+00:00",
+          "checked_at": "2026-12-21T19:41:15.359181+00:00",
+          "last_success": "2026-12-21T19:41:15.359181+00:00",
           "stale": false
         },
         "frontend": {
           "status": "disabled",
           "reason": "retired_endpoint",
-          "last_attempt": "2026-12-21T19:39:52.823745+00:00",
-          "checked_at": "2026-12-21T19:39:54.458774+00:00"
+          "last_attempt": "2026-12-21T19:41:14.461237+00:00",
+          "checked_at": "2026-12-21T19:41:15.359181+00:00"
         }
       },
       "execution_status": "ok",
-      "last_healthy_coverage": "2026-12-21T19:39:54.458774+00:00"
+      "last_healthy_coverage": "2026-12-21T19:41:15.359181+00:00"
     },
     "official-changelogs": {
       "poll_interval_seconds": 300,
