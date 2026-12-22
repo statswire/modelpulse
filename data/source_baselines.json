@@ -4116,7 +4116,7 @@
   ],
   "api_schema_capabilities": {
     "anthropic": {
-      "latest_version": "1.24.0",
+      "latest_version": "1.25.0",
       "seeded_at": "2026-12-13T10:38:10.828808+00:00",
       "seen_tokens": [
         "beta_headers:admin-ip-allowlist-2026-10-22",
@@ -4162,6 +4162,7 @@
         "beta_headers:output-128k-2025-02-19",
         "beta_headers:output-300k-2026-03-24",
         "beta_headers:platform-efs-attestation-2026-11-05",
+        "beta_headers:resumption-2026-10-08",
         "beta_headers:server-side-fallback-2026-06-01",
         "beta_headers:server-side-fallback-2026-07-01",
         "beta_headers:skills-2025-10-02",
@@ -4214,7 +4215,7 @@
         "tool_types:web_search_20260318"
       ],
       "latest_card": {
-        "id": "cli-insights-anthropic-api-schema-1.23.0-1.24.0",
+        "id": "cli-insights-anthropic-api-schema-1.24.0-1.25.0",
         "category": "cli-insights",
         "scanner": "api-schema-diff",
         "header": "CLI INSIGHTS \u00b7 ANTHROPIC API SCHEMA",
@@ -4224,27 +4225,27 @@
         "insights_tool": "Anthropic API Schema",
         "insights_tool_slug": "anthropic-api-schema",
         "insights_icon_slug": "anthropic",
-        "subtitle": "Version 1.23.0 -> 1.24.0",
+        "subtitle": "Version 1.24.0 -> 1.25.0",
         "build_label": "Version",
-        "build_transition": "1.23.0 -> 1.24.0",
-        "old_version": "1.23.0",
-        "new_version": "1.24.0",
+        "build_transition": "1.24.0 -> 1.25.0",
+        "old_version": "1.24.0",
+        "new_version": "1.25.0",
         "cli_insights": [
           {
             "topic": "API Beta Headers",
-            "text": "New API beta header `thinking-display-titles-2026-12-01` **added to live Anthropic API schema**."
+            "text": "New API beta header `resumption-2026-10-08` **added to live Anthropic API schema**."
           }
         ],
         "is_cli_insights": true,
         "models": [
           {
-            "id": "anthropic-api-schema@1.24.0",
-            "name": "Anthropic API Schema 1.23.0 -> 1.24.0"
+            "id": "anthropic-api-schema@1.25.0",
+            "name": "Anthropic API Schema 1.24.0 -> 1.25.0"
           }
         ],
-        "evidence": "@anthropic-ai/sdk@1.24.0 TypeScript API definitions",
+        "evidence": "@anthropic-ai/sdk@1.25.0 TypeScript API definitions",
         "source_text": "official Anthropic TypeScript SDK release.",
-        "disclaimer_1": "Verified feature diff between official Anthropic API Schema releases (1.23.0 -> 1.24.0).",
+        "disclaimer_1": "Verified feature diff between official Anthropic API Schema releases (1.24.0 -> 1.25.0).",
         "disclaimer_2": "Summarized directly from official release notes and compiled CLI artifacts.",
         "provider_name": "Anthropic",
         "provider_slug": "anthropic",
@@ -4255,10 +4256,10 @@
             "url": "https://www.npmjs.com/package/@anthropic-ai/sdk?activeTab=versions"
           }
         ],
-        "detected_at": "2026-12-21T19:54:16.533139+00:00",
+        "detected_at": "2026-12-22T18:43:20.900300+00:00",
         "capability_changes": {
           "beta_headers": [
-            "thinking-display-titles-2026-12-01"
+            "resumption-2026-10-08"
           ]
         }
       }
@@ -7255,7 +7256,7 @@
     "models": 2295,
     "rsc_ckpts": 108,
     "empty_samples": [
-      "https://arena.ai/ len=206235 rsc=49761 title='Arena AI: The Official AI Ranking &amp; LLM Leaderboard' flags=next_f,initialModels",
+      "https://arena.ai/ len=206231 rsc=49757 title='Arena AI: The Official AI Ranking &amp; LLM Leaderboard' flags=next_f,initialModels",
       "https://arena.ai/leaderboard/code len=70482 rsc=26841 title='AI Coding Leaderboard: Best AI Models for Coding' flags=next_f"
     ]
   },
@@ -29273,7 +29274,7 @@
     "Tinker model_info.py|qwen3.8-27b",
     "Tinker model_info.py|qwen4-35b-a3b"
   ],
-  "code_ref_last_checked": "2026-12-22T18:24:03.005910+00:00",
+  "code_ref_last_checked": "2026-12-22T18:43:15.898247+00:00",
   "code_ref_pending": {
     "Tinker model_info.py|deepseek-v3.1": 2,
     "Tinker model_info.py|deepseek-v3.1-base": 2,
@@ -33272,7 +33273,7 @@
       "website": ""
     }
   },
-  "docker_hub_last_checked": "2026-12-22T18:24:01.116197+00:00",
+  "docker_hub_last_checked": "2026-12-22T18:43:16.604463+00:00",
   "docker_hub_seen_cores": {
     "lmsysorg/sglang": [
       "cann9-2-0-950",
@@ -35437,7 +35438,6 @@
       1757
     ],
     "ollama/ollama": [
-      20559,
       20560,
       20561,
       20562,
@@ -35636,13 +35636,10 @@
       20808,
       20809,
       20810,
-      20811
+      20811,
+      20812
     ],
     "sgl-project/sglang": [
-      60378,
-      60379,
-      60380,
-      60381,
       60382,
       60383,
       60384,
@@ -35838,7 +35835,11 @@
       60608,
       60609,
       60610,
-      60611
+      60611,
+      60612,
+      60613,
+      60614,
+      60615
     ],
     "vllm-project/vllm": [
       76641,
@@ -37793,7 +37794,7 @@
       ]
     },
     "transformers_models": {
-      "etag": "\"d1a02625a478d1257b546731566fcb449f18100e\"",
+      "etag": "\"6f9aa25f2d305295e8cefaee9e882450883e8514\"",
       "latest_card": {
         "id": "cli-insights-gh-transformers-2026.12.18-2026.12.18",
         "category": "cli-insights",
@@ -38480,7 +38481,7 @@
       ]
     },
     "vercel_openai": {
-      "etag": "\"3acc8b360705b947c1d68680c6d9e0c13b078cb01ebf1385d30dc0b2b5b56cc6\"",
+      "etag": "\"b759d1d3c1108822d444ef7c0080aa57d5017d28fa444ffe72a4843b39040039\"",
       "seeded_at": "2026-12-13T12:56:50.756071+00:00",
       "seen_models": [
         "gpt-5-chat-latest",
@@ -38637,7 +38638,7 @@
     "veo-3.1-lite-generate-preview"
   ],
   "google_schema_radar": {
-    "last_checked_at": "2026-12-22T18:23:59.957052+00:00",
+    "last_checked_at": "2026-12-22T18:43:15.648009+00:00",
     "revisions": {
       "aiplatform-v1beta1": "20261218",
       "generativelanguage-v1alpha": "20261222",
@@ -39249,7 +39250,7 @@
           "id": "nvidia/Qwen4-35B-A3B-NVFP4",
           "pipeline_tag": "text-generation"
         },
-        "last_attempt": "2026-12-22T18:38:22.125855+00:00",
+        "last_attempt": "2026-12-22T18:43:18.045540+00:00",
         "prior_absent_at": "2026-12-15T23:37:52.148254+00:00"
       },
       "nvidia/Qwen4-35B-NVFP4": {
@@ -39259,7 +39260,7 @@
           "id": "nvidia/Qwen4-35B-NVFP4",
           "pipeline_tag": "text-generation"
         },
-        "last_attempt": "2026-12-22T18:38:22.125855+00:00",
+        "last_attempt": "2026-12-22T18:43:18.045540+00:00",
         "prior_absent_at": "2026-12-15T15:34:23.451945+00:00"
       }
     }
@@ -50867,7 +50868,7 @@
       "zai-org/GLM-5.3-Flash"
     ]
   },
-  "mdev_provider_discoveries_last_checked": "2026-12-22T18:38:35.171297+00:00",
+  "mdev_provider_discoveries_last_checked": "2026-12-22T18:44:55.125761+00:00",
   "mdev_recent_canonical": {
     "abliterationabliteratedmodellargeflashv2": "2026-12-16",
     "arrow25": "2026-12-15",
@@ -63383,7 +63384,7 @@
     "gpt-6.1-sol",
     "gpt-6.1-terra"
   ],
-  "newsroom_last_checked": "2026-12-22T18:24:01.619490+00:00",
+  "newsroom_last_checked": "2026-12-22T18:43:17.029187+00:00",
   "npm_binary_models": {
     "@anthropic-ai/claude-code-linux-x64@2.1.350": [
       "claude-fable-5-2",
@@ -63570,7 +63571,7 @@
   },
   "npm_observed_models": {
     "@anthropic-ai/claude-agent-sdk": {
-      "version": "0.3.355",
+      "version": "0.3.356",
       "models": [
         "claude-fable-5",
         "claude-fable-5-1",
@@ -63608,7 +63609,7 @@
       ]
     },
     "@anthropic-ai/sdk": {
-      "version": "1.24.0",
+      "version": "1.25.0",
       "models": [
         "claude-fable-5",
         "claude-fable-5-1",
@@ -65038,7 +65039,7 @@
       "last_updated": "2026-12-18T22:57:48.381637+00:00"
     }
   },
-  "official_changelog_last_checked": "2026-12-22T18:24:01.819036+00:00",
+  "official_changelog_last_checked": "2026-12-22T18:43:17.250657+00:00",
   "official_changelog_seen_entries": {
     "anthropic-api-release-notes": [
       "1d2a872100557fa9",
@@ -79917,7 +79918,7 @@
     "grok-4-6",
     "grok-4-7"
   ],
-  "zai_gateway_last_checked_at": "2026-12-22T18:38:18.273853+00:00",
+  "zai_gateway_last_checked_at": "2026-12-22T18:43:15.740106+00:00",
   "zai_gateway_models": [
     "deep-research-max-preview-04-2026",
     "deep-research-preview-04-2026",
