@@ -3688,7 +3688,7 @@
   },
   "ag_stable_seen_features": {
     "latest_card": {
-      "id": "cli-insights-antigravity-hub-2.41.3-2.42.0",
+      "id": "cli-insights-antigravity-hub-2.42.0-2.43.0",
       "category": "cli-insights",
       "scanner": "antigravity",
       "header": "CLI INSIGHTS \u00b7 ANTIGRAVITY HUB",
@@ -3698,31 +3698,39 @@
       "insights_tool": "Antigravity Hub",
       "insights_tool_slug": "antigravity-hub",
       "insights_icon_slug": "antigravity",
-      "subtitle": "Version 2.41.3 -> 2.42.0",
+      "subtitle": "Version 2.42.0 -> 2.43.0",
       "build_label": "Version",
-      "build_transition": "2.41.3 -> 2.42.0",
-      "old_version": "2.41.3",
-      "new_version": "2.42.0",
+      "build_transition": "2.42.0 -> 2.43.0",
+      "old_version": "2.42.0",
+      "new_version": "2.43.0",
       "cli_insights": [
         {
           "topic": "Model Slot Config",
-          "text": "Configured 15 embedded model placeholder slot(s) in 2.42.0 (M471, M472, M473, M474, M486, M487, M488, M489\u2026 -> MODEL_PLACEHOLDER_M465). Unannounced internal slot mapping."
+          "text": "Configured 6 embedded model placeholder slot(s) in 2.43.0 (M568, M569, M570, M571, M572 -> MODEL_PLACEHOLDER_M471; M573 -> MODEL_PLACEHOLDER_M537; profiles: MODEL_PLACEHOLDER_M427, MODEL_PLACEHOLDER_M471, MODEL_PLACEHOLDER_M525). Unannounced internal slot mapping."
         },
         {
           "topic": "Feature Config",
-          "text": "Added embedded model/agent config flag(s) in 2.42.0: `computer-subagent-default-model=inherit`, `enable-browser-site-data-controls=True`."
+          "text": "Added embedded model/agent config flag(s) in 2.43.0: `local-machine-webchannel-url=aicode-webchannel.googleapis.com:443`."
+        },
+        {
+          "topic": "MCP Support",
+          "text": "New compiled-in endpoint/flag `ProbeMcpServerAuth` **detected in binary diff**."
+        },
+        {
+          "topic": "Hooks, Plugins & Skills",
+          "text": "New compiled-in endpoint/flag `SetPluginSidecarArguments` **detected in binary diff**."
         }
       ],
       "is_cli_insights": true,
       "models": [
         {
-          "id": "antigravity-hub@2.42.0",
-          "name": "Antigravity Hub 2.41.3 -> 2.42.0"
+          "id": "antigravity-hub@2.43.0",
+          "name": "Antigravity Hub 2.42.0 -> 2.43.0"
         }
       ],
       "evidence": "resources/bin/language_server (.rodata upcoming feature diff)",
       "source_text": "official public Antigravity Linux x64 release archives.",
-      "disclaimer_1": "Verified feature diff between official Antigravity Hub releases (2.41.3 -> 2.42.0).",
+      "disclaimer_1": "Verified feature diff between official Antigravity Hub releases (2.42.0 -> 2.43.0).",
       "disclaimer_2": "Summarized directly from official release notes and compiled CLI artifacts.",
       "provider_name": "Google",
       "provider_slug": "google",
@@ -3734,12 +3742,12 @@
         },
         {
           "label": "Official build",
-          "url": "https://storage.googleapis.com/antigravity-public/antigravity-hub/2.42.0-6194469217894400/unsigned/language_server-linux-x64"
+          "url": "https://storage.googleapis.com/antigravity-public/antigravity-hub/2.43.0-5263520628080640/unsigned/language_server-linux-x64"
         }
       ],
-      "detected_at": "2026-12-17T21:43:10+00:00"
+      "detected_at": "2026-12-22T21:57:11+00:00"
     },
-    "latest_version": "2.42.0",
+    "latest_version": "2.43.0",
     "tokens": [
       "CompleteDeploymentImport",
       "CreateUserPlugin",
@@ -3764,6 +3772,7 @@
       "LookupRemoteControlCaches",
       "MintRemoteControlPairingSecret",
       "PauseRemoteControl",
+      "ProbeMcpServerAuth",
       "PutNativeMemory",
       "ReadMcpAppResource",
       "RegenerateAgentAvatar",
@@ -3788,6 +3797,7 @@
       "SWARM_WAKE_MODE_WORKING",
       "SetDefaultRemotePlugin",
       "SetPluginDefaultAccount",
+      "SetPluginSidecarArguments",
       "SetRemoteControlCache",
       "StartPlugin",
       "SteerTaskThe",
@@ -3798,6 +3808,8 @@
       "VOICE_ZEPHYR",
       "ValidateRemotePluginSession",
       "ax_menu",
+      "computer_use_ready",
+      "computer_use_turn",
       "enable-agy-hub-cua-shell",
       "resolve_apps",
       "vpixelbot:v1"
@@ -3808,6 +3820,10 @@
     "cfg_tokens": [
       "flag:computer-subagent-default-model",
       "flag:enable-browser-site-data-controls",
+      "flag:local-machine-webchannel-url",
+      "profile:MODEL_PLACEHOLDER_M427",
+      "profile:MODEL_PLACEHOLDER_M471",
+      "profile:MODEL_PLACEHOLDER_M525",
       "slot:MODEL_PLACEHOLDER_M471",
       "slot:MODEL_PLACEHOLDER_M472",
       "slot:MODEL_PLACEHOLDER_M473",
@@ -3822,7 +3838,13 @@
       "slot:MODEL_PLACEHOLDER_M559",
       "slot:MODEL_PLACEHOLDER_M560",
       "slot:MODEL_PLACEHOLDER_M561",
-      "slot:MODEL_PLACEHOLDER_M562"
+      "slot:MODEL_PLACEHOLDER_M562",
+      "slot:MODEL_PLACEHOLDER_M568",
+      "slot:MODEL_PLACEHOLDER_M569",
+      "slot:MODEL_PLACEHOLDER_M570",
+      "slot:MODEL_PLACEHOLDER_M571",
+      "slot:MODEL_PLACEHOLDER_M572",
+      "slot:MODEL_PLACEHOLDER_M573"
     ]
   },
   "amp_cli": {
@@ -3938,15 +3960,12 @@
       "step-5"
     ],
     "last_transition": {
-      "from": "0.0.1797912038-g99059a",
-      "to": "0.0.1797955246-g1cf822",
-      "new": [
-        "gpt-6.2-cyber",
-        "gpt-6.3-astra-daybreak"
-      ],
+      "from": "0.0.1797955246-g1cf822",
+      "to": "0.0.1797976953-g648526",
+      "new": [],
       "removed": [],
       "returned": [],
-      "unchanged_count": 107
+      "unchanged_count": 109
     },
     "removed_models": [
       "kimi-k2.6",
@@ -4070,7 +4089,7 @@
       "qwen4-max",
       "step-5"
     ],
-    "version": "0.0.1797955246-g1cf822"
+    "version": "0.0.1797976953-g648526"
   },
   "anthropic-docs": [
     "claude-fable-5",
@@ -7256,7 +7275,7 @@
     "models": 2295,
     "rsc_ckpts": 108,
     "empty_samples": [
-      "https://arena.ai/ len=206214 rsc=49747 title='Arena AI: The Official AI Ranking &amp; LLM Leaderboard' flags=next_f,initialModels",
+      "https://arena.ai/ len=206215 rsc=49748 title='Arena AI: The Official AI Ranking &amp; LLM Leaderboard' flags=next_f,initialModels",
       "https://arena.ai/leaderboard/code len=70482 rsc=26841 title='AI Coding Leaderboard: Best AI Models for Coding' flags=next_f"
     ]
   },
@@ -29274,7 +29293,7 @@
     "Tinker model_info.py|qwen3.8-27b",
     "Tinker model_info.py|qwen4-35b-a3b"
   ],
-  "code_ref_last_checked": "2026-12-22T22:06:39.164808+00:00",
+  "code_ref_last_checked": "2026-12-22T22:23:42.397653+00:00",
   "code_ref_pending": {
     "Tinker model_info.py|deepseek-v3.1": 2,
     "Tinker model_info.py|deepseek-v3.1-base": 2,
@@ -33273,7 +33292,7 @@
       "website": ""
     }
   },
-  "docker_hub_last_checked": "2026-12-22T22:06:39.580342+00:00",
+  "docker_hub_last_checked": "2026-12-22T22:23:43.058859+00:00",
   "docker_hub_seen_cores": {
     "lmsysorg/sglang": [
       "cann9-2-0-950",
@@ -34743,7 +34762,6 @@
       16941
     ],
     "NVIDIA/TensorRT-LLM": [
-      24327,
       24328,
       24329,
       24331,
@@ -34942,7 +34960,8 @@
       24555,
       24556,
       24557,
-      24558
+      24558,
+      24559
     ],
     "Physical-Intelligence/openpi": [
       1055,
@@ -35643,8 +35662,6 @@
       20817
     ],
     "sgl-project/sglang": [
-      60426,
-      60427,
       60428,
       60429,
       60430,
@@ -35842,12 +35859,11 @@
       60645,
       60646,
       60647,
-      60648
+      60648,
+      60649,
+      60650
     ],
     "vllm-project/vllm": [
-      76673,
-      76674,
-      76675,
       76678,
       76679,
       76680,
@@ -36044,7 +36060,10 @@
       76960,
       76961,
       76962,
-      76963
+      76963,
+      76964,
+      76965,
+      76966
     ]
   },
   "eval_leaderboards": {
@@ -37464,7 +37483,7 @@
       ]
     },
     "sglang_models": {
-      "etag": "\"79f06a23a4c1952a102d6f7075f27eacadb78e2f\"",
+      "etag": "\"b165af5b47642d47cef7cbd3d5609832ee53b248\"",
       "latest_card": {
         "id": "cli-insights-gh-sglang-2026.12.19-2026.12.20",
         "category": "cli-insights",
@@ -38652,7 +38671,7 @@
     "veo-3.1-lite-generate-preview"
   ],
   "google_schema_radar": {
-    "last_checked_at": "2026-12-22T22:06:38.844335+00:00",
+    "last_checked_at": "2026-12-22T22:23:42.315755+00:00",
     "revisions": {
       "aiplatform-v1beta1": "20261218",
       "generativelanguage-v1alpha": "20261222",
@@ -39254,7 +39273,7 @@
       "XAI_USER"
     ]
   },
-  "hf_last_checked_at": "2026-12-22T22:06:42.436566+00:00",
+  "hf_last_checked_at": "2026-12-22T22:23:47.432530+00:00",
   "hf_pending_mirror_checks": {
     "nvidia": {
       "nvidia/Qwen4-35B-A3B-NVFP4": {
@@ -39264,7 +39283,7 @@
           "id": "nvidia/Qwen4-35B-A3B-NVFP4",
           "pipeline_tag": "text-generation"
         },
-        "last_attempt": "2026-12-22T22:15:21.738014+00:00",
+        "last_attempt": "2026-12-22T22:23:47.432530+00:00",
         "prior_absent_at": "2026-12-15T23:37:52.148254+00:00"
       },
       "nvidia/Qwen4-35B-NVFP4": {
@@ -39274,7 +39293,7 @@
           "id": "nvidia/Qwen4-35B-NVFP4",
           "pipeline_tag": "text-generation"
         },
-        "last_attempt": "2026-12-22T22:15:21.738014+00:00",
+        "last_attempt": "2026-12-22T22:23:47.432530+00:00",
         "prior_absent_at": "2026-12-15T15:34:23.451945+00:00"
       }
     }
@@ -50890,7 +50909,7 @@
       "zai-org/GLM-5.3-Flash"
     ]
   },
-  "mdev_provider_discoveries_last_checked": "2026-12-22T22:14:36.330641+00:00",
+  "mdev_provider_discoveries_last_checked": "2026-12-22T22:24:01.252288+00:00",
   "mdev_recent_canonical": {
     "abliterationabliteratedmodellargeflashv2": "2026-12-16",
     "arrow25": "2026-12-15",
@@ -63410,14 +63429,14 @@
     "zhipuai/glm-5v-turbo",
     "zhipuai/glm-ocr"
   ],
-  "modelscope_last_checked_at": "2026-12-22T22:11:07.660020+00:00",
+  "modelscope_last_checked_at": "2026-12-22T22:23:44.489010+00:00",
   "ms_copilot_waza_evals_v2": [
     "gpt-5.5",
     "gpt-5.6-terra",
     "gpt-6.1-sol",
     "gpt-6.1-terra"
   ],
-  "newsroom_last_checked": "2026-12-22T22:06:40.000396+00:00",
+  "newsroom_last_checked": "2026-12-22T22:23:43.294550+00:00",
   "npm_binary_models": {
     "@anthropic-ai/claude-code-linux-x64@2.1.351": [
       "claude-fable-5-2claude-opus-4-5",
@@ -65097,7 +65116,7 @@
       "last_updated": "2026-12-18T22:57:48.381637+00:00"
     }
   },
-  "official_changelog_last_checked": "2026-12-22T22:06:40.207977+00:00",
+  "official_changelog_last_checked": "2026-12-22T22:23:44.011108+00:00",
   "official_changelog_seen_entries": {
     "anthropic-api-release-notes": [
       "1d2a872100557fa9",
@@ -67476,7 +67495,7 @@
     "whisper-large-v3-turbo"
   ],
   "openrouter_all_modalities_seeded": true,
-  "openrouter_last_checked_at": "2026-12-22T22:06:17.425450+00:00",
+  "openrouter_last_checked_at": "2026-12-22T22:21:20.629711+00:00",
   "openrouter_live_prev": [
     "aion-labs/aion-2.0",
     "aion-labs/aion-3.0",
@@ -74436,7 +74455,7 @@
     },
     "deepseek/deepseek-v4-pro": {
       "context_length": 1048576,
-      "pricing": "$0.70 / $1.55 per 1M ($0.21 cached)",
+      "pricing": "$0.69 / $1.55 per 1M ($0.21 cached)",
       "in": [
         "text"
       ],
@@ -80025,7 +80044,7 @@
     "grok-4-6",
     "grok-4-7"
   ],
-  "zai_gateway_last_checked_at": "2026-12-22T22:15:17.907402+00:00",
+  "zai_gateway_last_checked_at": "2026-12-22T22:23:42.306117+00:00",
   "zai_gateway_models": [
     "deep-research-max-preview-04-2026",
     "deep-research-preview-04-2026",
@@ -80199,6 +80218,13 @@
           "version": "1.0.20261221110700 (Insiders)",
           "observed_at": "2026-12-21T11:07:00Z",
           "binary_url": "https://storage.googleapis.com/antigravity-public/insiders/1.0.20261221110700/unsigned/language_server-linux-x64"
+        },
+        {
+          "event": "added",
+          "channel": "stable",
+          "version": "2.43.0",
+          "observed_at": "2026-12-22T21:57:11+00:00",
+          "binary_url": "https://storage.googleapis.com/antigravity-public/antigravity-hub/2.43.0-5263520628080640/unsigned/language_server-linux-x64"
         }
       ]
     },
@@ -80266,6 +80292,13 @@
           "version": "2.42.0",
           "observed_at": "2026-12-17T21:43:10+00:00",
           "binary_url": "https://storage.googleapis.com/antigravity-public/antigravity-hub/2.42.0-6194469217894400/unsigned/language_server-linux-x64"
+        },
+        {
+          "event": "added",
+          "channel": "stable",
+          "version": "2.43.0",
+          "observed_at": "2026-12-22T21:57:11+00:00",
+          "binary_url": "https://storage.googleapis.com/antigravity-public/antigravity-hub/2.43.0-5263520628080640/unsigned/language_server-linux-x64"
         }
       ]
     },
@@ -80333,6 +80366,13 @@
           "version": "2.42.0",
           "observed_at": "2026-12-17T21:43:10+00:00",
           "binary_url": "https://storage.googleapis.com/antigravity-public/antigravity-hub/2.42.0-6194469217894400/unsigned/language_server-linux-x64"
+        },
+        {
+          "event": "added",
+          "channel": "stable",
+          "version": "2.43.0",
+          "observed_at": "2026-12-22T21:57:11+00:00",
+          "binary_url": "https://storage.googleapis.com/antigravity-public/antigravity-hub/2.43.0-5263520628080640/unsigned/language_server-linux-x64"
         }
       ]
     },
@@ -80400,6 +80440,13 @@
           "version": "2.42.0",
           "observed_at": "2026-12-17T21:43:10+00:00",
           "binary_url": "https://storage.googleapis.com/antigravity-public/antigravity-hub/2.42.0-6194469217894400/unsigned/language_server-linux-x64"
+        },
+        {
+          "event": "added",
+          "channel": "stable",
+          "version": "2.43.0",
+          "observed_at": "2026-12-22T21:57:11+00:00",
+          "binary_url": "https://storage.googleapis.com/antigravity-public/antigravity-hub/2.43.0-5263520628080640/unsigned/language_server-linux-x64"
         }
       ]
     },
@@ -80467,6 +80514,13 @@
           "version": "2.42.0",
           "observed_at": "2026-12-17T21:43:10+00:00",
           "binary_url": "https://storage.googleapis.com/antigravity-public/antigravity-hub/2.42.0-6194469217894400/unsigned/language_server-linux-x64"
+        },
+        {
+          "event": "added",
+          "channel": "stable",
+          "version": "2.43.0",
+          "observed_at": "2026-12-22T21:57:11+00:00",
+          "binary_url": "https://storage.googleapis.com/antigravity-public/antigravity-hub/2.43.0-5263520628080640/unsigned/language_server-linux-x64"
         }
       ]
     },
@@ -80534,6 +80588,13 @@
           "version": "2.42.0",
           "observed_at": "2026-12-17T21:43:10+00:00",
           "binary_url": "https://storage.googleapis.com/antigravity-public/antigravity-hub/2.42.0-6194469217894400/unsigned/language_server-linux-x64"
+        },
+        {
+          "event": "added",
+          "channel": "stable",
+          "version": "2.43.0",
+          "observed_at": "2026-12-22T21:57:11+00:00",
+          "binary_url": "https://storage.googleapis.com/antigravity-public/antigravity-hub/2.43.0-5263520628080640/unsigned/language_server-linux-x64"
         }
       ]
     },
@@ -80601,6 +80662,13 @@
           "version": "2.42.0",
           "observed_at": "2026-12-17T21:43:10+00:00",
           "binary_url": "https://storage.googleapis.com/antigravity-public/antigravity-hub/2.42.0-6194469217894400/unsigned/language_server-linux-x64"
+        },
+        {
+          "event": "added",
+          "channel": "stable",
+          "version": "2.43.0",
+          "observed_at": "2026-12-22T21:57:11+00:00",
+          "binary_url": "https://storage.googleapis.com/antigravity-public/antigravity-hub/2.43.0-5263520628080640/unsigned/language_server-linux-x64"
         }
       ]
     },
@@ -80668,6 +80736,13 @@
           "version": "2.42.0",
           "observed_at": "2026-12-17T21:43:10+00:00",
           "binary_url": "https://storage.googleapis.com/antigravity-public/antigravity-hub/2.42.0-6194469217894400/unsigned/language_server-linux-x64"
+        },
+        {
+          "event": "added",
+          "channel": "stable",
+          "version": "2.43.0",
+          "observed_at": "2026-12-22T21:57:11+00:00",
+          "binary_url": "https://storage.googleapis.com/antigravity-public/antigravity-hub/2.43.0-5263520628080640/unsigned/language_server-linux-x64"
         }
       ]
     },
@@ -80735,6 +80810,13 @@
           "version": "2.42.0",
           "observed_at": "2026-12-17T21:43:10+00:00",
           "binary_url": "https://storage.googleapis.com/antigravity-public/antigravity-hub/2.42.0-6194469217894400/unsigned/language_server-linux-x64"
+        },
+        {
+          "event": "added",
+          "channel": "stable",
+          "version": "2.43.0",
+          "observed_at": "2026-12-22T21:57:11+00:00",
+          "binary_url": "https://storage.googleapis.com/antigravity-public/antigravity-hub/2.43.0-5263520628080640/unsigned/language_server-linux-x64"
         }
       ]
     },
@@ -80802,6 +80884,13 @@
           "version": "2.42.0",
           "observed_at": "2026-12-17T21:43:10+00:00",
           "binary_url": "https://storage.googleapis.com/antigravity-public/antigravity-hub/2.42.0-6194469217894400/unsigned/language_server-linux-x64"
+        },
+        {
+          "event": "added",
+          "channel": "stable",
+          "version": "2.43.0",
+          "observed_at": "2026-12-22T21:57:11+00:00",
+          "binary_url": "https://storage.googleapis.com/antigravity-public/antigravity-hub/2.43.0-5263520628080640/unsigned/language_server-linux-x64"
         }
       ]
     },
@@ -80869,6 +80958,13 @@
           "version": "2.42.0",
           "observed_at": "2026-12-17T21:43:10+00:00",
           "binary_url": "https://storage.googleapis.com/antigravity-public/antigravity-hub/2.42.0-6194469217894400/unsigned/language_server-linux-x64"
+        },
+        {
+          "event": "added",
+          "channel": "stable",
+          "version": "2.43.0",
+          "observed_at": "2026-12-22T21:57:11+00:00",
+          "binary_url": "https://storage.googleapis.com/antigravity-public/antigravity-hub/2.43.0-5263520628080640/unsigned/language_server-linux-x64"
         }
       ]
     },
@@ -80936,6 +81032,13 @@
           "version": "2.42.0",
           "observed_at": "2026-12-17T21:43:10+00:00",
           "binary_url": "https://storage.googleapis.com/antigravity-public/antigravity-hub/2.42.0-6194469217894400/unsigned/language_server-linux-x64"
+        },
+        {
+          "event": "added",
+          "channel": "stable",
+          "version": "2.43.0",
+          "observed_at": "2026-12-22T21:57:11+00:00",
+          "binary_url": "https://storage.googleapis.com/antigravity-public/antigravity-hub/2.43.0-5263520628080640/unsigned/language_server-linux-x64"
         }
       ]
     },
@@ -81003,6 +81106,13 @@
           "version": "2.42.0",
           "observed_at": "2026-12-17T21:43:10+00:00",
           "binary_url": "https://storage.googleapis.com/antigravity-public/antigravity-hub/2.42.0-6194469217894400/unsigned/language_server-linux-x64"
+        },
+        {
+          "event": "added",
+          "channel": "stable",
+          "version": "2.43.0",
+          "observed_at": "2026-12-22T21:57:11+00:00",
+          "binary_url": "https://storage.googleapis.com/antigravity-public/antigravity-hub/2.43.0-5263520628080640/unsigned/language_server-linux-x64"
         }
       ]
     },
@@ -81070,6 +81180,13 @@
           "version": "2.42.0",
           "observed_at": "2026-12-17T21:43:10+00:00",
           "binary_url": "https://storage.googleapis.com/antigravity-public/antigravity-hub/2.42.0-6194469217894400/unsigned/language_server-linux-x64"
+        },
+        {
+          "event": "added",
+          "channel": "stable",
+          "version": "2.43.0",
+          "observed_at": "2026-12-22T21:57:11+00:00",
+          "binary_url": "https://storage.googleapis.com/antigravity-public/antigravity-hub/2.43.0-5263520628080640/unsigned/language_server-linux-x64"
         }
       ]
     },
@@ -81137,6 +81254,13 @@
           "version": "2.42.0",
           "observed_at": "2026-12-17T21:43:10+00:00",
           "binary_url": "https://storage.googleapis.com/antigravity-public/antigravity-hub/2.42.0-6194469217894400/unsigned/language_server-linux-x64"
+        },
+        {
+          "event": "added",
+          "channel": "stable",
+          "version": "2.43.0",
+          "observed_at": "2026-12-22T21:57:11+00:00",
+          "binary_url": "https://storage.googleapis.com/antigravity-public/antigravity-hub/2.43.0-5263520628080640/unsigned/language_server-linux-x64"
         }
       ]
     },
@@ -81204,6 +81328,13 @@
           "version": "2.42.0",
           "observed_at": "2026-12-17T21:43:10+00:00",
           "binary_url": "https://storage.googleapis.com/antigravity-public/antigravity-hub/2.42.0-6194469217894400/unsigned/language_server-linux-x64"
+        },
+        {
+          "event": "added",
+          "channel": "stable",
+          "version": "2.43.0",
+          "observed_at": "2026-12-22T21:57:11+00:00",
+          "binary_url": "https://storage.googleapis.com/antigravity-public/antigravity-hub/2.43.0-5263520628080640/unsigned/language_server-linux-x64"
         }
       ]
     },
@@ -81271,6 +81402,13 @@
           "version": "2.42.0",
           "observed_at": "2026-12-17T21:43:10+00:00",
           "binary_url": "https://storage.googleapis.com/antigravity-public/antigravity-hub/2.42.0-6194469217894400/unsigned/language_server-linux-x64"
+        },
+        {
+          "event": "added",
+          "channel": "stable",
+          "version": "2.43.0",
+          "observed_at": "2026-12-22T21:57:11+00:00",
+          "binary_url": "https://storage.googleapis.com/antigravity-public/antigravity-hub/2.43.0-5263520628080640/unsigned/language_server-linux-x64"
         }
       ]
     },
@@ -81338,6 +81476,13 @@
           "version": "2.42.0",
           "observed_at": "2026-12-17T21:43:10+00:00",
           "binary_url": "https://storage.googleapis.com/antigravity-public/antigravity-hub/2.42.0-6194469217894400/unsigned/language_server-linux-x64"
+        },
+        {
+          "event": "added",
+          "channel": "stable",
+          "version": "2.43.0",
+          "observed_at": "2026-12-22T21:57:11+00:00",
+          "binary_url": "https://storage.googleapis.com/antigravity-public/antigravity-hub/2.43.0-5263520628080640/unsigned/language_server-linux-x64"
         }
       ]
     },
@@ -81405,6 +81550,13 @@
           "version": "2.42.0",
           "observed_at": "2026-12-17T21:43:10+00:00",
           "binary_url": "https://storage.googleapis.com/antigravity-public/antigravity-hub/2.42.0-6194469217894400/unsigned/language_server-linux-x64"
+        },
+        {
+          "event": "added",
+          "channel": "stable",
+          "version": "2.43.0",
+          "observed_at": "2026-12-22T21:57:11+00:00",
+          "binary_url": "https://storage.googleapis.com/antigravity-public/antigravity-hub/2.43.0-5263520628080640/unsigned/language_server-linux-x64"
         }
       ]
     },
@@ -81472,6 +81624,13 @@
           "version": "2.42.0",
           "observed_at": "2026-12-17T21:43:10+00:00",
           "binary_url": "https://storage.googleapis.com/antigravity-public/antigravity-hub/2.42.0-6194469217894400/unsigned/language_server-linux-x64"
+        },
+        {
+          "event": "added",
+          "channel": "stable",
+          "version": "2.43.0",
+          "observed_at": "2026-12-22T21:57:11+00:00",
+          "binary_url": "https://storage.googleapis.com/antigravity-public/antigravity-hub/2.43.0-5263520628080640/unsigned/language_server-linux-x64"
         }
       ]
     },
@@ -81539,6 +81698,13 @@
           "version": "2.42.0",
           "observed_at": "2026-12-17T21:43:10+00:00",
           "binary_url": "https://storage.googleapis.com/antigravity-public/antigravity-hub/2.42.0-6194469217894400/unsigned/language_server-linux-x64"
+        },
+        {
+          "event": "added",
+          "channel": "stable",
+          "version": "2.43.0",
+          "observed_at": "2026-12-22T21:57:11+00:00",
+          "binary_url": "https://storage.googleapis.com/antigravity-public/antigravity-hub/2.43.0-5263520628080640/unsigned/language_server-linux-x64"
         }
       ]
     },
@@ -81606,6 +81772,13 @@
           "version": "2.42.0",
           "observed_at": "2026-12-17T21:43:10+00:00",
           "binary_url": "https://storage.googleapis.com/antigravity-public/antigravity-hub/2.42.0-6194469217894400/unsigned/language_server-linux-x64"
+        },
+        {
+          "event": "added",
+          "channel": "stable",
+          "version": "2.43.0",
+          "observed_at": "2026-12-22T21:57:11+00:00",
+          "binary_url": "https://storage.googleapis.com/antigravity-public/antigravity-hub/2.43.0-5263520628080640/unsigned/language_server-linux-x64"
         }
       ]
     },
@@ -81673,6 +81846,13 @@
           "version": "2.42.0",
           "observed_at": "2026-12-17T21:43:10+00:00",
           "binary_url": "https://storage.googleapis.com/antigravity-public/antigravity-hub/2.42.0-6194469217894400/unsigned/language_server-linux-x64"
+        },
+        {
+          "event": "added",
+          "channel": "stable",
+          "version": "2.43.0",
+          "observed_at": "2026-12-22T21:57:11+00:00",
+          "binary_url": "https://storage.googleapis.com/antigravity-public/antigravity-hub/2.43.0-5263520628080640/unsigned/language_server-linux-x64"
         }
       ]
     },
@@ -81740,6 +81920,13 @@
           "version": "2.42.0",
           "observed_at": "2026-12-17T21:43:10+00:00",
           "binary_url": "https://storage.googleapis.com/antigravity-public/antigravity-hub/2.42.0-6194469217894400/unsigned/language_server-linux-x64"
+        },
+        {
+          "event": "added",
+          "channel": "stable",
+          "version": "2.43.0",
+          "observed_at": "2026-12-22T21:57:11+00:00",
+          "binary_url": "https://storage.googleapis.com/antigravity-public/antigravity-hub/2.43.0-5263520628080640/unsigned/language_server-linux-x64"
         }
       ]
     },
@@ -81807,6 +81994,13 @@
           "version": "2.42.0",
           "observed_at": "2026-12-17T21:43:10+00:00",
           "binary_url": "https://storage.googleapis.com/antigravity-public/antigravity-hub/2.42.0-6194469217894400/unsigned/language_server-linux-x64"
+        },
+        {
+          "event": "added",
+          "channel": "stable",
+          "version": "2.43.0",
+          "observed_at": "2026-12-22T21:57:11+00:00",
+          "binary_url": "https://storage.googleapis.com/antigravity-public/antigravity-hub/2.43.0-5263520628080640/unsigned/language_server-linux-x64"
         }
       ]
     },
@@ -81874,6 +82068,13 @@
           "version": "2.42.0",
           "observed_at": "2026-12-17T21:43:10+00:00",
           "binary_url": "https://storage.googleapis.com/antigravity-public/antigravity-hub/2.42.0-6194469217894400/unsigned/language_server-linux-x64"
+        },
+        {
+          "event": "added",
+          "channel": "stable",
+          "version": "2.43.0",
+          "observed_at": "2026-12-22T21:57:11+00:00",
+          "binary_url": "https://storage.googleapis.com/antigravity-public/antigravity-hub/2.43.0-5263520628080640/unsigned/language_server-linux-x64"
         }
       ]
     },
@@ -81941,6 +82142,13 @@
           "version": "2.42.0",
           "observed_at": "2026-12-17T21:43:10+00:00",
           "binary_url": "https://storage.googleapis.com/antigravity-public/antigravity-hub/2.42.0-6194469217894400/unsigned/language_server-linux-x64"
+        },
+        {
+          "event": "added",
+          "channel": "stable",
+          "version": "2.43.0",
+          "observed_at": "2026-12-22T21:57:11+00:00",
+          "binary_url": "https://storage.googleapis.com/antigravity-public/antigravity-hub/2.43.0-5263520628080640/unsigned/language_server-linux-x64"
         }
       ]
     },
@@ -82008,6 +82216,13 @@
           "version": "2.42.0",
           "observed_at": "2026-12-17T21:43:10+00:00",
           "binary_url": "https://storage.googleapis.com/antigravity-public/antigravity-hub/2.42.0-6194469217894400/unsigned/language_server-linux-x64"
+        },
+        {
+          "event": "added",
+          "channel": "stable",
+          "version": "2.43.0",
+          "observed_at": "2026-12-22T21:57:11+00:00",
+          "binary_url": "https://storage.googleapis.com/antigravity-public/antigravity-hub/2.43.0-5263520628080640/unsigned/language_server-linux-x64"
         }
       ]
     },
@@ -82075,6 +82290,13 @@
           "version": "2.42.0",
           "observed_at": "2026-12-17T21:43:10+00:00",
           "binary_url": "https://storage.googleapis.com/antigravity-public/antigravity-hub/2.42.0-6194469217894400/unsigned/language_server-linux-x64"
+        },
+        {
+          "event": "added",
+          "channel": "stable",
+          "version": "2.43.0",
+          "observed_at": "2026-12-22T21:57:11+00:00",
+          "binary_url": "https://storage.googleapis.com/antigravity-public/antigravity-hub/2.43.0-5263520628080640/unsigned/language_server-linux-x64"
         }
       ]
     },
@@ -82142,6 +82364,13 @@
           "version": "2.42.0",
           "observed_at": "2026-12-17T21:43:10+00:00",
           "binary_url": "https://storage.googleapis.com/antigravity-public/antigravity-hub/2.42.0-6194469217894400/unsigned/language_server-linux-x64"
+        },
+        {
+          "event": "added",
+          "channel": "stable",
+          "version": "2.43.0",
+          "observed_at": "2026-12-22T21:57:11+00:00",
+          "binary_url": "https://storage.googleapis.com/antigravity-public/antigravity-hub/2.43.0-5263520628080640/unsigned/language_server-linux-x64"
         }
       ]
     },
@@ -82209,6 +82438,13 @@
           "version": "2.42.0",
           "observed_at": "2026-12-17T21:43:10+00:00",
           "binary_url": "https://storage.googleapis.com/antigravity-public/antigravity-hub/2.42.0-6194469217894400/unsigned/language_server-linux-x64"
+        },
+        {
+          "event": "added",
+          "channel": "stable",
+          "version": "2.43.0",
+          "observed_at": "2026-12-22T21:57:11+00:00",
+          "binary_url": "https://storage.googleapis.com/antigravity-public/antigravity-hub/2.43.0-5263520628080640/unsigned/language_server-linux-x64"
         }
       ]
     },
@@ -82276,6 +82512,13 @@
           "version": "2.42.0",
           "observed_at": "2026-12-17T21:43:10+00:00",
           "binary_url": "https://storage.googleapis.com/antigravity-public/antigravity-hub/2.42.0-6194469217894400/unsigned/language_server-linux-x64"
+        },
+        {
+          "event": "added",
+          "channel": "stable",
+          "version": "2.43.0",
+          "observed_at": "2026-12-22T21:57:11+00:00",
+          "binary_url": "https://storage.googleapis.com/antigravity-public/antigravity-hub/2.43.0-5263520628080640/unsigned/language_server-linux-x64"
         }
       ]
     },
@@ -82343,6 +82586,13 @@
           "version": "2.42.0",
           "observed_at": "2026-12-17T21:43:10+00:00",
           "binary_url": "https://storage.googleapis.com/antigravity-public/antigravity-hub/2.42.0-6194469217894400/unsigned/language_server-linux-x64"
+        },
+        {
+          "event": "added",
+          "channel": "stable",
+          "version": "2.43.0",
+          "observed_at": "2026-12-22T21:57:11+00:00",
+          "binary_url": "https://storage.googleapis.com/antigravity-public/antigravity-hub/2.43.0-5263520628080640/unsigned/language_server-linux-x64"
         }
       ]
     },
@@ -82410,6 +82660,13 @@
           "version": "2.42.0",
           "observed_at": "2026-12-17T21:43:10+00:00",
           "binary_url": "https://storage.googleapis.com/antigravity-public/antigravity-hub/2.42.0-6194469217894400/unsigned/language_server-linux-x64"
+        },
+        {
+          "event": "added",
+          "channel": "stable",
+          "version": "2.43.0",
+          "observed_at": "2026-12-22T21:57:11+00:00",
+          "binary_url": "https://storage.googleapis.com/antigravity-public/antigravity-hub/2.43.0-5263520628080640/unsigned/language_server-linux-x64"
         }
       ]
     },
@@ -82477,6 +82734,13 @@
           "version": "2.42.0",
           "observed_at": "2026-12-17T21:43:10+00:00",
           "binary_url": "https://storage.googleapis.com/antigravity-public/antigravity-hub/2.42.0-6194469217894400/unsigned/language_server-linux-x64"
+        },
+        {
+          "event": "added",
+          "channel": "stable",
+          "version": "2.43.0",
+          "observed_at": "2026-12-22T21:57:11+00:00",
+          "binary_url": "https://storage.googleapis.com/antigravity-public/antigravity-hub/2.43.0-5263520628080640/unsigned/language_server-linux-x64"
         }
       ]
     },
@@ -82544,6 +82808,13 @@
           "version": "2.42.0",
           "observed_at": "2026-12-17T21:43:10+00:00",
           "binary_url": "https://storage.googleapis.com/antigravity-public/antigravity-hub/2.42.0-6194469217894400/unsigned/language_server-linux-x64"
+        },
+        {
+          "event": "added",
+          "channel": "stable",
+          "version": "2.43.0",
+          "observed_at": "2026-12-22T21:57:11+00:00",
+          "binary_url": "https://storage.googleapis.com/antigravity-public/antigravity-hub/2.43.0-5263520628080640/unsigned/language_server-linux-x64"
         }
       ]
     },
@@ -82611,6 +82882,13 @@
           "version": "2.42.0",
           "observed_at": "2026-12-17T21:43:10+00:00",
           "binary_url": "https://storage.googleapis.com/antigravity-public/antigravity-hub/2.42.0-6194469217894400/unsigned/language_server-linux-x64"
+        },
+        {
+          "event": "added",
+          "channel": "stable",
+          "version": "2.43.0",
+          "observed_at": "2026-12-22T21:57:11+00:00",
+          "binary_url": "https://storage.googleapis.com/antigravity-public/antigravity-hub/2.43.0-5263520628080640/unsigned/language_server-linux-x64"
         }
       ]
     },
@@ -82678,6 +82956,13 @@
           "version": "2.42.0",
           "observed_at": "2026-12-17T21:43:10+00:00",
           "binary_url": "https://storage.googleapis.com/antigravity-public/antigravity-hub/2.42.0-6194469217894400/unsigned/language_server-linux-x64"
+        },
+        {
+          "event": "added",
+          "channel": "stable",
+          "version": "2.43.0",
+          "observed_at": "2026-12-22T21:57:11+00:00",
+          "binary_url": "https://storage.googleapis.com/antigravity-public/antigravity-hub/2.43.0-5263520628080640/unsigned/language_server-linux-x64"
         }
       ]
     },
@@ -82745,6 +83030,13 @@
           "version": "2.42.0",
           "observed_at": "2026-12-17T21:43:10+00:00",
           "binary_url": "https://storage.googleapis.com/antigravity-public/antigravity-hub/2.42.0-6194469217894400/unsigned/language_server-linux-x64"
+        },
+        {
+          "event": "added",
+          "channel": "stable",
+          "version": "2.43.0",
+          "observed_at": "2026-12-22T21:57:11+00:00",
+          "binary_url": "https://storage.googleapis.com/antigravity-public/antigravity-hub/2.43.0-5263520628080640/unsigned/language_server-linux-x64"
         }
       ]
     },
@@ -82812,6 +83104,13 @@
           "version": "2.42.0",
           "observed_at": "2026-12-17T21:43:10+00:00",
           "binary_url": "https://storage.googleapis.com/antigravity-public/antigravity-hub/2.42.0-6194469217894400/unsigned/language_server-linux-x64"
+        },
+        {
+          "event": "added",
+          "channel": "stable",
+          "version": "2.43.0",
+          "observed_at": "2026-12-22T21:57:11+00:00",
+          "binary_url": "https://storage.googleapis.com/antigravity-public/antigravity-hub/2.43.0-5263520628080640/unsigned/language_server-linux-x64"
         }
       ]
     },
@@ -82879,6 +83178,13 @@
           "version": "2.42.0",
           "observed_at": "2026-12-17T21:43:10+00:00",
           "binary_url": "https://storage.googleapis.com/antigravity-public/antigravity-hub/2.42.0-6194469217894400/unsigned/language_server-linux-x64"
+        },
+        {
+          "event": "added",
+          "channel": "stable",
+          "version": "2.43.0",
+          "observed_at": "2026-12-22T21:57:11+00:00",
+          "binary_url": "https://storage.googleapis.com/antigravity-public/antigravity-hub/2.43.0-5263520628080640/unsigned/language_server-linux-x64"
         }
       ]
     },
@@ -82946,6 +83252,13 @@
           "version": "2.42.0",
           "observed_at": "2026-12-17T21:43:10+00:00",
           "binary_url": "https://storage.googleapis.com/antigravity-public/antigravity-hub/2.42.0-6194469217894400/unsigned/language_server-linux-x64"
+        },
+        {
+          "event": "added",
+          "channel": "stable",
+          "version": "2.43.0",
+          "observed_at": "2026-12-22T21:57:11+00:00",
+          "binary_url": "https://storage.googleapis.com/antigravity-public/antigravity-hub/2.43.0-5263520628080640/unsigned/language_server-linux-x64"
         }
       ]
     },
@@ -83013,6 +83326,13 @@
           "version": "2.42.0",
           "observed_at": "2026-12-17T21:43:10+00:00",
           "binary_url": "https://storage.googleapis.com/antigravity-public/antigravity-hub/2.42.0-6194469217894400/unsigned/language_server-linux-x64"
+        },
+        {
+          "event": "added",
+          "channel": "stable",
+          "version": "2.43.0",
+          "observed_at": "2026-12-22T21:57:11+00:00",
+          "binary_url": "https://storage.googleapis.com/antigravity-public/antigravity-hub/2.43.0-5263520628080640/unsigned/language_server-linux-x64"
         }
       ]
     },
@@ -83080,6 +83400,13 @@
           "version": "2.42.0",
           "observed_at": "2026-12-17T21:43:10+00:00",
           "binary_url": "https://storage.googleapis.com/antigravity-public/antigravity-hub/2.42.0-6194469217894400/unsigned/language_server-linux-x64"
+        },
+        {
+          "event": "added",
+          "channel": "stable",
+          "version": "2.43.0",
+          "observed_at": "2026-12-22T21:57:11+00:00",
+          "binary_url": "https://storage.googleapis.com/antigravity-public/antigravity-hub/2.43.0-5263520628080640/unsigned/language_server-linux-x64"
         }
       ]
     },
@@ -83147,6 +83474,13 @@
           "version": "2.42.0",
           "observed_at": "2026-12-17T21:43:10+00:00",
           "binary_url": "https://storage.googleapis.com/antigravity-public/antigravity-hub/2.42.0-6194469217894400/unsigned/language_server-linux-x64"
+        },
+        {
+          "event": "added",
+          "channel": "stable",
+          "version": "2.43.0",
+          "observed_at": "2026-12-22T21:57:11+00:00",
+          "binary_url": "https://storage.googleapis.com/antigravity-public/antigravity-hub/2.43.0-5263520628080640/unsigned/language_server-linux-x64"
         }
       ]
     },
@@ -83214,6 +83548,13 @@
           "version": "2.42.0",
           "observed_at": "2026-12-17T21:43:10+00:00",
           "binary_url": "https://storage.googleapis.com/antigravity-public/antigravity-hub/2.42.0-6194469217894400/unsigned/language_server-linux-x64"
+        },
+        {
+          "event": "added",
+          "channel": "stable",
+          "version": "2.43.0",
+          "observed_at": "2026-12-22T21:57:11+00:00",
+          "binary_url": "https://storage.googleapis.com/antigravity-public/antigravity-hub/2.43.0-5263520628080640/unsigned/language_server-linux-x64"
         }
       ]
     },
@@ -83281,6 +83622,13 @@
           "version": "2.42.0",
           "observed_at": "2026-12-17T21:43:10+00:00",
           "binary_url": "https://storage.googleapis.com/antigravity-public/antigravity-hub/2.42.0-6194469217894400/unsigned/language_server-linux-x64"
+        },
+        {
+          "event": "added",
+          "channel": "stable",
+          "version": "2.43.0",
+          "observed_at": "2026-12-22T21:57:11+00:00",
+          "binary_url": "https://storage.googleapis.com/antigravity-public/antigravity-hub/2.43.0-5263520628080640/unsigned/language_server-linux-x64"
         }
       ]
     },
@@ -83348,6 +83696,13 @@
           "version": "2.42.0",
           "observed_at": "2026-12-17T21:43:10+00:00",
           "binary_url": "https://storage.googleapis.com/antigravity-public/antigravity-hub/2.42.0-6194469217894400/unsigned/language_server-linux-x64"
+        },
+        {
+          "event": "added",
+          "channel": "stable",
+          "version": "2.43.0",
+          "observed_at": "2026-12-22T21:57:11+00:00",
+          "binary_url": "https://storage.googleapis.com/antigravity-public/antigravity-hub/2.43.0-5263520628080640/unsigned/language_server-linux-x64"
         }
       ]
     },
@@ -83415,6 +83770,13 @@
           "version": "2.42.0",
           "observed_at": "2026-12-17T21:43:10+00:00",
           "binary_url": "https://storage.googleapis.com/antigravity-public/antigravity-hub/2.42.0-6194469217894400/unsigned/language_server-linux-x64"
+        },
+        {
+          "event": "added",
+          "channel": "stable",
+          "version": "2.43.0",
+          "observed_at": "2026-12-22T21:57:11+00:00",
+          "binary_url": "https://storage.googleapis.com/antigravity-public/antigravity-hub/2.43.0-5263520628080640/unsigned/language_server-linux-x64"
         }
       ]
     },
@@ -83482,6 +83844,13 @@
           "version": "2.42.0",
           "observed_at": "2026-12-17T21:43:10+00:00",
           "binary_url": "https://storage.googleapis.com/antigravity-public/antigravity-hub/2.42.0-6194469217894400/unsigned/language_server-linux-x64"
+        },
+        {
+          "event": "added",
+          "channel": "stable",
+          "version": "2.43.0",
+          "observed_at": "2026-12-22T21:57:11+00:00",
+          "binary_url": "https://storage.googleapis.com/antigravity-public/antigravity-hub/2.43.0-5263520628080640/unsigned/language_server-linux-x64"
         }
       ]
     },
@@ -83549,6 +83918,13 @@
           "version": "2.42.0",
           "observed_at": "2026-12-17T21:43:10+00:00",
           "binary_url": "https://storage.googleapis.com/antigravity-public/antigravity-hub/2.42.0-6194469217894400/unsigned/language_server-linux-x64"
+        },
+        {
+          "event": "added",
+          "channel": "stable",
+          "version": "2.43.0",
+          "observed_at": "2026-12-22T21:57:11+00:00",
+          "binary_url": "https://storage.googleapis.com/antigravity-public/antigravity-hub/2.43.0-5263520628080640/unsigned/language_server-linux-x64"
         }
       ]
     },
@@ -83616,6 +83992,13 @@
           "version": "2.42.0",
           "observed_at": "2026-12-17T21:43:10+00:00",
           "binary_url": "https://storage.googleapis.com/antigravity-public/antigravity-hub/2.42.0-6194469217894400/unsigned/language_server-linux-x64"
+        },
+        {
+          "event": "added",
+          "channel": "stable",
+          "version": "2.43.0",
+          "observed_at": "2026-12-22T21:57:11+00:00",
+          "binary_url": "https://storage.googleapis.com/antigravity-public/antigravity-hub/2.43.0-5263520628080640/unsigned/language_server-linux-x64"
         }
       ]
     },
@@ -83683,6 +84066,13 @@
           "version": "2.42.0",
           "observed_at": "2026-12-17T21:43:10+00:00",
           "binary_url": "https://storage.googleapis.com/antigravity-public/antigravity-hub/2.42.0-6194469217894400/unsigned/language_server-linux-x64"
+        },
+        {
+          "event": "added",
+          "channel": "stable",
+          "version": "2.43.0",
+          "observed_at": "2026-12-22T21:57:11+00:00",
+          "binary_url": "https://storage.googleapis.com/antigravity-public/antigravity-hub/2.43.0-5263520628080640/unsigned/language_server-linux-x64"
         }
       ]
     },
@@ -83750,6 +84140,13 @@
           "version": "2.42.0",
           "observed_at": "2026-12-17T21:43:10+00:00",
           "binary_url": "https://storage.googleapis.com/antigravity-public/antigravity-hub/2.42.0-6194469217894400/unsigned/language_server-linux-x64"
+        },
+        {
+          "event": "added",
+          "channel": "stable",
+          "version": "2.43.0",
+          "observed_at": "2026-12-22T21:57:11+00:00",
+          "binary_url": "https://storage.googleapis.com/antigravity-public/antigravity-hub/2.43.0-5263520628080640/unsigned/language_server-linux-x64"
         }
       ]
     },
@@ -83817,6 +84214,13 @@
           "version": "2.42.0",
           "observed_at": "2026-12-17T21:43:10+00:00",
           "binary_url": "https://storage.googleapis.com/antigravity-public/antigravity-hub/2.42.0-6194469217894400/unsigned/language_server-linux-x64"
+        },
+        {
+          "event": "added",
+          "channel": "stable",
+          "version": "2.43.0",
+          "observed_at": "2026-12-22T21:57:11+00:00",
+          "binary_url": "https://storage.googleapis.com/antigravity-public/antigravity-hub/2.43.0-5263520628080640/unsigned/language_server-linux-x64"
         }
       ]
     },
@@ -83884,6 +84288,13 @@
           "version": "2.42.0",
           "observed_at": "2026-12-17T21:43:10+00:00",
           "binary_url": "https://storage.googleapis.com/antigravity-public/antigravity-hub/2.42.0-6194469217894400/unsigned/language_server-linux-x64"
+        },
+        {
+          "event": "added",
+          "channel": "stable",
+          "version": "2.43.0",
+          "observed_at": "2026-12-22T21:57:11+00:00",
+          "binary_url": "https://storage.googleapis.com/antigravity-public/antigravity-hub/2.43.0-5263520628080640/unsigned/language_server-linux-x64"
         }
       ]
     },
@@ -83951,6 +84362,13 @@
           "version": "2.42.0",
           "observed_at": "2026-12-17T21:43:10+00:00",
           "binary_url": "https://storage.googleapis.com/antigravity-public/antigravity-hub/2.42.0-6194469217894400/unsigned/language_server-linux-x64"
+        },
+        {
+          "event": "added",
+          "channel": "stable",
+          "version": "2.43.0",
+          "observed_at": "2026-12-22T21:57:11+00:00",
+          "binary_url": "https://storage.googleapis.com/antigravity-public/antigravity-hub/2.43.0-5263520628080640/unsigned/language_server-linux-x64"
         }
       ]
     },
@@ -84018,6 +84436,13 @@
           "version": "2.42.0",
           "observed_at": "2026-12-17T21:43:10+00:00",
           "binary_url": "https://storage.googleapis.com/antigravity-public/antigravity-hub/2.42.0-6194469217894400/unsigned/language_server-linux-x64"
+        },
+        {
+          "event": "added",
+          "channel": "stable",
+          "version": "2.43.0",
+          "observed_at": "2026-12-22T21:57:11+00:00",
+          "binary_url": "https://storage.googleapis.com/antigravity-public/antigravity-hub/2.43.0-5263520628080640/unsigned/language_server-linux-x64"
         }
       ]
     },
@@ -84085,6 +84510,13 @@
           "version": "2.42.0",
           "observed_at": "2026-12-17T21:43:10+00:00",
           "binary_url": "https://storage.googleapis.com/antigravity-public/antigravity-hub/2.42.0-6194469217894400/unsigned/language_server-linux-x64"
+        },
+        {
+          "event": "added",
+          "channel": "stable",
+          "version": "2.43.0",
+          "observed_at": "2026-12-22T21:57:11+00:00",
+          "binary_url": "https://storage.googleapis.com/antigravity-public/antigravity-hub/2.43.0-5263520628080640/unsigned/language_server-linux-x64"
         }
       ]
     },
@@ -84152,6 +84584,13 @@
           "version": "2.42.0",
           "observed_at": "2026-12-17T21:43:10+00:00",
           "binary_url": "https://storage.googleapis.com/antigravity-public/antigravity-hub/2.42.0-6194469217894400/unsigned/language_server-linux-x64"
+        },
+        {
+          "event": "added",
+          "channel": "stable",
+          "version": "2.43.0",
+          "observed_at": "2026-12-22T21:57:11+00:00",
+          "binary_url": "https://storage.googleapis.com/antigravity-public/antigravity-hub/2.43.0-5263520628080640/unsigned/language_server-linux-x64"
         }
       ]
     },
@@ -84219,6 +84658,13 @@
           "version": "2.42.0",
           "observed_at": "2026-12-17T21:43:10+00:00",
           "binary_url": "https://storage.googleapis.com/antigravity-public/antigravity-hub/2.42.0-6194469217894400/unsigned/language_server-linux-x64"
+        },
+        {
+          "event": "added",
+          "channel": "stable",
+          "version": "2.43.0",
+          "observed_at": "2026-12-22T21:57:11+00:00",
+          "binary_url": "https://storage.googleapis.com/antigravity-public/antigravity-hub/2.43.0-5263520628080640/unsigned/language_server-linux-x64"
         }
       ]
     },
@@ -84286,6 +84732,13 @@
           "version": "2.42.0",
           "observed_at": "2026-12-17T21:43:10+00:00",
           "binary_url": "https://storage.googleapis.com/antigravity-public/antigravity-hub/2.42.0-6194469217894400/unsigned/language_server-linux-x64"
+        },
+        {
+          "event": "added",
+          "channel": "stable",
+          "version": "2.43.0",
+          "observed_at": "2026-12-22T21:57:11+00:00",
+          "binary_url": "https://storage.googleapis.com/antigravity-public/antigravity-hub/2.43.0-5263520628080640/unsigned/language_server-linux-x64"
         }
       ]
     },
@@ -84353,6 +84806,13 @@
           "version": "2.42.0",
           "observed_at": "2026-12-17T21:43:10+00:00",
           "binary_url": "https://storage.googleapis.com/antigravity-public/antigravity-hub/2.42.0-6194469217894400/unsigned/language_server-linux-x64"
+        },
+        {
+          "event": "added",
+          "channel": "stable",
+          "version": "2.43.0",
+          "observed_at": "2026-12-22T21:57:11+00:00",
+          "binary_url": "https://storage.googleapis.com/antigravity-public/antigravity-hub/2.43.0-5263520628080640/unsigned/language_server-linux-x64"
         }
       ]
     },
@@ -84420,6 +84880,13 @@
           "version": "2.42.0",
           "observed_at": "2026-12-17T21:43:10+00:00",
           "binary_url": "https://storage.googleapis.com/antigravity-public/antigravity-hub/2.42.0-6194469217894400/unsigned/language_server-linux-x64"
+        },
+        {
+          "event": "added",
+          "channel": "stable",
+          "version": "2.43.0",
+          "observed_at": "2026-12-22T21:57:11+00:00",
+          "binary_url": "https://storage.googleapis.com/antigravity-public/antigravity-hub/2.43.0-5263520628080640/unsigned/language_server-linux-x64"
         }
       ]
     },
@@ -84480,6 +84947,13 @@
           "version": "2.42.0",
           "observed_at": "2026-12-17T21:43:10+00:00",
           "binary_url": "https://storage.googleapis.com/antigravity-public/antigravity-hub/2.42.0-6194469217894400/unsigned/language_server-linux-x64"
+        },
+        {
+          "event": "added",
+          "channel": "stable",
+          "version": "2.43.0",
+          "observed_at": "2026-12-22T21:57:11+00:00",
+          "binary_url": "https://storage.googleapis.com/antigravity-public/antigravity-hub/2.43.0-5263520628080640/unsigned/language_server-linux-x64"
         }
       ]
     },
@@ -84533,6 +85007,13 @@
           "version": "2.42.0",
           "observed_at": "2026-12-17T21:43:10+00:00",
           "binary_url": "https://storage.googleapis.com/antigravity-public/antigravity-hub/2.42.0-6194469217894400/unsigned/language_server-linux-x64"
+        },
+        {
+          "event": "added",
+          "channel": "stable",
+          "version": "2.43.0",
+          "observed_at": "2026-12-22T21:57:11+00:00",
+          "binary_url": "https://storage.googleapis.com/antigravity-public/antigravity-hub/2.43.0-5263520628080640/unsigned/language_server-linux-x64"
         }
       ]
     },
@@ -84542,6 +85023,11 @@
           "version": "1.0.20261217110709 (Insiders)",
           "published_at": "2026-12-17T11:07:09Z",
           "binary_url": "https://storage.googleapis.com/antigravity-public/insiders/1.0.20261217110709/unsigned/language_server-linux-x64"
+        },
+        "stable": {
+          "version": "2.43.0",
+          "published_at": "2026-12-22T21:57:11+00:00",
+          "binary_url": "https://storage.googleapis.com/antigravity-public/antigravity-hub/2.43.0-5263520628080640/unsigned/language_server-linux-x64"
         }
       },
       "events": [
@@ -84614,6 +85100,13 @@
           "version": "1.0.20261222110858 (Insiders)",
           "observed_at": "2026-12-22T11:08:58Z",
           "binary_url": "https://storage.googleapis.com/antigravity-public/insiders/1.0.20261222110858/unsigned/language_server-linux-x64"
+        },
+        {
+          "event": "added",
+          "channel": "stable",
+          "version": "2.43.0",
+          "observed_at": "2026-12-22T21:57:11+00:00",
+          "binary_url": "https://storage.googleapis.com/antigravity-public/antigravity-hub/2.43.0-5263520628080640/unsigned/language_server-linux-x64"
         }
       ]
     },
@@ -84623,6 +85116,11 @@
           "version": "1.0.20261222010656 (Insiders)",
           "published_at": "2026-12-22T01:06:56Z",
           "binary_url": "https://storage.googleapis.com/antigravity-public/insiders/1.0.20261222010656/unsigned/language_server-linux-x64"
+        },
+        "stable": {
+          "version": "2.43.0",
+          "published_at": "2026-12-22T21:57:11+00:00",
+          "binary_url": "https://storage.googleapis.com/antigravity-public/antigravity-hub/2.43.0-5263520628080640/unsigned/language_server-linux-x64"
         }
       },
       "events": [
@@ -84639,6 +85137,13 @@
           "version": "1.0.20261222110858 (Insiders)",
           "observed_at": "2026-12-22T11:08:58Z",
           "binary_url": "https://storage.googleapis.com/antigravity-public/insiders/1.0.20261222110858/unsigned/language_server-linux-x64"
+        },
+        {
+          "event": "added",
+          "channel": "stable",
+          "version": "2.43.0",
+          "observed_at": "2026-12-22T21:57:11+00:00",
+          "binary_url": "https://storage.googleapis.com/antigravity-public/antigravity-hub/2.43.0-5263520628080640/unsigned/language_server-linux-x64"
         }
       ]
     },
@@ -84648,6 +85153,11 @@
           "version": "1.0.20261222010656 (Insiders)",
           "published_at": "2026-12-22T01:06:56Z",
           "binary_url": "https://storage.googleapis.com/antigravity-public/insiders/1.0.20261222010656/unsigned/language_server-linux-x64"
+        },
+        "stable": {
+          "version": "2.43.0",
+          "published_at": "2026-12-22T21:57:11+00:00",
+          "binary_url": "https://storage.googleapis.com/antigravity-public/antigravity-hub/2.43.0-5263520628080640/unsigned/language_server-linux-x64"
         }
       },
       "events": [
@@ -84664,6 +85174,13 @@
           "version": "1.0.20261222110858 (Insiders)",
           "observed_at": "2026-12-22T11:08:58Z",
           "binary_url": "https://storage.googleapis.com/antigravity-public/insiders/1.0.20261222110858/unsigned/language_server-linux-x64"
+        },
+        {
+          "event": "added",
+          "channel": "stable",
+          "version": "2.43.0",
+          "observed_at": "2026-12-22T21:57:11+00:00",
+          "binary_url": "https://storage.googleapis.com/antigravity-public/antigravity-hub/2.43.0-5263520628080640/unsigned/language_server-linux-x64"
         }
       ]
     },
@@ -84673,6 +85190,11 @@
           "version": "1.0.20261222010656 (Insiders)",
           "published_at": "2026-12-22T01:06:56Z",
           "binary_url": "https://storage.googleapis.com/antigravity-public/insiders/1.0.20261222010656/unsigned/language_server-linux-x64"
+        },
+        "stable": {
+          "version": "2.43.0",
+          "published_at": "2026-12-22T21:57:11+00:00",
+          "binary_url": "https://storage.googleapis.com/antigravity-public/antigravity-hub/2.43.0-5263520628080640/unsigned/language_server-linux-x64"
         }
       },
       "events": [
@@ -84689,6 +85211,13 @@
           "version": "1.0.20261222110858 (Insiders)",
           "observed_at": "2026-12-22T11:08:58Z",
           "binary_url": "https://storage.googleapis.com/antigravity-public/insiders/1.0.20261222110858/unsigned/language_server-linux-x64"
+        },
+        {
+          "event": "added",
+          "channel": "stable",
+          "version": "2.43.0",
+          "observed_at": "2026-12-22T21:57:11+00:00",
+          "binary_url": "https://storage.googleapis.com/antigravity-public/antigravity-hub/2.43.0-5263520628080640/unsigned/language_server-linux-x64"
         }
       ]
     },
@@ -84698,6 +85227,11 @@
           "version": "1.0.20261222010656 (Insiders)",
           "published_at": "2026-12-22T01:06:56Z",
           "binary_url": "https://storage.googleapis.com/antigravity-public/insiders/1.0.20261222010656/unsigned/language_server-linux-x64"
+        },
+        "stable": {
+          "version": "2.43.0",
+          "published_at": "2026-12-22T21:57:11+00:00",
+          "binary_url": "https://storage.googleapis.com/antigravity-public/antigravity-hub/2.43.0-5263520628080640/unsigned/language_server-linux-x64"
         }
       },
       "events": [
@@ -84714,6 +85248,13 @@
           "version": "1.0.20261222110858 (Insiders)",
           "observed_at": "2026-12-22T11:08:58Z",
           "binary_url": "https://storage.googleapis.com/antigravity-public/insiders/1.0.20261222110858/unsigned/language_server-linux-x64"
+        },
+        {
+          "event": "added",
+          "channel": "stable",
+          "version": "2.43.0",
+          "observed_at": "2026-12-22T21:57:11+00:00",
+          "binary_url": "https://storage.googleapis.com/antigravity-public/antigravity-hub/2.43.0-5263520628080640/unsigned/language_server-linux-x64"
         }
       ]
     }
