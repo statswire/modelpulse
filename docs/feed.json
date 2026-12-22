@@ -10,8 +10,70 @@
       "url": "https://x.com/StatsWire"
     }
   ],
-  "_generated_at": "2026-12-22T18:55:22.427066+00:00",
+  "_generated_at": "2026-12-22T18:59:32.755681+00:00",
   "items": [
+    {
+      "id": "story-diff-toolcall",
+      "url": "https://statswire.github.io/modelpulse/#model/diff-toolcall",
+      "external_url": "https://openrouter.ai/scaledown/toolcall-fast",
+      "title": "ScaleDown: Toolcall Fast Spec Diff",
+      "content_text": "Source: OpenRouter Spec Diff\nModels: toolcall-fast\nContext: 100,000\nPrior absent at: 2026-12-22T18:55:17.873662+00:00\nChange pricing: $0.05 / $0.00 per 1M -> $0.04 / $0.00 per 1M\nDiff:\n--- openrouter.ai/api/v1/models (scaledown/toolcall-fast) (2026-12-22T18:55:17.873662+00:00)\n+++ openrouter.ai/api/v1/models (scaledown/toolcall-fast) (2026-12-22T18:59:30.158579+00:00)\n- pricing: $0.05 / $0.00 per 1M\n+ pricing: $0.04 / $0.00 per 1M",
+      "date_published": "2026-12-22T18:59:30.158579+00:00",
+      "date_modified": "2026-12-22T18:59:30.158579+00:00",
+      "tags": [
+        "registry",
+        "openrouter",
+        "spec-diff"
+      ],
+      "authors": [
+        {
+          "name": "Scaledown"
+        }
+      ],
+      "_modelpulse": {
+        "group": "diff-toolcall",
+        "kind": "registry",
+        "provider_slug": "openrouter",
+        "provider_name": "Scaledown",
+        "models": [
+          "toolcall-fast"
+        ],
+        "context_length": 100000,
+        "pricing": "",
+        "prior_absent_at": "2026-12-22T18:55:17.873662+00:00",
+        "is_removal": false,
+        "is_metadata_diff": true,
+        "is_benchmark": false,
+        "sources": [
+          {
+            "label": "OpenRouter Spec Diff",
+            "scanner": "openrouter-diff",
+            "detected_at": "2026-12-22T18:59:30.158579+00:00",
+            "title": "ScaleDown: Toolcall Fast Spec Diff",
+            "url": "https://openrouter.ai/scaledown/toolcall-fast",
+            "backfill": false,
+            "build": "",
+            "evidence_path": ""
+          }
+        ],
+        "metadata_changes": [
+          {
+            "field": "pricing",
+            "before": "$0.05 / $0.00 per 1M",
+            "after": "$0.04 / $0.00 per 1M"
+          }
+        ],
+        "evidence_diffs": [
+          {
+            "source": "OpenRouter Spec Diff",
+            "scanner": "openrouter-diff",
+            "detected_at": "2026-12-22T18:59:30.158579+00:00",
+            "prior_absent_at": "2026-12-22T18:55:17.873662+00:00",
+            "diff": "--- openrouter.ai/api/v1/models (scaledown/toolcall-fast) (2026-12-22T18:55:17.873662+00:00)\n+++ openrouter.ai/api/v1/models (scaledown/toolcall-fast) (2026-12-22T18:59:30.158579+00:00)\n- pricing: $0.05 / $0.00 per 1M\n+ pricing: $0.04 / $0.00 per 1M"
+          }
+        ]
+      }
+    },
     {
       "id": "story-toolcall",
       "url": "https://statswire.github.io/modelpulse/#model/toolcall",
@@ -7889,62 +7951,6 @@
             "detected_at": "2026-12-19T04:18:25.919823+00:00",
             "prior_absent_at": "2026-12-19T04:14:12.110890+00:00",
             "diff": "--- openrouter.ai/api/v1/models (2026-12-19T04:14:12.110890+00:00)\n+++ openrouter.ai/api/v1/models (2026-12-19T04:18:25.919823+00:00)\n+ id: prime-intellect/intellect-4:free\n+ context_length: 1,048,576\n+ modalities: text -> text"
-          }
-        ]
-      }
-    },
-    {
-      "id": "story-olmo-research",
-      "url": "https://statswire.github.io/modelpulse/#model/olmo-research",
-      "external_url": "https://huggingface.co/allenai/Olmo-Research-Preview-72B-A4B-Base",
-      "title": "[Listed on Hugging Face] Olmo Research Preview 72B A4B Base",
-      "content_text": "Source: Hugging Face\nModels: Olmo-Research-Preview-72B-A4B-Base\nPrior absent at: 2026-12-19T03:59:27.573076+00:00\nDiff:\n--- huggingface.co/allenai (2026-12-19T03:59:27.573076+00:00)\n+++ huggingface.co/allenai (2026-12-19T04:17:16.730466+00:00)\n+ repo: allenai/Olmo-Research-Preview-72B-A4B-Base\n+ pipeline: text-generation\n+ createdAt: 2026-12-15T00:58:46.000Z",
-      "date_published": "2026-12-19T04:17:16.730466+00:00",
-      "date_modified": "2026-12-19T04:17:16.730466+00:00",
-      "tags": [
-        "release",
-        "opensource",
-        "open-weights"
-      ],
-      "authors": [
-        {
-          "name": "Olmo / Molmo"
-        }
-      ],
-      "_modelpulse": {
-        "group": "olmo-research",
-        "kind": "release",
-        "provider_slug": "opensource",
-        "provider_name": "Olmo / Molmo",
-        "models": [
-          "Olmo-Research-Preview-72B-A4B-Base"
-        ],
-        "context_length": null,
-        "pricing": "",
-        "prior_absent_at": "2026-12-19T03:59:27.573076+00:00",
-        "is_removal": false,
-        "is_metadata_diff": false,
-        "is_benchmark": false,
-        "sources": [
-          {
-            "label": "Hugging Face",
-            "scanner": "huggingface",
-            "detected_at": "2026-12-19T04:17:16.730466+00:00",
-            "title": "Olmo Research Preview 72B A4B Base",
-            "url": "https://huggingface.co/allenai/Olmo-Research-Preview-72B-A4B-Base",
-            "backfill": false,
-            "build": "",
-            "evidence_path": ""
-          }
-        ],
-        "metadata_changes": [],
-        "evidence_diffs": [
-          {
-            "source": "Hugging Face",
-            "scanner": "huggingface",
-            "detected_at": "2026-12-19T04:17:16.730466+00:00",
-            "prior_absent_at": "2026-12-19T03:59:27.573076+00:00",
-            "diff": "--- huggingface.co/allenai (2026-12-19T03:59:27.573076+00:00)\n+++ huggingface.co/allenai (2026-12-19T04:17:16.730466+00:00)\n+ repo: allenai/Olmo-Research-Preview-72B-A4B-Base\n+ pipeline: text-generation\n+ createdAt: 2026-12-15T00:58:46.000Z"
           }
         ]
       }
