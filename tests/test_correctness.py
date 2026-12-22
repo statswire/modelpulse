@@ -390,7 +390,7 @@ class ProjectionTests(unittest.TestCase):
                 "ag_scanner", "ag_ide_scanner", "ag_cli_scanner", "cli_insights_scanner",
                 "kimi_router_scanner", "code_ref_scanner", "arena_scanner", "hf_scanner",
                 "openai_spec_scanner", "api_schema_scanner", "official_changelog_scanner",
-                "github_watch_scanner",
+                "github_watch_scanner", "native_dist_scanner",
             ):
                 stack.enter_context(patch.object(getattr(pulse, attr), "scan", return_value=[]))
             stack.enter_context(patch.object(engine, "_public_names_snapshot", return_value=[]))

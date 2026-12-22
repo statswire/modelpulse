@@ -1340,5 +1340,35 @@ class TestHistoricalEvidenceReplays(unittest.TestCase):
             self.assertEqual(db["findings"]["claude-code-native:2.1.356"]["classification"], "NEW_IMPLEMENTATION")
 
 
+    def test_bun_glued_string_boundaries_rejected_while_clean_ids_kept(self) -> None:
+        raw_bun = (
+            b"Bun!" + b"\x01\x00\x00\x80abc\x00"
+            + b'us.anthropic.claude-opus-5-6May'
+            + b' us.anthropic.claude-opus-4-7Claude'
+            + b' us.anthropic.claude-sonnet-5-6original_works_guidanceus.anthropic.claude-opus-4-5-20251101-v1'
+            + b' us.anthropic.claude-fable-5-2claude-opus-4-5'
+            + b' allowForChatdeletes_rowsanthropic/bad-token'
+            + b' "us.anthropic.claude-opus-5-6-v1:0"'
+            + b' "us.anthropic.claude-sonnet-5-6-v1:0"'
+        )
+        res = analyze_artifact(raw_bun, filename="claude-2.1.355-linux-x64", artifact_format="bun")
+        ids = set(res["models"].keys())
+        self.assertIn("claude-opus-5-6-v1", ids)
+        self.assertIn("claude-sonnet-5-6-v1", ids)
+        for noisy in (
+            "claude-opus-5-6May",
+            "claude-opus-4-7Claude",
+            "claude-fable-5-2claude-opus-4-5",
+            "claude-sonnet-5-6original_works_guidanceus.anthropic.claude-opus-4-5-20251101-v1",
+            "agent-taskf688f3fc-1d05-5bd1-9c48-9854ec083044",
+            "allowForChatdeletes_rowsanthropic",
+            "bad-token",
+        ):
+            self.assertNotIn(noisy, ids)
+        self.assertFalse(is_plausible_model_id("claude-opus-5-6May"))
+        self.assertFalse(is_plausible_model_id("agent-taskf688f3fc-1d05-5bd1-9c48-9854ec083044"))
+        self.assertTrue(is_plausible_model_id("MAI-Code-1.1-Flash"))
+
+
 if __name__ == "__main__":
     unittest.main()

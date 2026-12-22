@@ -63,10 +63,12 @@ _INHERITED_MARKER_RE = re.compile(
     re.I,
 )
 _PROVIDER_MAPPING_RE = re.compile(
-    r'(?:us|eu|global|apac)\.(?:anthropic|amazon|meta|mistral)\.(claude-[a-z0-9._-]+(?::\d+)?)|'
-    r'(?:vertex_ai|bedrock|anthropic|openai|google|xai|azure_ai)/([a-z][a-z0-9._-]{3,80})',
-    re.I,
+    r'(?<![a-zA-Z0-9_])(?:us|eu|global|apac)\.(?:anthropic|amazon|meta|mistral)\.(claude-[a-z0-9.-]+(?::\d+)?)(?![a-z0-9.-])|'
+    r'(?<![a-zA-Z0-9_])(?:vertex_ai|bedrock|anthropic|openai|google|xai|azure_ai)/([a-z][a-z0-9.-]{3,60})(?![a-z0-9._-])'
 )
+_GLUED_CAMEL_RE = re.compile(r"[a-z0-9][A-Z][a-z]")
+_UUID_FRAGMENT_RE = re.compile(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}", re.I)
+_MULTI_MODEL_GLUE_RE = re.compile(r"(?:us|eu|global|apac)\.(?:anthropic|amazon|meta|mistral)\.|(?:claude-|gemini-|gpt-).{2,}(?:claude-|gemini-|gpt-)", re.I)
 _EFFORT_SUFFIX_RE = re.compile(
     r"^(?P<base>[a-z][a-z0-9._-]{2,70})-(?P<effort>minimal|low|medium|high|xhigh|max|fast|thinking|reasoning)$",
     re.I,
@@ -117,13 +119,21 @@ def verify_artifact_checksum(
 
 
 def is_plausible_model_id(raw: str) -> bool:
-    """Validate candidate model ID syntax and reject CSS/UI/internal class noise."""
+    """Validate candidate model ID syntax and reject CSS/UI/internal class & Bun-glued noise."""
     s = (raw or "").strip()
-    if not s or len(s) < 4 or len(s) > 100:
+    if not s or len(s) < 4 or len(s) > 64:
         return False
     if not _MODEL_ID_SYNTAX_RE.fullmatch(s):
         return False
+    if _GLUED_CAMEL_RE.search(s):
+        return False
+    if _UUID_FRAGMENT_RE.search(s):
+        return False
+    if _MULTI_MODEL_GLUE_RE.search(s):
+        return False
     low = s.lower()
+    if "tengu_" in low or low.endswith(("anthropic", "claudecode")):
+        return False
     if _CSS_OR_UI_NOISE_RE.match(low):
         return False
     if _FALSE_POSITIVE_SUFFIX_RE.search(low):

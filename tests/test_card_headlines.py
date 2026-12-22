@@ -300,6 +300,7 @@ class TestCardHeadlinesAndQuotaFilters(unittest.TestCase):
                     ((eng.api_schema_scanner, "scan"), {"return_value": []}),
                     ((eng.official_changelog_scanner, "scan"), {"return_value": []}),
                     ((eng.github_watch_scanner, "scan"), {"return_value": []}),
+                    ((eng.native_dist_scanner, "scan"), {"return_value": []}),
                     ((eng, "intelligence_scanners"), {"new": []}),
                     ((pr_mod, "get_pricing_catalog"), {"return_value": PricingCatalog({})}),
                     ((nov_mod, "get_catalog"), {"return_value": nov_mod.ReleasedCatalog({})}),
