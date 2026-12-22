@@ -1,5 +1,5 @@
 {
-  "aa_last_checked": "2026-12-22T13:21:17.794533+00:00",
+  "aa_last_checked": "2026-12-22T13:55:15.511374+00:00",
   "acp_releases": {
     "1.4.0": {
       "active_count": 453,
@@ -5381,8 +5381,8 @@
     "grok-imagine-video": {
       "org": "xai",
       "provider": "xai",
-      "caps": "in:text, in:image, out:video",
-      "model_id": "019c2116-1107-7146-b617-c70a53abcb3f",
+      "caps": "in:text, in:video, out:video",
+      "model_id": "019c78d9-8148-794d-ba5e-59c1a29a1dc3",
       "route": "code",
       "seen_ids": [
         "019c2116-1107-7146-b617-c70a53abcb3f",
@@ -5742,8 +5742,8 @@
     "krea-3-high": {
       "org": "krea",
       "provider": "fal",
-      "caps": "in:text, out:image",
-      "model_id": "01a1d205-71ca-7517-9671-1257f4d66a80",
+      "caps": "in:text, in:image, out:image",
+      "model_id": "01a1d205-8b2f-7411-a64a-703ccb67e54e",
       "route": "code",
       "seen_ids": [
         "01a1d205-71ca-7517-9671-1257f4d66a80",
@@ -5902,8 +5902,8 @@
     "minimax-h3-max": {
       "org": "minimax",
       "provider": "fal",
-      "caps": "in:text, out:video",
-      "model_id": "01a04421-8705-7ac3-b814-0b4750bf2ea3",
+      "caps": "in:text, in:image, out:video",
+      "model_id": "01a04423-3cd2-767a-9f26-0593ff09d518",
       "route": "code",
       "seen_ids": [
         "01a04421-8705-7ac3-b814-0b4750bf2ea3",
@@ -29227,7 +29227,7 @@
     "xai.grok-4.3",
     "xai.grok-4.6"
   ],
-  "cloud_catalog_bedrock_last_checked": "2026-12-22T13:21:19.299051+00:00",
+  "cloud_catalog_bedrock_last_checked": "2026-12-22T13:55:16.720557+00:00",
   "cloud_catalogs_last_checked": "2026-12-06T03:50:03.301175+00:00",
   "code_ref_alerted": [
     "Tinker model_info.py|deepseek-v3.1",
@@ -29269,7 +29269,7 @@
     "Tinker model_info.py|qwen3.8-27b",
     "Tinker model_info.py|qwen4-35b-a3b"
   ],
-  "code_ref_last_checked": "2026-12-22T13:37:27.343404+00:00",
+  "code_ref_last_checked": "2026-12-22T13:55:15.927518+00:00",
   "code_ref_pending": {
     "Tinker model_info.py|deepseek-v3.1": 2,
     "Tinker model_info.py|deepseek-v3.1-base": 2,
@@ -33268,7 +33268,7 @@
       "website": ""
     }
   },
-  "docker_hub_last_checked": "2026-12-22T13:46:16.484793+00:00",
+  "docker_hub_last_checked": "2026-12-22T14:04:08.374652+00:00",
   "docker_hub_seen_cores": {
     "lmsysorg/sglang": [
       "cann9-2-0-950",
@@ -34728,7 +34728,6 @@
       16935
     ],
     "NVIDIA/TensorRT-LLM": [
-      24310,
       24311,
       24312,
       24313,
@@ -34927,7 +34926,8 @@
       24539,
       24540,
       24541,
-      24542
+      24542,
+      24543
     ],
     "Physical-Intelligence/openpi": [
       1055,
@@ -34980,8 +34980,6 @@
       1118
     ],
     "ggml-org/llama.cpp": [
-      35237,
-      35238,
       35239,
       35240,
       35243,
@@ -35179,7 +35177,9 @@
       35535,
       35536,
       35540,
-      35542
+      35542,
+      35544,
+      35545
     ],
     "huggingface/transformers": [
       52069,
@@ -35426,7 +35426,6 @@
       1757
     ],
     "ollama/ollama": [
-      20545,
       20546,
       20547,
       20550,
@@ -35625,11 +35624,10 @@
       20798,
       20799,
       20800,
-      20801
+      20801,
+      20802
     ],
     "sgl-project/sglang": [
-      60337,
-      60338,
       60339,
       60340,
       60341,
@@ -35827,15 +35825,11 @@
       60561,
       60562,
       60563,
-      60564
+      60564,
+      60565,
+      60566
     ],
     "vllm-project/vllm": [
-      76595,
-      76596,
-      76597,
-      76598,
-      76600,
-      76601,
       76602,
       76603,
       76604,
@@ -36029,7 +36023,13 @@
       76873,
       76874,
       76875,
-      76876
+      76876,
+      76877,
+      76879,
+      76880,
+      76881,
+      76882,
+      76885
     ]
   },
   "eval_leaderboards": {
@@ -36139,7 +36139,7 @@
           "google-gemini-3-5-flash-lite": 10.3,
           "openai-gpt-5": 9.9
         },
-        "updated_at": "2026-12-22T13:21:17.817125+00:00"
+        "updated_at": "2026-12-22T13:55:15.539000+00:00"
       },
       "livebench": {
         "ranks": {
@@ -36202,7 +36202,7 @@
           "nemotron-super-vl-3-5": 43.67,
           "nemotron-super-vl-3-5-nvfp4": 39.28
         },
-        "updated_at": "2026-12-22T13:21:17.817125+00:00"
+        "updated_at": "2026-12-22T13:55:15.539000+00:00"
       },
       "terminal-bench": {
         "ranks": {
@@ -36303,10 +36303,10 @@
           "nemotron-3-5-super-vl-none-mini-swe-agent": 0.3,
           "inkling-none-mini-swe-agent": 0.0
         },
-        "updated_at": "2026-12-22T13:21:17.817125+00:00"
+        "updated_at": "2026-12-22T13:55:15.539000+00:00"
       }
     },
-    "last_checked": "2026-12-22T13:21:17.817125+00:00"
+    "last_checked": "2026-12-22T13:55:15.539000+00:00"
   },
   "factory_droid_cli": {
     "current_models": [
@@ -37436,7 +37436,7 @@
       ]
     },
     "sglang_models": {
-      "etag": "\"9f0ae273c88ba0250c5c2e08cc4f9cf8ade6581f\"",
+      "etag": "\"984bccbfa79c606753966307a68e257b6449f1e2\"",
       "latest_card": {
         "id": "cli-insights-gh-sglang-2026.12.19-2026.12.20",
         "category": "cli-insights",
@@ -38624,7 +38624,7 @@
     "veo-3.1-lite-generate-preview"
   ],
   "google_schema_radar": {
-    "last_checked_at": "2026-12-22T13:37:27.273608+00:00",
+    "last_checked_at": "2026-12-22T13:55:16.455027+00:00",
     "revisions": {
       "aiplatform-v1beta1": "20261218",
       "generativelanguage-v1alpha": "20261222",
@@ -39226,7 +39226,7 @@
       "XAI_USER"
     ]
   },
-  "hf_last_checked_at": "2026-12-22T13:46:18.152992+00:00",
+  "hf_last_checked_at": "2026-12-22T14:08:35.782211+00:00",
   "hf_pending_mirror_checks": {
     "nvidia": {
       "nvidia/Qwen4-35B-A3B-NVFP4": {
@@ -39236,7 +39236,7 @@
           "id": "nvidia/Qwen4-35B-A3B-NVFP4",
           "pipeline_tag": "text-generation"
         },
-        "last_attempt": "2026-12-22T13:46:18.152992+00:00",
+        "last_attempt": "2026-12-22T14:08:35.782211+00:00",
         "prior_absent_at": "2026-12-15T23:37:52.148254+00:00"
       },
       "nvidia/Qwen4-35B-NVFP4": {
@@ -39246,7 +39246,7 @@
           "id": "nvidia/Qwen4-35B-NVFP4",
           "pipeline_tag": "text-generation"
         },
-        "last_attempt": "2026-12-22T13:46:18.152992+00:00",
+        "last_attempt": "2026-12-22T14:08:35.782211+00:00",
         "prior_absent_at": "2026-12-15T15:34:23.451945+00:00"
       }
     }
@@ -39329,6 +39329,17 @@
       "label": "NVIDIA",
       "org": "nvidia",
       "slug": "nvidia"
+    },
+    "meituan-longcat/WBench-Long-weights": {
+      "org": "meituan-longcat",
+      "label": "MEITUAN LONGCAT",
+      "slug": "opensource",
+      "color": "#facc15",
+      "entry": {
+        "id": "meituan-longcat/WBench-Long-weights",
+        "createdAt": "2026-12-22T14:05:59.000Z"
+      },
+      "first_seen": "2026-12-22T14:08:35.782211+00:00"
     }
   },
   "hf_seen_repos_v2": {
@@ -40498,7 +40509,8 @@
       "meituan-longcat/LongCat-AudioDiT2-AR-2.5B",
       "meituan-longcat/LongCat-AudioDiT2-NAR-3.5B",
       "meituan-longcat/VGR-Searcher-9B-SFT",
-      "meituan-longcat/VGR-Searcher-9B"
+      "meituan-longcat/VGR-Searcher-9B",
+      "meituan-longcat/WBench-Long-weights"
     ],
     "meta-llama": [
       "meta-llama/Llama-Prompt-Guard-2-86M",
@@ -41807,6 +41819,7 @@
       "https://deepmind.google/blog/alphagenome-atlas-a-predictive-map-of-every-possible-dna-letter-change-in-the-human-genome/",
       "https://deepmind.google/blog/announcing-our-partnership-with-the-republic-of-korea/",
       "https://deepmind.google/blog/beyond-tree-cover-mapping-the-worlds-forest-types/",
+      "https://deepmind.google/blog/bringing-real-time-security-oversight-to-ai-agents/",
       "https://deepmind.google/blog/canos-pst-and-canos-switch-easing-power-grid-congestion/",
       "https://deepmind.google/blog/cellgemma-predicting-cell-responses-to-help-accelerate-cancer-research/",
       "https://deepmind.google/blog/co-scientist-a-multi-agent-ai-partner-to-accelerate-research/",
@@ -49949,7 +49962,7 @@
   ],
   "live_api_last_poll_at": "2026-12-21T19:24:18.372261+00:00",
   "live_provider_api_backoff_until": {
-    "cohere": "2026-12-22T13:56:24.666287+00:00"
+    "cohere": "2026-12-22T14:30:07.579558+00:00"
   },
   "live_provider_api_current": {
     "anthropic": [
@@ -50221,7 +50234,7 @@
     "anthropic:claude-sonnet-5-6": "2026-12-21T19:24:18.372261+00:00"
   },
   "live_provider_api_last_checked": {
-    "cohere": "2026-12-22T13:26:24.666287+00:00"
+    "cohere": "2026-12-22T14:00:07.579558+00:00"
   },
   "live_provider_api_models": {
     "anthropic": [
@@ -50845,7 +50858,7 @@
       "zai-org/GLM-5.3-Flash"
     ]
   },
-  "mdev_provider_discoveries_last_checked": "2026-12-22T13:46:47.053276+00:00",
+  "mdev_provider_discoveries_last_checked": "2026-12-22T14:08:31.189383+00:00",
   "mdev_recent_canonical": {
     "abliterationabliteratedmodellargeflashv2": "2026-12-16",
     "arrow25": "2026-12-15",
@@ -50896,7 +50909,7 @@
     "v41flash1214abliterated": "2026-12-15",
     "kimik32flash": "2026-12-22"
   },
-  "media_bench_last_checked": "2026-12-22T13:21:19.506443+00:00",
+  "media_bench_last_checked": "2026-12-22T13:55:16.935218+00:00",
   "media_labs_seen_models": {
     "bfl": [
       "flux-2-flex",
@@ -63339,14 +63352,14 @@
     "zhipuai/glm-5v-turbo",
     "zhipuai/glm-ocr"
   ],
-  "modelscope_last_checked_at": "2026-12-22T13:41:52.313898+00:00",
+  "modelscope_last_checked_at": "2026-12-22T14:08:33.273957+00:00",
   "ms_copilot_waza_evals_v2": [
     "gpt-5.5",
     "gpt-5.6-terra",
     "gpt-6.1-sol",
     "gpt-6.1-terra"
   ],
-  "newsroom_last_checked": "2026-12-22T13:46:16.752673+00:00",
+  "newsroom_last_checked": "2026-12-22T14:04:08.602725+00:00",
   "npm_binary_models": {
     "@anthropic-ai/claude-code-linux-x64@2.1.350": [
       "claude-fable-5-2",
@@ -64852,7 +64865,7 @@
       "last_updated": "2026-12-18T22:57:48.381637+00:00"
     }
   },
-  "official_changelog_last_checked": "2026-12-22T13:46:17.162383+00:00",
+  "official_changelog_last_checked": "2026-12-22T14:04:09.091788+00:00",
   "official_changelog_seen_entries": {
     "anthropic-api-release-notes": [
       "1d2a872100557fa9",
@@ -67221,7 +67234,7 @@
     "whisper-large-v3-turbo"
   ],
   "openrouter_all_modalities_seeded": true,
-  "openrouter_last_checked_at": "2026-12-22T13:43:54.689854+00:00",
+  "openrouter_last_checked_at": "2026-12-22T13:59:00.329641+00:00",
   "openrouter_live_prev": [
     "aion-labs/aion-2.0",
     "aion-labs/aion-3.0",
@@ -79743,7 +79756,7 @@
     "grok-4-6",
     "grok-4-7"
   ],
-  "zai_gateway_last_checked_at": "2026-12-22T13:46:16.559787+00:00",
+  "zai_gateway_last_checked_at": "2026-12-22T14:08:33.359389+00:00",
   "zai_gateway_models": [
     "deep-research-max-preview-04-2026",
     "deep-research-preview-04-2026",
