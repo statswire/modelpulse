@@ -73,6 +73,10 @@ PROVIDER_ALIASES = {
 }
 AGGREGATOR_SOURCES = {"litellm-intelligence", "models-dev-api", "models-dev-git"}
 COMMUNITY_TUNE_RE = re.compile(r"(?:uncensored|abliterat|heretic|roleplay|nsfw|venice-edition)", re.I)
+IGNORED_REGISTRY_FILE_RE = re.compile(
+    r"(?:^|/)(?:nls\.(?:metadata|messages)\.json|package\.nls(?:\.[^/]+)?\.json|[^/]+\.nls(?:\.[^/]+)?\.json|(?:i18n|l10n|locales)/|mermaid-markdown-features/)",
+    re.I,
+)
 
 
 def _is_old_registry_entry(identifier: str, record: Dict[str, Any], ref_dt: datetime) -> bool:
@@ -170,6 +174,8 @@ def _elf_registry_strings(payload: bytes) -> Dict[str, tuple[int, int]]:
 
 def extract_registry(payload: bytes, file_path: str) -> Dict[str, Dict[str, Any]]:
     """Accept registry fields or repeated effort variants, not a vocabulary of labs."""
+    if IGNORED_REGISTRY_FILE_RE.search(file_path.replace("\\", "/")):
+        return {}
     records: Dict[str, Dict[str, Any]] = {}
 
     def add(identifier: str, excerpt: str, metadata: Dict[str, Any], method: str) -> None:
@@ -424,6 +430,8 @@ def archive_members(
     member_budget = MAX_MEMBER if member_limit is None else member_limit
 
     def useful(name: str) -> bool:
+        if IGNORED_REGISTRY_FILE_RE.search(name.replace("\\", "/")):
+            return False
         if member_suffixes:
             return name.endswith(member_suffixes)
         return name.endswith((".json", ".js", ".cjs", ".mjs", ".ts", ".tsx", ".go", ".toml", ".yaml", ".yml", "/devin", "/language_server_linux_x64")) or name == "devin"

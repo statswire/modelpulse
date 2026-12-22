@@ -335,6 +335,51 @@ class TestRetiredNoisyCards(unittest.TestCase):
         self.assertIn("$3.00 / $15.00", batch_row)
         self.assertIn("Priority `$10.80 / $54.00`", batch_row)
 
+    def test_intelligence_skips_vscode_nls_localization_files(self) -> None:
+        import json
+        from tracker import intelligence
+
+        nls_payload = json.dumps(
+            {
+                "keys": {"vs/workbench/contrib/localModel/browser/localModel": ["localModel.badge.active", "localModel.badge.off"]},
+                "messages": {"vs/workbench/contrib/localModel/browser/localModel": ["Active", "Off"]},
+            }
+        ).encode("utf-8")
+        self.assertEqual(intelligence.extract_registry(nls_payload, "Devin/resources/app/out/nls.metadata.json"), {})
+        self.assertEqual(intelligence.extract_registry(nls_payload, "Devin/resources/app/package.nls.json"), {})
+        self.assertEqual(intelligence.extract_registry(nls_payload, "Devin/resources/app/i18n/en.json"), {})
+
+    def test_retired_card_purges_devin_desktop_nls_spam_but_keeps_real_models(self) -> None:
+        spam_card = {
+            "id": "intel-e5fb6f86ba0781f6fc20",
+            "scanner": "devin-desktop",
+            "title": "active",
+            "family": "active",
+            "registry_evidence": [
+                {"id": "Active", "file_path": "Devin/resources/app/out/nls.metadata.json"},
+                {"id": "localModel.badge.active", "file_path": "Devin/resources/app/out/nls.metadata.json"},
+            ],
+        }
+        css_spam_card = {
+            "id": "intel-839ce8637f0389f55913",
+            "scanner": "devin-desktop",
+            "title": "max-w",
+            "family": "max-w",
+            "registry_evidence": [{"id": "max-w-high", "file_path": "Devin/resources/app/out/chunk.js"}],
+        }
+        real_card = {
+            "id": "intel-6ac604501a049cb1f6f9",
+            "scanner": "devin-desktop",
+            "title": "devin-swe-2-flash",
+            "family": "devin-swe-2-flash",
+            "registry_evidence": [
+                {"id": "devin-swe-2-flash-high", "file_path": "Devin/resources/app/out/vs/workbench/devin-webapp-host/assets/chunk-pt.js"}
+            ],
+        }
+        self.assertTrue(engine._is_retired_card(spam_card))
+        self.assertTrue(engine._is_retired_card(css_spam_card))
+        self.assertFalse(engine._is_retired_card(real_card))
+
 
 if __name__ == "__main__":
     unittest.main()

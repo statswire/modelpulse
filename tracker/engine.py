@@ -350,6 +350,28 @@ def _is_retired_card(card: Dict[str, Any]) -> bool:
                 for m in card.get("models", [])
             )
         )
+        # 2026-12-22 Devin Desktop 3.18.2 VS Code localization (nls.metadata.json) & UI/CSS noise flood
+        or (
+            scanner == "devin-desktop"
+            and (
+                (
+                    bool(card.get("registry_evidence"))
+                    and all(
+                        bool(
+                            re.search(
+                                r"(?:^|/)(?:nls\.(?:metadata|messages)\.json|package\.nls(?:\.[^/]+)?\.json|[^/]+\.nls(?:\.[^/]+)?\.json|(?:i18n|l10n|locales)/|mermaid-markdown-features/)",
+                                str(ev.get("file_path") or "").replace("\\", "/"),
+                                re.IGNORECASE,
+                            )
+                        )
+                        for ev in (card.get("registry_evidence") or [])
+                        if isinstance(ev, dict)
+                    )
+                )
+                or str(card.get("family") or card.get("title") or "").strip().lower()
+                in {"ggufname", "edge-animation", "max-w", "dashboard", "speed", "sun", "voice"}
+            )
+        )
     )
 
 
@@ -775,7 +797,11 @@ class TrackerEngine:
                 done_iso = datetime.now(timezone.utc).isoformat()
                 dur = time.monotonic() - t0
                 if notify_discord and s_name in {"devin-cli", "devin-desktop"} and out_cards:
-                    non_bf = [dict(c, models=[dict(m) for m in c.get("models", [])]) for c in out_cards if not c.get("backfill")]
+                    non_bf = [
+                        dict(c, models=[dict(m) for m in c.get("models", [])])
+                        for c in out_cards
+                        if not c.get("backfill") and not _is_retired_card(c)
+                    ]
                     if non_bf:
                         for c in non_bf:
                             prev_c = previous_cards_by_id.get(c["id"])
