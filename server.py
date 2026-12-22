@@ -595,6 +595,8 @@ def run_ci_daemon(
             for extra in (
                 "data/discord_receipts.json",
                 "data/gcp_quota_metadata.json",
+                "data/native_distributions_state.json",
+                "data/novelty_db.json",
                 "data/history/benchmarks_daily.jsonl",
                 "data/history/openrouter_daily.jsonl",
                 "data/history/pricing_daily.jsonl",
@@ -619,6 +621,7 @@ def run_ci_daemon(
                 p for p in (
                     "data/feed.json", "data/seen_ids.json", "data/source_baselines.json",
                     "data/hints.json", "data/discord_receipts.json", "data/gcp_quota_metadata.json",
+                    "data/native_distributions_state.json", "data/novelty_db.json",
                 ) if (ROOT_DIR / p).exists()
             ]
             digest_file = ROOT_DIR / ".cache" / "last_published_digest"

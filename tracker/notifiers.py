@@ -188,10 +188,12 @@ def build_x_post_text(card: Dict[str, Any]) -> str:
         if len(draft) > 280:
             draft = f"{qualifier}, not a launch: {', '.join(identifiers)}\n{url}"
         return draft
-    header = card.get("header", "MODEL DIFF")
-    title = card.get("title", "New Model")
-    transition = card.get("build_transition", "")
-    evidence = card.get("evidence", "")
+    from tracker.native_distributions import sanitize_public_summary
+
+    header = sanitize_public_summary(str(card.get("header", "MODEL DIFF")))
+    title = sanitize_public_summary(str(card.get("title", "New Model")))
+    transition = sanitize_public_summary(str(card.get("build_transition", "")))
+    source_text = sanitize_public_summary(str(card.get("source_text", "Official public release feed")))
     models = card.get("models", [])
 
     bullets = []
@@ -201,17 +203,36 @@ def build_x_post_text(card: Dict[str, Any]) -> str:
         bullets.append(f"• +{len(models) - 6} more variants")
 
     lines = [
-        f"🚨 {header}",
-        f"{title} spotted in {card.get('build_label', 'Build')} {transition}!",
+        f"{header}",
+        f"{title} spotted in {sanitize_public_summary(str(card.get('build_label', 'Build')))} {transition}!".strip(),
         "",
         *bullets,
         "",
-        f"Evidence: {evidence}",
-        f"Source: {card.get('source_text', 'Official public release feed')}",
+        f"Source: {source_text}",
         "",
         "Tracked by @StatsWire",
     ]
-    return "\n".join(lines)
+    return sanitize_public_summary("\n".join(lines))
+
+
+def build_publication_safe_x_post(card: Dict[str, Any]) -> str:
+    """Generate an OPSEC-safe X/Twitter post without binary offsets, extraction paths, or siren hype."""
+    from tracker.native_distributions import sanitize_public_summary
+
+    if card.get("public_summary"):
+        body = sanitize_public_summary(str(card["public_summary"]))
+        return f"{body}\n\nTracked by @StatsWire"
+
+    title = sanitize_public_summary(str(card.get("title") or "New Model Update"))
+    models = card.get("models") or []
+    bullets = [f"- {m.get('name', m['id'])} ({m['id']})" for m in models[:5] if isinstance(m, dict) and m.get("id")]
+    if len(models) > 5:
+        bullets.append(f"- +{len(models) - 5} more variants")
+    lines = [title]
+    if bullets:
+        lines.extend(["", *bullets])
+    lines.extend(["", "Tracked by @StatsWire"])
+    return sanitize_public_summary("\n".join(lines))
 
 
 _FOLLOW_UP_META: Dict[str, Tuple[str, int]] = {

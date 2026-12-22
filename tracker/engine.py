@@ -19,6 +19,7 @@ from tracker import novelty, pricing as pricing_mod, stories as story_mod
 from tracker.api_schema_diff import ApiSchemaCapabilityScanner
 from tracker.changelog_watcher import OfficialChangelogScanner
 from tracker.github_watch import GitHubWatchScanner
+from tracker.native_distributions import NativeDistributionScanner
 from tracker.history import run_daily_history_snapshot
 from tracker.extractor import humanize_model_id, infer_provider, is_legacy_model_id
 from tracker.intelligence import DevinCliScanner, DevinDesktopScanner, LiteLlmRegistryScanner, ModelsDevApiScanner, ModelsDevGitScanner, IdentityLedger, classify_known, dedupe_intelligence_cards, intelligence_metrics, reconcile_identities
@@ -435,6 +436,10 @@ class TrackerEngine:
         self.api_schema_scanner = ApiSchemaCapabilityScanner()
         self.official_changelog_scanner = OfficialChangelogScanner()
         self.github_watch_scanner = GitHubWatchScanner()
+        self.native_dist_scanner = NativeDistributionScanner(
+            download_binaries=os.environ.get("GITHUB_ACTIONS", "").lower() == "true"
+            or os.environ.get("MODELPULSE_NATIVE_BIN_DOWNLOAD", "") == "1"
+        )
         self.intelligence_scanners = [ModelsDevApiScanner(), LiteLlmRegistryScanner(), ModelsDevGitScanner(), DevinCliScanner(), DevinDesktopScanner()]
         self._merge_lock = threading.RLock()
         self._feed_cache_meta: Optional[Tuple[pathlib.Path, int, int]] = None
@@ -767,6 +772,7 @@ class TrackerEngine:
                 ("api-schema-diff", self.api_schema_scanner.scan, 900, {"api-schema-diff"}),
                 ("official-changelogs", self.official_changelog_scanner.scan, 300, {"official-changelogs"}),
                 ("github-watch", self.github_watch_scanner.scan, 900, {"github-watch"}),
+                ("native-distributions", self.native_dist_scanner.scan, 180, {"claude-code-native"}),
             ]
 
         fresh_cards: List[Dict[str, Any]] = []
