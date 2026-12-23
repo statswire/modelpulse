@@ -10,7 +10,7 @@
       "url": "https://x.com/StatsWire"
     }
   ],
-  "_generated_at": "2026-12-23T13:13:08.151212+00:00",
+  "_generated_at": "2026-12-23T13:14:02.651355+00:00",
   "items": [
     {
       "id": "story-diff-deepseek-4-1-flash",
@@ -204,6 +204,53 @@
             "diff": "--- openrouter.ai/api/v1/models (deepseek/deepseek-v4.1-flash-1214:batch) (2026-12-18T23:04:20.055872+00:00)\n+++ openrouter.ai/api/v1/models (deepseek/deepseek-v4.1-flash-1214:batch) (2026-12-18T23:08:51.060556+00:00)\n- pricing: $0.02 / $0.19 per 1M ($0.002 cached)\n+ pricing: $0.01 / $0.15 per 1M ($0.001 cached)"
           }
         ]
+      }
+    },
+    {
+      "id": "story-glm-5-4",
+      "url": "https://statswire.github.io/modelpulse/#model/glm-5-4",
+      "external_url": "https://github.com/sgl-project/sglang/pull/60943",
+      "title": "[Model ID in SGLang pull request] GLM-5.4",
+      "content_text": "Source: SGLang pull request\nModels: GLM-5.4-FP8",
+      "date_published": "2026-12-23T13:11:02+00:00",
+      "date_modified": "2026-12-23T13:11:02+00:00",
+      "tags": [
+        "leak",
+        "zai"
+      ],
+      "authors": [
+        {
+          "name": "Z.ai"
+        }
+      ],
+      "_modelpulse": {
+        "group": "glm-5-4",
+        "kind": "leak",
+        "provider_slug": "zai",
+        "provider_name": "Z.ai",
+        "models": [
+          "GLM-5.4-FP8"
+        ],
+        "context_length": null,
+        "pricing": "",
+        "prior_absent_at": null,
+        "is_removal": false,
+        "is_metadata_diff": false,
+        "is_benchmark": false,
+        "sources": [
+          {
+            "label": "SGLang pull request",
+            "scanner": "engine-pr-leak",
+            "detected_at": "2026-12-23T13:11:02Z",
+            "title": "zai-org/GLM-5.4-FP8 (SGLang PR #60943)",
+            "url": "https://github.com/sgl-project/sglang/pull/60943",
+            "backfill": false,
+            "build": "",
+            "evidence_path": ""
+          }
+        ],
+        "metadata_changes": [],
+        "evidence_diffs": []
       }
     },
     {
@@ -7518,80 +7565,6 @@
             "detected_at": "2026-12-21T18:39:42.145876+00:00",
             "prior_absent_at": "2026-12-21T18:23:37.694433+00:00",
             "diff": "--- huggingface.co/LiquidAI (2026-12-21T18:23:37.694433+00:00)\n+++ huggingface.co/LiquidAI (2026-12-21T18:39:42.145876+00:00)\n+ repo: LiquidAI/LFM3-VL-2B-DSpark\n+ pipeline: image-text-to-text\n+ createdAt: 2026-12-05T01:09:57.000Z"
-          }
-        ]
-      }
-    },
-    {
-      "id": "story-diff-deepseek-deepseek",
-      "url": "https://statswire.github.io/modelpulse/#model/diff-deepseek-deepseek",
-      "external_url": "https://openrouter.ai/~deepseek/deepseek-pro-latest",
-      "title": "DeepSeek: DeepSeek Pro Latest Spec Diff",
-      "content_text": "Source: OpenRouter Spec Diff\nModels: ~deepseek/deepseek-pro-latest\nContext: 1,048,576\nPrior absent at: 2026-12-23T00:01:56.492765+00:00\nChange pricing: $0.55 / $1.65 per 1M ($0.02 cached) -> $0.55 / $2.00 per 1M ($0.30 cached)\nChange pricing: $0.55 / $2.00 per 1M ($0.30 cached) -> $0.55 / $1.65 per 1M ($0.02 cached)\nDiff:\n--- openrouter.ai/api/v1/models (~deepseek/deepseek-pro-latest) (2026-12-23T00:01:56.492765+00:00)\n+++ openrouter.ai/api/v1/models (~deepseek/deepseek-pro-latest) (2026-12-23T00:03:23.845114+00:00)\n- pricing: $0.55 / $1.65 per 1M ($0.02 cached)\n+ pricing: $0.55 / $2.00 per 1M ($0.30 cached)",
-      "date_published": "2026-12-18T00:08:59.440933+00:00",
-      "date_modified": "2026-12-21T16:58:35.298603+00:00",
-      "tags": [
-        "registry",
-        "openrouter",
-        "spec-diff"
-      ],
-      "authors": [
-        {
-          "name": "deepseek"
-        }
-      ],
-      "_modelpulse": {
-        "group": "diff-deepseek-deepseek",
-        "kind": "registry",
-        "provider_slug": "openrouter",
-        "provider_name": "deepseek",
-        "models": [
-          "~deepseek/deepseek-pro-latest"
-        ],
-        "context_length": 1048576,
-        "pricing": "",
-        "prior_absent_at": "2026-12-23T00:01:56.492765+00:00",
-        "is_removal": false,
-        "is_metadata_diff": true,
-        "is_benchmark": false,
-        "sources": [
-          {
-            "label": "OpenRouter Spec Diff",
-            "scanner": "openrouter-diff",
-            "detected_at": "2026-12-18T00:08:59.440933+00:00",
-            "title": "DeepSeek: DeepSeek Pro Latest Spec Diff",
-            "url": "https://openrouter.ai/~deepseek/deepseek-pro-latest",
-            "backfill": false,
-            "build": "",
-            "evidence_path": ""
-          }
-        ],
-        "metadata_changes": [
-          {
-            "field": "pricing",
-            "before": "$0.55 / $1.65 per 1M ($0.02 cached)",
-            "after": "$0.55 / $2.00 per 1M ($0.30 cached)"
-          },
-          {
-            "field": "pricing",
-            "before": "$0.55 / $2.00 per 1M ($0.30 cached)",
-            "after": "$0.55 / $1.65 per 1M ($0.02 cached)"
-          }
-        ],
-        "evidence_diffs": [
-          {
-            "source": "OpenRouter Spec Diff",
-            "scanner": "openrouter-diff",
-            "detected_at": "2026-12-18T00:08:59.440933+00:00",
-            "prior_absent_at": "2026-12-23T00:01:56.492765+00:00",
-            "diff": "--- openrouter.ai/api/v1/models (~deepseek/deepseek-pro-latest) (2026-12-23T00:01:56.492765+00:00)\n+++ openrouter.ai/api/v1/models (~deepseek/deepseek-pro-latest) (2026-12-23T00:03:23.845114+00:00)\n- pricing: $0.55 / $1.65 per 1M ($0.02 cached)\n+ pricing: $0.55 / $2.00 per 1M ($0.30 cached)"
-          },
-          {
-            "source": "OpenRouter Spec Diff",
-            "scanner": "openrouter-diff",
-            "detected_at": "2026-12-21T16:58:35.298603+00:00",
-            "prior_absent_at": "2026-12-22T14:52:00.351156+00:00",
-            "diff": "--- openrouter.ai/api/v1/models (~deepseek/deepseek-pro-latest) (2026-12-22T14:52:00.351156+00:00)\n+++ openrouter.ai/api/v1/models (~deepseek/deepseek-pro-latest) (2026-12-22T15:03:45.188022+00:00)\n- pricing: $0.55 / $2.00 per 1M ($0.30 cached)\n+ pricing: $0.55 / $1.65 per 1M ($0.02 cached)"
           }
         ]
       }
