@@ -38,6 +38,7 @@ _VOLATILE_FEED_KEYS = {
     "generated_at", "scan_completed_at", "last_checked", "checked_at",
     "last_scan_at", "next_retry_at", "new_in_this_scan",
     "tracker_observed_at", "observed_at", "updated_at", "scheduled_at",
+    "last_attempt", "last_attempt_at", "last_success_at", "duration_ms",
 }
 
 
@@ -595,6 +596,7 @@ def run_ci_daemon(
             for extra in (
                 "data/discord_receipts.json",
                 "data/gcp_quota_metadata.json",
+                "data/gcp_quota_freshness.json",
                 "data/native_distributions_state.json",
                 "data/novelty_db.json",
                 "data/history/benchmarks_daily.jsonl",

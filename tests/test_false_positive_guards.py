@@ -256,7 +256,9 @@ class TestRetiredNoisyCards(unittest.TestCase):
             scanners, "_http_get_json", side_effect=_fake_http_json
         ), patch.object(scanners, "_http_get_text", side_effect=RuntimeError("skip public docs")), patch(
             "tracker.quota_metadata.save_quota_metadata_store"
-        ), patch("tracker.quota_metadata.save_sanitized_evidence_snapshot"):
+        ), patch("tracker.quota_metadata.save_sanitized_evidence_snapshot"), patch(
+            "tracker.quota_metadata.save_quota_freshness_store"
+        ):
             cards, _ = scanner._scan_vertex_ai_quotas(baselines, set())
         emitted_ids = [m["id"] for c in cards for m in c.get("models", [])]
         self.assertNotIn("gemini-4-helium-qcd", emitted_ids)

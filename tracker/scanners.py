@@ -16,6 +16,7 @@ import math
 import os
 import pathlib
 import re
+import socket
 import subprocess
 import tarfile
 import threading
@@ -8054,17 +8055,26 @@ class HighAlphaLeakChannelsScanner:
         self.source_health: Dict[str, Any] = {}
         self._health_lock = threading.RLock()
 
-    def _record_source_health(self, name: str, status: str, reason: str = "") -> None:
+    def _record_source_health(
+        self,
+        name: str,
+        status: str,
+        reason: str = "",
+        extra: Optional[Mapping[str, Any]] = None,
+    ) -> None:
         with self._health_lock:
             now_iso = datetime.now(timezone.utc).isoformat()
             previous = self.source_health.get(name, {})
-            self.source_health[name] = {
+            entry: Dict[str, Any] = {
                 "status": status,
                 "scheduled_at": now_iso,
                 "checked_at": previous.get("checked_at") if status in {"skipped", "disabled"} else now_iso,
                 "last_success": now_iso if status == "ok" else previous.get("last_success"),
                 "reason": reason,
             }
+            if extra:
+                entry.update(dict(extra))
+            self.source_health[name] = entry
 
     CURSOR_TRACKS = [
         ("stable", "https://www.cursor.com/api/download?platform=linux-x64&releaseTrack=stable"),
@@ -12600,6 +12610,45 @@ class HighAlphaLeakChannelsScanner:
             for item in obj:
                 cls._collect_base_models_from_json(item, out)
 
+    VERTEX_QUOTA_SERVICES: Tuple[str, ...] = (
+        "aiplatform.googleapis.com",
+        "generativelanguage.googleapis.com",
+    )
+    VERTEX_QUOTA_MAX_PAGES = 10
+
+    @staticmethod
+    def _has_gcp_quota_credentials() -> bool:
+        if (os.environ.get("GCP_ACCESS_TOKEN") or "").strip() and (os.environ.get("GCP_PROJECT_ID") or "").strip():
+            return True
+        if (os.environ.get("GCP_SA_KEY") or "").strip():
+            return True
+        cred_path = (os.environ.get("GOOGLE_APPLICATION_CREDENTIALS") or "").strip()
+        return bool(cred_path and pathlib.Path(cred_path).exists())
+
+    @staticmethod
+    def _classify_quota_error(exc: BaseException) -> str:
+        code = getattr(exc, "code", None)
+        if isinstance(code, int):
+            if code == 403:
+                return "http_403"
+            if code == 401:
+                return "auth_error"
+            if code == 429:
+                return "http_429"
+            if 500 <= code < 600:
+                return "http_5xx"
+            return "http_error"
+        if isinstance(exc, (TimeoutError, socket.timeout)):
+            return "timeout"
+        reason = getattr(exc, "reason", None)
+        if isinstance(reason, (TimeoutError, socket.timeout)) or "timed out" in str(exc).lower() or "timeout" in str(exc).lower():
+            return "timeout"
+        if isinstance(exc, (urllib.error.URLError, OSError)):
+            return "network_error"
+        if isinstance(exc, (ValueError, json.JSONDecodeError, TypeError)):
+            return "invalid_response"
+        return "unexpected_error"
+
     def _scan_vertex_ai_quotas(
         self,
         baselines: MutableMapping[str, Any],
@@ -12611,6 +12660,21 @@ class HighAlphaLeakChannelsScanner:
         to catch ephemeral pre-release partner/first-party models (OpenAI GPT-6.x, Claude, Gemini, DeepSeek,
         Mistral, Llama, Qwen) even if Google adds and removes them minutes later.
         """
+        from tracker.quota_metadata import (
+            build_model_quota_profiles,
+            collect_quota_metadata_from_json,
+            load_quota_freshness_store,
+            load_quota_metadata_store,
+            merge_and_diff_quota_store,
+            sanitize_quota_error,
+            save_quota_freshness_store,
+            save_quota_metadata_store,
+            save_sanitized_evidence_snapshot,
+            update_quota_freshness,
+        )
+
+        t0 = time.monotonic()
+        attempt_iso = datetime.now(timezone.utc).isoformat()
         cards: List[Dict[str, Any]] = []
         changed = False
         vq_state: Dict[str, Any] = dict(baselines.get("vertex_ai_quotas", {}))
@@ -12626,92 +12690,188 @@ class HighAlphaLeakChannelsScanner:
             if "antigravity" in seen_all or "chat-bard" in seen_all:
                 seeded_services.add("generativelanguage.googleapis.com")
 
+        # Restore prior health counters across process restarts (source_health + baselines)
+        prev_health: Dict[str, Any] = {}
+        if isinstance(vq_state.get("health"), dict):
+            prev_health.update(vq_state["health"])
+        with self._health_lock:
+            mem_prev = self.source_health.get("vertex-ai-quotas")
+            if isinstance(mem_prev, dict):
+                prev_health.update({k: v for k, v in mem_prev.items() if v is not None})
+
+        prev_store: Dict[str, Any] = {}
+        try:
+            prev_store = load_quota_metadata_store()
+        except Exception:
+            prev_store = {}
+        prev_models_meta = prev_store.get("models") if isinstance(prev_store.get("models"), dict) else {}
+        prev_models_by_service: Dict[str, Set[str]] = {s: set() for s in self.VERTEX_QUOTA_SERVICES}
+        for mid, entry in prev_models_meta.items():
+            if not isinstance(entry, dict):
+                continue
+            for svc in entry.get("services") or []:
+                if svc in prev_models_by_service:
+                    prev_models_by_service[svc].add(mid)
+
+        prev_last_success_at: Optional[str] = prev_health.get("last_success_at") or prev_health.get("last_success")
+        prev_last_failure_at: Optional[str] = prev_health.get("last_failure_at")
+        prev_last_change_at: Optional[str] = prev_health.get("last_change_at") or prev_store.get("updated_at")
+        prev_consecutive_failures: int = int(prev_health.get("consecutive_failures") or 0)
+
         live_found: Set[str] = set()
-        svc_found: Dict[str, Set[str]] = {
-            "aiplatform.googleapis.com": set(),
-            "generativelanguage.googleapis.com": set(),
-        }
+        auth_live_models: Set[str] = set()
+        svc_found: Dict[str, Set[str]] = {svc: set() for svc in self.VERTEX_QUOTA_SERVICES}
         raw_quota_meta: Dict[str, List[Dict[str, Any]]] = {}
         complete_quota_services: Set[str] = set()
+        services_checked: List[str] = []
+        pages_fetched = 0
+        records_received = 0
+        pagination_complete = False
+        auth_ok = False
+        first_error_category: Optional[str] = None
+        first_error_message = ""
         newly_seeded_service = False
         source_mode = "public-docs"
+        proj_id_for_sanitize = ""
+
+        def _note_error(cat: str, msg: str) -> None:
+            nonlocal first_error_category, first_error_message
+            if not first_error_category:
+                first_error_category = cat
+                first_error_message = sanitize_quota_error(msg, project_id=proj_id_for_sanitize)
 
         # 1. Authenticated Google Cloud Quotas / Service Usage API poll (both Vertex `base_model:` & Gemini API `model:`)
-        token, proj_id = self._mint_gcp_bearer_token()
-        if token and proj_id:
-            from tracker.quota_metadata import (
-                build_model_quota_profiles,
-                collect_quota_metadata_from_json,
-                load_quota_metadata_store,
-                merge_and_diff_quota_store,
-                save_quota_metadata_store,
-                save_sanitized_evidence_snapshot,
-            )
+        token: Optional[str] = None
+        proj_id: Optional[str] = None
+        try:
+            token, proj_id = self._mint_gcp_bearer_token()
+        except Exception as exc:
+            _note_error(self._classify_quota_error(exc), sanitize_quota_error(exc))
 
+        if token and proj_id:
+            auth_ok = True
+            proj_id_for_sanitize = str(proj_id)
+            pagination_complete = True
             hdrs = {"Authorization": f"Bearer {token}", "Accept": "application/json"}
-            for quota_svc in ("aiplatform.googleapis.com", "generativelanguage.googleapis.com"):
+
+            for quota_svc in self.VERTEX_QUOTA_SERVICES:
+                services_checked.append(quota_svc)
                 svc_bucket = svc_found[quota_svc]
-                cq_ok = False
-                su_ok = False
-                # 1a. Cloud Quotas API v1
-                next_tok = ""
-                for _ in range(10):
-                    q_url = (
-                        f"https://cloudquotas.googleapis.com/v1/projects/{urllib.parse.quote(proj_id)}"
-                        f"/locations/global/services/{quota_svc}/quotaInfos?pageSize=500"
-                    )
-                    if next_tok:
-                        q_url += f"&pageToken={urllib.parse.quote(next_tok)}"
-                    try:
-                        doc = _http_get_json(q_url, timeout=20, extra_headers=hdrs)
+
+                def _poll_paginated_endpoint(ep_label: str, base_url: str, mode_name: str, req_timeout: int) -> bool:
+                    nonlocal pages_fetched, records_received, pagination_complete, source_mode
+                    next_tok = ""
+                    seen_tokens: Set[str] = set()
+                    for _ in range(self.VERTEX_QUOTA_MAX_PAGES):
+                        req_url = base_url + (f"&pageToken={urllib.parse.quote(next_tok)}" if next_tok else "")
+                        try:
+                            doc = _http_get_json(req_url, timeout=req_timeout, extra_headers=hdrs)
+                        except Exception as exc:
+                            cat = self._classify_quota_error(exc)
+                            msg = sanitize_quota_error(exc, project_id=proj_id_for_sanitize)
+                            _note_error(cat, f"{quota_svc} {ep_label}: {msg}")
+                            print(f"[HighAlphaScanner] {ep_label} API note ({quota_svc}): {msg}")
+                            pagination_complete = False
+                            return False
+                        pages_fetched += 1
+                        if not isinstance(doc, dict):
+                            _note_error("invalid_response", f"{quota_svc} {ep_label}: non-object JSON payload")
+                            pagination_complete = False
+                            return False
+                        if isinstance(doc.get("error"), dict):
+                            err_obj = doc["error"]
+                            err_code = err_obj.get("code")
+                            err_cat = (
+                                "http_403" if err_code == 403
+                                else "auth_error" if err_code == 401
+                                else "http_429" if err_code == 429
+                                else "http_error"
+                            )
+                            _note_error(err_cat, f"{quota_svc} {ep_label}: {err_obj.get('message') or err_code}")
+                            pagination_complete = False
+                            return False
                         self._collect_base_models_from_json(doc, svc_bucket)
-                        collect_quota_metadata_from_json(doc, quota_svc, raw_quota_meta, project_id=proj_id)
-                        next_tok = str(doc.get("nextPageToken") or "").strip() if isinstance(doc, dict) else ""
-                        source_mode = "cloudquotas-api"
+                        records_received += collect_quota_metadata_from_json(
+                            doc, quota_svc, raw_quota_meta, project_id=proj_id_for_sanitize
+                        )
+                        source_mode = mode_name
+                        next_tok = str(doc.get("nextPageToken") or "").strip()
                         if not next_tok:
-                            cq_ok = True
-                            break
-                    except Exception as exc:
-                        print(f"[HighAlphaScanner] CloudQuotas API note ({quota_svc}): {exc}")
-                        break
+                            return True
+                        if next_tok in seen_tokens:
+                            _note_error("partial_pagination", f"{quota_svc} {ep_label}: repeated nextPageToken")
+                            pagination_complete = False
+                            return False
+                        seen_tokens.add(next_tok)
+                    # Exhausted max pages while nextPageToken still present -> incomplete pagination
+                    _note_error(
+                        "partial_pagination",
+                        f"{quota_svc} {ep_label}: reached page limit ({self.VERTEX_QUOTA_MAX_PAGES}) with nextPageToken remaining",
+                    )
+                    pagination_complete = False
+                    return False
+
+                # 1a. Cloud Quotas API v1
+                cq_base = (
+                    f"https://cloudquotas.googleapis.com/v1/projects/{urllib.parse.quote(proj_id)}"
+                    f"/locations/global/services/{quota_svc}/quotaInfos?pageSize=500"
+                )
+                cq_ok = _poll_paginated_endpoint("CloudQuotas", cq_base, "cloudquotas-api", 20)
 
                 # 1b. Service Usage v1beta1 consumerQuotaMetrics (backs the IAM & Admin -> Quotas filter bar)
-                next_tok = ""
-                for _ in range(10):
-                    su_url = (
-                        f"https://serviceusage.googleapis.com/v1beta1/projects/{urllib.parse.quote(proj_id)}"
-                        f"/services/{quota_svc}/consumerQuotaMetrics?pageSize=500&view=FULL"
-                    )
-                    if next_tok:
-                        su_url += f"&pageToken={urllib.parse.quote(next_tok)}"
-                    try:
-                        doc = _http_get_json(su_url, timeout=25, extra_headers=hdrs)
-                        self._collect_base_models_from_json(doc, svc_bucket)
-                        collect_quota_metadata_from_json(doc, quota_svc, raw_quota_meta, project_id=proj_id)
-                        next_tok = str(doc.get("nextPageToken") or "").strip() if isinstance(doc, dict) else ""
-                        source_mode = "serviceusage-quotas-api"
-                        if not next_tok:
-                            su_ok = True
-                            break
-                    except Exception as exc:
-                        print(f"[HighAlphaScanner] ServiceUsage Quotas API note ({quota_svc}): {exc}")
-                        break
+                su_base = (
+                    f"https://serviceusage.googleapis.com/v1beta1/projects/{urllib.parse.quote(proj_id)}"
+                    f"/services/{quota_svc}/consumerQuotaMetrics?pageSize=500&view=FULL"
+                )
+                su_ok = _poll_paginated_endpoint("ServiceUsage", su_base, "serviceusage-quotas-api", 25)
 
-                if (cq_ok or su_ok) and svc_bucket:
-                    complete_quota_services.add(quota_svc)
+                # Strict service completeness gate: BOTH endpoints must finish cleanly without
+                # API/pagination errors, and a previously populated service cannot silently go empty.
+                if cq_ok and su_ok:
+                    if svc_bucket:
+                        complete_quota_services.add(quota_svc)
+                    elif prev_models_by_service.get(quota_svc):
+                        _note_error(
+                            "empty_response",
+                            f"{quota_svc}: returned 0 models despite {len(prev_models_by_service[quota_svc])} previously active models",
+                        )
+
                 if svc_bucket:
+                    auth_live_models |= svc_bucket
                     live_found |= svc_bucket
                     if quota_svc not in seeded_services:
                         seen_all |= svc_bucket
                         seeded_services.add(quota_svc)
                         newly_seeded_service = True
 
+            # Empty authenticated response across all services fails completeness check
+            if not auth_live_models and not first_error_category:
+                _note_error("empty_response", "Authenticated quota APIs returned zero model quota records")
+        else:
+            if not first_error_category:
+                if self._has_gcp_quota_credentials():
+                    _note_error("auth_error", "GCP bearer token minting returned empty credentials")
+                else:
+                    _note_error("missing_credentials", "GCP quota credentials not configured")
+
+        # Retirement is permitted ONLY when auth succeeded, pagination completed cleanly across all
+        # checked services, completeness checks passed with no errors, and at least one service completed.
+        can_evaluate_retirement = bool(
+            auth_ok
+            and pagination_complete
+            and complete_quota_services
+            and auth_live_models
+            and not first_error_category
+        )
+
         live_quota_profiles: Dict[str, Dict[str, Any]] = {}
+        quota_added_count = 0
+        quota_removed_count = 0
+        structural_changed = False
         if raw_quota_meta:
-            now_meta_iso = datetime.now(timezone.utc).isoformat()
+            now_meta_iso = attempt_iso
             live_quota_profiles = build_model_quota_profiles(raw_quota_meta, now_iso=now_meta_iso)
             try:
-                prev_store = load_quota_metadata_store()
                 was_empty = not bool(prev_store.get("models"))
                 new_store, quota_changes = merge_and_diff_quota_store(
                     prev_store,
@@ -12719,8 +12879,17 @@ class HighAlphaLeakChannelsScanner:
                     source_mode=source_mode,
                     now_iso=now_meta_iso,
                     complete_services=complete_quota_services,
+                    allow_retirement=can_evaluate_retirement,
                 )
-                # Persist only on initial seed or meaningful quota/tier/endpoint/limit/region delta
+                quota_added_count = sum(1 for c in quota_changes if c.get("type") == "model_added")
+                quota_removed_count = (
+                    sum(1 for c in quota_changes if c.get("type") == "model_removed")
+                    if can_evaluate_retirement
+                    else 0
+                )
+
+                # Persist gcp_quota_metadata.json ONLY on initial seed or meaningful structural delta
+                # so its `updated_at` continues representing the last meaningful structural change.
                 def _structural_sig(st: Dict[str, Any]) -> Dict[str, Any]:
                     return {
                         k: {
@@ -12734,11 +12903,14 @@ class HighAlphaLeakChannelsScanner:
                         if isinstance(v, dict)
                     }
 
-                if was_empty or quota_changes or _structural_sig(prev_store) != _structural_sig(new_store):
+                structural_changed = bool(
+                    was_empty or quota_changes or _structural_sig(prev_store) != _structural_sig(new_store)
+                )
+                if structural_changed:
                     save_quota_metadata_store(new_store)
                     save_sanitized_evidence_snapshot(new_store, now_iso=now_meta_iso)
             except Exception as exc:
-                print(f"[HighAlphaScanner] Quota metadata persistence note: {exc}")
+                print(f"[HighAlphaScanner] Quota metadata persistence note: {sanitize_quota_error(exc, project_id=proj_id_for_sanitize)}")
 
         # 2. Public Vertex AI Quotas & Partner Model Docs index (always runs, zero credentials required)
         for doc_url in (
@@ -12759,123 +12931,232 @@ class HighAlphaLeakChannelsScanner:
             except Exception as exc:
                 print(f"[HighAlphaScanner] Vertex AI public doc note ({doc_url}): {exc}")
 
-        if not live_found:
-            return cards, changed
-
+        added: List[str] = []
+        removed: List[str] = []
         upgraded_to_auth = (
             vq_state.get("last_source_mode") in (None, "", "public-docs")
             and source_mode != "public-docs"
         )
-        if is_bootstrap or upgraded_to_auth:
-            vq_state["seen_base_models"] = sorted(seen_all | live_found)
-            vq_state["current_live_models"] = sorted(live_found)
-            vq_state["last_source_mode"] = source_mode
-            vq_state["seeded_services"] = sorted(seeded_services)
-            baselines["vertex_ai_quotas"] = vq_state
-            return cards, True
 
-        def _is_known_qcd_alias(mid: str) -> bool:
-            """Suppress internal Vertex -qcd quota-control-dimension mirrors for already-known models
-            (e.g. gemini-4-helium-qcd when gemini-helium is already tracked), while keeping genuinely
-            new -qcd models (e.g. gemini-4-neon-2-qcd, gemini-4-titanium-cyber-permissive-qcd)."""
-            if not mid.endswith("-qcd"):
-                return False
-            base = mid[:-4]
-            candidates = {base}
-            m_gen = re.match(r"^(gemini)-\d+(?:\.\d+)?-([a-z][a-z0-9-]*)$", base)
-            if m_gen:
-                candidates.add(f"{m_gen.group(1)}-{m_gen.group(2)}")
-            return any(c in seen_all or _canonical_model_slug(c) in known_canon for c in candidates)
+        if live_found:
+            if is_bootstrap or upgraded_to_auth:
+                vq_state["seen_base_models"] = sorted(seen_all | live_found)
+                vq_state["current_live_models"] = sorted(live_found)
+                vq_state["last_source_mode"] = source_mode
+                vq_state["seeded_services"] = sorted(seeded_services)
+                baselines["vertex_ai_quotas"] = vq_state
+                changed = True
+            else:
+                def _is_known_qcd_alias(mid: str) -> bool:
+                    """Suppress internal Vertex -qcd quota-control-dimension mirrors for already-known models
+                    (e.g. gemini-4-helium-qcd when gemini-helium is already tracked), while keeping genuinely
+                    new -qcd models (e.g. gemini-4-neon-2-qcd, gemini-4-titanium-cyber-permissive-qcd)."""
+                    if not mid.endswith("-qcd"):
+                        return False
+                    base = mid[:-4]
+                    candidates = {base}
+                    m_gen = re.match(r"^(gemini)-\d+(?:\.\d+)?-([a-z][a-z0-9-]*)$", base)
+                    if m_gen:
+                        candidates.add(f"{m_gen.group(1)}-{m_gen.group(2)}")
+                    return any(c in seen_all or _canonical_model_slug(c) in known_canon for c in candidates)
 
-        added = sorted(
-            m
-            for m in live_found
-            if m not in seen_all
-            and not is_legacy_model_id(m)
-            and _canonical_model_slug(m) not in known_canon
-            and not _is_known_qcd_alias(m)
-        )
+                added = sorted(
+                    m
+                    for m in live_found
+                    if m not in seen_all
+                    and not is_legacy_model_id(m)
+                    and _canonical_model_slug(m) not in known_canon
+                    and not _is_known_qcd_alias(m)
+                )
 
-        prev_live = set(vq_state.get("current_live_models", []))
-        removed = sorted(m for m in prev_live if m not in live_found and m not in default_seed)
+                prev_live = set(vq_state.get("current_live_models", []))
+                # Only record ephemeral removals when authentication, pagination, and all seeded
+                # services completed cleanly so partial/failed polls never fabricate removals.
+                all_seeded_complete = (
+                    can_evaluate_retirement
+                    and (seeded_services.issubset(complete_quota_services) if seeded_services else bool(complete_quota_services))
+                )
+                if all_seeded_complete:
+                    removed = sorted(m for m in prev_live if m not in live_found and m not in default_seed)
 
-        if added:
-            google_info = {"name": "GOOGLE", "slug": "google", "color": "#38bdf8"}
-            gemini_api_only = svc_found["generativelanguage.googleapis.com"] - svc_found["aiplatform.googleapis.com"]
-            by_prov: Dict[str, Tuple[Dict[str, str], List[str]]] = {}
-            for m in added:
-                # Gemini Developer API (generativelanguage.googleapis.com) is strictly first-party Google,
-                # and separator-free opaque tokens (e.g. 10-char hashes like k3p9mfl8q2) must never be prefix-guessed as partner labs.
-                if m in gemini_api_only or re.fullmatch(r"[a-z0-9]{5,12}", m):
-                    p_info = google_info
-                else:
-                    p_info = infer_provider(m)
-                    if p_info["slug"] == "openrouter":
-                        p_info = google_info
-                entry = by_prov.setdefault(p_info["slug"], (p_info, []))
-                entry[1].append(m)
-
-            for p_slug, (p_info, p_models) in by_prov.items():
-                from_gemini_api = all(m in gemini_api_only for m in p_models)
-                svc_label = "generativelanguage.googleapis.com" if from_gemini_api else "aiplatform.googleapis.com"
-                surface_title = "Google Gemini API" if from_gemini_api else "Google Cloud Vertex AI"
-                sig = hashlib.sha256(f"vertex-quota:{p_slug}:{','.join(p_models)}".encode("utf-8")).hexdigest()[:8]
-                card_quota_meta: Dict[str, Any] = {}
-                diff_lines: List[str] = []
-                if live_quota_profiles:
-                    from tracker.quota_metadata import summarize_model_quota_evidence as _fmt_q_ev
-                    for mid in p_models:
-                        prof = live_quota_profiles.get(mid)
-                        if prof:
-                            card_quota_meta[mid] = {
-                                "services": prof.get("services") or [],
-                                "endpoints": prof.get("endpoints") or [],
-                                "tiers": prof.get("tiers") or [],
-                                "region_count": prof.get("region_count") or 0,
-                                "metric_count": prof.get("metric_count") or 0,
-                            }
-                            diff_lines.append(_fmt_q_ev(mid, prof))
+                if added:
+                    google_info = {"name": "GOOGLE", "slug": "google", "color": "#38bdf8"}
+                    gemini_api_only = svc_found["generativelanguage.googleapis.com"] - svc_found["aiplatform.googleapis.com"]
+                    by_prov: Dict[str, Tuple[Dict[str, str], List[str]]] = {}
+                    for m in added:
+                        # Gemini Developer API (generativelanguage.googleapis.com) is strictly first-party Google,
+                        # and separator-free opaque tokens (e.g. 10-char hashes like k3p9mfl8q2) must never be prefix-guessed as partner labs.
+                        if m in gemini_api_only or re.fullmatch(r"[a-z0-9]{5,12}", m):
+                            p_info = google_info
                         else:
-                            diff_lines.append(f"+ base_model:{mid}")
-                card_obj: Dict[str, Any] = {
-                    "id": f"vertex-quota-{p_slug}-{sig}",
-                    "category": "cli-sdk-diff",
-                    "scanner": "vertex-ai-quotas",
-                    "header": f"GOOGLE CLOUD QUOTA REGISTRY · {p_info['name']}",
-                    "title": f"New {p_info['name']} Model(s) on {surface_title}: {', '.join(p_models[:2])}",
-                    "subtitle": f"Detected in `{svc_label}` quota dimensions ({len(p_models)} new; not confirmation of public rollout)",
-                    "build_label": "Gemini API Quotas" if from_gemini_api else "Vertex AI Quotas",
-                    "build_transition": f"{svc_label} (+{len(p_models)} model quota)",
-                    "models": [{"id": m, "name": f"base_model:{m}"} for m in p_models],
-                    "evidence": f"console.cloud.google.com/iam-admin/quotas ({svc_label})",
-                    "source_text": f"{surface_title} `{svc_label}` quota dimension registry.",
-                    "disclaimer_1": "",
-                    "disclaimer_2": "",
-                    "provider_name": p_info["name"],
-                    "provider_slug": p_info["slug"],
-                    "accent_color": p_info["color"],
-                    "links": [
-                        {"label": "GCP Quotas", "url": "https://console.cloud.google.com/iam-admin/quotas"},
-                        {"label": "Vertex AI Models", "url": "https://cloud.google.com/vertex-ai/generative-ai/docs/learn/models"},
-                    ],
-                    "detected_at": datetime.now(timezone.utc).isoformat(),
-                }
-                if card_quota_meta:
-                    card_obj["quota_metadata"] = card_quota_meta
-                if diff_lines:
-                    card_obj["evidence_diff"] = "\n".join(diff_lines)
-                cards.append(card_obj)
+                            p_info = infer_provider(m)
+                            if p_info["slug"] == "openrouter":
+                                p_info = google_info
+                        entry = by_prov.setdefault(p_info["slug"], (p_info, []))
+                        entry[1].append(m)
 
-        new_seen = sorted(seen_all | live_found)
-        if newly_seeded_service or set(new_seen) != seen_all or set(live_found) != prev_live or set(vq_state.get("seeded_services", [])) != seeded_services:
-            vq_state["seen_base_models"] = new_seen
-            vq_state["current_live_models"] = sorted(live_found)
-            vq_state["last_source_mode"] = source_mode
-            vq_state["seeded_services"] = sorted(seeded_services)
-            if removed:
-                hist_rem = set(vq_state.get("ephemeral_removed_models", []))
-                vq_state["ephemeral_removed_models"] = sorted(hist_rem | set(removed))[-100:]
-            baselines["vertex_ai_quotas"] = vq_state
+                    for p_slug, (p_info, p_models) in by_prov.items():
+                        from_gemini_api = all(m in gemini_api_only for m in p_models)
+                        svc_label = "generativelanguage.googleapis.com" if from_gemini_api else "aiplatform.googleapis.com"
+                        surface_title = "Google Gemini API" if from_gemini_api else "Google Cloud Vertex AI"
+                        sig = hashlib.sha256(f"vertex-quota:{p_slug}:{','.join(p_models)}".encode("utf-8")).hexdigest()[:8]
+                        card_quota_meta: Dict[str, Any] = {}
+                        diff_lines: List[str] = []
+                        if live_quota_profiles:
+                            from tracker.quota_metadata import summarize_model_quota_evidence as _fmt_q_ev
+                            for mid in p_models:
+                                prof = live_quota_profiles.get(mid)
+                                if prof:
+                                    card_quota_meta[mid] = {
+                                        "services": prof.get("services") or [],
+                                        "endpoints": prof.get("endpoints") or [],
+                                        "tiers": prof.get("tiers") or [],
+                                        "region_count": prof.get("region_count") or 0,
+                                        "metric_count": prof.get("metric_count") or 0,
+                                    }
+                                    diff_lines.append(_fmt_q_ev(mid, prof))
+                                else:
+                                    diff_lines.append(f"+ base_model:{mid}")
+                        card_obj: Dict[str, Any] = {
+                            "id": f"vertex-quota-{p_slug}-{sig}",
+                            "category": "cli-sdk-diff",
+                            "scanner": "vertex-ai-quotas",
+                            "header": f"GOOGLE CLOUD QUOTA REGISTRY · {p_info['name']}",
+                            "title": f"New {p_info['name']} Model(s) on {surface_title}: {', '.join(p_models[:2])}",
+                            "subtitle": f"Detected in `{svc_label}` quota dimensions ({len(p_models)} new; not confirmation of public rollout)",
+                            "build_label": "Gemini API Quotas" if from_gemini_api else "Vertex AI Quotas",
+                            "build_transition": f"{svc_label} (+{len(p_models)} model quota)",
+                            "models": [{"id": m, "name": f"base_model:{m}"} for m in p_models],
+                            "evidence": f"console.cloud.google.com/iam-admin/quotas ({svc_label})",
+                            "source_text": f"{surface_title} `{svc_label}` quota dimension registry.",
+                            "disclaimer_1": "",
+                            "disclaimer_2": "",
+                            "provider_name": p_info["name"],
+                            "provider_slug": p_info["slug"],
+                            "accent_color": p_info["color"],
+                            "links": [
+                                {"label": "GCP Quotas", "url": "https://console.cloud.google.com/iam-admin/quotas"},
+                                {"label": "Vertex AI Models", "url": "https://cloud.google.com/vertex-ai/generative-ai/docs/learn/models"},
+                            ],
+                            "detected_at": datetime.now(timezone.utc).isoformat(),
+                        }
+                        if card_quota_meta:
+                            card_obj["quota_metadata"] = card_quota_meta
+                        if diff_lines:
+                            card_obj["evidence_diff"] = "\n".join(diff_lines)
+                        cards.append(card_obj)
+
+                new_seen = sorted(seen_all | live_found)
+                next_live = sorted(live_found) if all_seeded_complete else sorted(prev_live | live_found)
+                if (
+                    newly_seeded_service
+                    or set(new_seen) != seen_all
+                    or set(next_live) != prev_live
+                    or set(vq_state.get("seeded_services", [])) != seeded_services
+                ):
+                    vq_state["seen_base_models"] = new_seen
+                    vq_state["current_live_models"] = next_live
+                    vq_state["last_source_mode"] = source_mode
+                    vq_state["seeded_services"] = sorted(seeded_services)
+                    if removed:
+                        hist_rem = set(vq_state.get("ephemeral_removed_models", []))
+                        vq_state["ephemeral_removed_models"] = sorted(hist_rem | set(removed))[-100:]
+                    baselines["vertex_ai_quotas"] = vq_state
+                    changed = True
+
+        # 3. Record dedicated vertex-ai-quotas source_health & lightweight freshness
+        duration_ms = int(round((time.monotonic() - t0) * 1000))
+        poll_succeeded = bool(
+            auth_ok
+            and pagination_complete
+            and bool(complete_quota_services)
+            and bool(auth_live_models)
+            and not first_error_category
+        )
+        if not auth_ok and first_error_category == "missing_credentials":
+            execution_status = "disabled"
+            health_status = "disabled"
+            consecutive_failures = prev_consecutive_failures
+            last_success_at = prev_last_success_at
+            last_failure_at = prev_last_failure_at
+            reason = "missing_credentials"
+        elif poll_succeeded:
+            execution_status = "ok"
+            health_status = "ok"
+            consecutive_failures = 0
+            last_success_at = attempt_iso
+            last_failure_at = prev_last_failure_at
+            reason = ""
+        elif auth_ok and complete_quota_services:
+            execution_status = "degraded"
+            health_status = "degraded"
+            consecutive_failures = prev_consecutive_failures + 1
+            last_success_at = prev_last_success_at
+            last_failure_at = attempt_iso
+            reason = first_error_category or "incomplete_service"
+        else:
+            execution_status = "failed"
+            health_status = "failed"
+            consecutive_failures = prev_consecutive_failures + 1
+            last_success_at = prev_last_success_at
+            last_failure_at = attempt_iso
+            reason = first_error_category or "poll_failed"
+
+        added_model_count = max(quota_added_count, len(added)) if not (is_bootstrap or upgraded_to_auth) else 0
+        removed_model_count = quota_removed_count if live_quota_profiles else (len(removed) if can_evaluate_retirement else 0)
+        active_model_count = len(live_quota_profiles) if live_quota_profiles else len(auth_live_models)
+        any_change = bool(structural_changed or added_model_count or removed_model_count)
+        last_change_at = attempt_iso if any_change else prev_last_change_at
+
+        # Update lightweight freshness sidecar whenever structured authenticated quota payloads were
+        # retrieved for at least one complete service — without rewriting gcp_quota_metadata.json.
+        if auth_ok and live_quota_profiles and complete_quota_services:
+            try:
+                prev_fresh = load_quota_freshness_store()
+                updated_fresh = update_quota_freshness(
+                    prev_fresh,
+                    now_iso=attempt_iso,
+                    complete_services=complete_quota_services,
+                    live_models_by_service={
+                        svc: svc_found[svc]
+                        for svc in complete_quota_services
+                    },
+                    poll_succeeded=poll_succeeded,
+                    last_structural_change_at=last_change_at,
+                )
+                save_quota_freshness_store(updated_fresh)
+            except Exception as exc:
+                print(f"[HighAlphaScanner] Quota freshness persistence note: {sanitize_quota_error(exc, project_id=proj_id_for_sanitize)}")
+
+        health_payload: Dict[str, Any] = {
+            "last_attempt_at": attempt_iso,
+            "last_success_at": last_success_at,
+            "last_failure_at": last_failure_at,
+            "last_change_at": last_change_at,
+            "execution_status": execution_status,
+            "consecutive_failures": consecutive_failures,
+            "duration_ms": duration_ms,
+            "services_checked": list(services_checked),
+            "complete_services": sorted(complete_quota_services),
+            "pagination_complete": pagination_complete,
+            "pages_fetched": pages_fetched,
+            "records_received": records_received,
+            "active_model_count": active_model_count,
+            "added_model_count": added_model_count,
+            "removed_model_count": removed_model_count,
+            "error_category": None if poll_succeeded else first_error_category,
+            "sanitized_error_message": "" if poll_succeeded else first_error_message,
+        }
+        self._record_source_health(
+            "vertex-ai-quotas",
+            health_status,
+            reason=reason,
+            extra={**health_payload, "last_success": last_success_at},
+        )
+        prev_saved_health = vq_state.get("health")
+        vq_state["health"] = dict(health_payload)
+        baselines["vertex_ai_quotas"] = vq_state
+        if prev_saved_health != health_payload:
             changed = True
 
         return cards, changed

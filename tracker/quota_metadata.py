@@ -25,6 +25,7 @@ from typing import Any, Dict, Iterable, List, Mapping, Optional, Sequence, Set, 
 REPO_ROOT = pathlib.Path(__file__).resolve().parent.parent
 DATA_DIR = REPO_ROOT / "data"
 QUOTA_METADATA_FILE = DATA_DIR / "gcp_quota_metadata.json"
+QUOTA_FRESHNESS_FILE = DATA_DIR / "gcp_quota_freshness.json"
 QUOTA_INTELLIGENCE_DIR = DATA_DIR / "intelligence" / "gcp_quotas"
 
 _ENDPOINT_RULES: Tuple[Tuple[str, re.Pattern[str]], ...] = (
@@ -77,10 +78,17 @@ _SERVING_MODE_RULES: Tuple[Tuple[str, re.Pattern[str]], ...] = (
 
 _PROJECT_PATH_RE = re.compile(r"\bprojects/[A-Za-z0-9._-]+\b")
 _EMAIL_RE = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
+_BEARER_TOKEN_RE = re.compile(r"(?i)\b(bearer\s+)[A-Za-z0-9._~+/=-]{8,}")
+_SECRET_KV_RE = re.compile(
+    r"(?i)\b(access_token|refresh_token|client_secret|private_key|api[_-]?key|x-api-key|token|key)\s*[:=]\s*['\"]?[A-Za-z0-9._~+/=-]{6,}['\"]?"
+)
+_KNOWN_TOKEN_PREFIX_RE = re.compile(
+    r"\b(?:ya29\.[A-Za-z0-9._-]+|AIza[0-9A-Za-z_-]{12,}|sk-[A-Za-z0-9_-]{12,}|xai-[A-Za-z0-9_-]{12,}|gh[pousr]_[A-Za-z0-9]{12,})\b"
+)
 
 
 def sanitize_quota_text(value: Any, project_id: str = "") -> str:
-    """Strip GCP project IDs, project numbers, and emails from strings before saving."""
+    """Strip GCP project IDs, project numbers, emails, and credentials from strings before saving."""
     if value is None:
         return ""
     s = str(value).strip()
@@ -88,9 +96,31 @@ def sanitize_quota_text(value: Any, project_id: str = "") -> str:
         return ""
     s = _PROJECT_PATH_RE.sub("projects/<redacted>", s)
     s = _EMAIL_RE.sub("<redacted-email>", s)
+    s = _BEARER_TOKEN_RE.sub(r"\1<redacted-token>", s)
+    s = _SECRET_KV_RE.sub(r"\1=<redacted>", s)
+    s = _KNOWN_TOKEN_PREFIX_RE.sub("<redacted-token>", s)
     if project_id and len(project_id.strip()) >= 4:
         s = re.sub(re.escape(project_id.strip()), "<redacted-project>", s, flags=re.I)
     return s
+
+
+def sanitize_quota_error(exc_or_msg: Any, project_id: str = "", max_len: int = 200) -> str:
+    """Return a concise, credential-free error message safe for source_health persistence."""
+    if exc_or_msg is None:
+        return ""
+    if isinstance(exc_or_msg, BaseException):
+        code = getattr(exc_or_msg, "code", None)
+        reason = getattr(exc_or_msg, "reason", None)
+        if code is not None:
+            raw = f"{type(exc_or_msg).__name__} HTTP {code}: {reason or exc_or_msg}"
+        else:
+            raw = f"{type(exc_or_msg).__name__}: {exc_or_msg}"
+    else:
+        raw = str(exc_or_msg)
+    cleaned = re.sub(r"\s+", " ", sanitize_quota_text(raw, project_id=project_id)).strip()
+    if len(cleaned) > max_len:
+        cleaned = cleaned[: max_len - 3].rstrip() + "..."
+    return cleaned
 
 
 def sanitize_quota_object(obj: Any, project_id: str = "") -> Any:
@@ -419,6 +449,7 @@ def merge_and_diff_quota_store(
     source_mode: str,
     now_iso: str,
     complete_services: Optional[Set[str]] = None,
+    allow_retirement: bool = True,
 ) -> Tuple[Dict[str, Any], List[Dict[str, Any]]]:
     """Merge live quota profiles into the historical store and return `(new_store, new_changes)`.
 
@@ -555,15 +586,19 @@ def merge_and_diff_quota_store(
                 )
         merged_models[mid] = entry
 
-    # False-retirement prevention: only retire a model if every service it lived on polled completely
+    # False-retirement prevention: only retire a model if retirement is permitted,
+    # completeness checks passed (non-empty complete_services when specified), and
+    # every GCP service the model lived on polled completely.
     for old_mid, old_entry in prev_models.items():
         if old_mid in live_profiles or not isinstance(old_entry, dict):
             continue
         old_svcs = set(old_entry.get("services") or [])
-        can_retire = (
-            complete_services is None
-            or (bool(old_svcs) and old_svcs.issubset(complete_services))
-        )
+        if not allow_retirement:
+            can_retire = False
+        elif complete_services is None:
+            can_retire = bool(live_profiles)
+        else:
+            can_retire = bool(complete_services) and bool(old_svcs) and old_svcs.issubset(complete_services)
         if not can_retire:
             # Keep previous entry alive until its service polls cleanly
             merged_models[old_mid] = dict(old_entry)
@@ -683,42 +718,45 @@ def find_similar_quota_profiles(
     return [row[2] for row in scored[:top_k]]
 
 
-def load_quota_metadata_store(path: pathlib.Path = QUOTA_METADATA_FILE) -> Dict[str, Any]:
-    if path.is_file():
-        data = json.loads(path.read_text(encoding="utf-8"))
+def load_quota_metadata_store(path: Optional[pathlib.Path] = None) -> Dict[str, Any]:
+    target = path if path is not None else QUOTA_METADATA_FILE
+    if target.is_file():
+        data = json.loads(target.read_text(encoding="utf-8"))
         if not isinstance(data, dict):
             raise ValueError("Invalid quota metadata store; refusing reset")
         return data
     return {}
 
 
-def save_quota_metadata_store(store: Mapping[str, Any], path: pathlib.Path = QUOTA_METADATA_FILE) -> None:
+def save_quota_metadata_store(store: Mapping[str, Any], path: Optional[pathlib.Path] = None) -> None:
     from tracker.health import timestamp
     from tracker.state import exclusive, replace_text
-    with exclusive(path):
-        current = load_quota_metadata_store(path)
+    target = path if path is not None else QUOTA_METADATA_FILE
+    with exclusive(target):
+        current = load_quota_metadata_store(target)
         latest = timestamp(current.get("updated_at"))
         proposed = timestamp(store.get("updated_at"))
         if latest and (not proposed or proposed < latest or (latest == proposed and current != store)):
             raise ValueError("Stale quota metadata update")
-        replace_text(path, json.dumps(store, indent=2, sort_keys=True))
+        replace_text(target, json.dumps(store, indent=2, sort_keys=True))
 
 
 def save_sanitized_evidence_snapshot(
     store: Mapping[str, Any],
     *,
     now_iso: str,
-    evidence_dir: pathlib.Path = QUOTA_INTELLIGENCE_DIR,
+    evidence_dir: Optional[pathlib.Path] = None,
 ) -> Optional[pathlib.Path]:
     """Write a dated, sanitized snapshot under `data/intelligence/gcp_quotas/` for 90-day audit retention."""
     try:
-        evidence_dir.mkdir(parents=True, exist_ok=True)
+        out_dir = evidence_dir if evidence_dir is not None else QUOTA_INTELLIGENCE_DIR
+        out_dir.mkdir(parents=True, exist_ok=True)
         stamp = re.sub(r"[^0-9T]", "", now_iso[:19]).replace("T", "_") or "snapshot"
-        out_path = evidence_dir / f"gcp_quotas_{stamp}.json"
+        out_path = out_dir / f"gcp_quotas_{stamp}.json"
         from tracker.state import replace_text
         replace_text(out_path, json.dumps(store, indent=2, sort_keys=True))
         # Keep the directory bounded to the latest 30 snapshots
-        snaps = sorted(evidence_dir.glob("gcp_quotas_*.json"))
+        snaps = sorted(out_dir.glob("gcp_quotas_*.json"))
         for old in snaps[:-30]:
             try:
                 old.unlink()
@@ -727,3 +765,175 @@ def save_sanitized_evidence_snapshot(
         return out_path
     except Exception:
         return None
+
+
+def load_quota_freshness_store(path: Optional[pathlib.Path] = None) -> Dict[str, Any]:
+    """Load lightweight per-model freshness tracking (separate from the large metadata store)."""
+    target = path if path is not None else QUOTA_FRESHNESS_FILE
+    if target.is_file():
+        try:
+            data = json.loads(target.read_text(encoding="utf-8"))
+            if isinstance(data, dict):
+                return data
+        except Exception:
+            return {}
+    return {}
+
+
+def save_quota_freshness_store(
+    freshness: Mapping[str, Any],
+    path: Optional[pathlib.Path] = None,
+) -> None:
+    """Atomically persist lightweight quota freshness without rewriting gcp_quota_metadata.json."""
+    from tracker.state import exclusive, replace_text
+
+    target = path if path is not None else QUOTA_FRESHNESS_FILE
+    target.parent.mkdir(parents=True, exist_ok=True)
+    with exclusive(target):
+        replace_text(target, json.dumps(freshness, indent=2, sort_keys=True))
+
+
+def update_quota_freshness(
+    prev_freshness: Mapping[str, Any],
+    *,
+    now_iso: str,
+    complete_services: Iterable[str],
+    live_models_by_service: Mapping[str, Iterable[str]],
+    poll_succeeded: bool,
+    last_structural_change_at: Optional[str] = None,
+) -> Dict[str, Any]:
+    """Return an updated lightweight freshness store distinguishing poll, presence, and structural change.
+
+    Models present in any successfully polled service have their `last_confirmed_present` updated
+    to `now_iso`. Models belonging to services that did NOT complete cleanly retain their prior
+    `last_confirmed_present` timestamp untouched.
+    """
+    complete_sorted = sorted({str(s) for s in complete_services if s})
+    svc_confirmed = dict(prev_freshness.get("service_last_confirmed_at") or {}) if isinstance(prev_freshness.get("service_last_confirmed_at"), dict) else {}
+    for svc in complete_sorted:
+        svc_confirmed[svc] = now_iso
+
+    prev_models_map = prev_freshness.get("models") if isinstance(prev_freshness.get("models"), dict) else {}
+    models_out: Dict[str, Dict[str, Any]] = {
+        str(mid): dict(rec)
+        for mid, rec in prev_models_map.items()
+        if isinstance(rec, dict)
+    }
+
+    live_svcs_by_model: Dict[str, Set[str]] = {}
+    for svc, mids in live_models_by_service.items():
+        if not svc:
+            continue
+        for mid in mids:
+            clean = _clean_model_id(mid)
+            if clean:
+                live_svcs_by_model.setdefault(clean, set()).add(str(svc))
+
+    for mid, svcs in sorted(live_svcs_by_model.items()):
+        models_out[mid] = {
+            "last_confirmed_present": now_iso,
+            "services": sorted(svcs),
+        }
+
+    prev_last_poll = prev_freshness.get("last_successful_source_poll")
+    last_poll = now_iso if poll_succeeded else prev_last_poll
+    last_change = last_structural_change_at or prev_freshness.get("last_structural_change")
+
+    return {
+        "schema_version": 1,
+        "last_successful_source_poll": last_poll,
+        "last_structural_change": last_change,
+        "complete_services": complete_sorted if complete_sorted else list(prev_freshness.get("complete_services") or []),
+        "service_last_confirmed_at": svc_confirmed,
+        "active_model_count": len(live_svcs_by_model) if poll_succeeded else int(prev_freshness.get("active_model_count") or 0),
+        "models": models_out,
+    }
+
+
+def get_model_quota_freshness(
+    model_id: str,
+    *,
+    metadata_store: Optional[Mapping[str, Any]] = None,
+    freshness_store: Optional[Mapping[str, Any]] = None,
+    source_health: Optional[Mapping[str, Any]] = None,
+) -> Dict[str, Any]:
+    """Report distinct freshness timestamps for a model without conflating historical presence with live poll confirmation.
+
+    Returns:
+      - first_observed: earliest timestamp the model was recorded in quota metadata
+      - last_confirmed_present: latest timestamp the model was confirmed present in a live quota response
+      - last_structural_change: latest structural change timestamp for this model (and store_last_structural_change)
+      - last_successful_source_poll: latest successful vertex-ai-quotas source poll timestamp
+      - present_in_latest_successful_poll: True/False when freshness confirmation is available, else None
+    """
+    mid = _clean_model_id(model_id)
+    meta = metadata_store if metadata_store is not None else load_quota_metadata_store()
+    fresh = freshness_store if freshness_store is not None else load_quota_freshness_store()
+    models_meta = meta.get("models") if isinstance(meta.get("models"), dict) else {}
+    retired_meta = meta.get("retired_models") if isinstance(meta.get("retired_models"), dict) else {}
+
+    entry = models_meta.get(mid)
+    status = "active" if isinstance(entry, dict) else ("retired" if isinstance(retired_meta.get(mid), dict) else "unknown")
+    if not isinstance(entry, dict) and status == "retired":
+        entry = retired_meta.get(mid)
+
+    first_observed: Optional[str] = None
+    last_structural_change: Optional[str] = None
+    services: List[str] = []
+    if isinstance(entry, dict):
+        first_observed = entry.get("first_seen_at") or None
+        services = list(entry.get("services") or [])
+        hist = entry.get("history") if isinstance(entry.get("history"), list) else []
+        if status == "retired" and entry.get("removed_at"):
+            last_structural_change = entry.get("removed_at")
+        elif hist and isinstance(hist[-1], dict) and hist[-1].get("observed_at"):
+            last_structural_change = hist[-1].get("observed_at")
+        else:
+            last_structural_change = entry.get("first_seen_at") or meta.get("updated_at")
+
+    store_last_structural_change = meta.get("updated_at") or fresh.get("last_structural_change")
+
+    fresh_models = fresh.get("models") if isinstance(fresh.get("models"), dict) else {}
+    fresh_rec = fresh_models.get(mid) if isinstance(fresh_models.get(mid), dict) else None
+    last_confirmed_present: Optional[str] = fresh_rec.get("last_confirmed_present") if fresh_rec else None
+    if fresh_rec and not services:
+        services = list(fresh_rec.get("services") or [])
+
+    last_successful_source_poll: Optional[str] = fresh.get("last_successful_source_poll") or None
+    if isinstance(source_health, Mapping) and source_health.get("last_success_at"):
+        from tracker.health import timestamp as _parse_ts
+
+        h_ts = _parse_ts(source_health.get("last_success_at"))
+        f_ts = _parse_ts(last_successful_source_poll)
+        if h_ts and (not f_ts or h_ts > f_ts):
+            last_successful_source_poll = str(source_health.get("last_success_at"))
+
+    present_in_latest: Optional[bool] = None
+    if last_successful_source_poll:
+        from tracker.health import timestamp as _parse_ts
+
+        poll_ts = _parse_ts(last_successful_source_poll)
+        conf_ts = _parse_ts(last_confirmed_present)
+        if poll_ts is not None:
+            if conf_ts is not None and conf_ts >= poll_ts:
+                present_in_latest = True
+            elif fresh.get("last_successful_source_poll"):
+                # Freshness store recorded a complete successful poll, and this model was not confirmed in it
+                svc_conf = fresh.get("service_last_confirmed_at") if isinstance(fresh.get("service_last_confirmed_at"), dict) else {}
+                svc_times = [_parse_ts(svc_conf.get(s)) for s in services]
+                if services and all(t is not None and t >= poll_ts for t in svc_times):
+                    present_in_latest = False
+                elif not services and _parse_ts(fresh.get("last_successful_source_poll")) == poll_ts:
+                    present_in_latest = False
+
+    return {
+        "model_id": mid,
+        "status": status,
+        "first_observed": first_observed,
+        "last_confirmed_present": last_confirmed_present,
+        "last_structural_change": last_structural_change,
+        "store_last_structural_change": store_last_structural_change,
+        "last_successful_source_poll": last_successful_source_poll,
+        "present_in_latest_successful_poll": present_in_latest,
+        "services": services,
+    }

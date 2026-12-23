@@ -225,19 +225,15 @@ class QuotaMetadataTests(unittest.TestCase):
 
         with tempfile.TemporaryDirectory() as tmp:
             meta_path = pathlib.Path(tmp) / "gcp_quota_metadata.json"
+            fresh_path = pathlib.Path(tmp) / "gcp_quota_freshness.json"
+            ev_dir = pathlib.Path(tmp) / "evidence"
             with (
                 patch.object(scanner, "_mint_gcp_bearer_token", return_value=("tok", "proj-1")),
                 patch("tracker.scanners._http_get_json", side_effect=fake_get_json),
                 patch("tracker.scanners._http_get_text", return_value=""),
                 patch("tracker.quota_metadata.QUOTA_METADATA_FILE", meta_path),
-                patch(
-                    "tracker.quota_metadata.load_quota_metadata_store",
-                    side_effect=lambda path=meta_path: load_quota_metadata_store(meta_path),
-                ),
-                patch(
-                    "tracker.quota_metadata.save_quota_metadata_store",
-                    side_effect=lambda st, path=meta_path: save_quota_metadata_store(st, meta_path),
-                ),
+                patch("tracker.quota_metadata.QUOTA_FRESHNESS_FILE", fresh_path),
+                patch("tracker.quota_metadata.QUOTA_INTELLIGENCE_DIR", ev_dir),
             ):
                 cards, changed = scanner._scan_vertex_ai_quotas(baselines, set())
 
