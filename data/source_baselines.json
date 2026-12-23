@@ -7275,7 +7275,7 @@
     "models": 2295,
     "rsc_ckpts": 108,
     "empty_samples": [
-      "https://arena.ai/ len=206213 rsc=49749 title='Arena AI: The Official AI Ranking &amp; LLM Leaderboard' flags=next_f,initialModels",
+      "https://arena.ai/ len=206217 rsc=49750 title='Arena AI: The Official AI Ranking &amp; LLM Leaderboard' flags=next_f,initialModels",
       "https://arena.ai/leaderboard/code len=70482 rsc=26841 title='AI Coding Leaderboard: Best AI Models for Coding' flags=next_f"
     ]
   },
@@ -8087,10 +8087,10 @@
       ]
     },
     "codex": {
-      "version": "0.179.0",
-      "detected_at": "2026-12-17T22:51:58Z",
+      "version": "0.180.0",
+      "detected_at": "2026-12-23T01:47:07Z",
       "card": {
-        "id": "cli-insights-codex-0.179.0-0.178.0",
+        "id": "cli-insights-codex-0.179.0-0.180.0",
         "category": "cli-insights",
         "scanner": "codex-insights",
         "header": "CLI INSIGHTS \u00b7 OPENAI CODEX CLI",
@@ -8100,35 +8100,31 @@
         "insights_tool": "OpenAI Codex CLI",
         "insights_tool_slug": "codex",
         "insights_icon_slug": "openai",
-        "subtitle": "Version 0.179.0 -> 0.178.0",
+        "subtitle": "Version 0.179.0 -> 0.180.0",
         "build_label": "Version",
-        "build_transition": "0.179.0 -> 0.178.0",
+        "build_transition": "0.179.0 -> 0.180.0",
         "old_version": "0.179.0",
-        "new_version": "0.178.0",
+        "new_version": "0.180.0",
         "cli_insights": [
           {
+            "topic": "Dynamic Reasoning Effort",
+            "text": "Set reasoning effort with `--effort` in `codex exec` and `codex review`. Local runs also support `--verbosity` and `--reasoning-summary`."
+          },
+          {
             "topic": "Model & Endpoint Support",
-            "text": "New chats default to GPT-6.3 Astra for eligible consumer and business accounts with no model configured. Choose **Try in this thread** to switch without changing your saved default."
-          },
-          {
-            "topic": "On-Demand Subagent Models",
-            "text": "`codex exec --json` reports previously missing tool calls, hook prompts, and subagent activity. It also labels warnings so scripts can distinguish them from errors."
-          },
-          {
-            "topic": "Cloud Chat & Tasks",
-            "text": "Windows users can now open Cloud chats through the experimental `/agents` integration. In Cloud chats, type `$` **to choose uploaded skills**, built-in ChatGPT skills, or skills from installed plugins."
+            "text": "Control service tier, approval reviewer, web search, and memory reads directly from local `codex exec` commands."
           }
         ],
         "is_cli_insights": true,
         "models": [
           {
-            "id": "codex@0.178.0",
-            "name": "OpenAI Codex CLI 0.179.0 -> 0.178.0"
+            "id": "codex@0.180.0",
+            "name": "OpenAI Codex CLI 0.179.0 -> 0.180.0"
           }
         ],
         "evidence": "openai/codex GitHub Releases",
         "source_text": "official OpenAI Codex release notes.",
-        "disclaimer_1": "Verified feature diff between official OpenAI Codex CLI releases (0.179.0 -> 0.178.0).",
+        "disclaimer_1": "Verified feature diff between official OpenAI Codex CLI releases (0.179.0 -> 0.180.0).",
         "disclaimer_2": "Summarized directly from official release notes and compiled CLI artifacts.",
         "provider_name": "OpenAI",
         "provider_slug": "openai",
@@ -8136,10 +8132,10 @@
         "links": [
           {
             "label": "OpenAI Codex CLI release notes",
-            "url": "https://github.com/openai/codex/releases/tag/rust-v0.178.0"
+            "url": "https://github.com/openai/codex/releases/tag/rust-v0.180.0"
           }
         ],
-        "detected_at": "2026-12-15T22:13:51Z"
+        "detected_at": "2026-12-23T01:47:07Z"
       },
       "seen_bullets": [
         "`/diff` now shows staged, unstaged, and untracked changes across the entire worktree, even from a subdirectory.",
@@ -8151,12 +8147,16 @@
         "autocomplete mcp server names when using `/mcp login`.",
         "choose a custom mcp footer from `/statusline` in local chats without enabling an experimental setting or restarting codex.",
         "choose auto, concise, detailed, or none for reasoning summaries in new chats under **sessions** in `/config`. openai models default to auto in the terminal.",
+        "codex can follow long-running mcp tasks to completion and display live progress in the tui and `codex exec`.",
         "compatible terminals can reopen saved local codex conversations when restoring a pane.",
         "configure unicode keyboard shortcuts and explore modifier combinations and action labels in the shortcut guide.",
+        "control service tier, approval reviewer, web search, and memory reads directly from local `codex exec` commands.",
+        "eligible `workspace-write` sessions now default to automatic approval review, while respecting explicit reviewer choices and managed policies.",
         "expand individual commands within grouped transcript entries.",
         "export opentelemetry signals through your managed gateway using existing credentials.",
         "in supported chats, run `/goal` on its own, then send your task. use `/persistent` to toggle persistent mode and `tab` to steer the current turn, even while it sleeps.",
         "new chats default to gpt-6.3 astra for eligible consumer and business accounts with no model configured. choose **try in this thread** to switch without changing your saved default.",
+        "open file links from either chat in split view, with local documents and media opening in their desktop apps and source locations staying in the sidebar.",
         "open files and reveal them in your desktop file manager from the tui sidebar on macos and linux.",
         "paste multiple image files at once and view images in the transcript pager.",
         "pin cloud tasks in the agents overview, with device-local pins available when shared sections are unavailable.",
@@ -8166,7 +8166,9 @@
         "search archived chats from the agents overview, browse their history, and press `r` to restore them.",
         "search installed chatgpt plugins with `/plugins` in cloud and mention them using autocomplete.",
         "set `tui.max_conversation_width` in `config.toml` to limit the width of conversations and the prompt box on wide terminals.",
+        "set reasoning effort with `--effort` in `codex exec` and `codex review`. local runs also support `--verbosity` and `--reasoning-summary`.",
         "start a cloud chat with `codex --cloud`, or reopen one with `codex resume --cloud`.",
+        "start a new session, resume a thread by name or id, or open settings while a turn is running.",
         "switch between conversations, side chats, and command center tasks while preserving live output and editor state.",
         "use numeric counts such as `3w` and `2dd` in vim mode, alongside new `p`, `x`, and `s` bindings.",
         "use vim-style motions to copy transcript text and press `enter` to open links in select mode.",
@@ -35672,7 +35674,6 @@
       20826
     ],
     "sgl-project/sglang": [
-      60471,
       60472,
       60473,
       60474,
@@ -35871,10 +35872,10 @@
       60699,
       60700,
       60701,
-      60702
+      60702,
+      60703
     ],
     "vllm-project/vllm": [
-      76712,
       76713,
       76715,
       76716,
@@ -36073,7 +36074,8 @@
       76992,
       76993,
       76994,
-      76995
+      76995,
+      76996
     ]
   },
   "eval_leaderboards": {
@@ -39296,7 +39298,7 @@
           "id": "nvidia/Qwen4-35B-A3B-NVFP4",
           "pipeline_tag": "text-generation"
         },
-        "last_attempt": "2026-12-23T01:47:52.628116+00:00",
+        "last_attempt": "2026-12-23T01:54:36.694232+00:00",
         "prior_absent_at": "2026-12-15T23:37:52.148254+00:00"
       },
       "nvidia/Qwen4-35B-NVFP4": {
@@ -39306,7 +39308,7 @@
           "id": "nvidia/Qwen4-35B-NVFP4",
           "pipeline_tag": "text-generation"
         },
-        "last_attempt": "2026-12-23T01:47:52.628116+00:00",
+        "last_attempt": "2026-12-23T01:54:36.694232+00:00",
         "prior_absent_at": "2026-12-15T15:34:23.451945+00:00"
       }
     }
@@ -50913,7 +50915,7 @@
       "zai-org/GLM-5.3-Flash"
     ]
   },
-  "mdev_provider_discoveries_last_checked": "2026-12-23T01:50:30.201116+00:00",
+  "mdev_provider_discoveries_last_checked": "2026-12-23T01:54:33.543188+00:00",
   "mdev_recent_canonical": {
     "abliterationabliteratedmodellargeflashv2": "2026-12-16",
     "guardian1decider": "2026-12-16",
@@ -63420,7 +63422,7 @@
     "zhipuai/glm-5v-turbo",
     "zhipuai/glm-ocr"
   ],
-  "modelscope_last_checked_at": "2026-12-23T01:43:37.064314+00:00",
+  "modelscope_last_checked_at": "2026-12-23T01:54:33.419502+00:00",
   "ms_copilot_waza_evals_v2": [
     "gpt-5.5",
     "gpt-5.6-terra",
@@ -80043,7 +80045,7 @@
     "grok-4-6",
     "grok-4-7"
   ],
-  "zai_gateway_last_checked_at": "2026-12-23T01:47:50.861881+00:00",
+  "zai_gateway_last_checked_at": "2026-12-23T01:54:33.763329+00:00",
   "zai_gateway_models": [
     "deep-research-max-preview-04-2026",
     "deep-research-preview-04-2026",
