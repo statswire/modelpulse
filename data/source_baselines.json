@@ -1,5 +1,5 @@
 {
-  "aa_last_checked": "2026-12-23T02:33:49.423156+00:00",
+  "aa_last_checked": "2026-12-23T03:04:12.636211+00:00",
   "acp_releases": {
     "1.4.0": {
       "active_count": 453,
@@ -3579,7 +3579,7 @@
   },
   "ag_insiders_seen_features": {
     "latest_card": {
-      "id": "cli-insights-antigravity-insiders-2.42.0-1.0.20261220010728__Insiders_",
+      "id": "cli-insights-antigravity-insiders-2.43.0-1.0.20261223010040__Insiders_",
       "category": "cli-insights",
       "scanner": "antigravity",
       "header": "CLI INSIGHTS \u00b7 ANTIGRAVITY INSIDERS",
@@ -3589,27 +3589,31 @@
       "insights_tool": "Antigravity Insiders",
       "insights_tool_slug": "antigravity-insiders",
       "insights_icon_slug": "antigravity",
-      "subtitle": "Version 2.42.0 -> 1.0.20261220010728 (Insiders)",
+      "subtitle": "Version 2.43.0 -> 1.0.20261223010040 (Insiders)",
       "build_label": "Version",
-      "build_transition": "2.42.0 -> 1.0.20261220010728 (Insiders)",
-      "old_version": "2.42.0",
-      "new_version": "1.0.20261220010728 (Insiders)",
+      "build_transition": "2.43.0 -> 1.0.20261223010040 (Insiders)",
+      "old_version": "2.43.0",
+      "new_version": "1.0.20261223010040 (Insiders)",
       "cli_insights": [
         {
-          "topic": "Computer Use & Desktop Control",
-          "text": "Compiled-in RPC / flag additions `computer_use_ready`, `computer_use_turn` **detected in binary diff**."
+          "topic": "Feature Config",
+          "text": "Added embedded model/agent config flag(s) in 1.0.20261223010040 (Insiders): `subagent-max-nesting-depth=0`."
+        },
+        {
+          "topic": "MCP Support",
+          "text": "Compiled-in RPC / flag additions `GetMcpServerPrompt`, `ListMcpServerPrompts`, `ListMcpServerResources` **detected in binary diff**."
         }
       ],
       "is_cli_insights": true,
       "models": [
         {
-          "id": "antigravity-insiders@1.0.20261220010728 (Insiders)",
-          "name": "Antigravity Insiders 2.42.0 -> 1.0.20261220010728 (Insiders)"
+          "id": "antigravity-insiders@1.0.20261223010040 (Insiders)",
+          "name": "Antigravity Insiders 2.43.0 -> 1.0.20261223010040 (Insiders)"
         }
       ],
       "evidence": "resources/bin/language_server (.rodata upcoming feature diff)",
       "source_text": "official public Antigravity Linux x64 release archives.",
-      "disclaimer_1": "Verified feature diff between official Antigravity Insiders releases (2.42.0 -> 1.0.20261220010728 (Insiders)).",
+      "disclaimer_1": "Verified feature diff between official Antigravity Insiders releases (2.43.0 -> 1.0.20261223010040 (Insiders)).",
       "disclaimer_2": "Summarized directly from official release notes and compiled CLI artifacts.",
       "provider_name": "Google",
       "provider_slug": "google",
@@ -3621,12 +3625,12 @@
         },
         {
           "label": "Official build",
-          "url": "https://storage.googleapis.com/antigravity-public/insiders/1.0.20261220010728/unsigned/language_server-linux-x64"
+          "url": "https://storage.googleapis.com/antigravity-public/insiders/1.0.20261223010040/unsigned/language_server-linux-x64"
         }
       ],
-      "detected_at": "2026-12-20T01:07:28Z"
+      "detected_at": "2026-12-23T01:00:40Z"
     },
-    "latest_version": "1.0.20261220010728 (Insiders)",
+    "latest_version": "1.0.20261223010040 (Insiders)",
     "tokens": [
       "ClaimBankedQuotaResetTemporary",
       "CreateUserPlugin",
@@ -3639,10 +3643,13 @@
       "FulfillAgentBrowserRequest",
       "GenerateAgentAvatars",
       "GetMarketplacePluginUpdates",
+      "GetMcpServerPrompt",
       "GetNativeMemory",
       "GetRemotePluginAccessToken",
       "JjSyncBuildState",
       "ListAgentArtifacts",
+      "ListMcpServerPrompts",
+      "ListMcpServerResources",
       "ListUserPlugins",
       "LookupRemoteControlCaches",
       "MintRemoteControlPairingSecret",
@@ -3675,6 +3682,7 @@
     "proto_tokens": [],
     "cfg_tokens": [
       "flag:local-machine-webchannel-url",
+      "flag:subagent-max-nesting-depth",
       "profile:MODEL_PLACEHOLDER_M427",
       "profile:MODEL_PLACEHOLDER_M471",
       "profile:MODEL_PLACEHOLDER_M525",
@@ -7275,7 +7283,7 @@
     "models": 2295,
     "rsc_ckpts": 108,
     "empty_samples": [
-      "https://arena.ai/ len=206213 rsc=49746 title='Arena AI: The Official AI Ranking &amp; LLM Leaderboard' flags=next_f,initialModels",
+      "https://arena.ai/ len=206219 rsc=49752 title='Arena AI: The Official AI Ranking &amp; LLM Leaderboard' flags=next_f,initialModels",
       "https://arena.ai/leaderboard/code len=70482 rsc=26841 title='AI Coding Leaderboard: Best AI Models for Coding' flags=next_f"
     ]
   },
@@ -29253,7 +29261,7 @@
     "xai.grok-4.3",
     "xai.grok-4.6"
   ],
-  "cloud_catalog_bedrock_last_checked": "2026-12-23T02:33:50.309850+00:00",
+  "cloud_catalog_bedrock_last_checked": "2026-12-23T03:04:14.277623+00:00",
   "cloud_catalogs_last_checked": "2026-12-06T03:50:03.301175+00:00",
   "code_ref_alerted": [
     "Tinker model_info.py|deepseek-v3.1",
@@ -35474,7 +35482,6 @@
       1757
     ],
     "ollama/ollama": [
-      20575,
       20577,
       20579,
       20581,
@@ -35673,11 +35680,10 @@
       20825,
       20826,
       20827,
-      20828
+      20828,
+      20830
     ],
     "sgl-project/sglang": [
-      60491,
-      60492,
       60493,
       60494,
       60495,
@@ -35875,11 +35881,11 @@
       60750,
       60751,
       60752,
-      60753
+      60753,
+      60754,
+      60755
     ],
     "vllm-project/vllm": [
-      76731,
-      76732,
       76733,
       76735,
       76737,
@@ -36077,7 +36083,9 @@
       77017,
       77058,
       77059,
-      77060
+      77060,
+      77061,
+      77062
     ]
   },
   "eval_leaderboards": {
@@ -36187,7 +36195,7 @@
           "google-gemini-3-5-flash-lite": 10.3,
           "openai-gpt-5": 9.9
         },
-        "updated_at": "2026-12-23T02:33:49.424254+00:00"
+        "updated_at": "2026-12-23T03:04:12.636573+00:00"
       },
       "livebench": {
         "ranks": {
@@ -36251,7 +36259,7 @@
           "nemotron-super-vl-3-5": 43.67,
           "nemotron-super-vl-3-5-nvfp4": 39.28
         },
-        "updated_at": "2026-12-23T02:33:49.424254+00:00"
+        "updated_at": "2026-12-23T03:04:12.636573+00:00"
       },
       "terminal-bench": {
         "ranks": {
@@ -36354,10 +36362,10 @@
           "nemotron-3-5-super-vl-none-mini-swe-agent": 0.3,
           "inkling-none-mini-swe-agent": 0.0
         },
-        "updated_at": "2026-12-23T02:33:49.424254+00:00"
+        "updated_at": "2026-12-23T03:04:12.636573+00:00"
       }
     },
-    "last_checked": "2026-12-23T02:33:49.424254+00:00"
+    "last_checked": "2026-12-23T03:04:12.636573+00:00"
   },
   "factory_droid_cli": {
     "current_models": [
@@ -39300,7 +39308,7 @@
           "id": "nvidia/Qwen4-35B-A3B-NVFP4",
           "pipeline_tag": "text-generation"
         },
-        "last_attempt": "2026-12-23T02:59:54.738577+00:00",
+        "last_attempt": "2026-12-23T03:04:14.684989+00:00",
         "prior_absent_at": "2026-12-15T23:37:52.148254+00:00"
       },
       "nvidia/Qwen4-35B-NVFP4": {
@@ -39310,7 +39318,7 @@
           "id": "nvidia/Qwen4-35B-NVFP4",
           "pipeline_tag": "text-generation"
         },
-        "last_attempt": "2026-12-23T02:59:54.738577+00:00",
+        "last_attempt": "2026-12-23T03:04:14.684989+00:00",
         "prior_absent_at": "2026-12-15T15:34:23.451945+00:00"
       }
     }
@@ -50917,7 +50925,7 @@
       "zai-org/GLM-5.3-Flash"
     ]
   },
-  "mdev_provider_discoveries_last_checked": "2026-12-23T03:01:31.366474+00:00",
+  "mdev_provider_discoveries_last_checked": "2026-12-23T03:04:48.054554+00:00",
   "mdev_recent_canonical": {
     "abliterationabliteratedmodellargeflashv2": "2026-12-16",
     "guardian1decider": "2026-12-16",
@@ -50956,7 +50964,7 @@
     "seed22turbo": "2026-12-16",
     "coze22turbo": "2026-12-16"
   },
-  "media_bench_last_checked": "2026-12-23T02:33:50.434827+00:00",
+  "media_bench_last_checked": "2026-12-23T03:04:14.419784+00:00",
   "media_labs_seen_models": {
     "bfl": [
       "flux-2-flex",
@@ -63433,13 +63441,6 @@
   ],
   "newsroom_last_checked": "2026-12-23T02:55:29.125491+00:00",
   "npm_binary_models": {
-    "@anthropic-ai/claude-code-linux-x64@2.1.351": [
-      "claude-fable-5-2claude-opus-4-5",
-      "claude-haiku-5-5us.anthropic.claude-fable-5-1",
-      "claude-mythos-5",
-      "claude-sonnet-5",
-      "claude-sonnet-5-5us.anthropic.claude-sonnet-4-6lean_promptopus_5_prompt_bundle"
-    ],
     "@anthropic-ai/claude-code-linux-x64@2.1.352": [
       "claude-fable-5-2claude-opus-4-5",
       "claude-haiku-5-5us.anthropic.claude-fable-5-1",
@@ -63471,6 +63472,14 @@
       "claude-sonnet-5-5us.anthropic.claude-sonnet-4-6lean_promptopus_5_prompt_bundle"
     ],
     "@anthropic-ai/claude-code-linux-x64@2.1.356": [
+      "claude-fable-5-2claude-opus-4-5",
+      "claude-haiku-5-5us.anthropic.claude-fable-5-1",
+      "claude-mythos-5",
+      "claude-opus-5-6",
+      "claude-sonnet-5",
+      "claude-sonnet-5-5us.anthropic.claude-sonnet-4-6lean_promptopus_5_prompt_bundle"
+    ],
+    "@anthropic-ai/claude-code-linux-x64@2.1.357": [
       "claude-fable-5-2claude-opus-4-5",
       "claude-haiku-5-5us.anthropic.claude-fable-5-1",
       "claude-mythos-5",
@@ -63637,7 +63646,7 @@
       ]
     },
     "@anthropic-ai/claude-code-linux-x64": {
-      "version": "2.1.356",
+      "version": "2.1.357",
       "models": [
         "claude-fable-5",
         "claude-fable-5-1",
@@ -80047,7 +80056,7 @@
     "grok-4-6",
     "grok-4-7"
   ],
-  "zai_gateway_last_checked_at": "2026-12-23T02:59:51.625437+00:00",
+  "zai_gateway_last_checked_at": "2026-12-23T03:04:12.901276+00:00",
   "zai_gateway_models": [
     "deep-research-max-preview-04-2026",
     "deep-research-preview-04-2026",
