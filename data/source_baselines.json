@@ -5774,8 +5774,8 @@
     "krea-3-high": {
       "org": "krea",
       "provider": "fal",
-      "caps": "in:text, in:image, out:image",
-      "model_id": "01a1d205-8b2f-7411-a64a-703ccb67e54e",
+      "caps": "in:text, out:image",
+      "model_id": "01a1d205-71ca-7517-9671-1257f4d66a80",
       "route": "code",
       "seen_ids": [
         "01a1d205-71ca-7517-9671-1257f4d66a80",
@@ -6381,8 +6381,8 @@
     "seedance-v1-lite": {
       "org": "bytedance",
       "provider": "fal",
-      "caps": "in:text, in:image, out:video",
-      "model_id": "4c8dde6e-1b2c-45b9-91c3-413b2ceafffb",
+      "caps": "in:text, out:video",
+      "model_id": "13ce11ba-def2-4c80-a70b-b0b2c14d293e",
       "route": "code"
     },
     "seedance-v1-pro": {
@@ -7299,7 +7299,7 @@
     "models": 2331,
     "rsc_ckpts": 144,
     "empty_samples": [
-      "https://arena.ai/ len=206115 rsc=49745 title='Arena AI: The Official AI Ranking &amp; LLM Leaderboard' flags=next_f,initialModels",
+      "https://arena.ai/ len=206119 rsc=49746 title='Arena AI: The Official AI Ranking &amp; LLM Leaderboard' flags=next_f,initialModels",
       "https://arena.ai/leaderboard/code len=70482 rsc=26841 title='AI Coding Leaderboard: Best AI Models for Coding' flags=next_f"
     ]
   },
@@ -7975,8 +7975,8 @@
   },
   "cli_insights_baselines": {
     "claude-code": {
-      "version": "2.1.357",
-      "detected_at": "2026-12-23T03:14:18.355072+00:00",
+      "version": "2.1.358",
+      "detected_at": "2026-12-24T04:04:20.654000+00:00",
       "card": {
         "id": "cli-insights-claude-code-2.1.353-2.1.354",
         "category": "cli-insights",
@@ -8030,7 +8030,6 @@
         "detected_at": "2026-12-21T19:48:13.946068+00:00"
       },
       "seen_bullets": [
-        "self-hosted runner: added warnings when anthropic stops trying to start a runner for a session, and when `--exec-path` names a file that can't be run",
         "self-hosted runner: changed (breaking) `--nested-model-access` to work as in 2.1.346: no nested model access under server-managed settings or anthropic-managed git",
         "self-hosted runner: changed (breaking) `enterworktree`, with workspace trust, to refuse a submodule or a repository the session didn't start with; use `cd`, or add `--add-dir <path>` in your wrapper",
         "self-hosted runner: changed (breaking) git reads without workspace trust to fail on a split index, which `git update-index --no-split-index` undoes, and to refuse to search submodules",
@@ -8104,6 +8103,7 @@
         "windows: fixed some grep and glob searches, mostly in subagents, failing with \"refusing to search\" when a relative `read` deny rule is set",
         "windows: fixed subagents and workflows failing when your computer wakes from sleep",
         "windows: fixed tools of local python mcp servers hanging when they start another program, such as git",
+        "windows: improved auto mode to check an `rm` in git bash whose target isn't written out, such as `cd out && rm -rf *`, instead of asking or refusing",
         "windows: improved bash command speed on some slow pcs where git bash takes over 10 seconds to start; `ssh` there now needs an ssh agent for keys with a passphrase",
         "windows: improved grep and glob speed by reusing one search process, including on bedrock, vertex and foundry; to opt out, set `use_builtin_ripgrep=0` with `rg` on `path`",
         "windows: improved how fast claude code starts after the computer restarts (x64)",
@@ -35553,7 +35553,6 @@
       35747
     ],
     "huggingface/transformers": [
-      52125,
       52126,
       52127,
       52129,
@@ -35752,7 +35751,8 @@
       52374,
       52375,
       52376,
-      52377
+      52377,
+      52378
     ],
     "mistralai/mistral-vibe": [
       1217,
@@ -35999,7 +35999,6 @@
       20870
     ],
     "sgl-project/sglang": [
-      60907,
       60908,
       60909,
       60910,
@@ -36198,11 +36197,10 @@
       61114,
       61115,
       61116,
-      61117
+      61117,
+      61118
     ],
     "vllm-project/vllm": [
-      77142,
-      77143,
       77144,
       77145,
       77146,
@@ -36400,7 +36398,9 @@
       77366,
       77367,
       77368,
-      77369
+      77369,
+      77370,
+      77371
     ]
   },
   "eval_leaderboards": {
@@ -39626,7 +39626,7 @@
           "id": "nvidia/Qwen4-35B-A3B-NVFP4",
           "pipeline_tag": "text-generation"
         },
-        "last_attempt": "2026-12-24T03:59:53.483967+00:00",
+        "last_attempt": "2026-12-24T04:04:28.132790+00:00",
         "prior_absent_at": "2026-12-15T23:37:52.148254+00:00"
       },
       "nvidia/Qwen4-35B-NVFP4": {
@@ -39636,7 +39636,7 @@
           "id": "nvidia/Qwen4-35B-NVFP4",
           "pipeline_tag": "text-generation"
         },
-        "last_attempt": "2026-12-24T03:59:53.483967+00:00",
+        "last_attempt": "2026-12-24T04:04:28.132790+00:00",
         "prior_absent_at": "2026-12-15T15:34:23.451945+00:00"
       },
       "nvidia/ADEPT": {
@@ -39646,7 +39646,7 @@
           "id": "nvidia/ADEPT",
           "createdAt": "2026-11-26T09:54:50.000Z"
         },
-        "last_attempt": "2026-12-24T03:59:53.483967+00:00"
+        "last_attempt": "2026-12-24T04:04:28.132790+00:00"
       }
     }
   },
@@ -51331,7 +51331,7 @@
       "zai-org/GLM-5.3-Flash"
     ]
   },
-  "mdev_provider_discoveries_last_checked": "2026-12-24T03:59:47.879767+00:00",
+  "mdev_provider_discoveries_last_checked": "2026-12-24T04:03:15.725103+00:00",
   "mdev_recent_canonical": {
     "sage2": "2026-12-17",
     "hydra1flash": "2026-12-17",
@@ -63838,7 +63838,7 @@
     "zhipuai/glm-5v-turbo",
     "zhipuai/glm-ocr"
   ],
-  "modelscope_last_checked_at": "2026-12-24T03:54:17.223662+00:00",
+  "modelscope_last_checked_at": "2026-12-24T04:04:20.625163+00:00",
   "ms_copilot_waza_evals_v2": [
     "gpt-5.5",
     "gpt-5.6-terra",
@@ -67973,7 +67973,7 @@
     "whisper-large-v3-turbo"
   ],
   "openrouter_all_modalities_seeded": true,
-  "openrouter_last_checked_at": "2026-12-24T04:02:18.298334+00:00",
+  "openrouter_last_checked_at": "2026-12-24T04:04:09.344650+00:00",
   "openrouter_live_prev": [
     "aion-labs/aion-2.0",
     "aion-labs/aion-3.0",
@@ -68648,6 +68648,7 @@
     "tencent/hy-world-2.1-panorama",
     "tencent/hy4",
     "tencent/hy4-flash",
+    "tencent/hy4.1-flash",
     "thedrummer/cydonia-24b-v4.1",
     "thedrummer/skyfall-36b-v2",
     "thedrummer/unslopnemo-12b",
@@ -68793,6 +68794,17 @@
       ],
       "out": [
         "video"
+      ]
+    },
+    "tencent/hy4.1-flash": {
+      "context_length": 1048576,
+      "pricing": "$0.04 / $0.14 per 1M ($0.0015 cached)",
+      "in": [
+        "text",
+        "image"
+      ],
+      "out": [
+        "text"
       ]
     },
     "inworld/inworld-stt-1.5": {
@@ -74272,7 +74284,7 @@
     },
     "nvidia/nemotron-3-ultra-550b-a55b": {
       "context_length": 262144,
-      "pricing": "$0.25 / $2.00 per 1M ($0.10 cached)",
+      "pricing": "$0.30 / $1.20 per 1M ($0.06 cached)",
       "in": [
         "text"
       ],
@@ -78237,6 +78249,7 @@
     "tencent/hy4",
     "tencent/hy4-flash",
     "tencent/hy4-preview",
+    "tencent/hy4.1-flash",
     "thedrummer/cydonia-24b-v4.1",
     "thedrummer/skyfall-36b-v2",
     "thedrummer/unslopnemo-12b",
@@ -79950,13 +79963,13 @@
       "ztmpr"
     ],
     "health": {
-      "last_attempt_at": "2026-12-24T03:59:49.933892+00:00",
-      "last_success_at": "2026-12-24T03:59:49.933892+00:00",
+      "last_attempt_at": "2026-12-24T04:04:20.239857+00:00",
+      "last_success_at": "2026-12-24T04:04:20.239857+00:00",
       "last_failure_at": null,
       "last_change_at": "2026-12-21T21:08:23.084515+00:00",
       "execution_status": "ok",
       "consecutive_failures": 0,
-      "duration_ms": 27211,
+      "duration_ms": 25637,
       "services_checked": [
         "aiplatform.googleapis.com",
         "generativelanguage.googleapis.com"
@@ -80566,7 +80579,7 @@
     "grok-4-6",
     "grok-4-7"
   ],
-  "zai_gateway_last_checked_at": "2026-12-24T03:59:50.168401+00:00",
+  "zai_gateway_last_checked_at": "2026-12-24T04:04:20.640066+00:00",
   "zai_gateway_models": [
     "deep-research-max-preview-04-2026",
     "deep-research-preview-04-2026",
