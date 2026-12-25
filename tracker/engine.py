@@ -18,7 +18,7 @@ from typing import Any, Callable, Dict, List, Optional, Set, Tuple
 from tracker import novelty, pricing as pricing_mod, stories as story_mod
 from tracker.api_schema_diff import ApiSchemaCapabilityScanner
 from tracker.changelog_watcher import OfficialChangelogScanner
-from tracker.github_watch import GitHubWatchScanner
+from tracker.github_watch import GitHubWatchScanner, is_noisy_arch_stem
 from tracker.native_distributions import NativeDistributionScanner
 from tracker.history import run_daily_history_snapshot
 from tracker.extractor import humanize_model_id, infer_provider, is_legacy_model_id
@@ -180,6 +180,12 @@ RETIRED_CARD_IDS: Set[str] = {
     "ag-2.39.0-1.0.20261210010714__Insiders_-gemini-teams",
     # 2026-12-10 Antigravity CLI 1.5.28 Go .rodata string-gluing artifact (gemini-plugin + its...), not a model
     "ag-cli-1.5.27-1.5.28-gemini-pluginits",
+    # 2026-12-25 post-release LMArena effort rows for Dec 21 Claude 5.6 (+ multi-model Seedance 2.6 bundle)
+    # and SGLang Intel XPU port of 2024 nomic-embed-text-v1.5 (`nomic_bert.py`)
+    "lmarena-lb-diff-3df932a4",
+    "lmarena-lb-diff-2c4f0b5b",
+    "lmarena-lb-diff-5b88f528",
+    "cli-insights-gh-sglang-2026.12.24-2026.12.25",
 }
 
 # Scanners that re-emit their complete card set on every successful run (previous cards are replaced, not retained)
@@ -319,6 +325,11 @@ def _is_retired_card(card: Dict[str, Any]) -> bool:
         or cid.startswith(("obs-antigravity-releases-", "obs-s08-"))
         # Go .rodata filename gluing, x86_64 NOP-byte (0x66='f'), & internal engine class/schema false positives
         or cid == "engine-pr-sgl-project_sglang-58942"
+        or (
+            (scanner == "github-watch" or cid.startswith("cli-insights-gh-"))
+            and bool(card.get("identifiers_added"))
+            and all(is_noisy_arch_stem(x) for x in (card.get("identifiers_added") or []))
+        )
         or (
             (scanner == "vllm-registry" or cid.startswith("vllm-arch-"))
             and bool(card.get("models"))
@@ -1158,14 +1169,29 @@ class TrackerEngine:
                 if _is_duplicate_insights_story(s, previous_stories):
                     continue
                 s_models = s.get("models") or []
-                # Prevent already-released stories from re-alerting Discord when secondary aggregator cards append
-                if (
-                    s.get("kind") == "release"
-                    and f"{s['id']}#release" in seen_ids
-                    and s_models
-                    and all(f"{s['id']}#model:{m['id']}" in seen_ids for m in s_models if m.get("id"))
-                ):
-                    continue
+                # Prevent already-released stories from re-alerting Discord when secondary aggregator/arena cards append
+                if s.get("kind") == "release" and (f"{s['id']}#release" in seen_ids or bool(s.get("discord_alerted_at"))):
+                    seen_model_bases = {
+                        novelty.strip_variants(novelty.normalize(mark.split("#model:", 1)[1]))
+                        for mark in seen_ids
+                        if mark.startswith(f"{s['id']}#model:")
+                    }
+                    all_models_seen = bool(s_models) and all(
+                        f"{s['id']}#model:{m['id']}" in seen_ids
+                        or novelty.strip_variants(novelty.normalize(str(m.get("id") or ""))) in seen_model_bases
+                        for m in s_models
+                        if m.get("id")
+                    )
+                    unseen_cids = [
+                        cid for cid in s.get("card_ids", [])
+                        if f"{s['id']}#evidence:{cid}" not in seen_ids
+                    ]
+                    only_secondary_arena = bool(unseen_cids) and all(
+                        str(cid).startswith(("lmarena-lb-diff-", "design-arena-"))
+                        for cid in unseen_cids
+                    )
+                    if all_models_seen or only_secondary_arena:
+                        continue
                 if s_models and not s.get("leaderboard_top20") and not s.get("cli_insights"):
                     s_det = novelty._parse_dt(s.get("detected_at") or "")
                     s_cutoff = (s_det - novelty.RELEASE_GRACE).strftime("%Y-%m-%d")

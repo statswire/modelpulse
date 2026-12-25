@@ -7778,41 +7778,82 @@ class LmArenaScanner:
                 m for m in sorted(all_discovered)
                 if m not in prev_lb and m not in newly_seeded_models
             ] if prev_lb else []
+            from tracker.novelty import (
+                CATALOG_CACHE as _NOVELTY_CATALOG_CACHE,
+                ReleasedCatalog as _ArenaReleasedCatalog,
+                normalize as _arena_normalize,
+                strip_variants as _arena_strip_variants,
+            )
+            from tracker.stories import story_key as _arena_story_key
+
+            def _arena_base_key(raw_name: str) -> str:
+                return _arena_strip_variants(_arena_normalize(raw_name))
+
             released_canon = {_canonical_model_slug(x) for x in baselines.get("litellm_keys", [])}
+            or_v2 = baselines.get("openrouter_models_v2") or {}
+            or_keys = list(or_v2.keys()) if isinstance(or_v2, dict) else (list(or_v2) if isinstance(or_v2, list) else [])
+            released_base_keys = {
+                bk
+                for pool in (baselines.get("litellm_keys", []), baselines.get("models_dev", []), or_keys)
+                for item in (pool or [])
+                for bk in (_arena_base_key(str(item)),)
+                if bk
+            }
+            cached_rel_catalog = None
+            try:
+                if _NOVELTY_CATALOG_CACHE.exists():
+                    c_raw = json.loads(_NOVELTY_CATALOG_CACHE.read_text(encoding="utf-8"))
+                    if isinstance(c_raw.get("release"), dict):
+                        cached_rel_catalog = _ArenaReleasedCatalog(c_raw["release"])
+            except Exception:
+                cached_rel_catalog = None
+
             added_lb = [
                 m for m in added_lb
                 if not is_legacy_model_id(m.lower())
+                and not is_legacy_model_id(_arena_base_key(m))
                 and not re.search(r"20(?:2[0-5])[01][0-9][0-3][0-9]", m)
                 and _canonical_model_slug(m) not in released_canon
+                and _arena_base_key(m) not in released_base_keys
+                and not (cached_rel_catalog is not None and cached_rel_catalog.released_on(m) is not None)
             ]
             if set(curr_lb) != prev_lb:
                 baselines["arena_leaderboard_models_v2"] = curr_lb
                 changed = True
 
             if added_lb:
-                sig = hashlib.sha256(",".join(added_lb).encode("utf-8")).hexdigest()[:8]
-                cards.append(
-                    {
-                        "id": f"lmarena-lb-diff-{sig}",
-                        "category": "cli-sdk-diff",
-                        "scanner": "lmarena",
-                        "header": "ARENA.AI NEW MODEL DIFF · LMARENA",
-                        "title": f"New Model(s) Added to Arena ({added_lb[0]})",
-                        "subtitle": "Newly added models in official lmarena-ai/leaderboard-dataset",
-                        "build_label": "Arena Diff",
-                        "build_transition": f"+{len(added_lb)} new Arena models",
-                        "models": [{"id": m, "name": f"{m} ({all_discovered.get(m, 'Arena')})"} for m in added_lb],
-                        "evidence": "huggingface.co/datasets/lmarena-ai/leaderboard-dataset",
-                        "source_text": "official LMArena (arena.ai) Hugging Face dataset.",
-                        "disclaimer_1": "",
-                        "disclaimer_2": "",
-                        "provider_name": "ARENA.AI",
-                        "provider_slug": "modelsdev",
-                        "accent_color": "#10b981",
-                        "links": [{"label": "LMArena Dataset", "url": "https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset"}],
-                        "detected_at": last_mod,
-                    }
-                )
+                # Group by canonical story_key so unrelated models added in the same HF dataset commit
+                # never share one card or cross-contaminate each other's stories via union-find.
+                by_family: Dict[str, List[str]] = {}
+                for m in added_lb:
+                    fam_k = _arena_story_key(m) or _arena_base_key(m) or m.lower()
+                    by_family.setdefault(fam_k, []).append(m)
+                for grp_models in by_family.values():
+                    sig = hashlib.sha256(",".join(grp_models).encode("utf-8")).hexdigest()[:8]
+                    prov = infer_provider(grp_models[0])
+                    has_specific_prov = prov.get("slug") not in ("opensource", "unknown", "")
+                    cards.append(
+                        {
+                            "id": f"lmarena-lb-diff-{sig}",
+                            "category": "cli-sdk-diff",
+                            "scanner": "lmarena",
+                            "header": f"ARENA.AI NEW MODEL DIFF · {(prov['name'] if has_specific_prov else 'LMARENA').upper()}",
+                            "title": f"New Model(s) Added to Arena ({grp_models[0]})",
+                            "subtitle": "Newly added models in official lmarena-ai/leaderboard-dataset",
+                            "build_label": "Arena Diff",
+                            "build_transition": f"+{len(grp_models)} new Arena model{'s' if len(grp_models) != 1 else ''}",
+                            "models": [{"id": m, "name": f"{m} ({all_discovered.get(m, 'Arena')})"} for m in grp_models],
+                            "evidence": "huggingface.co/datasets/lmarena-ai/leaderboard-dataset",
+                            "source_text": "official LMArena (arena.ai) Hugging Face dataset.",
+                            "disclaimer_1": "",
+                            "disclaimer_2": "",
+                            "provider_name": prov["name"] if has_specific_prov else "ARENA.AI",
+                            "provider_slug": prov["slug"] if has_specific_prov else "modelsdev",
+                            "accent_color": prov["color"] if has_specific_prov else "#10b981",
+                            "links": [{"label": "LMArena Dataset", "url": "https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset"}],
+                            "detected_at": last_mod,
+                        }
+                    )
 
         if changed:
             _save_baselines(baselines)

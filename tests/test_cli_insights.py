@@ -586,6 +586,148 @@ class CliInsightsTests(unittest.TestCase):
                 self.assertEqual(m1, m2)
                 self.assertEqual(r1, r2)
 
+    def test_github_watch_rejects_legacy_nomic_bert_and_indexer_helpers_and_retires_card(self) -> None:
+        import json
+        from tracker.engine import RETIRED_CARD_IDS, _is_retired_card
+        from tracker.github_watch import DIR_WATCH_TARGETS, GitHubWatchScanner, filter_dir_entries
+
+        sglang_cfg = next(t for t in DIR_WATCH_TARGETS if t["key"] == "sglang_models")
+        filtered = filter_dir_entries(
+            [
+                {"name": "nomic_bert.py", "type": "file"},
+                {"name": "modernbert.py", "type": "file"},
+                {"name": "mistral_large_5_indexer.py", "type": "file"},
+                {"name": "llama3_8b.py", "type": "file"},
+                {"name": "gemma5.py", "type": "file"},
+            ],
+            sglang_cfg,
+        )
+        self.assertEqual(filtered, ["gemma5"])
+
+        # Cached 304 latest_card carrying only noisy/legacy stems is cleared instead of re-emitted
+        scanner = GitHubWatchScanner()
+        stale_card = {
+            "id": "cli-insights-gh-sglang-2026.12.24-2026.12.25",
+            "scanner": "github-watch",
+            "cli_insights": [{"topic": "New Inference Architecture", "text": "nomic_bert"}],
+            "identifiers_added": ["nomic_bert"],
+        }
+        state = {"sglang_models": {"etag": '"e1"', "seen": ["gemma4"], "latest_card": stale_card}}
+        with patch("tracker.github_watch._http_get", return_value=(304, b"", '"e1"')):
+            c_304, ch = scanner._scan_dir_target(sglang_cfg, state)
+        self.assertIsNone(c_304)
+        self.assertFalse(ch)
+        self.assertIn("cli-insights-gh-sglang-2026.12.24-2026.12.25", RETIRED_CARD_IDS)
+        self.assertTrue(_is_retired_card(stale_card))
+        self.assertTrue(
+            _is_retired_card(
+                {
+                    "id": "cli-insights-gh-sglang-future-noise",
+                    "scanner": "github-watch",
+                    "identifiers_added": ["nomic_bert", "foo_indexer"],
+                }
+            )
+        )
+
+    def test_lmarena_scanner_suppresses_released_display_variants_and_splits_families(self) -> None:
+        from tracker.novelty import ReleasedCatalog
+        from tracker.scanners import LmArenaScanner
+
+        scanner = LmArenaScanner()
+        fake_baselines = {
+            "arena_leaderboard_models_v2": ["Existing-Model-1"],
+            "arena_leaderboard_seeded_configs": [cfg for cfg, _ in LmArenaScanner.HF_ARENA_CONFIGS],
+            "litellm_keys": ["anthropic/claude-opus-5-6", "claude-sonnet-5-6"],
+            "models_dev": [],
+            "openrouter_models_v2": {},
+        }
+        fake_rows = {
+            "rows": [
+                {"row": {"model_name": "Existing-Model-1", "category": "overall"}},
+                {"row": {"model_name": "Claude Opus 5.6 (Medium)", "category": "overall"}},
+                {"row": {"model_name": "Claude Sonnet 5.6 (Max)", "category": "overall"}},
+                {"row": {"model_name": "Claude Mythos 6.0 (High)", "category": "overall"}},
+                {"row": {"model_name": "Dreamina Seedance 3.0 (720p)", "category": "overall"}},
+            ]
+        }
+
+        def fake_get_json(url: str, timeout: int = 15):
+            if "api/datasets/" in url:
+                return {"lastModified": "2026-12-25T04:03:00.000Z"}
+            if "config=text&" in url and "offset=0" in url:
+                return fake_rows
+            return {"rows": []}
+
+        with tempfile.TemporaryDirectory() as tmp:
+            cat_cache = pathlib.Path(tmp) / "released_catalog.json"
+            cat_cache.write_text('{"release": {"claude-opus-5-6": "2026-12-21"}}', encoding="utf-8")
+            with (
+                patch("tracker.scanners._load_baselines", return_value=fake_baselines),
+                patch("tracker.scanners._save_baselines"),
+                patch.object(scanner, "_scan_live_initial_models", return_value=([], False)),
+                patch("tracker.scanners._http_get_json", side_effect=fake_get_json),
+                patch("tracker.novelty.CATALOG_CACHE", cat_cache),
+            ):
+                cards = scanner.scan()
+
+        # Released Opus/Sonnet 5.6 variants suppressed; 2 genuinely new unrelated models split into 2 cards
+        self.assertEqual(len(cards), 2)
+        all_emitted = [m["id"] for c in cards for m in c["models"]]
+        self.assertNotIn("Claude Opus 5.6 (Medium)", all_emitted)
+        self.assertNotIn("Claude Sonnet 5.6 (Max)", all_emitted)
+        self.assertIn("Claude Mythos 6.0 (High)", all_emitted)
+        self.assertIn("Dreamina Seedance 3.0 (720p)", all_emitted)
+        for c in cards:
+            self.assertEqual(len(c["models"]), 1)
+
+    def test_release_story_not_hijacked_by_post_release_lmarena_listing(self) -> None:
+        from datetime import datetime, timezone
+        from tracker.card_renderer import resolve_card_headline
+        from tracker.engine import RETIRED_CARD_IDS, _is_retired_card
+        from tracker.novelty import ReleasedCatalog
+        from tracker.stories import build_stories
+
+        for bad_id in ("lmarena-lb-diff-3df932a4", "lmarena-lb-diff-2c4f0b5b", "lmarena-lb-diff-5b88f528"):
+            self.assertIn(bad_id, RETIRED_CARD_IDS)
+            self.assertTrue(_is_retired_card({"id": bad_id, "scanner": "lmarena"}))
+
+        catalog = ReleasedCatalog({"claude-opus-5-6": "2026-12-21"})
+        live_api_card = {
+            "id": "live-api-anthropic-opus56",
+            "scanner": "live-api-diff",
+            "header": "LIVE API · ANTHROPIC",
+            "title": "Claude Opus 5.6",
+            "provider_name": "Anthropic",
+            "provider_slug": "anthropic",
+            "accent_color": "#f97316",
+            "models": [{"id": "claude-opus-5-6", "name": "Claude Opus 5.6"}],
+            "links": [{"label": "Anthropic Docs", "url": "https://docs.anthropic.com"}],
+            "detected_at": "2026-12-21T18:00:00Z",
+        }
+        late_arena_card = {
+            "id": "lmarena-lb-diff-future",
+            "scanner": "lmarena",
+            "header": "ARENA.AI NEW MODEL DIFF · ANTHROPIC",
+            "title": "New Model(s) Added to Arena (Claude Opus 5.6 (Medium))",
+            "provider_name": "Anthropic",
+            "provider_slug": "anthropic",
+            "accent_color": "#f97316",
+            "models": [{"id": "Claude Opus 5.6 (Medium)", "name": "Claude Opus 5.6 (Medium) (Text)"}],
+            "links": [{"label": "LMArena Dataset", "url": "https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset"}],
+            "detected_at": "2026-12-25T04:03:00Z",
+        }
+        stories = build_stories(
+            [live_api_card, late_arena_card],
+            catalog,
+            now=datetime(2026, 12, 25, 7, 0, tzinfo=timezone.utc),
+        )
+        self.assertEqual(len(stories), 1)
+        st = stories[0]
+        self.assertEqual(st["kind"], "release")
+        self.assertNotEqual(st["active_source"]["scanner"], "lmarena")
+        self.assertFalse(st.get("is_benchmark"))
+        self.assertNotIn("Listed on LMArena", resolve_card_headline(st))
+
 
 if __name__ == "__main__":
     unittest.main()

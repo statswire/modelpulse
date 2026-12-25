@@ -205,6 +205,10 @@ def active_source(item: Dict[str, Any]) -> Dict[str, Any]:
     sources = item.get("sources") or []
     if sources:
         primary = [s for s in sources if s.get("scanner") not in {"models-dev-api", "models-dev-git", "litellm", "litellm-intelligence"}]
+        if item.get("kind") == "release":
+            non_arena = [s for s in primary if s.get("scanner") not in {"lmarena", "design-arena"}]
+            if non_arena:
+                return max(non_arena, key=lambda s: s.get("detected_at") or "")
         return max(primary or sources, key=lambda s: s.get("detected_at") or "")
     return {"scanner": item.get("scanner"), "label": source_label(item) or item.get("first_source")}
 
@@ -641,7 +645,7 @@ def _merge_story_group(group: List[Dict[str, Any]]) -> Dict[str, Any]:
             base["kind"] = other.get("kind")
     srcs = [s for s in (base.get("sources") or []) if isinstance(s, dict) and s.get("detected_at")]
     if srcs:
-        act = active_source(base)
+        act = active_source({"sources": srcs, "kind": base.get("kind", "")})
         base["active_source"] = {
             "scanner": act.get("scanner", "") or base.get("active_source", {}).get("scanner", ""),
             "label": act.get("label", "") or base.get("active_source", {}).get("label", ""),
@@ -1188,7 +1192,11 @@ def _make_story(
     # Only codenames that occur in this story's own identifiers (multi-model cards carry others)
     var_toks = {t for v in variants for t in normalize(v["id"]).split("-")}
     codenames = [] if kind == "registry" else sorted({cn for c in cards for cn in (c.get("codenames") or []) if cn in var_toks})
-    updated_at_src = non_reg_cards[-1] if (kind != "registry" and non_reg_cards) else cards[-1]
+    non_arena_cards = [c for c in non_reg_cards if c.get("scanner") not in {"lmarena", "design-arena"}]
+    if kind == "release" and non_arena_cards:
+        updated_at_src = non_arena_cards[-1]
+    else:
+        updated_at_src = non_reg_cards[-1] if (kind != "registry" and non_reg_cards) else cards[-1]
     open_weights = updated_at_src.get("scanner") in OPEN_WEIGHT_SCANNERS and kind != "registry"
     stage_map = {
         "leak": "LEAK",
@@ -1260,7 +1268,7 @@ def _make_story(
     insights_card = updated_at_src if updated_at_src.get("cli_insights") else None
     # Active source = latest non-registry source (same rule observation_headline
     # uses), so the displayed source pill and the headline never diverge.
-    _act = active_source({"sources": sources, "scanner": updated_at_src.get("scanner", ""), "header": updated_at_src.get("header", "")})
+    _act = active_source({"sources": sources, "kind": kind, "scanner": updated_at_src.get("scanner", ""), "header": updated_at_src.get("header", "")})
     active_source_out = {
         "scanner": _act.get("scanner", "") or updated_at_src.get("scanner", ""),
         "label": _act.get("label", "") or source_label(updated_at_src),

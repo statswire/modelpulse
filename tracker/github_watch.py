@@ -41,9 +41,29 @@ _ARCH_NOISE_RE = re.compile(
     r"modeling_utils|configuration_utils|image_processing|tokenization|feature_extraction|"
     r"models|graph|build|cmake|readme|license)$|"
     r"(?:renderer|parser|tokenizer|processor|config|handler|kernel|mixin|wrapper|adapter|"
-    r"utils|helper|common|base|test|mock|stub|interface|protocol|schema)$",
+    r"utils|helper|common|base|test|mock|stub|interface|protocol|schema|"
+    r"indexer|loader|sampler|attention|weights?|quant|embedding|backbone)$",
     re.I,
 )
+
+# Classical pre-2026 encoder/backbone families whose late engine ports (e.g. Intel XPU nomic_bert.py) are not new models
+_LEGACY_ARCH_STEM_RE = re.compile(
+    r"^(?:nomic[-_]?bert|modern[-_]?bert|bert|roberta|xlm[-_]?roberta|deberta|electra|albert|"
+    r"distilbert|camembert|ernie[-_]?m|bge|e5|gte|clip|siglip|vit|swin|convnext|resnet|"
+    r"whisper|t5|mt5|bart|mbart|pegasus|opt|bloom|falcon|mpt|gpt2|gpt[-_]?neox|gptj|llama2|llama3)(?:[-_]|$)",
+    re.I,
+)
+
+
+def is_noisy_arch_stem(stem: str) -> bool:
+    """Return True when a repo directory/file stem is an internal helper or legacy pre-2026 architecture."""
+    s = str(stem or "").strip()
+    if len(s) < 2:
+        return True
+    if _ARCH_NOISE_RE.search(s) or _LEGACY_ARCH_STEM_RE.search(s):
+        return True
+    hyph = s.replace("_", "-")
+    return is_legacy_model_id(s) or is_legacy_model_id(hyph)
 
 _LIVEKIT_FEAT_RE = re.compile(
     r"^feat(?:\(([^)]+)\))?:\s*(.{10,160})$",
@@ -227,7 +247,7 @@ def filter_dir_entries(items: Sequence[Dict[str, Any]], cfg: Dict[str, Any]) -> 
             stem = name[: -len(ext)]
         else:
             stem = name[len(prefix) :] if prefix else name
-        if len(stem) < 2 or _ARCH_NOISE_RE.search(stem):
+        if is_noisy_arch_stem(stem):
             continue
         out.append(stem)
     return sorted(set(out))
@@ -267,6 +287,11 @@ class GitHubWatchScanner:
         url = f"https://api.github.com/repos/{cfg['repo']}/contents/{cfg['path']}"
         st, body, new_etag = _http_get(url, etag=etag, is_api=True)
         prev_card = tstate.get("latest_card")
+        if isinstance(prev_card, dict):
+            prev_added = prev_card.get("identifiers_added") or []
+            if prev_added and all(is_noisy_arch_stem(x) for x in prev_added):
+                prev_card = None
+                tstate.pop("latest_card", None)
         if st == 304:
             return (prev_card if isinstance(prev_card, dict) and prev_card.get("cli_insights") else None), False
         items = json.loads(body.decode("utf-8", errors="replace"))
@@ -339,6 +364,11 @@ class GitHubWatchScanner:
         url = f"https://api.github.com/repos/{cfg['repo']}/commits?{urllib.parse.urlencode(q)}"
         st, body, new_etag = _http_get(url, etag=etag, is_api=True)
         prev_card = tstate.get("latest_card")
+        if isinstance(prev_card, dict):
+            prev_added = prev_card.get("identifiers_added") or []
+            if prev_added and all(is_noisy_arch_stem(x) for x in prev_added):
+                prev_card = None
+                tstate.pop("latest_card", None)
         if st == 304:
             return (prev_card if isinstance(prev_card, dict) and prev_card.get("cli_insights") else None), False
         commits = json.loads(body.decode("utf-8", errors="replace"))
