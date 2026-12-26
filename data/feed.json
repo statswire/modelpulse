@@ -1,22 +1,138 @@
 {
-  "generated_at": "2026-12-26T12:32:17.286504+00:00",
-  "scan_completed_at": "2026-12-26T12:37:16.441568+00:00",
+  "generated_at": "2026-12-26T12:53:48.729935+00:00",
+  "scan_completed_at": "2026-12-26T12:56:43.849302+00:00",
   "github_user": "statswire",
   "stats": {
     "stories": 631,
     "leaks": 174,
     "releases": 141,
-    "stories_24h": 15,
-    "sources_ok": 21,
+    "stories_24h": 11,
+    "sources_ok": 22,
     "sources_total": 24,
-    "children_ok": 39,
-    "children_total": 49,
+    "children_ok": 36,
+    "children_total": 44,
     "health_version": 2,
     "total_cards": 1157,
     "new_in_this_scan": 0,
     "scan_mode": "fast"
   },
   "stories": [
+    {
+      "id": "story-laser-blue",
+      "group": "laser-blue",
+      "scanner": "models-dev-api",
+      "scanners": [
+        "models-dev-api"
+      ],
+      "kind": "registry",
+      "open_weights": false,
+      "title": "Laser Blue",
+      "provider_slug": "unknown",
+      "provider_name": "Unattributed",
+      "accent_color": "#0891b2",
+      "detected_at": "2026-12-26T12:53:51.431545+00:00",
+      "updated_at": "2026-12-26T12:53:51.431545+00:00",
+      "first_source": "Registry Update",
+      "lead": "",
+      "released_on": "2026-12-24",
+      "pricing": "",
+      "codenames": [],
+      "models": [
+        {
+          "id": "laser-blue",
+          "name": "fortytwo/fortytwo/laser-blue",
+          "released_on": "2026-12-24",
+          "context_limit": 1048576,
+          "output_limit": 393216,
+          "cost_input": 0.225,
+          "cost_output": 0.9,
+          "cost_cache_read": 0.004,
+          "reasoning": true,
+          "tool_call": true,
+          "attachment": true
+        }
+      ],
+      "sources": [
+        {
+          "label": "Registry Update",
+          "scanner": "models-dev-api",
+          "detected_at": "2026-12-26T12:53:51.431545+00:00",
+          "title": "laser-blue",
+          "url": "https://models.dev/api.json?type=all",
+          "backfill": false,
+          "build": "f1e345884d6dd99934971b15412be7a22e55c0fc9d65a621399f3811cd8a17db",
+          "evidence_path": "data/intelligence/evidence/models-dev-api/f1e345884d6dd99934971b15412be7a22e55c0fc9d65a621399f3811cd8a17db.json.gz"
+        }
+      ],
+      "active_source": {
+        "scanner": "models-dev-api",
+        "label": "Registry Update",
+        "url": "https://models.dev/api.json?type=all",
+        "detected_at": "2026-12-26T12:53:51.431545+00:00"
+      },
+      "source_count": 1,
+      "backfill": false,
+      "header": "REGISTRY UPDATE · UNATTRIBUTED",
+      "card_ids": [
+        "intel-20f1a70d56b06fceac72"
+      ],
+      "event_label": "Registry update",
+      "intelligence_only": true,
+      "candidate_only": false,
+      "registry_evidence": [
+        {
+          "id": "fortytwo/fortytwo/laser-blue",
+          "family": "laser-blue",
+          "file_path": "api.json?type=all",
+          "file_sha256": "f1e345884d6dd99934971b15412be7a22e55c0fc9d65a621399f3811cd8a17db",
+          "excerpt": "{\"fortytwo/fortytwo/laser-blue\": {\"id\": \"fortytwo/laser-blue\", \"name\": \"Laser Blue\", \"description\": \"Fortytwo reasoning model for ML research, math and agentic coding, post-trained from DeepSeek V4.1 Flash 1214\", \"family\": \"laser-blue\", \"attachment\": true, \"reasoning\": true, \"reasoning_options\": [{\"type\": \"effort\", \"values\": [\"none\", \"low\", \"medium\", \"high\", \"xhigh\"]}], \"tool_call\": true, \"structured_output\": true, \"temperature\": true, \"release_date\": \"2026-12-24\", \"last_updated\": \"2026-12-24\", \"modalities\": {\"input\": [\"text\", \"image\"], \"output\": [\"text\"]}, \"open_weights\": false, \"limit\": {\"context\": 1048576, \"output\": 393216}, \"cost\": {\"input\": 0.225, \"output\": 0.9, \"cache_read\": 0.004}}}",
+          "canonical_id": "",
+          "provider": "unknown",
+          "provider_evidence": "Hosting route does not establish creator",
+          "method": "structured catalog definition",
+          "build": "f1e345884d6dd99934971b15412be7a22e55c0fc9d65a621399f3811cd8a17db",
+          "source_url": "https://models.dev/api.json?type=all",
+          "first_seen": "2026-12-26T12:53:50.501963+00:00"
+        },
+        {
+          "id": "fortytwo/fortytwo/laser-blue",
+          "family": "laser-blue",
+          "file_path": "providers/fortytwo/models/fortytwo/laser-blue.toml",
+          "file_sha256": "f6f3373b931b29556d6fec6a7c156094bdd86c00800744dcd0168b99dbddcc59",
+          "excerpt": "{\"fortytwo/fortytwo/laser-blue\": {\"schema\": 2, \"name\": \"Laser Blue\", \"description\": \"Fortytwo reasoning model for ML research, math and agentic coding, post-trained from DeepSeek V4.1 Flash 1214\", \"family\": \"laser-blue\", \"open_weights\": false, \"release_date\": \"2026-12-24\", \"modalities\": {\"input\": [\"text\", \"image/jpeg\", \"image/png\", \"image/webp\"], \"output\": [\"text\"]}, \"capabilities\": {\"tools\": {\"supported\": true}, \"temperature\": true, \"top_p\": true, \"top_k\": true, \"reasoning\": {\"supported\": true, \"effort\": [\"none\", \"low\", \"medium\", \"high\", \"xhigh\"], \"default\": {\"type\": \"effort\", \"value\": \"medium\"}}, \"cache\": {\"implicit\": true}, \"structured_output\": true, \"stream_usage\": true}, \"api\": {\"chat-completions\": {}}, \"limit\": {\"context\": 1048576, \"output\": 393216}, \"cost\": {\"text\": {\"input\": {\"price\": 0.225, \"cache\": {\"read\": 0.004}}, \"output\": {\"price\": 0.9}}}}}",
+          "canonical_id": "",
+          "provider": "unknown",
+          "provider_evidence": "Hosting route does not establish creator",
+          "method": "structured catalog definition",
+          "definition_url": "https://github.com/anomalyco/models.dev/blob/c9558e6a20a12c3f3063ea1311d3b409a5d49703/providers/fortytwo/models/fortytwo/laser-blue.toml",
+          "build": "c9558e6a20a12c3f3063ea1311d3b409a5d49703",
+          "source_url": "https://codeload.github.com/anomalyco/models.dev/zip/c9558e6a20a12c3f3063ea1311d3b409a5d49703",
+          "first_seen": "2026-12-26T12:29:08+00:00"
+        }
+      ],
+      "card_headline": "Registry update in models.dev API",
+      "subject_type": "model",
+      "observations": [
+        {
+          "id": "intel-20f1a70d56b06fceac72",
+          "scanner": "models-dev-api",
+          "detected_at": "2026-12-26T12:53:51.431545+00:00",
+          "tracker_observed_at": "2026-12-26T12:54:01.770469+00:00",
+          "links": [
+            {
+              "label": "models.dev full catalog",
+              "url": "https://models.dev/api.json?type=all"
+            },
+            {
+              "label": "Release metadata",
+              "url": "https://models.dev/api.json?type=all"
+            }
+          ],
+          "backfill": false
+        }
+      ],
+      "x_post_text": "Registry Update f1e345884d6d: laser-blue\n\nregistry evidence, not a model launch. availability and lab ownership still need verification.\nhttps://models.dev/api.json?type=all"
+    },
     {
       "id": "story-cli-insights-perplexity-api-changelog-init-December_2026-c70be960",
       "group": "cli-insights-perplexity-api-changelog-init-December_2026-c70be960",
@@ -99,11 +215,12 @@
               "label": "Perplexity Changelog (December 2026)",
               "url": "https://docs.perplexity.ai/changelog/changelog"
             }
-          ]
+          ],
+          "discord_alerted_at": "2026-12-26T12:36:21.240704+00:00"
         }
       ],
-      "x_post_text": "🔎 Perplexity API Changelog (December 2026)\n\n• Deprecation: DeepSeek V4.1 Flash 1017 sunsets on January 15, 2027 — DeepSeek V4.1 Flash 1017 is deprecated.\n\nvia @StatsWire",
-      "discord_alerted_at": "2026-12-26T12:36:21.240704+00:00"
+      "discord_alerted_at": "2026-12-26T12:36:21.240704+00:00",
+      "x_post_text": "🔎 Perplexity API Changelog (December 2026)\n\n• Deprecation: DeepSeek V4.1 Flash 1017 sunsets on January 15, 2027 — DeepSeek V4.1 Flash 1017 is deprecated.\n\nvia @StatsWire"
     },
     {
       "id": "story-deepseek-4-1-flash-dspine-2-b-8",
@@ -187,11 +304,12 @@
               "label": "tencent Hub Feed",
               "url": "https://huggingface.co/tencent"
             }
-          ]
+          ],
+          "discord_alerted_at": "2026-12-26T12:36:22.258710+00:00"
         }
       ],
-      "x_post_text": "Listed on Hugging Face: DeepSeek V4.1 Flash 1214 DSpine2 b8\n\nFirst detected 26 Dec 12:33 UTC in Hugging Face\n\nvia @StatsWire",
-      "discord_alerted_at": "2026-12-26T12:36:22.258710+00:00"
+      "discord_alerted_at": "2026-12-26T12:36:22.258710+00:00",
+      "x_post_text": "Listed on Hugging Face: DeepSeek V4.1 Flash 1214 DSpine2 b8\n\nFirst detected 26 Dec 12:33 UTC in Hugging Face\n\nvia @StatsWire"
     },
     {
       "id": "story-dreamina-seedance-2-6-flash",
@@ -576,122 +694,6 @@
       "x_post_text": "registry evidence, not a launch: stt-rt-preview-v2\nhttps://raw.githubusercontent.com/BerriAI/litellm/295a1f19eb87dce950aa611153636f5eac16f797/model_prices_and_context_window.json"
     },
     {
-      "id": "story-laser-blue",
-      "group": "laser-blue",
-      "scanner": "models-dev-api",
-      "scanners": [
-        "models-dev-api"
-      ],
-      "kind": "registry",
-      "open_weights": false,
-      "title": "Laser Blue",
-      "provider_slug": "unknown",
-      "provider_name": "Unattributed",
-      "accent_color": "#0891b2",
-      "detected_at": "2026-12-26T12:32:19.217629+00:00",
-      "updated_at": "2026-12-26T12:32:19.217629+00:00",
-      "first_source": "Registry Update",
-      "lead": "",
-      "released_on": "2026-12-24",
-      "pricing": "",
-      "codenames": [],
-      "models": [
-        {
-          "id": "laser-blue",
-          "name": "fortytwo/fortytwo/laser-blue",
-          "released_on": "2026-12-24",
-          "context_limit": 1048576,
-          "output_limit": 393216,
-          "cost_input": 0.225,
-          "cost_output": 0.9,
-          "cost_cache_read": 0.004,
-          "reasoning": true,
-          "tool_call": true,
-          "attachment": true
-        }
-      ],
-      "sources": [
-        {
-          "label": "Registry Update",
-          "scanner": "models-dev-api",
-          "detected_at": "2026-12-26T12:32:19.217629+00:00",
-          "title": "laser-blue",
-          "url": "https://models.dev/api.json?type=all",
-          "backfill": false,
-          "build": "dce5c3aa2a28caccb9966633927ed761a494bfc068a20526230364f13426d0dc",
-          "evidence_path": "data/intelligence/evidence/models-dev-api/dce5c3aa2a28caccb9966633927ed761a494bfc068a20526230364f13426d0dc.json.gz"
-        }
-      ],
-      "active_source": {
-        "scanner": "models-dev-api",
-        "label": "Registry Update",
-        "url": "https://models.dev/api.json?type=all",
-        "detected_at": "2026-12-26T12:32:19.217629+00:00"
-      },
-      "source_count": 1,
-      "backfill": false,
-      "header": "REGISTRY UPDATE · UNATTRIBUTED",
-      "card_ids": [
-        "intel-305229c7270a43bab3a2"
-      ],
-      "event_label": "Registry update",
-      "intelligence_only": true,
-      "candidate_only": false,
-      "registry_evidence": [
-        {
-          "id": "fortytwo/fortytwo/laser-blue",
-          "family": "laser-blue",
-          "file_path": "api.json?type=all",
-          "file_sha256": "dce5c3aa2a28caccb9966633927ed761a494bfc068a20526230364f13426d0dc",
-          "excerpt": "{\"fortytwo/fortytwo/laser-blue\": {\"id\": \"fortytwo/laser-blue\", \"name\": \"Laser Blue\", \"description\": \"Fortytwo reasoning model for ML research, math and agentic coding, post-trained from DeepSeek V4.1 Flash 1214\", \"family\": \"laser-blue\", \"attachment\": true, \"reasoning\": true, \"reasoning_options\": [{\"type\": \"effort\", \"values\": [\"none\", \"low\", \"medium\", \"high\", \"xhigh\"]}], \"tool_call\": true, \"structured_output\": true, \"temperature\": true, \"release_date\": \"2026-12-24\", \"last_updated\": \"2026-12-24\", \"modalities\": {\"input\": [\"text\", \"image\"], \"output\": [\"text\"]}, \"open_weights\": false, \"limit\": {\"context\": 1048576, \"output\": 393216}, \"cost\": {\"input\": 0.225, \"output\": 0.9, \"cache_read\": 0.004}}}",
-          "canonical_id": "",
-          "provider": "unknown",
-          "provider_evidence": "Hosting route does not establish creator",
-          "method": "structured catalog definition",
-          "build": "dce5c3aa2a28caccb9966633927ed761a494bfc068a20526230364f13426d0dc",
-          "source_url": "https://models.dev/api.json?type=all",
-          "first_seen": "2026-12-26T12:32:18.637333+00:00"
-        },
-        {
-          "id": "fortytwo/fortytwo/laser-blue",
-          "family": "laser-blue",
-          "file_path": "providers/fortytwo/models/fortytwo/laser-blue.toml",
-          "file_sha256": "f6f3373b931b29556d6fec6a7c156094bdd86c00800744dcd0168b99dbddcc59",
-          "excerpt": "{\"fortytwo/fortytwo/laser-blue\": {\"schema\": 2, \"name\": \"Laser Blue\", \"description\": \"Fortytwo reasoning model for ML research, math and agentic coding, post-trained from DeepSeek V4.1 Flash 1214\", \"family\": \"laser-blue\", \"open_weights\": false, \"release_date\": \"2026-12-24\", \"modalities\": {\"input\": [\"text\", \"image/jpeg\", \"image/png\", \"image/webp\"], \"output\": [\"text\"]}, \"capabilities\": {\"tools\": {\"supported\": true}, \"temperature\": true, \"top_p\": true, \"top_k\": true, \"reasoning\": {\"supported\": true, \"effort\": [\"none\", \"low\", \"medium\", \"high\", \"xhigh\"], \"default\": {\"type\": \"effort\", \"value\": \"medium\"}}, \"cache\": {\"implicit\": true}, \"structured_output\": true, \"stream_usage\": true}, \"api\": {\"chat-completions\": {}}, \"limit\": {\"context\": 1048576, \"output\": 393216}, \"cost\": {\"text\": {\"input\": {\"price\": 0.225, \"cache\": {\"read\": 0.004}}, \"output\": {\"price\": 0.9}}}}}",
-          "canonical_id": "",
-          "provider": "unknown",
-          "provider_evidence": "Hosting route does not establish creator",
-          "method": "structured catalog definition",
-          "definition_url": "https://github.com/anomalyco/models.dev/blob/c9558e6a20a12c3f3063ea1311d3b409a5d49703/providers/fortytwo/models/fortytwo/laser-blue.toml",
-          "build": "c9558e6a20a12c3f3063ea1311d3b409a5d49703",
-          "source_url": "https://codeload.github.com/anomalyco/models.dev/zip/c9558e6a20a12c3f3063ea1311d3b409a5d49703",
-          "first_seen": "2026-12-26T12:29:08+00:00"
-        }
-      ],
-      "card_headline": "Registry update in models.dev API",
-      "subject_type": "model",
-      "observations": [
-        {
-          "id": "intel-305229c7270a43bab3a2",
-          "scanner": "models-dev-api",
-          "detected_at": "2026-12-26T12:32:19.217629+00:00",
-          "tracker_observed_at": "2026-12-26T12:32:33.852495+00:00",
-          "links": [
-            {
-              "label": "models.dev full catalog",
-              "url": "https://models.dev/api.json?type=all"
-            },
-            {
-              "label": "Release metadata",
-              "url": "https://models.dev/api.json?type=all"
-            }
-          ],
-          "backfill": false
-        }
-      ],
-      "x_post_text": "Registry Update dce5c3aa2a28: laser-blue\n\nregistry evidence, not a model launch. availability and lab ownership still need verification.\nhttps://models.dev/api.json?type=all"
-    },
-    {
       "id": "story-kimi-k-3-2-flash",
       "group": "kimi-k-3-2-flash",
       "scanner": "openrouter",
@@ -859,71 +861,71 @@
           "id": "kilo/moonshotai/kimi-k3.2-flash",
           "family": "kimi-k3.2-flash",
           "file_path": "api.json?type=all",
-          "file_sha256": "dce5c3aa2a28caccb9966633927ed761a494bfc068a20526230364f13426d0dc",
+          "file_sha256": "f1e345884d6dd99934971b15412be7a22e55c0fc9d65a621399f3811cd8a17db",
           "excerpt": "{\"kilo/moonshotai/kimi-k3.2-flash\": {\"id\": \"moonshotai/kimi-k3.2-flash\", \"name\": \"MoonshotAI: Kimi K3.2 Flash (new)\", \"description\": \"Kimi K3.2 Flash is a fast, cost-efficient multimodal reasoning model from Moonshot AI, and the first Flash tier in the Kimi family. It is suited for high-volume and latency-sensitive work...\", \"family\": \"kimi-flash\", \"attachment\": true, \"reasoning\": true, \"reasoning_options\": [{\"type\": \"effort\", \"values\": [\"low\", \"medium\", \"high\", \"xhigh\", \"max\"]}], \"tool_call\": true, \"structured_output\": true, \"temperature\": true, \"release_date\": \"2026-12-22\", \"last_updated\": \"2026-12-22\", \"modalities\": {\"input\": [\"text\", \"image\", \"video\"], \"output\": [\"text\"]}, \"open_weights\": false, \"limit\": {\"context\": 1048576, \"output\": 1048576}, \"cost\": {\"input\": 0.3, \"output\": 1.2, \"cache_read\": 0.006, \"cache_write\": 0.3}, \"canonical_model_id\": \"moonshotai/kimi-k3.2-flash\"}}",
           "canonical_id": "moonshotai/kimi-k3.2-flash",
           "provider": "kimi",
           "provider_evidence": "Explicit canonical catalog mapping",
           "method": "structured catalog definition",
-          "build": "dce5c3aa2a28caccb9966633927ed761a494bfc068a20526230364f13426d0dc",
+          "build": "f1e345884d6dd99934971b15412be7a22e55c0fc9d65a621399f3811cd8a17db",
           "source_url": "https://models.dev/api.json?type=all",
-          "first_seen": "2026-12-26T12:32:18.637333+00:00"
+          "first_seen": "2026-12-26T12:53:50.501963+00:00"
         },
         {
           "id": "nano-gpt/moonshotai/kimi-k3.2-flash",
           "family": "kimi-k3.2-flash",
           "file_path": "api.json?type=all",
-          "file_sha256": "dce5c3aa2a28caccb9966633927ed761a494bfc068a20526230364f13426d0dc",
+          "file_sha256": "f1e345884d6dd99934971b15412be7a22e55c0fc9d65a621399f3811cd8a17db",
           "excerpt": "{\"nano-gpt/moonshotai/kimi-k3.2-flash\": {\"id\": \"moonshotai/kimi-k3.2-flash\", \"name\": \"Kimi K3.2 Flash\", \"description\": \"Smaller, faster multimodal Kimi model with a 1M-token context window and always-on reasoning for everyday coding, research, and agentic tasks\", \"family\": \"kimi-flash\", \"attachment\": true, \"reasoning\": true, \"reasoning_options\": [{\"type\": \"effort\", \"values\": [\"low\", \"medium\", \"high\", \"xhigh\", \"max\"]}], \"tool_call\": true, \"structured_output\": true, \"temperature\": false, \"release_date\": \"2026-12-22\", \"last_updated\": \"2026-12-22\", \"modalities\": {\"input\": [\"text\", \"image\", \"video\"], \"output\": [\"text\"]}, \"open_weights\": false, \"limit\": {\"context\": 1048576, \"input\": 1048576, \"output\": 943718}, \"cost\": {\"input\": 0.3, \"output\": 1.2, \"cache_read\": 0.006}, \"canonical_model_id\": \"moonshotai/kimi-k3.2-flash\"}}",
           "canonical_id": "moonshotai/kimi-k3.2-flash",
           "provider": "kimi",
           "provider_evidence": "Explicit canonical catalog mapping",
           "method": "structured catalog definition",
-          "build": "dce5c3aa2a28caccb9966633927ed761a494bfc068a20526230364f13426d0dc",
+          "build": "f1e345884d6dd99934971b15412be7a22e55c0fc9d65a621399f3811cd8a17db",
           "source_url": "https://models.dev/api.json?type=all",
-          "first_seen": "2026-12-26T12:32:18.637333+00:00"
+          "first_seen": "2026-12-26T12:53:50.501963+00:00"
         },
         {
           "id": "openrouter/moonshotai/kimi-k3.2-flash",
           "family": "kimi-k3.2-flash",
           "file_path": "api.json?type=all",
-          "file_sha256": "dce5c3aa2a28caccb9966633927ed761a494bfc068a20526230364f13426d0dc",
+          "file_sha256": "f1e345884d6dd99934971b15412be7a22e55c0fc9d65a621399f3811cd8a17db",
           "excerpt": "{\"openrouter/moonshotai/kimi-k3.2-flash\": {\"id\": \"moonshotai/kimi-k3.2-flash\", \"name\": \"Kimi K3.2 Flash\", \"description\": \"Kimi multimodal agent model for visual understanding, coding, and planning\", \"family\": \"kimi-flash\", \"attachment\": true, \"reasoning\": true, \"reasoning_options\": [{\"type\": \"effort\", \"values\": [\"low\", \"medium\", \"high\", \"xhigh\", \"max\"]}], \"tool_call\": true, \"structured_output\": true, \"temperature\": true, \"release_date\": \"2026-12-22\", \"last_updated\": \"2026-12-22\", \"modalities\": {\"input\": [\"text\", \"image\", \"video\"], \"output\": [\"text\"]}, \"open_weights\": false, \"limit\": {\"context\": 1048576, \"output\": 1048576}, \"cost\": {\"input\": 0.3, \"output\": 1.2, \"cache_read\": 0.006}, \"canonical_model_id\": \"moonshotai/kimi-k3.2-flash\"}}",
           "canonical_id": "moonshotai/kimi-k3.2-flash",
           "provider": "kimi",
           "provider_evidence": "Explicit canonical catalog mapping",
           "method": "structured catalog definition",
-          "build": "dce5c3aa2a28caccb9966633927ed761a494bfc068a20526230364f13426d0dc",
+          "build": "f1e345884d6dd99934971b15412be7a22e55c0fc9d65a621399f3811cd8a17db",
           "source_url": "https://models.dev/api.json?type=all",
-          "first_seen": "2026-12-26T12:32:18.637333+00:00"
+          "first_seen": "2026-12-26T12:53:50.501963+00:00"
         },
         {
           "id": "vercel/moonshotai/kimi-k3.2-flash",
           "family": "kimi-k3.2-flash",
           "file_path": "api.json?type=all",
-          "file_sha256": "dce5c3aa2a28caccb9966633927ed761a494bfc068a20526230364f13426d0dc",
+          "file_sha256": "f1e345884d6dd99934971b15412be7a22e55c0fc9d65a621399f3811cd8a17db",
           "excerpt": "{\"vercel/moonshotai/kimi-k3.2-flash\": {\"id\": \"moonshotai/kimi-k3.2-flash\", \"name\": \"Kimi K3.2 Flash\", \"description\": \"Smaller, faster multimodal Kimi model with a 1M-token context window and always-on reasoning for everyday coding, research, and agentic tasks\", \"family\": \"kimi-flash\", \"attachment\": true, \"reasoning\": true, \"reasoning_options\": [{\"type\": \"effort\", \"values\": [\"low\", \"medium\", \"high\", \"xhigh\", \"max\"]}], \"tool_call\": true, \"structured_output\": true, \"temperature\": false, \"release_date\": \"2026-12-22\", \"last_updated\": \"2026-12-22\", \"modalities\": {\"input\": [\"text\", \"image\"], \"output\": [\"text\"]}, \"open_weights\": false, \"limit\": {\"context\": 1048576, \"output\": 1048576}, \"cost\": {\"input\": 0.3, \"output\": 1.2, \"cache_read\": 0.006, \"cache_write\": 0.3}, \"canonical_model_id\": \"moonshotai/kimi-k3.2-flash\"}}",
           "canonical_id": "moonshotai/kimi-k3.2-flash",
           "provider": "kimi",
           "provider_evidence": "Explicit canonical catalog mapping",
           "method": "structured catalog definition",
-          "build": "dce5c3aa2a28caccb9966633927ed761a494bfc068a20526230364f13426d0dc",
+          "build": "f1e345884d6dd99934971b15412be7a22e55c0fc9d65a621399f3811cd8a17db",
           "source_url": "https://models.dev/api.json?type=all",
-          "first_seen": "2026-12-26T12:32:18.637333+00:00"
+          "first_seen": "2026-12-26T12:53:50.501963+00:00"
         },
         {
           "id": "venice/kimi-k3-2-flash",
           "family": "kimi-k3-2-flash",
           "file_path": "api.json?type=all",
-          "file_sha256": "dce5c3aa2a28caccb9966633927ed761a494bfc068a20526230364f13426d0dc",
+          "file_sha256": "f1e345884d6dd99934971b15412be7a22e55c0fc9d65a621399f3811cd8a17db",
           "excerpt": "{\"venice/kimi-k3-2-flash\": {\"id\": \"kimi-k3-2-flash\", \"name\": \"Kimi K3.2 Flash\", \"description\": \"Smaller, faster multimodal Kimi model with a 1M-token context window and always-on reasoning for everyday coding, research, and agentic tasks\", \"family\": \"kimi-flash\", \"attachment\": true, \"reasoning\": true, \"reasoning_options\": [{\"type\": \"effort\", \"values\": [\"low\", \"medium\", \"high\", \"max\"]}], \"tool_call\": true, \"structured_output\": true, \"temperature\": false, \"release_date\": \"2026-12-22\", \"last_updated\": \"2026-12-22\", \"modalities\": {\"input\": [\"text\", \"image\", \"video\"], \"output\": [\"text\"]}, \"open_weights\": false, \"limit\": {\"context\": 1000000, \"output\": 131072}, \"cost\": {\"input\": 0.3, \"output\": 1.2, \"cache_read\": 0.006}, \"canonical_model_id\": \"moonshotai/kimi-k3.2-flash\"}}",
           "canonical_id": "moonshotai/kimi-k3.2-flash",
           "provider": "kimi",
           "provider_evidence": "Explicit canonical catalog mapping",
           "method": "structured catalog definition",
-          "build": "dce5c3aa2a28caccb9966633927ed761a494bfc068a20526230364f13426d0dc",
+          "build": "f1e345884d6dd99934971b15412be7a22e55c0fc9d65a621399f3811cd8a17db",
           "source_url": "https://models.dev/api.json?type=all",
-          "first_seen": "2026-12-26T12:32:18.637333+00:00"
+          "first_seen": "2026-12-26T12:53:50.501963+00:00"
         },
         {
           "id": "opencode_go/kimi-k3.2-flash",
@@ -2710,12 +2712,12 @@
         {
           "label": "Registry Update",
           "scanner": "models-dev-api",
-          "detected_at": "2026-12-26T12:32:19.217629+00:00",
+          "detected_at": "2026-12-26T12:53:51.431545+00:00",
           "title": "hy4.1-flash-tee",
           "url": "https://models.dev/api.json?type=all",
           "backfill": false,
-          "build": "dce5c3aa2a28caccb9966633927ed761a494bfc068a20526230364f13426d0dc",
-          "evidence_path": "data/intelligence/evidence/models-dev-api/dce5c3aa2a28caccb9966633927ed761a494bfc068a20526230364f13426d0dc.json.gz"
+          "build": "f1e345884d6dd99934971b15412be7a22e55c0fc9d65a621399f3811cd8a17db",
+          "evidence_path": "data/intelligence/evidence/models-dev-api/f1e345884d6dd99934971b15412be7a22e55c0fc9d65a621399f3811cd8a17db.json.gz"
         }
       ],
       "active_source": {
@@ -2729,7 +2731,7 @@
       "header": "LISTING · MOONSHOT",
       "card_ids": [
         "chutes-gateway-diff-3870f931",
-        "intel-4a779b6b1d87a85e6b02"
+        "intel-c7ed371d5a1f5342268e"
       ],
       "event_label": "Listed",
       "intelligence_only": false,
@@ -2739,15 +2741,15 @@
           "id": "chutes/tencent/Hy4.1-Flash-TEE",
           "family": "hy4.1-flash-tee",
           "file_path": "api.json?type=all",
-          "file_sha256": "dce5c3aa2a28caccb9966633927ed761a494bfc068a20526230364f13426d0dc",
+          "file_sha256": "f1e345884d6dd99934971b15412be7a22e55c0fc9d65a621399f3811cd8a17db",
           "excerpt": "{\"chutes/tencent/Hy4.1-Flash-TEE\": {\"id\": \"tencent/Hy4.1-Flash-TEE\", \"name\": \"Hy4.1 Flash TEE\", \"description\": \"Tencent's updated 220B-parameter (12B active) multimodal MoE model in the Hy flash line, with scaled-up post-training for knowledge work, frontend development, and computer use, image understanding, and a 1M-token context window.\", \"family\": \"hy-flash\", \"attachment\": true, \"reasoning\": true, \"reasoning_options\": [{\"type\": \"effort\", \"values\": [\"none\", \"high\"]}], \"tool_call\": true, \"structured_output\": true, \"temperature\": true, \"release_date\": \"2026-12-24\", \"last_updated\": \"2026-12-24\", \"modalities\": {\"input\": [\"text\", \"image\"], \"output\": [\"text\"]}, \"open_weights\": true, \"limit\": {\"context\": 1048576, \"input\": 983040, \"output\": 65536}, \"cost\": {\"input\": 0.15, \"output\": 0.6, \"cache_read\": 0.015}, \"canonical_model_id\": \"tencent/hy4.1-flash\"}}",
           "canonical_id": "tencent/hy4.1-flash",
           "provider": "unknown",
           "provider_evidence": "Hosting route does not establish creator",
           "method": "structured catalog definition",
-          "build": "dce5c3aa2a28caccb9966633927ed761a494bfc068a20526230364f13426d0dc",
+          "build": "f1e345884d6dd99934971b15412be7a22e55c0fc9d65a621399f3811cd8a17db",
           "source_url": "https://models.dev/api.json?type=all",
-          "first_seen": "2026-12-26T12:32:18.637333+00:00"
+          "first_seen": "2026-12-26T12:53:50.501963+00:00"
         },
         {
           "id": "chutes/tencent/Hy4.1-Flash-TEE",
@@ -2793,10 +2795,10 @@
       "subject_type": "model",
       "observations": [
         {
-          "id": "intel-4a779b6b1d87a85e6b02",
+          "id": "intel-c7ed371d5a1f5342268e",
           "scanner": "models-dev-api",
-          "detected_at": "2026-12-26T12:32:19.217629+00:00",
-          "tracker_observed_at": "2026-12-26T12:32:33.852495+00:00",
+          "detected_at": "2026-12-26T12:53:51.431545+00:00",
+          "tracker_observed_at": "2026-12-26T12:54:01.770469+00:00",
           "links": [
             {
               "label": "models.dev full catalog",
@@ -2911,15 +2913,15 @@
           "id": "fireworks-ai/accounts/fireworks/models/hy4p1-flash",
           "family": "hy4p1-flash",
           "file_path": "api.json?type=all",
-          "file_sha256": "dce5c3aa2a28caccb9966633927ed761a494bfc068a20526230364f13426d0dc",
+          "file_sha256": "f1e345884d6dd99934971b15412be7a22e55c0fc9d65a621399f3811cd8a17db",
           "excerpt": "{\"fireworks-ai/accounts/fireworks/models/hy4p1-flash\": {\"id\": \"accounts/fireworks/models/hy4p1-flash\", \"name\": \"Hy4.1 flash\", \"description\": \"Tencent's updated 220B-parameter (12B active) multimodal MoE model in the Hy flash line, with scaled-up post-training for knowledge work, frontend development, and computer use, image understanding, and a 1M-token context window.\", \"family\": \"hy-flash\", \"attachment\": true, \"reasoning\": true, \"reasoning_options\": [{\"type\": \"effort\", \"values\": [\"none\", \"high\"]}, {\"type\": \"budget_tokens\"}], \"tool_call\": true, \"interleaved\": {\"field\": \"reasoning_content\"}, \"structured_output\": true, \"temperature\": true, \"release_date\": \"2026-12-24\", \"last_updated\": \"2026-12-24\", \"modalities\": {\"input\": [\"text\", \"image\"], \"output\": [\"text\"]}, \"open_weights\": true, \"limit\": {\"context\": 524283, \"output\": 65536}, \"experimental\": {\"modes\": {\"priority\": {\"cost\": {\"input\": 0.0875, \"output\": 0.35125, \"cache_read\": 0.00375}, \"provider\": {\"body\": {\"service_tier\": \"priority\"}}}}}, \"cost\": {\"input\": 0.07, \"output\": 0.281, \"cache_read\": 0.003}, \"canonical_model_id\": \"tencent/hy4.1-flash\"}}",
           "canonical_id": "tencent/hy4.1-flash",
           "provider": "unknown",
           "provider_evidence": "Hosting route does not establish creator",
           "method": "structured catalog definition",
-          "build": "dce5c3aa2a28caccb9966633927ed761a494bfc068a20526230364f13426d0dc",
+          "build": "f1e345884d6dd99934971b15412be7a22e55c0fc9d65a621399f3811cd8a17db",
           "source_url": "https://models.dev/api.json?type=all",
-          "first_seen": "2026-12-26T12:32:18.637333+00:00"
+          "first_seen": "2026-12-26T12:53:50.501963+00:00"
         },
         {
           "id": "fireworks_ai/accounts/fireworks/models/hy4p1-flash",
@@ -2948,6 +2950,20 @@
           "build": "c9558e6a20a12c3f3063ea1311d3b409a5d49703",
           "source_url": "https://codeload.github.com/anomalyco/models.dev/zip/c9558e6a20a12c3f3063ea1311d3b409a5d49703",
           "first_seen": "2026-12-26T12:29:08+00:00"
+        },
+        {
+          "id": "fireworks-ai/accounts/fireworks/models/hy4p1-flash",
+          "family": "hy4p1-flash",
+          "file_path": "api.json?type=all",
+          "file_sha256": "dce5c3aa2a28caccb9966633927ed761a494bfc068a20526230364f13426d0dc",
+          "excerpt": "{\"fireworks-ai/accounts/fireworks/models/hy4p1-flash\": {\"id\": \"accounts/fireworks/models/hy4p1-flash\", \"name\": \"Hy4.1 flash\", \"description\": \"Tencent's updated 220B-parameter (12B active) multimodal MoE model in the Hy flash line, with scaled-up post-training for knowledge work, frontend development, and computer use, image understanding, and a 1M-token context window.\", \"family\": \"hy-flash\", \"attachment\": true, \"reasoning\": true, \"reasoning_options\": [{\"type\": \"effort\", \"values\": [\"none\", \"high\"]}, {\"type\": \"budget_tokens\"}], \"tool_call\": true, \"interleaved\": {\"field\": \"reasoning_content\"}, \"structured_output\": true, \"temperature\": true, \"release_date\": \"2026-12-24\", \"last_updated\": \"2026-12-24\", \"modalities\": {\"input\": [\"text\", \"image\"], \"output\": [\"text\"]}, \"open_weights\": true, \"limit\": {\"context\": 524283, \"output\": 65536}, \"experimental\": {\"modes\": {\"priority\": {\"cost\": {\"input\": 0.0875, \"output\": 0.35125, \"cache_read\": 0.00375}, \"provider\": {\"body\": {\"service_tier\": \"priority\"}}}}}, \"cost\": {\"input\": 0.07, \"output\": 0.281, \"cache_read\": 0.003}, \"canonical_model_id\": \"tencent/hy4.1-flash\"}}",
+          "canonical_id": "tencent/hy4.1-flash",
+          "provider": "unknown",
+          "provider_evidence": "Hosting route does not establish creator",
+          "method": "structured catalog definition",
+          "build": "dce5c3aa2a28caccb9966633927ed761a494bfc068a20526230364f13426d0dc",
+          "source_url": "https://models.dev/api.json?type=all",
+          "first_seen": "2026-12-26T12:32:18.637333+00:00"
         }
       ],
       "context_length": 524283,
@@ -2992,7 +3008,8 @@
               "url": "https://models.dev/api.json?type=all"
             }
           ],
-          "backfill": false
+          "backfill": false,
+          "discord_alerted_at": "2026-12-26T12:32:37.968511+00:00"
         },
         {
           "id": "provider-discovery-fireworks-ai-b1d54bf9",
@@ -3496,12 +3513,12 @@
         {
           "label": "Registry Update",
           "scanner": "models-dev-api",
-          "detected_at": "2026-12-26T12:32:19.217629+00:00",
+          "detected_at": "2026-12-26T12:53:51.431545+00:00",
           "title": "ling-3.3-flash",
           "url": "https://models.dev/api.json?type=all",
           "backfill": false,
-          "build": "dce5c3aa2a28caccb9966633927ed761a494bfc068a20526230364f13426d0dc",
-          "evidence_path": "data/intelligence/evidence/models-dev-api/dce5c3aa2a28caccb9966633927ed761a494bfc068a20526230364f13426d0dc.json.gz"
+          "build": "f1e345884d6dd99934971b15412be7a22e55c0fc9d65a621399f3811cd8a17db",
+          "evidence_path": "data/intelligence/evidence/models-dev-api/f1e345884d6dd99934971b15412be7a22e55c0fc9d65a621399f3811cd8a17db.json.gz"
         }
       ],
       "active_source": {
@@ -3516,7 +3533,7 @@
       "card_ids": [
         "hf-inclusionAI_Ling-3.3-flash",
         "deepinfra-gateway-diff-432deec1",
-        "intel-90b96f92c0af3ef88db2"
+        "intel-1f15d3b50ced6bc1b548"
       ],
       "event_label": "Listed",
       "intelligence_only": false,
@@ -3526,15 +3543,15 @@
           "id": "nano-gpt/inclusionai/ling-3.3-flash",
           "family": "ling-3.3-flash",
           "file_path": "api.json?type=all",
-          "file_sha256": "dce5c3aa2a28caccb9966633927ed761a494bfc068a20526230364f13426d0dc",
+          "file_sha256": "f1e345884d6dd99934971b15412be7a22e55c0fc9d65a621399f3811cd8a17db",
           "excerpt": "{\"nano-gpt/inclusionai/ling-3.3-flash\": {\"id\": \"inclusionai/ling-3.3-flash\", \"name\": \"Ling 3.3 Flash\", \"description\": \"Ling 3.3 Flash is inclusionAI's hybrid reasoning model for long-context conversations, coding, and agent workflows. It accepts text and images across a shared 262,144-token context window. Thinking is enabled by default and can be turned off in settings.\", \"attachment\": true, \"reasoning\": true, \"reasoning_options\": [{\"type\": \"effort\", \"values\": [\"none\", \"low\", \"medium\", \"high\"]}], \"tool_call\": true, \"structured_output\": true, \"release_date\": \"2026-12-25\", \"last_updated\": \"2026-12-25\", \"modalities\": {\"input\": [\"text\", \"image\"], \"output\": [\"text\"]}, \"open_weights\": true, \"limit\": {\"context\": 262144, \"input\": 262144, \"output\": 262144}, \"cost\": {\"input\": 0.3, \"output\": 0.9, \"cache_read\": 0.06}}}",
           "canonical_id": "",
           "provider": "unknown",
           "provider_evidence": "Hosting route does not establish creator",
           "method": "structured catalog definition",
-          "build": "dce5c3aa2a28caccb9966633927ed761a494bfc068a20526230364f13426d0dc",
+          "build": "f1e345884d6dd99934971b15412be7a22e55c0fc9d65a621399f3811cd8a17db",
           "source_url": "https://models.dev/api.json?type=all",
-          "first_seen": "2026-12-26T12:32:18.637333+00:00"
+          "first_seen": "2026-12-26T12:53:50.501963+00:00"
         },
         {
           "id": "nano-gpt/inclusionai/ling-3.3-flash",
@@ -3580,10 +3597,10 @@
       "subject_type": "model",
       "observations": [
         {
-          "id": "intel-90b96f92c0af3ef88db2",
+          "id": "intel-1f15d3b50ced6bc1b548",
           "scanner": "models-dev-api",
-          "detected_at": "2026-12-26T12:32:19.217629+00:00",
-          "tracker_observed_at": "2026-12-26T12:32:33.852495+00:00",
+          "detected_at": "2026-12-26T12:53:51.431545+00:00",
+          "tracker_observed_at": "2026-12-26T12:54:01.770469+00:00",
           "links": [
             {
               "label": "models.dev full catalog",
@@ -43177,7 +43194,7 @@
         "ag-2.41.3-2.42.0-gemini-helium-medium",
         "vertex-quota-google-c99c589b",
         "live-api-gemini-97202a93",
-        "obs-s11-gemini-helium-ce3364a7",
+        "obs-s11-gemini-helium-3c47a48e",
         "vercel-gateway-diff-55475988",
         "intel-4ba06c6411f3242ba1c6",
         "openrouter-model-google_gemini-helium",
@@ -43959,7 +43976,7 @@
           "discord_alerted_at": "2026-12-18T16:43:07.130752+00:00"
         },
         {
-          "id": "obs-s11-gemini-helium-ce3364a7",
+          "id": "obs-s11-gemini-helium-3c47a48e",
           "scanner": "obs-s11",
           "detected_at": "2026-12-18T15:56:18.457180+00:00",
           "links": [
@@ -55543,7 +55560,8 @@
               "url": "https://models.dev/api.json?type=all"
             }
           ],
-          "backfill": false
+          "backfill": false,
+          "discord_alerted_at": "2026-12-14T17:16:37.603689+00:00"
         },
         {
           "id": "intel-fed5eebd6966104331b2",
@@ -88101,6 +88119,356 @@
   ],
   "cards": [
     {
+      "id": "intel-c7ed371d5a1f5342268e",
+      "scanner": "models-dev-api",
+      "intelligence": true,
+      "header": "REGISTRY UPDATE · MULTI-PROVIDER",
+      "title": "hy4.1-flash-tee",
+      "event_label": "Registry update",
+      "registry_update": true,
+      "subtitle": "1 identifier(s) observed in models.dev full catalog; not a model release claim.",
+      "confidence": {
+        "existence": {
+          "level": "high",
+          "basis": "Identifier present in retained static evidence; not proof of a serving model"
+        },
+        "attribution": {
+          "level": "unknown",
+          "basis": "Explicit source metadata only; not independently verified lab ownership"
+        },
+        "availability": {
+          "level": "unknown",
+          "basis": "No authenticated inference or official launch verification performed"
+        },
+        "novelty": {
+          "level": "registry update",
+          "basis": "Never-forget source baseline; registry changes are not launches"
+        }
+      },
+      "candidate_only": false,
+      "timestamp_source": "Tracker observation; catalog publication time unavailable",
+      "family": "hy4.1-flash-tee",
+      "provider_slug": "unknown",
+      "provider_name": "Unattributed",
+      "provider_evidence": "No lab attribution established",
+      "models": [
+        {
+          "id": "chutes/tencent/Hy4.1-Flash-TEE",
+          "name": "chutes/tencent/Hy4.1-Flash-TEE",
+          "registry_update": true,
+          "released_on": "2026-12-24",
+          "reasoning": true,
+          "tool_call": true,
+          "attachment": true,
+          "open_weights": true,
+          "context_limit": 1048576,
+          "output_limit": 65536,
+          "cost_input": 0.15,
+          "cost_output": 0.6,
+          "cost_cache_read": 0.015
+        }
+      ],
+      "detected_at": "2026-12-26T12:53:51.431545+00:00",
+      "first_seen": "2026-12-26T12:29:08+00:00",
+      "observed_at": "2026-12-26T12:54:30.739659+00:00",
+      "backfill": false,
+      "build_label": "models.dev full catalog",
+      "build_transition": "85772b26f00cb10eaf4aa5b33b8f235eaf120c1ed24cd704652fa5315b380d8c -> f1e345884d6dd99934971b15412be7a22e55c0fc9d65a621399f3811cd8a17db",
+      "build": "f1e345884d6dd99934971b15412be7a22e55c0fc9d65a621399f3811cd8a17db",
+      "source_text": "https://models.dev/api.json?type=all",
+      "artifact_sha256": "f1e345884d6dd99934971b15412be7a22e55c0fc9d65a621399f3811cd8a17db",
+      "verification": "Published full catalog; local SHA-256 retained",
+      "evidence": "data/intelligence/evidence/models-dev-api/f1e345884d6dd99934971b15412be7a22e55c0fc9d65a621399f3811cd8a17db.json.gz",
+      "evidence_path": "data/intelligence/evidence/models-dev-api/f1e345884d6dd99934971b15412be7a22e55c0fc9d65a621399f3811cd8a17db.json.gz",
+      "evidence_retained": true,
+      "registry_evidence": [
+        {
+          "id": "chutes/tencent/Hy4.1-Flash-TEE",
+          "family": "hy4.1-flash-tee",
+          "file_path": "api.json?type=all",
+          "file_sha256": "f1e345884d6dd99934971b15412be7a22e55c0fc9d65a621399f3811cd8a17db",
+          "excerpt": "{\"chutes/tencent/Hy4.1-Flash-TEE\": {\"id\": \"tencent/Hy4.1-Flash-TEE\", \"name\": \"Hy4.1 Flash TEE\", \"description\": \"Tencent's updated 220B-parameter (12B active) multimodal MoE model in the Hy flash line, with scaled-up post-training for knowledge work, frontend development, and computer use, image understanding, and a 1M-token context window.\", \"family\": \"hy-flash\", \"attachment\": true, \"reasoning\": true, \"reasoning_options\": [{\"type\": \"effort\", \"values\": [\"none\", \"high\"]}], \"tool_call\": true, \"structured_output\": true, \"temperature\": true, \"release_date\": \"2026-12-24\", \"last_updated\": \"2026-12-24\", \"modalities\": {\"input\": [\"text\", \"image\"], \"output\": [\"text\"]}, \"open_weights\": true, \"limit\": {\"context\": 1048576, \"input\": 983040, \"output\": 65536}, \"cost\": {\"input\": 0.15, \"output\": 0.6, \"cache_read\": 0.015}, \"canonical_model_id\": \"tencent/hy4.1-flash\"}}",
+          "canonical_id": "tencent/hy4.1-flash",
+          "provider": "unknown",
+          "provider_evidence": "Hosting route does not establish creator",
+          "method": "structured catalog definition",
+          "build": "f1e345884d6dd99934971b15412be7a22e55c0fc9d65a621399f3811cd8a17db",
+          "source_url": "https://models.dev/api.json?type=all",
+          "first_seen": "2026-12-26T12:53:50.501963+00:00"
+        },
+        {
+          "id": "chutes/tencent/Hy4.1-Flash-TEE",
+          "family": "hy4.1-flash-tee",
+          "file_path": "providers/chutes/models/tencent/Hy4.1-Flash-TEE.toml",
+          "file_sha256": "998df7b1105e18370e2aad2388f541311ad8f7ab60b4b5bcb1a42ddd8405b19f",
+          "excerpt": "{\"chutes/tencent/Hy4.1-Flash-TEE\": {\"schema\": 2, \"base_model\": \"tencent/hy4.1-flash\", \"name\": \"Hy4.1 Flash TEE\", \"capabilities\": {\"reasoning\": {\"supported\": true, \"effort\": [\"none\", \"high\"]}, \"structured_output\": true, \"cache\": {\"implicit\": true}}, \"cost\": {\"text\": {\"input\": {\"price\": 0.15, \"cache\": {\"read\": 0.015}}, \"output\": {\"price\": 0.6}}}}}",
+          "canonical_id": "tencent/hy4.1-flash",
+          "provider": "unknown",
+          "provider_evidence": "Hosting route does not establish creator",
+          "method": "structured catalog definition",
+          "definition_url": "https://github.com/anomalyco/models.dev/blob/c9558e6a20a12c3f3063ea1311d3b409a5d49703/providers/chutes/models/tencent/Hy4.1-Flash-TEE.toml",
+          "build": "c9558e6a20a12c3f3063ea1311d3b409a5d49703",
+          "source_url": "https://codeload.github.com/anomalyco/models.dev/zip/c9558e6a20a12c3f3063ea1311d3b409a5d49703",
+          "first_seen": "2026-12-26T12:29:08+00:00"
+        }
+      ],
+      "sightings": [],
+      "accent_color": "#0891b2",
+      "links": [
+        {
+          "label": "models.dev full catalog",
+          "url": "https://models.dev/api.json?type=all"
+        },
+        {
+          "label": "Release metadata",
+          "url": "https://models.dev/api.json?type=all"
+        }
+      ],
+      "tracker_observed_at": "2026-12-26T12:54:01.770469+00:00",
+      "source_scanners": [
+        "models-dev-api",
+        "models-dev-git"
+      ],
+      "merged_card_ids": [
+        "intel-e4845586eeda8af24648"
+      ],
+      "pricing": null,
+      "x_post_text": "models.dev full catalog f1e345884d6d: chutes/tencent/Hy4.1-Flash-TEE\n\nregistry evidence, not a model launch. availability and lab ownership still need verification.\nhttps://models.dev/api.json?type=all"
+    },
+    {
+      "id": "intel-20f1a70d56b06fceac72",
+      "scanner": "models-dev-api",
+      "intelligence": true,
+      "header": "REGISTRY UPDATE · MULTI-PROVIDER",
+      "title": "laser-blue",
+      "event_label": "Registry update",
+      "registry_update": true,
+      "subtitle": "1 identifier(s) observed in models.dev full catalog; not a model release claim.",
+      "confidence": {
+        "existence": {
+          "level": "high",
+          "basis": "Identifier present in retained static evidence; not proof of a serving model"
+        },
+        "attribution": {
+          "level": "unknown",
+          "basis": "Explicit source metadata only; not independently verified lab ownership"
+        },
+        "availability": {
+          "level": "unknown",
+          "basis": "No authenticated inference or official launch verification performed"
+        },
+        "novelty": {
+          "level": "registry update",
+          "basis": "Never-forget source baseline; registry changes are not launches"
+        }
+      },
+      "candidate_only": false,
+      "timestamp_source": "Tracker observation; catalog publication time unavailable",
+      "family": "laser-blue",
+      "provider_slug": "unknown",
+      "provider_name": "Unattributed",
+      "provider_evidence": "No lab attribution established",
+      "models": [
+        {
+          "id": "fortytwo/fortytwo/laser-blue",
+          "name": "fortytwo/fortytwo/laser-blue",
+          "registry_update": true,
+          "released_on": "2026-12-24",
+          "reasoning": true,
+          "tool_call": true,
+          "attachment": true,
+          "context_limit": 1048576,
+          "output_limit": 393216,
+          "cost_input": 0.225,
+          "cost_output": 0.9,
+          "cost_cache_read": 0.004
+        }
+      ],
+      "detected_at": "2026-12-26T12:53:51.431545+00:00",
+      "first_seen": "2026-12-26T12:29:08+00:00",
+      "observed_at": "2026-12-26T12:54:30.739659+00:00",
+      "backfill": false,
+      "build_label": "models.dev full catalog",
+      "build_transition": "85772b26f00cb10eaf4aa5b33b8f235eaf120c1ed24cd704652fa5315b380d8c -> f1e345884d6dd99934971b15412be7a22e55c0fc9d65a621399f3811cd8a17db",
+      "build": "f1e345884d6dd99934971b15412be7a22e55c0fc9d65a621399f3811cd8a17db",
+      "source_text": "https://models.dev/api.json?type=all",
+      "artifact_sha256": "f1e345884d6dd99934971b15412be7a22e55c0fc9d65a621399f3811cd8a17db",
+      "verification": "Published full catalog; local SHA-256 retained",
+      "evidence": "data/intelligence/evidence/models-dev-api/f1e345884d6dd99934971b15412be7a22e55c0fc9d65a621399f3811cd8a17db.json.gz",
+      "evidence_path": "data/intelligence/evidence/models-dev-api/f1e345884d6dd99934971b15412be7a22e55c0fc9d65a621399f3811cd8a17db.json.gz",
+      "evidence_retained": true,
+      "registry_evidence": [
+        {
+          "id": "fortytwo/fortytwo/laser-blue",
+          "family": "laser-blue",
+          "file_path": "api.json?type=all",
+          "file_sha256": "f1e345884d6dd99934971b15412be7a22e55c0fc9d65a621399f3811cd8a17db",
+          "excerpt": "{\"fortytwo/fortytwo/laser-blue\": {\"id\": \"fortytwo/laser-blue\", \"name\": \"Laser Blue\", \"description\": \"Fortytwo reasoning model for ML research, math and agentic coding, post-trained from DeepSeek V4.1 Flash 1214\", \"family\": \"laser-blue\", \"attachment\": true, \"reasoning\": true, \"reasoning_options\": [{\"type\": \"effort\", \"values\": [\"none\", \"low\", \"medium\", \"high\", \"xhigh\"]}], \"tool_call\": true, \"structured_output\": true, \"temperature\": true, \"release_date\": \"2026-12-24\", \"last_updated\": \"2026-12-24\", \"modalities\": {\"input\": [\"text\", \"image\"], \"output\": [\"text\"]}, \"open_weights\": false, \"limit\": {\"context\": 1048576, \"output\": 393216}, \"cost\": {\"input\": 0.225, \"output\": 0.9, \"cache_read\": 0.004}}}",
+          "canonical_id": "",
+          "provider": "unknown",
+          "provider_evidence": "Hosting route does not establish creator",
+          "method": "structured catalog definition",
+          "build": "f1e345884d6dd99934971b15412be7a22e55c0fc9d65a621399f3811cd8a17db",
+          "source_url": "https://models.dev/api.json?type=all",
+          "first_seen": "2026-12-26T12:53:50.501963+00:00"
+        },
+        {
+          "id": "fortytwo/fortytwo/laser-blue",
+          "family": "laser-blue",
+          "file_path": "providers/fortytwo/models/fortytwo/laser-blue.toml",
+          "file_sha256": "f6f3373b931b29556d6fec6a7c156094bdd86c00800744dcd0168b99dbddcc59",
+          "excerpt": "{\"fortytwo/fortytwo/laser-blue\": {\"schema\": 2, \"name\": \"Laser Blue\", \"description\": \"Fortytwo reasoning model for ML research, math and agentic coding, post-trained from DeepSeek V4.1 Flash 1214\", \"family\": \"laser-blue\", \"open_weights\": false, \"release_date\": \"2026-12-24\", \"modalities\": {\"input\": [\"text\", \"image/jpeg\", \"image/png\", \"image/webp\"], \"output\": [\"text\"]}, \"capabilities\": {\"tools\": {\"supported\": true}, \"temperature\": true, \"top_p\": true, \"top_k\": true, \"reasoning\": {\"supported\": true, \"effort\": [\"none\", \"low\", \"medium\", \"high\", \"xhigh\"], \"default\": {\"type\": \"effort\", \"value\": \"medium\"}}, \"cache\": {\"implicit\": true}, \"structured_output\": true, \"stream_usage\": true}, \"api\": {\"chat-completions\": {}}, \"limit\": {\"context\": 1048576, \"output\": 393216}, \"cost\": {\"text\": {\"input\": {\"price\": 0.225, \"cache\": {\"read\": 0.004}}, \"output\": {\"price\": 0.9}}}}}",
+          "canonical_id": "",
+          "provider": "unknown",
+          "provider_evidence": "Hosting route does not establish creator",
+          "method": "structured catalog definition",
+          "definition_url": "https://github.com/anomalyco/models.dev/blob/c9558e6a20a12c3f3063ea1311d3b409a5d49703/providers/fortytwo/models/fortytwo/laser-blue.toml",
+          "build": "c9558e6a20a12c3f3063ea1311d3b409a5d49703",
+          "source_url": "https://codeload.github.com/anomalyco/models.dev/zip/c9558e6a20a12c3f3063ea1311d3b409a5d49703",
+          "first_seen": "2026-12-26T12:29:08+00:00"
+        }
+      ],
+      "sightings": [],
+      "accent_color": "#0891b2",
+      "links": [
+        {
+          "label": "models.dev full catalog",
+          "url": "https://models.dev/api.json?type=all"
+        },
+        {
+          "label": "Release metadata",
+          "url": "https://models.dev/api.json?type=all"
+        }
+      ],
+      "tracker_observed_at": "2026-12-26T12:54:01.770469+00:00",
+      "source_scanners": [
+        "models-dev-api",
+        "models-dev-git"
+      ],
+      "merged_card_ids": [
+        "intel-c4338a301642e9197a52"
+      ],
+      "pricing": null,
+      "x_post_text": "models.dev full catalog f1e345884d6d: fortytwo/fortytwo/laser-blue\n\nregistry evidence, not a model launch. availability and lab ownership still need verification.\nhttps://models.dev/api.json?type=all"
+    },
+    {
+      "id": "intel-1f15d3b50ced6bc1b548",
+      "scanner": "models-dev-api",
+      "intelligence": true,
+      "header": "REGISTRY UPDATE · MULTI-PROVIDER",
+      "title": "ling-3.3-flash",
+      "event_label": "Registry update",
+      "registry_update": true,
+      "subtitle": "1 identifier(s) observed in models.dev full catalog; not a model release claim.",
+      "confidence": {
+        "existence": {
+          "level": "high",
+          "basis": "Identifier present in retained static evidence; not proof of a serving model"
+        },
+        "attribution": {
+          "level": "unknown",
+          "basis": "Explicit source metadata only; not independently verified lab ownership"
+        },
+        "availability": {
+          "level": "unknown",
+          "basis": "No authenticated inference or official launch verification performed"
+        },
+        "novelty": {
+          "level": "registry update",
+          "basis": "Never-forget source baseline; registry changes are not launches"
+        }
+      },
+      "candidate_only": false,
+      "timestamp_source": "Tracker observation; catalog publication time unavailable",
+      "family": "ling-3.3-flash",
+      "provider_slug": "unknown",
+      "provider_name": "Unattributed",
+      "provider_evidence": "No lab attribution established",
+      "models": [
+        {
+          "id": "nano-gpt/inclusionai/ling-3.3-flash",
+          "name": "nano-gpt/inclusionai/ling-3.3-flash",
+          "registry_update": true,
+          "released_on": "2026-12-25",
+          "reasoning": true,
+          "tool_call": true,
+          "attachment": true,
+          "open_weights": true,
+          "context_limit": 262144,
+          "output_limit": 262144,
+          "cost_input": 0.3,
+          "cost_output": 0.9,
+          "cost_cache_read": 0.06
+        }
+      ],
+      "detected_at": "2026-12-26T12:53:51.431545+00:00",
+      "first_seen": "2026-12-26T12:29:08+00:00",
+      "observed_at": "2026-12-26T12:54:30.739659+00:00",
+      "backfill": false,
+      "build_label": "models.dev full catalog",
+      "build_transition": "85772b26f00cb10eaf4aa5b33b8f235eaf120c1ed24cd704652fa5315b380d8c -> f1e345884d6dd99934971b15412be7a22e55c0fc9d65a621399f3811cd8a17db",
+      "build": "f1e345884d6dd99934971b15412be7a22e55c0fc9d65a621399f3811cd8a17db",
+      "source_text": "https://models.dev/api.json?type=all",
+      "artifact_sha256": "f1e345884d6dd99934971b15412be7a22e55c0fc9d65a621399f3811cd8a17db",
+      "verification": "Published full catalog; local SHA-256 retained",
+      "evidence": "data/intelligence/evidence/models-dev-api/f1e345884d6dd99934971b15412be7a22e55c0fc9d65a621399f3811cd8a17db.json.gz",
+      "evidence_path": "data/intelligence/evidence/models-dev-api/f1e345884d6dd99934971b15412be7a22e55c0fc9d65a621399f3811cd8a17db.json.gz",
+      "evidence_retained": true,
+      "registry_evidence": [
+        {
+          "id": "nano-gpt/inclusionai/ling-3.3-flash",
+          "family": "ling-3.3-flash",
+          "file_path": "api.json?type=all",
+          "file_sha256": "f1e345884d6dd99934971b15412be7a22e55c0fc9d65a621399f3811cd8a17db",
+          "excerpt": "{\"nano-gpt/inclusionai/ling-3.3-flash\": {\"id\": \"inclusionai/ling-3.3-flash\", \"name\": \"Ling 3.3 Flash\", \"description\": \"Ling 3.3 Flash is inclusionAI's hybrid reasoning model for long-context conversations, coding, and agent workflows. It accepts text and images across a shared 262,144-token context window. Thinking is enabled by default and can be turned off in settings.\", \"attachment\": true, \"reasoning\": true, \"reasoning_options\": [{\"type\": \"effort\", \"values\": [\"none\", \"low\", \"medium\", \"high\"]}], \"tool_call\": true, \"structured_output\": true, \"release_date\": \"2026-12-25\", \"last_updated\": \"2026-12-25\", \"modalities\": {\"input\": [\"text\", \"image\"], \"output\": [\"text\"]}, \"open_weights\": true, \"limit\": {\"context\": 262144, \"input\": 262144, \"output\": 262144}, \"cost\": {\"input\": 0.3, \"output\": 0.9, \"cache_read\": 0.06}}}",
+          "canonical_id": "",
+          "provider": "unknown",
+          "provider_evidence": "Hosting route does not establish creator",
+          "method": "structured catalog definition",
+          "build": "f1e345884d6dd99934971b15412be7a22e55c0fc9d65a621399f3811cd8a17db",
+          "source_url": "https://models.dev/api.json?type=all",
+          "first_seen": "2026-12-26T12:53:50.501963+00:00"
+        },
+        {
+          "id": "nano-gpt/inclusionai/ling-3.3-flash",
+          "family": "ling-3.3-flash",
+          "file_path": "providers/nano-gpt/models/inclusionai/ling-3.3-flash.toml",
+          "file_sha256": "75f4d640740deea1f9af61c3b71b1ae45943960f907666317dfcef5c3ad2dea1",
+          "excerpt": "{\"nano-gpt/inclusionai/ling-3.3-flash\": {\"schema\": 2, \"name\": \"Ling 3.3 Flash\", \"description\": \"Ling 3.3 Flash is inclusionAI's hybrid reasoning model for long-context conversations, coding, and agent workflows. It accepts text and images across a shared 262,144-token context window. Thinking is enabled by default and can be turned off in settings.\", \"open_weights\": true, \"release_date\": \"2026-12-25\", \"modalities\": {\"input\": [\"text\", \"image\"], \"output\": [\"text\"]}, \"capabilities\": {\"tools\": {\"supported\": true}, \"reasoning\": {\"supported\": true, \"effort\": [\"none\", \"low\", \"medium\", \"high\"]}, \"structured_output\": true}, \"limit\": {\"context\": 262144, \"input\": 262144, \"output\": 262144}, \"cost\": {\"text\": {\"input\": {\"price\": 0.3, \"cache\": {\"read\": 0.06}}, \"output\": {\"price\": 0.9}}}}}",
+          "canonical_id": "",
+          "provider": "unknown",
+          "provider_evidence": "Hosting route does not establish creator",
+          "method": "structured catalog definition",
+          "definition_url": "https://github.com/anomalyco/models.dev/blob/c9558e6a20a12c3f3063ea1311d3b409a5d49703/providers/nano-gpt/models/inclusionai/ling-3.3-flash.toml",
+          "build": "c9558e6a20a12c3f3063ea1311d3b409a5d49703",
+          "source_url": "https://codeload.github.com/anomalyco/models.dev/zip/c9558e6a20a12c3f3063ea1311d3b409a5d49703",
+          "first_seen": "2026-12-26T12:29:08+00:00"
+        }
+      ],
+      "sightings": [],
+      "accent_color": "#0891b2",
+      "links": [
+        {
+          "label": "models.dev full catalog",
+          "url": "https://models.dev/api.json?type=all"
+        },
+        {
+          "label": "Release metadata",
+          "url": "https://models.dev/api.json?type=all"
+        }
+      ],
+      "tracker_observed_at": "2026-12-26T12:54:01.770469+00:00",
+      "source_scanners": [
+        "models-dev-api",
+        "models-dev-git"
+      ],
+      "merged_card_ids": [
+        "intel-d3a35edce9105875f80c"
+      ],
+      "pricing": null,
+      "x_post_text": "models.dev full catalog f1e345884d6d: nano-gpt/inclusionai/ling-3.3-flash\n\nregistry evidence, not a model launch. availability and lab ownership still need verification.\nhttps://models.dev/api.json?type=all"
+    },
+    {
       "id": "cli-insights-perplexity-api-changelog-init-December_2026-c70be960",
       "category": "cli-insights",
       "scanner": "official-changelogs",
@@ -88156,9 +88524,9 @@
         }
       ],
       "tracker_observed_at": "2026-12-26T12:33:48.616734+00:00",
+      "discord_alerted_at": "2026-12-26T12:36:21.240704+00:00",
       "pricing": null,
-      "x_post_text": "API CHANGELOG · PERPLEXITY API CHANGELOG\nPerplexity API Changelog spotted in Published December 2026!\n\n• Perplexity API Changelog December 2026 (perplexity-api-changelog@December 2026#c70be960)\n\nSource: official Perplexity API changelog.\n\nTracked by @StatsWire",
-      "discord_alerted_at": "2026-12-26T12:36:21.240704+00:00"
+      "x_post_text": "API CHANGELOG · PERPLEXITY API CHANGELOG\nPerplexity API Changelog spotted in Published December 2026!\n\n• Perplexity API Changelog December 2026 (perplexity-api-changelog@December 2026#c70be960)\n\nSource: official Perplexity API changelog.\n\nTracked by @StatsWire"
     },
     {
       "id": "hf-tencent_DeepSeek-V4.1-Flash-1214-DSpine2-b8",
@@ -88250,7 +88618,7 @@
       ],
       "detected_at": "2026-12-26T12:33:03.376005+00:00",
       "first_seen": "2026-12-26T12:29:08+00:00",
-      "observed_at": "2026-12-26T12:33:03.376005+00:00",
+      "observed_at": "2026-12-26T12:54:30.739659+00:00",
       "backfill": false,
       "build_label": "models.dev source definitions",
       "build_transition": "ae2ff9170898bd66022363ffad8eb9ffb286c2ff -> c9558e6a20a12c3f3063ea1311d3b409a5d49703",
@@ -88336,7 +88704,7 @@
       ],
       "detected_at": "2026-12-26T12:32:20.419910+00:00",
       "first_seen": "2026-12-26T07:34:07+00:00",
-      "observed_at": "2026-12-26T12:32:20.419910+00:00",
+      "observed_at": "2026-12-26T12:53:50.722609+00:00",
       "backfill": false,
       "build_label": "LiteLLM model registry",
       "build_transition": "3812dbc0776a3e6e4a187c38eaaa90276f8317c4 -> 295a1f19eb87dce950aa611153636f5eac16f797",
@@ -88420,7 +88788,7 @@
       ],
       "detected_at": "2026-12-26T12:32:20.419910+00:00",
       "first_seen": "2026-12-26T07:34:07+00:00",
-      "observed_at": "2026-12-26T12:32:20.419910+00:00",
+      "observed_at": "2026-12-26T12:53:50.722609+00:00",
       "backfill": false,
       "build_label": "LiteLLM model registry",
       "build_transition": "3812dbc0776a3e6e4a187c38eaaa90276f8317c4 -> 295a1f19eb87dce950aa611153636f5eac16f797",
@@ -88504,7 +88872,7 @@
       ],
       "detected_at": "2026-12-26T12:32:20.419910+00:00",
       "first_seen": "2026-12-26T07:34:07+00:00",
-      "observed_at": "2026-12-26T12:32:20.419910+00:00",
+      "observed_at": "2026-12-26T12:53:50.722609+00:00",
       "backfill": false,
       "build_label": "LiteLLM model registry",
       "build_transition": "3812dbc0776a3e6e4a187c38eaaa90276f8317c4 -> 295a1f19eb87dce950aa611153636f5eac16f797",
@@ -88588,7 +88956,7 @@
       ],
       "detected_at": "2026-12-26T12:32:20.419910+00:00",
       "first_seen": "2026-12-26T07:34:07+00:00",
-      "observed_at": "2026-12-26T12:32:20.419910+00:00",
+      "observed_at": "2026-12-26T12:53:50.722609+00:00",
       "backfill": false,
       "build_label": "LiteLLM model registry",
       "build_transition": "3812dbc0776a3e6e4a187c38eaaa90276f8317c4 -> 295a1f19eb87dce950aa611153636f5eac16f797",
@@ -88672,7 +89040,7 @@
       ],
       "detected_at": "2026-12-26T12:32:20.419910+00:00",
       "first_seen": "2026-12-26T07:34:07+00:00",
-      "observed_at": "2026-12-26T12:32:20.419910+00:00",
+      "observed_at": "2026-12-26T12:53:50.722609+00:00",
       "backfill": false,
       "build_label": "LiteLLM model registry",
       "build_transition": "3812dbc0776a3e6e4a187c38eaaa90276f8317c4 -> 295a1f19eb87dce950aa611153636f5eac16f797",
@@ -88756,7 +89124,7 @@
       ],
       "detected_at": "2026-12-26T12:32:20.419910+00:00",
       "first_seen": "2026-12-26T07:34:07+00:00",
-      "observed_at": "2026-12-26T12:32:20.419910+00:00",
+      "observed_at": "2026-12-26T12:53:50.722609+00:00",
       "backfill": false,
       "build_label": "LiteLLM model registry",
       "build_transition": "3812dbc0776a3e6e4a187c38eaaa90276f8317c4 -> 295a1f19eb87dce950aa611153636f5eac16f797",
@@ -88840,7 +89208,7 @@
       ],
       "detected_at": "2026-12-26T12:32:20.419910+00:00",
       "first_seen": "2026-12-26T07:34:07+00:00",
-      "observed_at": "2026-12-26T12:32:20.419910+00:00",
+      "observed_at": "2026-12-26T12:53:50.722609+00:00",
       "backfill": false,
       "build_label": "LiteLLM model registry",
       "build_transition": "3812dbc0776a3e6e4a187c38eaaa90276f8317c4 -> 295a1f19eb87dce950aa611153636f5eac16f797",
@@ -88881,123 +89249,6 @@
       "tracker_observed_at": "2026-12-26T12:33:00.084196+00:00",
       "pricing": null,
       "x_post_text": "LiteLLM model registry 295a1f19eb87: soniox/stt-rt-v6\n\nregistry evidence, not a model launch. availability and lab ownership still need verification.\nhttps://raw.githubusercontent.com/BerriAI/litellm/295a1f19eb87dce950aa611153636f5eac16f797/model_prices_and_context_window.json"
-    },
-    {
-      "id": "intel-4a779b6b1d87a85e6b02",
-      "scanner": "models-dev-api",
-      "intelligence": true,
-      "header": "REGISTRY UPDATE · MULTI-PROVIDER",
-      "title": "hy4.1-flash-tee",
-      "event_label": "Registry update",
-      "registry_update": true,
-      "subtitle": "1 identifier(s) observed in models.dev full catalog; not a model release claim.",
-      "confidence": {
-        "existence": {
-          "level": "high",
-          "basis": "Identifier present in retained static evidence; not proof of a serving model"
-        },
-        "attribution": {
-          "level": "unknown",
-          "basis": "Explicit source metadata only; not independently verified lab ownership"
-        },
-        "availability": {
-          "level": "unknown",
-          "basis": "No authenticated inference or official launch verification performed"
-        },
-        "novelty": {
-          "level": "registry update",
-          "basis": "Never-forget source baseline; registry changes are not launches"
-        }
-      },
-      "candidate_only": false,
-      "timestamp_source": "Tracker observation; catalog publication time unavailable",
-      "family": "hy4.1-flash-tee",
-      "provider_slug": "unknown",
-      "provider_name": "Unattributed",
-      "provider_evidence": "No lab attribution established",
-      "models": [
-        {
-          "id": "chutes/tencent/Hy4.1-Flash-TEE",
-          "name": "chutes/tencent/Hy4.1-Flash-TEE",
-          "registry_update": true,
-          "released_on": "2026-12-24",
-          "reasoning": true,
-          "tool_call": true,
-          "attachment": true,
-          "open_weights": true,
-          "context_limit": 1048576,
-          "output_limit": 65536,
-          "cost_input": 0.15,
-          "cost_output": 0.6,
-          "cost_cache_read": 0.015
-        }
-      ],
-      "detected_at": "2026-12-26T12:32:19.217629+00:00",
-      "first_seen": "2026-12-26T12:29:08+00:00",
-      "observed_at": "2026-12-26T12:33:03.376005+00:00",
-      "backfill": false,
-      "build_label": "models.dev full catalog",
-      "build_transition": "85772b26f00cb10eaf4aa5b33b8f235eaf120c1ed24cd704652fa5315b380d8c -> dce5c3aa2a28caccb9966633927ed761a494bfc068a20526230364f13426d0dc",
-      "build": "dce5c3aa2a28caccb9966633927ed761a494bfc068a20526230364f13426d0dc",
-      "source_text": "https://models.dev/api.json?type=all",
-      "artifact_sha256": "dce5c3aa2a28caccb9966633927ed761a494bfc068a20526230364f13426d0dc",
-      "verification": "Published full catalog; local SHA-256 retained",
-      "evidence": "data/intelligence/evidence/models-dev-api/dce5c3aa2a28caccb9966633927ed761a494bfc068a20526230364f13426d0dc.json.gz",
-      "evidence_path": "data/intelligence/evidence/models-dev-api/dce5c3aa2a28caccb9966633927ed761a494bfc068a20526230364f13426d0dc.json.gz",
-      "evidence_retained": true,
-      "registry_evidence": [
-        {
-          "id": "chutes/tencent/Hy4.1-Flash-TEE",
-          "family": "hy4.1-flash-tee",
-          "file_path": "api.json?type=all",
-          "file_sha256": "dce5c3aa2a28caccb9966633927ed761a494bfc068a20526230364f13426d0dc",
-          "excerpt": "{\"chutes/tencent/Hy4.1-Flash-TEE\": {\"id\": \"tencent/Hy4.1-Flash-TEE\", \"name\": \"Hy4.1 Flash TEE\", \"description\": \"Tencent's updated 220B-parameter (12B active) multimodal MoE model in the Hy flash line, with scaled-up post-training for knowledge work, frontend development, and computer use, image understanding, and a 1M-token context window.\", \"family\": \"hy-flash\", \"attachment\": true, \"reasoning\": true, \"reasoning_options\": [{\"type\": \"effort\", \"values\": [\"none\", \"high\"]}], \"tool_call\": true, \"structured_output\": true, \"temperature\": true, \"release_date\": \"2026-12-24\", \"last_updated\": \"2026-12-24\", \"modalities\": {\"input\": [\"text\", \"image\"], \"output\": [\"text\"]}, \"open_weights\": true, \"limit\": {\"context\": 1048576, \"input\": 983040, \"output\": 65536}, \"cost\": {\"input\": 0.15, \"output\": 0.6, \"cache_read\": 0.015}, \"canonical_model_id\": \"tencent/hy4.1-flash\"}}",
-          "canonical_id": "tencent/hy4.1-flash",
-          "provider": "unknown",
-          "provider_evidence": "Hosting route does not establish creator",
-          "method": "structured catalog definition",
-          "build": "dce5c3aa2a28caccb9966633927ed761a494bfc068a20526230364f13426d0dc",
-          "source_url": "https://models.dev/api.json?type=all",
-          "first_seen": "2026-12-26T12:32:18.637333+00:00"
-        },
-        {
-          "id": "chutes/tencent/Hy4.1-Flash-TEE",
-          "family": "hy4.1-flash-tee",
-          "file_path": "providers/chutes/models/tencent/Hy4.1-Flash-TEE.toml",
-          "file_sha256": "998df7b1105e18370e2aad2388f541311ad8f7ab60b4b5bcb1a42ddd8405b19f",
-          "excerpt": "{\"chutes/tencent/Hy4.1-Flash-TEE\": {\"schema\": 2, \"base_model\": \"tencent/hy4.1-flash\", \"name\": \"Hy4.1 Flash TEE\", \"capabilities\": {\"reasoning\": {\"supported\": true, \"effort\": [\"none\", \"high\"]}, \"structured_output\": true, \"cache\": {\"implicit\": true}}, \"cost\": {\"text\": {\"input\": {\"price\": 0.15, \"cache\": {\"read\": 0.015}}, \"output\": {\"price\": 0.6}}}}}",
-          "canonical_id": "tencent/hy4.1-flash",
-          "provider": "unknown",
-          "provider_evidence": "Hosting route does not establish creator",
-          "method": "structured catalog definition",
-          "definition_url": "https://github.com/anomalyco/models.dev/blob/c9558e6a20a12c3f3063ea1311d3b409a5d49703/providers/chutes/models/tencent/Hy4.1-Flash-TEE.toml",
-          "build": "c9558e6a20a12c3f3063ea1311d3b409a5d49703",
-          "source_url": "https://codeload.github.com/anomalyco/models.dev/zip/c9558e6a20a12c3f3063ea1311d3b409a5d49703",
-          "first_seen": "2026-12-26T12:29:08+00:00"
-        }
-      ],
-      "sightings": [],
-      "accent_color": "#0891b2",
-      "links": [
-        {
-          "label": "models.dev full catalog",
-          "url": "https://models.dev/api.json?type=all"
-        },
-        {
-          "label": "Release metadata",
-          "url": "https://models.dev/api.json?type=all"
-        }
-      ],
-      "tracker_observed_at": "2026-12-26T12:32:33.852495+00:00",
-      "source_scanners": [
-        "models-dev-api",
-        "models-dev-git"
-      ],
-      "merged_card_ids": [
-        "intel-e4845586eeda8af24648"
-      ],
-      "pricing": null,
-      "x_post_text": "models.dev full catalog dce5c3aa2a28: chutes/tencent/Hy4.1-Flash-TEE\n\nregistry evidence, not a model launch. availability and lab ownership still need verification.\nhttps://models.dev/api.json?type=all"
     },
     {
       "id": "intel-e12d136638163e464895",
@@ -89057,7 +89308,7 @@
       ],
       "detected_at": "2026-12-26T12:32:19.217629+00:00",
       "first_seen": "2026-12-26T07:34:07+00:00",
-      "observed_at": "2026-12-26T12:33:03.376005+00:00",
+      "observed_at": "2026-12-26T12:54:30.739659+00:00",
       "backfill": false,
       "build_label": "models.dev full catalog",
       "build_transition": "85772b26f00cb10eaf4aa5b33b8f235eaf120c1ed24cd704652fa5315b380d8c -> dce5c3aa2a28caccb9966633927ed761a494bfc068a20526230364f13426d0dc",
@@ -89073,15 +89324,15 @@
           "id": "fireworks-ai/accounts/fireworks/models/hy4p1-flash",
           "family": "hy4p1-flash",
           "file_path": "api.json?type=all",
-          "file_sha256": "dce5c3aa2a28caccb9966633927ed761a494bfc068a20526230364f13426d0dc",
+          "file_sha256": "f1e345884d6dd99934971b15412be7a22e55c0fc9d65a621399f3811cd8a17db",
           "excerpt": "{\"fireworks-ai/accounts/fireworks/models/hy4p1-flash\": {\"id\": \"accounts/fireworks/models/hy4p1-flash\", \"name\": \"Hy4.1 flash\", \"description\": \"Tencent's updated 220B-parameter (12B active) multimodal MoE model in the Hy flash line, with scaled-up post-training for knowledge work, frontend development, and computer use, image understanding, and a 1M-token context window.\", \"family\": \"hy-flash\", \"attachment\": true, \"reasoning\": true, \"reasoning_options\": [{\"type\": \"effort\", \"values\": [\"none\", \"high\"]}, {\"type\": \"budget_tokens\"}], \"tool_call\": true, \"interleaved\": {\"field\": \"reasoning_content\"}, \"structured_output\": true, \"temperature\": true, \"release_date\": \"2026-12-24\", \"last_updated\": \"2026-12-24\", \"modalities\": {\"input\": [\"text\", \"image\"], \"output\": [\"text\"]}, \"open_weights\": true, \"limit\": {\"context\": 524283, \"output\": 65536}, \"experimental\": {\"modes\": {\"priority\": {\"cost\": {\"input\": 0.0875, \"output\": 0.35125, \"cache_read\": 0.00375}, \"provider\": {\"body\": {\"service_tier\": \"priority\"}}}}}, \"cost\": {\"input\": 0.07, \"output\": 0.281, \"cache_read\": 0.003}, \"canonical_model_id\": \"tencent/hy4.1-flash\"}}",
           "canonical_id": "tencent/hy4.1-flash",
           "provider": "unknown",
           "provider_evidence": "Hosting route does not establish creator",
           "method": "structured catalog definition",
-          "build": "dce5c3aa2a28caccb9966633927ed761a494bfc068a20526230364f13426d0dc",
+          "build": "f1e345884d6dd99934971b15412be7a22e55c0fc9d65a621399f3811cd8a17db",
           "source_url": "https://models.dev/api.json?type=all",
-          "first_seen": "2026-12-26T12:32:18.637333+00:00"
+          "first_seen": "2026-12-26T12:53:50.501963+00:00"
         },
         {
           "id": "fireworks_ai/accounts/fireworks/models/hy4p1-flash",
@@ -89110,6 +89361,20 @@
           "build": "c9558e6a20a12c3f3063ea1311d3b409a5d49703",
           "source_url": "https://codeload.github.com/anomalyco/models.dev/zip/c9558e6a20a12c3f3063ea1311d3b409a5d49703",
           "first_seen": "2026-12-26T12:29:08+00:00"
+        },
+        {
+          "id": "fireworks-ai/accounts/fireworks/models/hy4p1-flash",
+          "family": "hy4p1-flash",
+          "file_path": "api.json?type=all",
+          "file_sha256": "dce5c3aa2a28caccb9966633927ed761a494bfc068a20526230364f13426d0dc",
+          "excerpt": "{\"fireworks-ai/accounts/fireworks/models/hy4p1-flash\": {\"id\": \"accounts/fireworks/models/hy4p1-flash\", \"name\": \"Hy4.1 flash\", \"description\": \"Tencent's updated 220B-parameter (12B active) multimodal MoE model in the Hy flash line, with scaled-up post-training for knowledge work, frontend development, and computer use, image understanding, and a 1M-token context window.\", \"family\": \"hy-flash\", \"attachment\": true, \"reasoning\": true, \"reasoning_options\": [{\"type\": \"effort\", \"values\": [\"none\", \"high\"]}, {\"type\": \"budget_tokens\"}], \"tool_call\": true, \"interleaved\": {\"field\": \"reasoning_content\"}, \"structured_output\": true, \"temperature\": true, \"release_date\": \"2026-12-24\", \"last_updated\": \"2026-12-24\", \"modalities\": {\"input\": [\"text\", \"image\"], \"output\": [\"text\"]}, \"open_weights\": true, \"limit\": {\"context\": 524283, \"output\": 65536}, \"experimental\": {\"modes\": {\"priority\": {\"cost\": {\"input\": 0.0875, \"output\": 0.35125, \"cache_read\": 0.00375}, \"provider\": {\"body\": {\"service_tier\": \"priority\"}}}}}, \"cost\": {\"input\": 0.07, \"output\": 0.281, \"cache_read\": 0.003}, \"canonical_model_id\": \"tencent/hy4.1-flash\"}}",
+          "canonical_id": "tencent/hy4.1-flash",
+          "provider": "unknown",
+          "provider_evidence": "Hosting route does not establish creator",
+          "method": "structured catalog definition",
+          "build": "dce5c3aa2a28caccb9966633927ed761a494bfc068a20526230364f13426d0dc",
+          "source_url": "https://models.dev/api.json?type=all",
+          "first_seen": "2026-12-26T12:32:18.637333+00:00"
         }
       ],
       "sightings": [
@@ -89138,244 +89403,13 @@
         "models-dev-git"
       ],
       "merged_card_ids": [
+        "intel-0902c46167cfb89a6ca5",
         "intel-1c164ee6cffa6034c4c0",
         "intel-e394acbe1dd64486ddb2"
       ],
       "pricing": null,
-      "x_post_text": "models.dev full catalog dce5c3aa2a28: fireworks-ai/accounts/fireworks/models/hy4p1-flash, fireworks_ai/accounts/fireworks/models/hy4p1-flash\n\nregistry evidence, not a model launch. availability and lab ownership still need verification.\nhttps://models.dev/api.json?type=all"
-    },
-    {
-      "id": "intel-305229c7270a43bab3a2",
-      "scanner": "models-dev-api",
-      "intelligence": true,
-      "header": "REGISTRY UPDATE · MULTI-PROVIDER",
-      "title": "laser-blue",
-      "event_label": "Registry update",
-      "registry_update": true,
-      "subtitle": "1 identifier(s) observed in models.dev full catalog; not a model release claim.",
-      "confidence": {
-        "existence": {
-          "level": "high",
-          "basis": "Identifier present in retained static evidence; not proof of a serving model"
-        },
-        "attribution": {
-          "level": "unknown",
-          "basis": "Explicit source metadata only; not independently verified lab ownership"
-        },
-        "availability": {
-          "level": "unknown",
-          "basis": "No authenticated inference or official launch verification performed"
-        },
-        "novelty": {
-          "level": "registry update",
-          "basis": "Never-forget source baseline; registry changes are not launches"
-        }
-      },
-      "candidate_only": false,
-      "timestamp_source": "Tracker observation; catalog publication time unavailable",
-      "family": "laser-blue",
-      "provider_slug": "unknown",
-      "provider_name": "Unattributed",
-      "provider_evidence": "No lab attribution established",
-      "models": [
-        {
-          "id": "fortytwo/fortytwo/laser-blue",
-          "name": "fortytwo/fortytwo/laser-blue",
-          "registry_update": true,
-          "released_on": "2026-12-24",
-          "reasoning": true,
-          "tool_call": true,
-          "attachment": true,
-          "context_limit": 1048576,
-          "output_limit": 393216,
-          "cost_input": 0.225,
-          "cost_output": 0.9,
-          "cost_cache_read": 0.004
-        }
-      ],
-      "detected_at": "2026-12-26T12:32:19.217629+00:00",
-      "first_seen": "2026-12-26T12:29:08+00:00",
-      "observed_at": "2026-12-26T12:33:03.376005+00:00",
-      "backfill": false,
-      "build_label": "models.dev full catalog",
-      "build_transition": "85772b26f00cb10eaf4aa5b33b8f235eaf120c1ed24cd704652fa5315b380d8c -> dce5c3aa2a28caccb9966633927ed761a494bfc068a20526230364f13426d0dc",
-      "build": "dce5c3aa2a28caccb9966633927ed761a494bfc068a20526230364f13426d0dc",
-      "source_text": "https://models.dev/api.json?type=all",
-      "artifact_sha256": "dce5c3aa2a28caccb9966633927ed761a494bfc068a20526230364f13426d0dc",
-      "verification": "Published full catalog; local SHA-256 retained",
-      "evidence": "data/intelligence/evidence/models-dev-api/dce5c3aa2a28caccb9966633927ed761a494bfc068a20526230364f13426d0dc.json.gz",
-      "evidence_path": "data/intelligence/evidence/models-dev-api/dce5c3aa2a28caccb9966633927ed761a494bfc068a20526230364f13426d0dc.json.gz",
-      "evidence_retained": true,
-      "registry_evidence": [
-        {
-          "id": "fortytwo/fortytwo/laser-blue",
-          "family": "laser-blue",
-          "file_path": "api.json?type=all",
-          "file_sha256": "dce5c3aa2a28caccb9966633927ed761a494bfc068a20526230364f13426d0dc",
-          "excerpt": "{\"fortytwo/fortytwo/laser-blue\": {\"id\": \"fortytwo/laser-blue\", \"name\": \"Laser Blue\", \"description\": \"Fortytwo reasoning model for ML research, math and agentic coding, post-trained from DeepSeek V4.1 Flash 1214\", \"family\": \"laser-blue\", \"attachment\": true, \"reasoning\": true, \"reasoning_options\": [{\"type\": \"effort\", \"values\": [\"none\", \"low\", \"medium\", \"high\", \"xhigh\"]}], \"tool_call\": true, \"structured_output\": true, \"temperature\": true, \"release_date\": \"2026-12-24\", \"last_updated\": \"2026-12-24\", \"modalities\": {\"input\": [\"text\", \"image\"], \"output\": [\"text\"]}, \"open_weights\": false, \"limit\": {\"context\": 1048576, \"output\": 393216}, \"cost\": {\"input\": 0.225, \"output\": 0.9, \"cache_read\": 0.004}}}",
-          "canonical_id": "",
-          "provider": "unknown",
-          "provider_evidence": "Hosting route does not establish creator",
-          "method": "structured catalog definition",
-          "build": "dce5c3aa2a28caccb9966633927ed761a494bfc068a20526230364f13426d0dc",
-          "source_url": "https://models.dev/api.json?type=all",
-          "first_seen": "2026-12-26T12:32:18.637333+00:00"
-        },
-        {
-          "id": "fortytwo/fortytwo/laser-blue",
-          "family": "laser-blue",
-          "file_path": "providers/fortytwo/models/fortytwo/laser-blue.toml",
-          "file_sha256": "f6f3373b931b29556d6fec6a7c156094bdd86c00800744dcd0168b99dbddcc59",
-          "excerpt": "{\"fortytwo/fortytwo/laser-blue\": {\"schema\": 2, \"name\": \"Laser Blue\", \"description\": \"Fortytwo reasoning model for ML research, math and agentic coding, post-trained from DeepSeek V4.1 Flash 1214\", \"family\": \"laser-blue\", \"open_weights\": false, \"release_date\": \"2026-12-24\", \"modalities\": {\"input\": [\"text\", \"image/jpeg\", \"image/png\", \"image/webp\"], \"output\": [\"text\"]}, \"capabilities\": {\"tools\": {\"supported\": true}, \"temperature\": true, \"top_p\": true, \"top_k\": true, \"reasoning\": {\"supported\": true, \"effort\": [\"none\", \"low\", \"medium\", \"high\", \"xhigh\"], \"default\": {\"type\": \"effort\", \"value\": \"medium\"}}, \"cache\": {\"implicit\": true}, \"structured_output\": true, \"stream_usage\": true}, \"api\": {\"chat-completions\": {}}, \"limit\": {\"context\": 1048576, \"output\": 393216}, \"cost\": {\"text\": {\"input\": {\"price\": 0.225, \"cache\": {\"read\": 0.004}}, \"output\": {\"price\": 0.9}}}}}",
-          "canonical_id": "",
-          "provider": "unknown",
-          "provider_evidence": "Hosting route does not establish creator",
-          "method": "structured catalog definition",
-          "definition_url": "https://github.com/anomalyco/models.dev/blob/c9558e6a20a12c3f3063ea1311d3b409a5d49703/providers/fortytwo/models/fortytwo/laser-blue.toml",
-          "build": "c9558e6a20a12c3f3063ea1311d3b409a5d49703",
-          "source_url": "https://codeload.github.com/anomalyco/models.dev/zip/c9558e6a20a12c3f3063ea1311d3b409a5d49703",
-          "first_seen": "2026-12-26T12:29:08+00:00"
-        }
-      ],
-      "sightings": [],
-      "accent_color": "#0891b2",
-      "links": [
-        {
-          "label": "models.dev full catalog",
-          "url": "https://models.dev/api.json?type=all"
-        },
-        {
-          "label": "Release metadata",
-          "url": "https://models.dev/api.json?type=all"
-        }
-      ],
-      "tracker_observed_at": "2026-12-26T12:32:33.852495+00:00",
-      "source_scanners": [
-        "models-dev-api",
-        "models-dev-git"
-      ],
-      "merged_card_ids": [
-        "intel-c4338a301642e9197a52"
-      ],
-      "pricing": null,
-      "x_post_text": "models.dev full catalog dce5c3aa2a28: fortytwo/fortytwo/laser-blue\n\nregistry evidence, not a model launch. availability and lab ownership still need verification.\nhttps://models.dev/api.json?type=all"
-    },
-    {
-      "id": "intel-90b96f92c0af3ef88db2",
-      "scanner": "models-dev-api",
-      "intelligence": true,
-      "header": "REGISTRY UPDATE · MULTI-PROVIDER",
-      "title": "ling-3.3-flash",
-      "event_label": "Registry update",
-      "registry_update": true,
-      "subtitle": "1 identifier(s) observed in models.dev full catalog; not a model release claim.",
-      "confidence": {
-        "existence": {
-          "level": "high",
-          "basis": "Identifier present in retained static evidence; not proof of a serving model"
-        },
-        "attribution": {
-          "level": "unknown",
-          "basis": "Explicit source metadata only; not independently verified lab ownership"
-        },
-        "availability": {
-          "level": "unknown",
-          "basis": "No authenticated inference or official launch verification performed"
-        },
-        "novelty": {
-          "level": "registry update",
-          "basis": "Never-forget source baseline; registry changes are not launches"
-        }
-      },
-      "candidate_only": false,
-      "timestamp_source": "Tracker observation; catalog publication time unavailable",
-      "family": "ling-3.3-flash",
-      "provider_slug": "unknown",
-      "provider_name": "Unattributed",
-      "provider_evidence": "No lab attribution established",
-      "models": [
-        {
-          "id": "nano-gpt/inclusionai/ling-3.3-flash",
-          "name": "nano-gpt/inclusionai/ling-3.3-flash",
-          "registry_update": true,
-          "released_on": "2026-12-25",
-          "reasoning": true,
-          "tool_call": true,
-          "attachment": true,
-          "open_weights": true,
-          "context_limit": 262144,
-          "output_limit": 262144,
-          "cost_input": 0.3,
-          "cost_output": 0.9,
-          "cost_cache_read": 0.06
-        }
-      ],
-      "detected_at": "2026-12-26T12:32:19.217629+00:00",
-      "first_seen": "2026-12-26T12:29:08+00:00",
-      "observed_at": "2026-12-26T12:33:03.376005+00:00",
-      "backfill": false,
-      "build_label": "models.dev full catalog",
-      "build_transition": "85772b26f00cb10eaf4aa5b33b8f235eaf120c1ed24cd704652fa5315b380d8c -> dce5c3aa2a28caccb9966633927ed761a494bfc068a20526230364f13426d0dc",
-      "build": "dce5c3aa2a28caccb9966633927ed761a494bfc068a20526230364f13426d0dc",
-      "source_text": "https://models.dev/api.json?type=all",
-      "artifact_sha256": "dce5c3aa2a28caccb9966633927ed761a494bfc068a20526230364f13426d0dc",
-      "verification": "Published full catalog; local SHA-256 retained",
-      "evidence": "data/intelligence/evidence/models-dev-api/dce5c3aa2a28caccb9966633927ed761a494bfc068a20526230364f13426d0dc.json.gz",
-      "evidence_path": "data/intelligence/evidence/models-dev-api/dce5c3aa2a28caccb9966633927ed761a494bfc068a20526230364f13426d0dc.json.gz",
-      "evidence_retained": true,
-      "registry_evidence": [
-        {
-          "id": "nano-gpt/inclusionai/ling-3.3-flash",
-          "family": "ling-3.3-flash",
-          "file_path": "api.json?type=all",
-          "file_sha256": "dce5c3aa2a28caccb9966633927ed761a494bfc068a20526230364f13426d0dc",
-          "excerpt": "{\"nano-gpt/inclusionai/ling-3.3-flash\": {\"id\": \"inclusionai/ling-3.3-flash\", \"name\": \"Ling 3.3 Flash\", \"description\": \"Ling 3.3 Flash is inclusionAI's hybrid reasoning model for long-context conversations, coding, and agent workflows. It accepts text and images across a shared 262,144-token context window. Thinking is enabled by default and can be turned off in settings.\", \"attachment\": true, \"reasoning\": true, \"reasoning_options\": [{\"type\": \"effort\", \"values\": [\"none\", \"low\", \"medium\", \"high\"]}], \"tool_call\": true, \"structured_output\": true, \"release_date\": \"2026-12-25\", \"last_updated\": \"2026-12-25\", \"modalities\": {\"input\": [\"text\", \"image\"], \"output\": [\"text\"]}, \"open_weights\": true, \"limit\": {\"context\": 262144, \"input\": 262144, \"output\": 262144}, \"cost\": {\"input\": 0.3, \"output\": 0.9, \"cache_read\": 0.06}}}",
-          "canonical_id": "",
-          "provider": "unknown",
-          "provider_evidence": "Hosting route does not establish creator",
-          "method": "structured catalog definition",
-          "build": "dce5c3aa2a28caccb9966633927ed761a494bfc068a20526230364f13426d0dc",
-          "source_url": "https://models.dev/api.json?type=all",
-          "first_seen": "2026-12-26T12:32:18.637333+00:00"
-        },
-        {
-          "id": "nano-gpt/inclusionai/ling-3.3-flash",
-          "family": "ling-3.3-flash",
-          "file_path": "providers/nano-gpt/models/inclusionai/ling-3.3-flash.toml",
-          "file_sha256": "75f4d640740deea1f9af61c3b71b1ae45943960f907666317dfcef5c3ad2dea1",
-          "excerpt": "{\"nano-gpt/inclusionai/ling-3.3-flash\": {\"schema\": 2, \"name\": \"Ling 3.3 Flash\", \"description\": \"Ling 3.3 Flash is inclusionAI's hybrid reasoning model for long-context conversations, coding, and agent workflows. It accepts text and images across a shared 262,144-token context window. Thinking is enabled by default and can be turned off in settings.\", \"open_weights\": true, \"release_date\": \"2026-12-25\", \"modalities\": {\"input\": [\"text\", \"image\"], \"output\": [\"text\"]}, \"capabilities\": {\"tools\": {\"supported\": true}, \"reasoning\": {\"supported\": true, \"effort\": [\"none\", \"low\", \"medium\", \"high\"]}, \"structured_output\": true}, \"limit\": {\"context\": 262144, \"input\": 262144, \"output\": 262144}, \"cost\": {\"text\": {\"input\": {\"price\": 0.3, \"cache\": {\"read\": 0.06}}, \"output\": {\"price\": 0.9}}}}}",
-          "canonical_id": "",
-          "provider": "unknown",
-          "provider_evidence": "Hosting route does not establish creator",
-          "method": "structured catalog definition",
-          "definition_url": "https://github.com/anomalyco/models.dev/blob/c9558e6a20a12c3f3063ea1311d3b409a5d49703/providers/nano-gpt/models/inclusionai/ling-3.3-flash.toml",
-          "build": "c9558e6a20a12c3f3063ea1311d3b409a5d49703",
-          "source_url": "https://codeload.github.com/anomalyco/models.dev/zip/c9558e6a20a12c3f3063ea1311d3b409a5d49703",
-          "first_seen": "2026-12-26T12:29:08+00:00"
-        }
-      ],
-      "sightings": [],
-      "accent_color": "#0891b2",
-      "links": [
-        {
-          "label": "models.dev full catalog",
-          "url": "https://models.dev/api.json?type=all"
-        },
-        {
-          "label": "Release metadata",
-          "url": "https://models.dev/api.json?type=all"
-        }
-      ],
-      "tracker_observed_at": "2026-12-26T12:32:33.852495+00:00",
-      "source_scanners": [
-        "models-dev-api",
-        "models-dev-git"
-      ],
-      "merged_card_ids": [
-        "intel-d3a35edce9105875f80c"
-      ],
-      "pricing": null,
-      "x_post_text": "models.dev full catalog dce5c3aa2a28: nano-gpt/inclusionai/ling-3.3-flash\n\nregistry evidence, not a model launch. availability and lab ownership still need verification.\nhttps://models.dev/api.json?type=all"
+      "x_post_text": "models.dev full catalog dce5c3aa2a28: fireworks-ai/accounts/fireworks/models/hy4p1-flash, fireworks_ai/accounts/fireworks/models/hy4p1-flash\n\nregistry evidence, not a model launch. availability and lab ownership still need verification.\nhttps://models.dev/api.json?type=all",
+      "discord_alerted_at": "2026-12-26T12:32:37.968511+00:00"
     },
     {
       "id": "openrouter-model-moonshotai_kimi-k3.2-flash",
@@ -92769,7 +92803,7 @@
       ],
       "detected_at": "2026-12-24T18:34:06.160504+00:00",
       "first_seen": "2026-12-24T18:28:55+00:00",
-      "observed_at": "2026-12-26T12:33:03.376005+00:00",
+      "observed_at": "2026-12-26T12:54:30.739659+00:00",
       "backfill": false,
       "build_label": "models.dev source definitions",
       "build_transition": "fc1cb8de9d4a231289da178385823708ded07cd3 -> 4942410bf50ab5bd5fa807d53699372b893ff6ba",
@@ -107524,7 +107558,7 @@
       ],
       "detected_at": "2026-12-22T06:58:18.911563+00:00",
       "first_seen": "2026-12-22T06:44:02+00:00",
-      "observed_at": "2026-12-26T12:33:03.376005+00:00",
+      "observed_at": "2026-12-26T12:54:30.739659+00:00",
       "backfill": false,
       "build_label": "models.dev source definitions",
       "build_transition": "15dcd9e9412c588be7e5cc968673a750c3c3f972 -> 5f13b58910898ea6eb21b908c263a0f69c6940c8",
@@ -107568,71 +107602,71 @@
           "id": "kilo/moonshotai/kimi-k3.2-flash",
           "family": "kimi-k3.2-flash",
           "file_path": "api.json?type=all",
-          "file_sha256": "dce5c3aa2a28caccb9966633927ed761a494bfc068a20526230364f13426d0dc",
+          "file_sha256": "f1e345884d6dd99934971b15412be7a22e55c0fc9d65a621399f3811cd8a17db",
           "excerpt": "{\"kilo/moonshotai/kimi-k3.2-flash\": {\"id\": \"moonshotai/kimi-k3.2-flash\", \"name\": \"MoonshotAI: Kimi K3.2 Flash (new)\", \"description\": \"Kimi K3.2 Flash is a fast, cost-efficient multimodal reasoning model from Moonshot AI, and the first Flash tier in the Kimi family. It is suited for high-volume and latency-sensitive work...\", \"family\": \"kimi-flash\", \"attachment\": true, \"reasoning\": true, \"reasoning_options\": [{\"type\": \"effort\", \"values\": [\"low\", \"medium\", \"high\", \"xhigh\", \"max\"]}], \"tool_call\": true, \"structured_output\": true, \"temperature\": true, \"release_date\": \"2026-12-22\", \"last_updated\": \"2026-12-22\", \"modalities\": {\"input\": [\"text\", \"image\", \"video\"], \"output\": [\"text\"]}, \"open_weights\": false, \"limit\": {\"context\": 1048576, \"output\": 1048576}, \"cost\": {\"input\": 0.3, \"output\": 1.2, \"cache_read\": 0.006, \"cache_write\": 0.3}, \"canonical_model_id\": \"moonshotai/kimi-k3.2-flash\"}}",
           "canonical_id": "moonshotai/kimi-k3.2-flash",
           "provider": "kimi",
           "provider_evidence": "Explicit canonical catalog mapping",
           "method": "structured catalog definition",
-          "build": "dce5c3aa2a28caccb9966633927ed761a494bfc068a20526230364f13426d0dc",
+          "build": "f1e345884d6dd99934971b15412be7a22e55c0fc9d65a621399f3811cd8a17db",
           "source_url": "https://models.dev/api.json?type=all",
-          "first_seen": "2026-12-26T12:32:18.637333+00:00"
+          "first_seen": "2026-12-26T12:53:50.501963+00:00"
         },
         {
           "id": "nano-gpt/moonshotai/kimi-k3.2-flash",
           "family": "kimi-k3.2-flash",
           "file_path": "api.json?type=all",
-          "file_sha256": "dce5c3aa2a28caccb9966633927ed761a494bfc068a20526230364f13426d0dc",
+          "file_sha256": "f1e345884d6dd99934971b15412be7a22e55c0fc9d65a621399f3811cd8a17db",
           "excerpt": "{\"nano-gpt/moonshotai/kimi-k3.2-flash\": {\"id\": \"moonshotai/kimi-k3.2-flash\", \"name\": \"Kimi K3.2 Flash\", \"description\": \"Smaller, faster multimodal Kimi model with a 1M-token context window and always-on reasoning for everyday coding, research, and agentic tasks\", \"family\": \"kimi-flash\", \"attachment\": true, \"reasoning\": true, \"reasoning_options\": [{\"type\": \"effort\", \"values\": [\"low\", \"medium\", \"high\", \"xhigh\", \"max\"]}], \"tool_call\": true, \"structured_output\": true, \"temperature\": false, \"release_date\": \"2026-12-22\", \"last_updated\": \"2026-12-22\", \"modalities\": {\"input\": [\"text\", \"image\", \"video\"], \"output\": [\"text\"]}, \"open_weights\": false, \"limit\": {\"context\": 1048576, \"input\": 1048576, \"output\": 943718}, \"cost\": {\"input\": 0.3, \"output\": 1.2, \"cache_read\": 0.006}, \"canonical_model_id\": \"moonshotai/kimi-k3.2-flash\"}}",
           "canonical_id": "moonshotai/kimi-k3.2-flash",
           "provider": "kimi",
           "provider_evidence": "Explicit canonical catalog mapping",
           "method": "structured catalog definition",
-          "build": "dce5c3aa2a28caccb9966633927ed761a494bfc068a20526230364f13426d0dc",
+          "build": "f1e345884d6dd99934971b15412be7a22e55c0fc9d65a621399f3811cd8a17db",
           "source_url": "https://models.dev/api.json?type=all",
-          "first_seen": "2026-12-26T12:32:18.637333+00:00"
+          "first_seen": "2026-12-26T12:53:50.501963+00:00"
         },
         {
           "id": "openrouter/moonshotai/kimi-k3.2-flash",
           "family": "kimi-k3.2-flash",
           "file_path": "api.json?type=all",
-          "file_sha256": "dce5c3aa2a28caccb9966633927ed761a494bfc068a20526230364f13426d0dc",
+          "file_sha256": "f1e345884d6dd99934971b15412be7a22e55c0fc9d65a621399f3811cd8a17db",
           "excerpt": "{\"openrouter/moonshotai/kimi-k3.2-flash\": {\"id\": \"moonshotai/kimi-k3.2-flash\", \"name\": \"Kimi K3.2 Flash\", \"description\": \"Kimi multimodal agent model for visual understanding, coding, and planning\", \"family\": \"kimi-flash\", \"attachment\": true, \"reasoning\": true, \"reasoning_options\": [{\"type\": \"effort\", \"values\": [\"low\", \"medium\", \"high\", \"xhigh\", \"max\"]}], \"tool_call\": true, \"structured_output\": true, \"temperature\": true, \"release_date\": \"2026-12-22\", \"last_updated\": \"2026-12-22\", \"modalities\": {\"input\": [\"text\", \"image\", \"video\"], \"output\": [\"text\"]}, \"open_weights\": false, \"limit\": {\"context\": 1048576, \"output\": 1048576}, \"cost\": {\"input\": 0.3, \"output\": 1.2, \"cache_read\": 0.006}, \"canonical_model_id\": \"moonshotai/kimi-k3.2-flash\"}}",
           "canonical_id": "moonshotai/kimi-k3.2-flash",
           "provider": "kimi",
           "provider_evidence": "Explicit canonical catalog mapping",
           "method": "structured catalog definition",
-          "build": "dce5c3aa2a28caccb9966633927ed761a494bfc068a20526230364f13426d0dc",
+          "build": "f1e345884d6dd99934971b15412be7a22e55c0fc9d65a621399f3811cd8a17db",
           "source_url": "https://models.dev/api.json?type=all",
-          "first_seen": "2026-12-26T12:32:18.637333+00:00"
+          "first_seen": "2026-12-26T12:53:50.501963+00:00"
         },
         {
           "id": "vercel/moonshotai/kimi-k3.2-flash",
           "family": "kimi-k3.2-flash",
           "file_path": "api.json?type=all",
-          "file_sha256": "dce5c3aa2a28caccb9966633927ed761a494bfc068a20526230364f13426d0dc",
+          "file_sha256": "f1e345884d6dd99934971b15412be7a22e55c0fc9d65a621399f3811cd8a17db",
           "excerpt": "{\"vercel/moonshotai/kimi-k3.2-flash\": {\"id\": \"moonshotai/kimi-k3.2-flash\", \"name\": \"Kimi K3.2 Flash\", \"description\": \"Smaller, faster multimodal Kimi model with a 1M-token context window and always-on reasoning for everyday coding, research, and agentic tasks\", \"family\": \"kimi-flash\", \"attachment\": true, \"reasoning\": true, \"reasoning_options\": [{\"type\": \"effort\", \"values\": [\"low\", \"medium\", \"high\", \"xhigh\", \"max\"]}], \"tool_call\": true, \"structured_output\": true, \"temperature\": false, \"release_date\": \"2026-12-22\", \"last_updated\": \"2026-12-22\", \"modalities\": {\"input\": [\"text\", \"image\"], \"output\": [\"text\"]}, \"open_weights\": false, \"limit\": {\"context\": 1048576, \"output\": 1048576}, \"cost\": {\"input\": 0.3, \"output\": 1.2, \"cache_read\": 0.006, \"cache_write\": 0.3}, \"canonical_model_id\": \"moonshotai/kimi-k3.2-flash\"}}",
           "canonical_id": "moonshotai/kimi-k3.2-flash",
           "provider": "kimi",
           "provider_evidence": "Explicit canonical catalog mapping",
           "method": "structured catalog definition",
-          "build": "dce5c3aa2a28caccb9966633927ed761a494bfc068a20526230364f13426d0dc",
+          "build": "f1e345884d6dd99934971b15412be7a22e55c0fc9d65a621399f3811cd8a17db",
           "source_url": "https://models.dev/api.json?type=all",
-          "first_seen": "2026-12-26T12:32:18.637333+00:00"
+          "first_seen": "2026-12-26T12:53:50.501963+00:00"
         },
         {
           "id": "venice/kimi-k3-2-flash",
           "family": "kimi-k3-2-flash",
           "file_path": "api.json?type=all",
-          "file_sha256": "dce5c3aa2a28caccb9966633927ed761a494bfc068a20526230364f13426d0dc",
+          "file_sha256": "f1e345884d6dd99934971b15412be7a22e55c0fc9d65a621399f3811cd8a17db",
           "excerpt": "{\"venice/kimi-k3-2-flash\": {\"id\": \"kimi-k3-2-flash\", \"name\": \"Kimi K3.2 Flash\", \"description\": \"Smaller, faster multimodal Kimi model with a 1M-token context window and always-on reasoning for everyday coding, research, and agentic tasks\", \"family\": \"kimi-flash\", \"attachment\": true, \"reasoning\": true, \"reasoning_options\": [{\"type\": \"effort\", \"values\": [\"low\", \"medium\", \"high\", \"max\"]}], \"tool_call\": true, \"structured_output\": true, \"temperature\": false, \"release_date\": \"2026-12-22\", \"last_updated\": \"2026-12-22\", \"modalities\": {\"input\": [\"text\", \"image\", \"video\"], \"output\": [\"text\"]}, \"open_weights\": false, \"limit\": {\"context\": 1000000, \"output\": 131072}, \"cost\": {\"input\": 0.3, \"output\": 1.2, \"cache_read\": 0.006}, \"canonical_model_id\": \"moonshotai/kimi-k3.2-flash\"}}",
           "canonical_id": "moonshotai/kimi-k3.2-flash",
           "provider": "kimi",
           "provider_evidence": "Explicit canonical catalog mapping",
           "method": "structured catalog definition",
-          "build": "dce5c3aa2a28caccb9966633927ed761a494bfc068a20526230364f13426d0dc",
+          "build": "f1e345884d6dd99934971b15412be7a22e55c0fc9d65a621399f3811cd8a17db",
           "source_url": "https://models.dev/api.json?type=all",
-          "first_seen": "2026-12-26T12:32:18.637333+00:00"
+          "first_seen": "2026-12-26T12:53:50.501963+00:00"
         },
         {
           "id": "opencode_go/kimi-k3.2-flash",
@@ -107809,8 +107843,8 @@
       "merged_card_ids": [
         "intel-dd151e043cd7e2ead8bc",
         "intel-d90b2b0c307c6951c56f",
-        "intel-94f76150a6648d7cab0e",
-        "intel-845eb0b97d9fe0266a0d",
+        "intel-987ec79a647c98f18104",
+        "intel-640ceb0fd1a00c2316f0",
         "intel-c68e236c813502a13944",
         "intel-90d411545a8f8e60eb1c",
         "intel-e926798bca166d566a5f",
@@ -126655,7 +126689,7 @@
       ],
       "detected_at": "2026-12-20T19:40:45.587802+00:00",
       "first_seen": "2026-12-20T19:30:06+00:00",
-      "observed_at": "2026-12-26T12:33:03.376005+00:00",
+      "observed_at": "2026-12-26T12:54:30.739659+00:00",
       "backfill": false,
       "build_label": "models.dev source definitions",
       "build_transition": "358119be595a651bff6dc5526eae40f95725877a -> 53a94adb8e3c5732668eede8da204a797664d608",
@@ -142690,7 +142724,7 @@
       "discord_alerted_at": "2026-12-18T16:00:33.339219+00:00"
     },
     {
-      "id": "obs-s11-gemini-helium-ce3364a7",
+      "id": "obs-s11-gemini-helium-3c47a48e",
       "category": "cli-sdk-diff",
       "scanner": "obs-s11",
       "header": "AI STUDIO PRICING · GOOGLE",
@@ -152512,7 +152546,7 @@
       ],
       "detected_at": "2026-12-17T01:03:35.140103+00:00",
       "first_seen": "2026-12-17T01:03:09+00:00",
-      "observed_at": "2026-12-26T12:32:20.419910+00:00",
+      "observed_at": "2026-12-26T12:53:50.722609+00:00",
       "backfill": false,
       "build_label": "LiteLLM model registry",
       "build_transition": "35ca2d2b1ac6b9f6e84e7550841e8641ab3aac6b -> 9e5643c0491ab0828d32cbcd980c3b3bba8551ab",
@@ -163183,7 +163217,7 @@
       ],
       "detected_at": "2026-12-16T17:48:00.570750+00:00",
       "first_seen": "2026-12-16T17:43:11+00:00",
-      "observed_at": "2026-12-26T12:33:03.376005+00:00",
+      "observed_at": "2026-12-26T12:54:30.739659+00:00",
       "backfill": false,
       "build_label": "LiteLLM model registry",
       "build_transition": "3d67ded09f2f385c751ce280c49a7da6669a0130 -> f32dee3d3ac0089b7070961d3dc82d223b53f67e",
@@ -185758,6 +185792,7 @@
         }
       ],
       "tracker_observed_at": "2026-12-26T12:32:33.852495+00:00",
+      "discord_alerted_at": "2026-12-14T17:16:37.603689+00:00",
       "source_scanners": [
         "litellm-intelligence",
         "models-dev-api",
@@ -186649,392 +186684,392 @@
     "models-dev-api": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-26T12:32:17.288560+00:00",
+      "last_attempt": "2026-12-26T12:53:48.732842+00:00",
       "status": "ok",
-      "last_success": "2026-12-26T12:32:33.852495+00:00",
+      "last_success": "2026-12-26T12:54:01.770469+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 16.57,
-      "latest_build": "dce5c3aa2a28caccb9966633927ed761a494bfc068a20526230364f13426d0dc",
+      "duration_seconds": 13.038,
+      "latest_build": "f1e345884d6dd99934971b15412be7a22e55c0fc9d65a621399f3811cd8a17db",
       "builds_retained": 835,
-      "identifiers": 12220,
+      "identifiers": 12222,
       "error_detail": null,
       "execution_status": "ok",
-      "last_healthy_coverage": "2026-12-26T12:32:33.852495+00:00"
+      "last_healthy_coverage": "2026-12-26T12:54:01.770469+00:00"
     },
     "litellm-intelligence": {
       "poll_interval_seconds": 180,
       "stale": false,
-      "last_attempt": "2026-12-26T12:32:17.288810+00:00",
+      "last_attempt": "2026-12-26T12:53:48.733064+00:00",
       "status": "ok",
-      "last_success": "2026-12-26T12:33:00.084196+00:00",
+      "last_success": "2026-12-26T12:54:11.565449+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 42.805,
+      "duration_seconds": 22.833,
       "latest_build": "b34e95a90c499d6fb68bf5f4e3744956d16abf3f",
       "builds_retained": 359,
       "identifiers": 7844,
       "error_detail": null,
       "execution_status": "ok",
-      "last_healthy_coverage": "2026-12-26T12:33:00.084196+00:00"
+      "last_healthy_coverage": "2026-12-26T12:54:11.565449+00:00"
     },
     "models-dev-git": {
       "poll_interval_seconds": 600,
       "stale": false,
-      "last_attempt": "2026-12-26T12:32:17.289138+00:00",
+      "last_attempt": "2026-12-26T12:53:48.733331+00:00",
       "status": "ok",
-      "last_success": "2026-12-26T12:35:06.141504+00:00",
+      "last_success": "2026-12-26T12:55:37.737610+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 168.852,
+      "duration_seconds": 109.004,
       "latest_build": "3908cef30f1c99c932a2f1211da84a44b7949989",
       "builds_retained": 907,
       "identifiers": 14150,
       "error_detail": null,
       "execution_status": "ok",
-      "last_healthy_coverage": "2026-12-26T12:35:06.141504+00:00"
+      "last_healthy_coverage": "2026-12-26T12:55:37.737610+00:00"
     },
     "devin-cli": {
       "poll_interval_seconds": 300,
       "stale": false,
-      "last_attempt": "2026-12-26T12:33:56.497580+00:00",
+      "last_attempt": "2026-12-26T12:54:41.848386+00:00",
       "status": "ok",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 1.203,
+      "duration_seconds": 0.762,
       "error_detail": null,
-      "last_success": "2026-12-26T12:33:57.700716+00:00",
+      "last_success": "2026-12-26T12:54:42.610496+00:00",
       "latest_build": "3000.18.13",
       "builds_retained": 7,
       "identifiers": 0,
       "note": "latest build has no static embedded model table (server-side catalog)",
       "execution_status": "ok",
-      "last_healthy_coverage": "2026-12-26T12:33:57.700716+00:00"
+      "last_healthy_coverage": "2026-12-26T12:54:42.610496+00:00"
     },
     "devin-desktop": {
       "poll_interval_seconds": 900,
       "stale": false,
-      "last_attempt": "2026-12-26T12:33:57.700727+00:00",
+      "last_attempt": "2026-12-26T12:54:42.610507+00:00",
       "status": "ok",
-      "last_success": "2026-12-26T12:33:59.531478+00:00",
+      "last_success": "2026-12-26T12:54:43.759072+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 1.831,
+      "duration_seconds": 1.149,
       "latest_build": "3.18.13",
       "builds_retained": 15,
       "identifiers": 3506,
       "error_detail": null,
       "execution_status": "ok",
-      "last_healthy_coverage": "2026-12-26T12:33:59.531478+00:00"
+      "last_healthy_coverage": "2026-12-26T12:54:43.759072+00:00"
     }
   },
   "source_health": {
     "npm": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-26T12:32:17.287532+00:00",
+      "last_attempt": "2026-12-26T12:53:48.732183+00:00",
       "status": "ok",
-      "last_success": "2026-12-26T12:36:18.950874+00:00",
+      "last_success": "2026-12-26T12:55:56.648154+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 241.663,
+      "duration_seconds": 127.916,
       "error_detail": null,
       "execution_status": "ok",
-      "last_healthy_coverage": "2026-12-26T12:36:18.950874+00:00"
+      "last_healthy_coverage": "2026-12-26T12:55:56.648154+00:00"
     },
     "antigravity-acp": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-26T12:32:17.287830+00:00",
+      "last_attempt": "2026-12-26T12:53:48.732347+00:00",
       "status": "ok",
-      "last_success": "2026-12-26T12:33:16.177933+00:00",
+      "last_success": "2026-12-26T12:54:04.798142+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 58.89,
+      "duration_seconds": 16.066,
       "error_detail": null,
       "execution_status": "ok",
-      "last_healthy_coverage": "2026-12-26T12:33:16.177933+00:00"
+      "last_healthy_coverage": "2026-12-26T12:54:04.798142+00:00"
     },
     "docs-registries": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-26T12:32:17.288063+00:00",
+      "last_attempt": "2026-12-26T12:53:48.732485+00:00",
       "status": "ok",
-      "last_success": "2026-12-26T12:33:05.178014+00:00",
+      "last_success": "2026-12-26T12:54:32.910027+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 47.89,
+      "duration_seconds": 44.178,
       "error_detail": null,
       "execution_status": "ok",
-      "last_healthy_coverage": "2026-12-26T12:33:05.178014+00:00"
+      "last_healthy_coverage": "2026-12-26T12:54:32.910027+00:00"
     },
     "high-alpha": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-26T12:32:17.288212+00:00",
+      "last_attempt": "2026-12-26T12:53:48.732591+00:00",
       "status": "degraded",
-      "last_success": "2026-12-26T12:35:53.076176+00:00",
+      "last_success": "2026-12-26T12:55:52.274595+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 215.788,
+      "duration_seconds": 123.542,
       "subsources": {
         "cloud-billing": {
           "status": "ok",
-          "scheduled_at": "2026-12-26T12:33:07.207347+00:00",
-          "checked_at": "2026-12-26T12:33:07.207347+00:00",
-          "last_success": "2026-12-26T12:33:07.207347+00:00",
+          "scheduled_at": "2026-12-26T12:54:03.767566+00:00",
+          "checked_at": "2026-12-26T12:54:03.767566+00:00",
+          "last_success": "2026-12-26T12:54:03.767566+00:00",
           "reason": "",
           "stale": false,
-          "last_attempt": "2026-12-26T12:32:17.288212+00:00"
+          "last_attempt": "2026-12-26T12:53:48.732591+00:00"
         },
         "cloud-billing-public": {
           "status": "skipped",
-          "scheduled_at": "2026-12-26T12:33:07.312907+00:00",
+          "scheduled_at": "2026-12-26T12:54:03.856791+00:00",
           "checked_at": "2026-12-17T22:01:16.033248+00:00",
           "last_success": "2026-12-17T22:01:16.033248+00:00",
           "reason": "authenticated_catalog_ok",
           "stale": true,
-          "last_attempt": "2026-12-26T12:32:17.288212+00:00"
+          "last_attempt": "2026-12-26T12:53:48.732591+00:00"
         },
         "gemini-v1alpha": {
           "status": "ok",
-          "scheduled_at": "2026-12-26T12:37:14.480934+00:00",
-          "checked_at": "2026-12-26T12:37:14.480934+00:00",
-          "last_success": "2026-12-26T12:37:14.480934+00:00",
+          "scheduled_at": "2026-12-26T12:56:09.016601+00:00",
+          "checked_at": "2026-12-26T12:56:09.016601+00:00",
+          "last_success": "2026-12-26T12:56:09.016601+00:00",
           "reason": "",
-          "last_attempt": "2026-12-26T12:37:14.229514+00:00",
+          "last_attempt": "2026-12-26T12:56:08.630383+00:00",
           "stale": false
         },
         "gemini-v1beta": {
           "status": "ok",
-          "scheduled_at": "2026-12-26T12:37:14.577178+00:00",
-          "checked_at": "2026-12-26T12:37:14.577178+00:00",
-          "last_success": "2026-12-26T12:37:14.577178+00:00",
+          "scheduled_at": "2026-12-26T12:56:09.316569+00:00",
+          "checked_at": "2026-12-26T12:56:09.316569+00:00",
+          "last_success": "2026-12-26T12:56:09.316569+00:00",
           "reason": "",
-          "last_attempt": "2026-12-26T12:37:14.229514+00:00",
+          "last_attempt": "2026-12-26T12:56:08.630383+00:00",
           "stale": false
         },
         "live-api-openai": {
           "status": "ok",
-          "scheduled_at": "2026-12-26T12:37:15.449730+00:00",
-          "checked_at": "2026-12-26T12:37:15.449730+00:00",
-          "last_success": "2026-12-26T12:37:15.449730+00:00",
+          "scheduled_at": "2026-12-26T12:56:10.077658+00:00",
+          "checked_at": "2026-12-26T12:56:10.077658+00:00",
+          "last_success": "2026-12-26T12:56:10.077658+00:00",
           "reason": "",
-          "last_attempt": "2026-12-26T12:37:14.229514+00:00",
+          "last_attempt": "2026-12-26T12:56:08.630383+00:00",
           "stale": false
         },
         "live-api-anthropic": {
           "status": "ok",
-          "scheduled_at": "2026-12-26T12:37:15.449882+00:00",
-          "checked_at": "2026-12-26T12:37:15.449882+00:00",
-          "last_success": "2026-12-26T12:37:15.449882+00:00",
+          "scheduled_at": "2026-12-26T12:56:10.077791+00:00",
+          "checked_at": "2026-12-26T12:56:10.077791+00:00",
+          "last_success": "2026-12-26T12:56:10.077791+00:00",
           "reason": "",
-          "last_attempt": "2026-12-26T12:37:14.229514+00:00",
+          "last_attempt": "2026-12-26T12:56:08.630383+00:00",
           "stale": false
         },
         "live-api-zai": {
           "status": "ok",
-          "scheduled_at": "2026-12-26T12:37:15.450064+00:00",
-          "checked_at": "2026-12-26T12:37:15.450064+00:00",
-          "last_success": "2026-12-26T12:37:15.450064+00:00",
+          "scheduled_at": "2026-12-26T12:56:10.077887+00:00",
+          "checked_at": "2026-12-26T12:56:10.077887+00:00",
+          "last_success": "2026-12-26T12:56:10.077887+00:00",
           "reason": "",
-          "last_attempt": "2026-12-26T12:37:14.229514+00:00",
+          "last_attempt": "2026-12-26T12:56:08.630383+00:00",
           "stale": false
         },
         "live-api-deepseek": {
           "status": "ok",
-          "scheduled_at": "2026-12-26T12:37:15.450092+00:00",
-          "checked_at": "2026-12-26T12:37:15.450092+00:00",
-          "last_success": "2026-12-26T12:37:15.450092+00:00",
+          "scheduled_at": "2026-12-26T12:56:10.077903+00:00",
+          "checked_at": "2026-12-26T12:56:10.077903+00:00",
+          "last_success": "2026-12-26T12:56:10.077903+00:00",
           "reason": "",
-          "last_attempt": "2026-12-26T12:37:14.229514+00:00",
+          "last_attempt": "2026-12-26T12:56:08.630383+00:00",
           "stale": false
         },
         "live-api-moonshot": {
           "status": "ok",
-          "scheduled_at": "2026-12-26T12:37:15.450256+00:00",
-          "checked_at": "2026-12-26T12:37:15.450256+00:00",
-          "last_success": "2026-12-26T12:37:15.450256+00:00",
+          "scheduled_at": "2026-12-26T12:56:10.078024+00:00",
+          "checked_at": "2026-12-26T12:56:10.078024+00:00",
+          "last_success": "2026-12-26T12:56:10.078024+00:00",
           "reason": "",
-          "last_attempt": "2026-12-26T12:37:14.229514+00:00",
+          "last_attempt": "2026-12-26T12:56:08.630383+00:00",
           "stale": false
         },
         "live-api-groq": {
           "status": "ok",
-          "scheduled_at": "2026-12-26T12:37:15.450284+00:00",
-          "checked_at": "2026-12-26T12:37:15.450284+00:00",
-          "last_success": "2026-12-26T12:37:15.450284+00:00",
+          "scheduled_at": "2026-12-26T12:56:10.078049+00:00",
+          "checked_at": "2026-12-26T12:56:10.078049+00:00",
+          "last_success": "2026-12-26T12:56:10.078049+00:00",
           "reason": "",
-          "last_attempt": "2026-12-26T12:37:14.229514+00:00",
+          "last_attempt": "2026-12-26T12:56:08.630383+00:00",
           "stale": false
         },
         "live-api-cohere": {
           "status": "skipped",
-          "scheduled_at": "2026-12-26T12:37:14.577286+00:00",
-          "checked_at": "2026-12-26T12:35:52.802305+00:00",
+          "scheduled_at": "2026-12-26T12:56:09.316685+00:00",
+          "checked_at": "2026-12-25T11:54:26.401477+00:00",
           "last_success": null,
           "reason": "cooldown",
-          "last_attempt": "2026-12-26T12:37:14.229514+00:00",
+          "last_attempt": "2026-12-26T12:56:08.630383+00:00",
           "stale": false
         },
         "design-arena": {
           "status": "ok",
-          "scheduled_at": "2026-12-26T12:37:14.567663+00:00",
-          "checked_at": "2026-12-26T12:37:14.567663+00:00",
-          "last_success": "2026-12-26T12:37:14.567663+00:00",
+          "scheduled_at": "2026-12-26T12:56:09.413980+00:00",
+          "checked_at": "2026-12-26T12:56:09.413980+00:00",
+          "last_success": "2026-12-26T12:56:09.413980+00:00",
           "reason": "",
-          "last_attempt": "2026-12-26T12:37:14.229514+00:00",
+          "last_attempt": "2026-12-26T12:56:08.630383+00:00",
           "stale": false
         },
         "artificial-analysis": {
-          "status": "failed",
-          "scheduled_at": "2026-12-26T12:32:20.452256+00:00",
-          "checked_at": "2026-12-26T12:32:20.452256+00:00",
+          "status": "skipped",
+          "scheduled_at": "2026-12-26T12:53:49.352288+00:00",
+          "checked_at": "2026-12-25T12:57:21.038608+00:00",
           "last_success": null,
-          "reason": "HTTPError (HTTP 403)",
-          "last_attempt": "2026-12-26T12:32:17.288212+00:00",
+          "reason": "cooldown",
+          "last_attempt": "2026-12-26T12:53:48.732591+00:00",
           "stale": false
         },
         "keyless-provider-catalogs": {
           "status": "skipped",
-          "scheduled_at": "2026-12-26T12:37:14.382604+00:00",
-          "checked_at": "2026-12-26T12:35:52.200341+00:00",
-          "last_success": "2026-12-26T12:35:52.200341+00:00",
+          "scheduled_at": "2026-12-26T12:56:08.792018+00:00",
+          "checked_at": "2026-12-26T12:53:50.480760+00:00",
+          "last_success": "2026-12-26T12:53:50.480760+00:00",
           "reason": "cooldown",
-          "last_attempt": "2026-12-26T12:37:14.229514+00:00",
+          "last_attempt": "2026-12-26T12:56:08.630383+00:00",
           "stale": false
         },
         "opencode-zen-gateway": {
           "status": "ok",
-          "scheduled_at": "2026-12-26T12:37:15.113983+00:00",
-          "checked_at": "2026-12-26T12:37:15.113983+00:00",
-          "last_success": "2026-12-26T12:37:15.113983+00:00",
+          "scheduled_at": "2026-12-26T12:56:09.309052+00:00",
+          "checked_at": "2026-12-26T12:56:09.309052+00:00",
+          "last_success": "2026-12-26T12:56:09.309052+00:00",
           "reason": "",
-          "last_attempt": "2026-12-26T12:37:14.229514+00:00",
+          "last_attempt": "2026-12-26T12:56:08.630383+00:00",
           "stale": false
         },
         "vercel-ai-gateway": {
           "status": "ok",
-          "scheduled_at": "2026-12-26T12:37:15.114231+00:00",
-          "checked_at": "2026-12-26T12:37:15.114231+00:00",
-          "last_success": "2026-12-26T12:37:15.114231+00:00",
+          "scheduled_at": "2026-12-26T12:56:09.309226+00:00",
+          "checked_at": "2026-12-26T12:56:09.309226+00:00",
+          "last_success": "2026-12-26T12:56:09.309226+00:00",
           "reason": "",
-          "last_attempt": "2026-12-26T12:37:14.229514+00:00",
+          "last_attempt": "2026-12-26T12:56:08.630383+00:00",
           "stale": false
         },
         "deepinfra-gateway": {
           "status": "ok",
-          "scheduled_at": "2026-12-26T12:37:15.117098+00:00",
-          "checked_at": "2026-12-26T12:37:15.117098+00:00",
-          "last_success": "2026-12-26T12:37:15.117098+00:00",
+          "scheduled_at": "2026-12-26T12:56:09.310734+00:00",
+          "checked_at": "2026-12-26T12:56:09.310734+00:00",
+          "last_success": "2026-12-26T12:56:09.310734+00:00",
           "reason": "",
-          "last_attempt": "2026-12-26T12:37:14.229514+00:00",
+          "last_attempt": "2026-12-26T12:56:08.630383+00:00",
           "stale": false
         },
         "chutes-gateway": {
           "status": "ok",
-          "scheduled_at": "2026-12-26T12:37:15.118376+00:00",
-          "checked_at": "2026-12-26T12:37:15.118376+00:00",
-          "last_success": "2026-12-26T12:37:15.118376+00:00",
+          "scheduled_at": "2026-12-26T12:56:09.311337+00:00",
+          "checked_at": "2026-12-26T12:56:09.311337+00:00",
+          "last_success": "2026-12-26T12:56:09.311337+00:00",
           "reason": "",
-          "last_attempt": "2026-12-26T12:37:14.229514+00:00",
+          "last_attempt": "2026-12-26T12:56:08.630383+00:00",
           "stale": false
         },
         "docker-hub-tags": {
           "status": "ok",
-          "scheduled_at": "2026-12-26T12:32:24.924590+00:00",
-          "checked_at": "2026-12-26T12:32:24.924590+00:00",
-          "last_success": "2026-12-26T12:32:24.924590+00:00",
+          "scheduled_at": "2026-12-26T12:53:51.860153+00:00",
+          "checked_at": "2026-12-26T12:53:51.860153+00:00",
+          "last_success": "2026-12-26T12:53:51.860153+00:00",
           "reason": "",
-          "last_attempt": "2026-12-26T12:32:17.288212+00:00",
+          "last_attempt": "2026-12-26T12:53:48.732591+00:00",
           "stale": false
         },
         "cloud-catalog-azure": {
           "status": "skipped",
-          "scheduled_at": "2026-12-26T12:32:24.924663+00:00",
+          "scheduled_at": "2026-12-26T12:53:51.476593+00:00",
           "checked_at": "2026-12-17T21:56:30.529548+00:00",
           "last_success": "2026-12-17T21:56:30.529548+00:00",
           "reason": "disabled",
-          "last_attempt": "2026-12-26T12:32:17.288212+00:00"
+          "last_attempt": "2026-12-26T12:53:48.732591+00:00"
         },
         "cloud-catalog-bedrock": {
-          "status": "ok",
-          "scheduled_at": "2026-12-26T12:32:25.440686+00:00",
-          "checked_at": "2026-12-26T12:32:25.440686+00:00",
-          "last_success": "2026-12-26T12:32:25.440686+00:00",
-          "reason": "",
-          "last_attempt": "2026-12-26T12:32:17.288212+00:00",
+          "status": "skipped",
+          "scheduled_at": "2026-12-26T12:53:51.476633+00:00",
+          "checked_at": "2026-12-25T12:57:21.269891+00:00",
+          "last_success": "2026-12-25T12:57:21.269891+00:00",
+          "reason": "cooldown",
+          "last_attempt": "2026-12-26T12:53:48.732591+00:00",
           "stale": false
         },
         "media-labs-radar": {
-          "status": "ok",
-          "scheduled_at": "2026-12-26T12:32:29.274637+00:00",
-          "checked_at": "2026-12-26T12:32:29.274637+00:00",
-          "last_success": "2026-12-26T12:32:29.274637+00:00",
-          "reason": "",
-          "last_attempt": "2026-12-26T12:32:17.288212+00:00",
+          "status": "skipped",
+          "scheduled_at": "2026-12-26T12:53:51.476648+00:00",
+          "checked_at": "2026-12-25T12:57:22.647468+00:00",
+          "last_success": "2026-12-25T12:57:22.647468+00:00",
+          "reason": "cooldown",
+          "last_attempt": "2026-12-26T12:53:48.732591+00:00",
           "stale": false
         },
         "benchmark-radar": {
-          "status": "failed",
-          "scheduled_at": "2026-12-26T12:32:29.404458+00:00",
-          "checked_at": "2026-12-26T12:32:29.404458+00:00",
+          "status": "skipped",
+          "scheduled_at": "2026-12-26T12:53:51.476650+00:00",
+          "checked_at": "2026-12-25T12:57:22.774651+00:00",
           "last_success": "2026-12-25T12:57:22.774651+00:00",
-          "reason": "HTTPError (HTTP 503)",
-          "last_attempt": "2026-12-26T12:32:17.288212+00:00",
+          "reason": "cooldown",
+          "last_attempt": "2026-12-26T12:53:48.732591+00:00",
           "stale": false
         },
         "lab-newsrooms-rss": {
           "status": "ok",
-          "scheduled_at": "2026-12-26T12:32:29.490975+00:00",
-          "checked_at": "2026-12-26T12:32:29.490975+00:00",
-          "last_success": "2026-12-26T12:32:29.490975+00:00",
+          "scheduled_at": "2026-12-26T12:53:52.794035+00:00",
+          "checked_at": "2026-12-26T12:53:52.794035+00:00",
+          "last_success": "2026-12-26T12:53:52.794035+00:00",
           "reason": "",
-          "last_attempt": "2026-12-26T12:32:17.288212+00:00",
+          "last_attempt": "2026-12-26T12:53:48.732591+00:00",
           "stale": false
         },
         "modelscope-hub": {
           "status": "skipped",
-          "scheduled_at": "2026-12-26T12:32:32.502684+00:00",
+          "scheduled_at": "2026-12-26T12:54:04.444898+00:00",
           "checked_at": null,
           "last_success": null,
           "reason": "waf_egress (HTTPError)",
-          "last_attempt": "2026-12-26T12:32:17.288212+00:00"
+          "last_attempt": "2026-12-26T12:53:48.732591+00:00"
         },
         "google-discovery-schemas": {
           "status": "ok",
-          "scheduled_at": "2026-12-26T12:32:27.260968+00:00",
-          "checked_at": "2026-12-26T12:32:27.260968+00:00",
-          "last_success": "2026-12-26T12:32:27.260968+00:00",
+          "scheduled_at": "2026-12-26T12:53:52.442458+00:00",
+          "checked_at": "2026-12-26T12:53:52.442458+00:00",
+          "last_success": "2026-12-26T12:53:52.442458+00:00",
           "reason": "",
-          "last_attempt": "2026-12-26T12:32:17.288212+00:00",
+          "last_attempt": "2026-12-26T12:53:48.732591+00:00",
           "stale": false
         },
         "live-api-xai": {
           "status": "failed",
-          "scheduled_at": "2026-12-26T12:37:15.450192+00:00",
-          "checked_at": "2026-12-26T12:37:15.450192+00:00",
+          "scheduled_at": "2026-12-26T12:56:10.077981+00:00",
+          "checked_at": "2026-12-26T12:56:10.077981+00:00",
           "last_success": null,
           "reason": "HTTPError (HTTP 403:permission-denied)",
-          "last_attempt": "2026-12-26T12:37:14.229514+00:00",
+          "last_attempt": "2026-12-26T12:56:08.630383+00:00",
           "stale": false
         },
         "eval-leaderboards": {
-          "status": "ok",
-          "scheduled_at": "2026-12-26T12:32:23.648046+00:00",
-          "checked_at": "2026-12-26T12:32:23.648046+00:00",
-          "last_success": "2026-12-26T12:32:23.648046+00:00",
-          "reason": "3/3 boards",
-          "last_attempt": "2026-12-26T12:32:17.288212+00:00",
+          "status": "skipped",
+          "scheduled_at": "2026-12-26T12:53:49.352882+00:00",
+          "checked_at": "2026-12-25T12:57:25.896318+00:00",
+          "last_success": "2026-12-25T12:57:25.896318+00:00",
+          "reason": "cooldown",
+          "last_attempt": "2026-12-26T12:53:48.732591+00:00",
           "stale": false
         },
         "chatgpt-workspace": {
           "status": "degraded",
-          "scheduled_at": "2026-12-26T12:37:15.961440+00:00",
-          "checked_at": "2026-12-26T12:37:15.961440+00:00",
+          "scheduled_at": "2026-12-26T12:56:10.148633+00:00",
+          "checked_at": "2026-12-26T12:56:10.148633+00:00",
           "last_success": null,
           "reason": "https://chatgpt.com/codex/pricing yielded 0 workspace models",
-          "last_attempt": "2026-12-26T12:37:14.229514+00:00",
+          "last_attempt": "2026-12-26T12:56:08.630383+00:00",
           "stale": false
         },
         "github-pr-scrub": {
@@ -187045,62 +187080,62 @@
         },
         "official-changelogs": {
           "status": "ok",
-          "scheduled_at": "2026-12-26T12:32:35.464105+00:00",
-          "checked_at": "2026-12-26T12:32:35.464105+00:00",
-          "last_success": "2026-12-26T12:32:35.464105+00:00",
+          "scheduled_at": "2026-12-26T12:53:56.475635+00:00",
+          "checked_at": "2026-12-26T12:53:56.475635+00:00",
+          "last_success": "2026-12-26T12:53:56.475635+00:00",
           "reason": "",
-          "last_attempt": "2026-12-26T12:32:17.288212+00:00",
+          "last_attempt": "2026-12-26T12:53:48.732591+00:00",
           "stale": false
         },
         "zai-docs": {
           "status": "ok",
-          "scheduled_at": "2026-12-26T12:32:20.805931+00:00",
-          "checked_at": "2026-12-26T12:32:20.805931+00:00",
-          "last_success": "2026-12-26T12:32:20.805931+00:00",
+          "scheduled_at": "2026-12-26T12:53:50.212165+00:00",
+          "checked_at": "2026-12-26T12:53:50.212165+00:00",
+          "last_success": "2026-12-26T12:53:50.212165+00:00",
           "reason": "",
           "stale": false,
-          "last_attempt": "2026-12-26T12:32:17.288212+00:00"
+          "last_attempt": "2026-12-26T12:53:48.732591+00:00"
         },
         "bigmodel-docs": {
           "status": "ok",
-          "scheduled_at": "2026-12-26T12:32:21.658270+00:00",
-          "checked_at": "2026-12-26T12:32:21.658270+00:00",
-          "last_success": "2026-12-26T12:32:21.658270+00:00",
+          "scheduled_at": "2026-12-26T12:53:51.433146+00:00",
+          "checked_at": "2026-12-26T12:53:51.433146+00:00",
+          "last_success": "2026-12-26T12:53:51.433146+00:00",
           "reason": "",
           "stale": false,
-          "last_attempt": "2026-12-26T12:32:17.288212+00:00"
+          "last_attempt": "2026-12-26T12:53:48.732591+00:00"
         },
         "minimax-docs-cn": {
           "status": "failed",
-          "scheduled_at": "2026-12-26T12:32:26.967096+00:00",
-          "checked_at": "2026-12-26T12:32:26.967096+00:00",
+          "scheduled_at": "2026-12-26T12:53:55.826517+00:00",
+          "checked_at": "2026-12-26T12:53:55.826517+00:00",
           "last_success": null,
           "reason": "ValueError",
           "stale": false,
-          "last_attempt": "2026-12-26T12:32:17.288212+00:00"
+          "last_attempt": "2026-12-26T12:53:48.732591+00:00"
         },
         "minimax-docs": {
           "status": "blind",
-          "scheduled_at": "2026-12-26T12:32:27.235102+00:00",
-          "checked_at": "2026-12-26T12:32:27.235102+00:00",
+          "scheduled_at": "2026-12-26T12:53:56.237664+00:00",
+          "checked_at": "2026-12-26T12:53:56.237664+00:00",
           "last_success": null,
           "reason": "no_structured_model_links",
           "stale": false,
-          "last_attempt": "2026-12-26T12:32:17.288212+00:00"
+          "last_attempt": "2026-12-26T12:53:48.732591+00:00"
         },
         "vertex-ai-quotas": {
           "status": "ok",
-          "scheduled_at": "2026-12-26T12:33:40.811864+00:00",
-          "checked_at": "2026-12-26T12:33:40.811864+00:00",
-          "last_success": "2026-12-26T12:32:18.343230+00:00",
+          "scheduled_at": "2026-12-26T12:54:37.413288+00:00",
+          "checked_at": "2026-12-26T12:54:37.413288+00:00",
+          "last_success": "2026-12-26T12:53:49.364318+00:00",
           "reason": "",
-          "last_attempt_at": "2026-12-26T12:32:18.343230+00:00",
-          "last_success_at": "2026-12-26T12:32:18.343230+00:00",
+          "last_attempt_at": "2026-12-26T12:53:49.364318+00:00",
+          "last_success_at": "2026-12-26T12:53:49.364318+00:00",
           "last_failure_at": null,
           "last_change_at": "2026-12-21T21:08:23.084515+00:00",
           "execution_status": "ok",
           "consecutive_failures": 0,
-          "duration_ms": 81735,
+          "duration_ms": 47908,
           "services_checked": [
             "aiplatform.googleapis.com",
             "generativelanguage.googleapis.com"
@@ -187117,7 +187152,7 @@
           "removed_model_count": 0,
           "error_category": null,
           "sanitized_error_message": "",
-          "last_attempt": "2026-12-26T12:32:17.288212+00:00",
+          "last_attempt": "2026-12-26T12:53:48.732591+00:00",
           "stale": false
         },
         "factory-droid-cli": {
@@ -187136,403 +187171,403 @@
     "models-dev-api": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-26T12:32:17.288560+00:00",
+      "last_attempt": "2026-12-26T12:53:48.732842+00:00",
       "status": "ok",
-      "last_success": "2026-12-26T12:32:33.852495+00:00",
+      "last_success": "2026-12-26T12:54:01.770469+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 16.57,
-      "latest_build": "dce5c3aa2a28caccb9966633927ed761a494bfc068a20526230364f13426d0dc",
+      "duration_seconds": 13.038,
+      "latest_build": "f1e345884d6dd99934971b15412be7a22e55c0fc9d65a621399f3811cd8a17db",
       "builds_retained": 835,
-      "identifiers": 12220,
+      "identifiers": 12222,
       "error_detail": null,
       "execution_status": "ok",
-      "last_healthy_coverage": "2026-12-26T12:32:33.852495+00:00"
+      "last_healthy_coverage": "2026-12-26T12:54:01.770469+00:00"
     },
     "litellm-intelligence": {
       "poll_interval_seconds": 180,
       "stale": false,
-      "last_attempt": "2026-12-26T12:32:17.288810+00:00",
+      "last_attempt": "2026-12-26T12:53:48.733064+00:00",
       "status": "ok",
-      "last_success": "2026-12-26T12:33:00.084196+00:00",
+      "last_success": "2026-12-26T12:54:11.565449+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 42.805,
+      "duration_seconds": 22.833,
       "latest_build": "b34e95a90c499d6fb68bf5f4e3744956d16abf3f",
       "builds_retained": 359,
       "identifiers": 7844,
       "error_detail": null,
       "execution_status": "ok",
-      "last_healthy_coverage": "2026-12-26T12:33:00.084196+00:00"
+      "last_healthy_coverage": "2026-12-26T12:54:11.565449+00:00"
     },
     "models-dev-git": {
       "poll_interval_seconds": 600,
       "stale": false,
-      "last_attempt": "2026-12-26T12:32:17.289138+00:00",
+      "last_attempt": "2026-12-26T12:53:48.733331+00:00",
       "status": "ok",
-      "last_success": "2026-12-26T12:35:06.141504+00:00",
+      "last_success": "2026-12-26T12:55:37.737610+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 168.852,
+      "duration_seconds": 109.004,
       "latest_build": "3908cef30f1c99c932a2f1211da84a44b7949989",
       "builds_retained": 907,
       "identifiers": 14150,
       "error_detail": null,
       "execution_status": "ok",
-      "last_healthy_coverage": "2026-12-26T12:35:06.141504+00:00"
+      "last_healthy_coverage": "2026-12-26T12:55:37.737610+00:00"
     },
     "devin-cli": {
       "poll_interval_seconds": 300,
       "stale": false,
-      "last_attempt": "2026-12-26T12:33:56.497580+00:00",
+      "last_attempt": "2026-12-26T12:54:41.848386+00:00",
       "status": "ok",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 1.203,
+      "duration_seconds": 0.762,
       "error_detail": null,
-      "last_success": "2026-12-26T12:33:57.700716+00:00",
+      "last_success": "2026-12-26T12:54:42.610496+00:00",
       "latest_build": "3000.18.13",
       "builds_retained": 7,
       "identifiers": 0,
       "note": "latest build has no static embedded model table (server-side catalog)",
       "execution_status": "ok",
-      "last_healthy_coverage": "2026-12-26T12:33:57.700716+00:00"
+      "last_healthy_coverage": "2026-12-26T12:54:42.610496+00:00"
     },
     "devin-desktop": {
       "poll_interval_seconds": 900,
       "stale": false,
-      "last_attempt": "2026-12-26T12:33:57.700727+00:00",
+      "last_attempt": "2026-12-26T12:54:42.610507+00:00",
       "status": "ok",
-      "last_success": "2026-12-26T12:33:59.531478+00:00",
+      "last_success": "2026-12-26T12:54:43.759072+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 1.831,
+      "duration_seconds": 1.149,
       "latest_build": "3.18.13",
       "builds_retained": 15,
       "identifiers": 3506,
       "error_detail": null,
       "execution_status": "ok",
-      "last_healthy_coverage": "2026-12-26T12:33:59.531478+00:00"
+      "last_healthy_coverage": "2026-12-26T12:54:43.759072+00:00"
     },
     "antigravity": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-26T12:32:17.289688+00:00",
+      "last_attempt": "2026-12-26T12:53:48.747252+00:00",
       "status": "ok",
-      "last_success": "2026-12-26T12:33:58.131707+00:00",
+      "last_success": "2026-12-26T12:54:32.439724+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 100.842,
+      "duration_seconds": 43.692,
       "error_detail": null,
       "execution_status": "ok",
-      "last_healthy_coverage": "2026-12-26T12:33:58.131707+00:00"
+      "last_healthy_coverage": "2026-12-26T12:54:32.439724+00:00"
     },
     "antigravity-ide": {
       "poll_interval_seconds": 900,
       "stale": false,
-      "last_attempt": "2026-12-26T12:32:33.858779+00:00",
+      "last_attempt": "2026-12-26T12:54:01.771065+00:00",
       "status": "ok",
-      "last_success": "2026-12-26T12:35:38.050448+00:00",
+      "last_success": "2026-12-26T12:55:44.219223+00:00",
       "error_type": null,
       "error_detail": null,
       "consecutive_failures": 0,
-      "duration_seconds": 184.192,
+      "duration_seconds": 102.448,
       "execution_status": "ok",
-      "last_healthy_coverage": "2026-12-26T12:35:38.050448+00:00"
+      "last_healthy_coverage": "2026-12-26T12:55:44.219223+00:00"
     },
     "antigravity-cli": {
       "poll_interval_seconds": 300,
       "stale": false,
-      "last_attempt": "2026-12-26T12:33:00.094276+00:00",
+      "last_attempt": "2026-12-26T12:54:04.798164+00:00",
       "status": "ok",
-      "last_success": "2026-12-26T12:33:01.501256+00:00",
+      "last_success": "2026-12-26T12:54:05.903444+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 1.407,
+      "duration_seconds": 1.105,
       "error_detail": null,
       "execution_status": "ok",
-      "last_healthy_coverage": "2026-12-26T12:33:01.501256+00:00"
+      "last_healthy_coverage": "2026-12-26T12:54:05.903444+00:00"
     },
     "cli-insights": {
       "poll_interval_seconds": 600,
       "stale": false,
-      "last_attempt": "2026-12-26T12:33:01.501289+00:00",
+      "last_attempt": "2026-12-26T12:54:05.903480+00:00",
       "status": "ok",
-      "last_success": "2026-12-26T12:33:15.852349+00:00",
+      "last_success": "2026-12-26T12:54:15.679387+00:00",
       "error_type": null,
       "error_detail": null,
       "consecutive_failures": 0,
-      "duration_seconds": 14.351,
+      "duration_seconds": 9.776,
       "execution_status": "ok",
-      "last_healthy_coverage": "2026-12-26T12:33:15.852349+00:00"
+      "last_healthy_coverage": "2026-12-26T12:54:15.679387+00:00"
     },
     "kimi-vllm-openrouter": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-26T12:33:05.178054+00:00",
+      "last_attempt": "2026-12-26T12:54:11.565674+00:00",
       "status": "ok",
-      "last_success": "2026-12-26T12:33:12.525359+00:00",
+      "last_success": "2026-12-26T12:54:18.037758+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 7.347,
+      "duration_seconds": 6.485,
       "error_detail": null,
       "subsources": {
         "primary": {
           "status": "ok",
-          "last_attempt": "2026-12-26T12:37:14.229977+00:00",
-          "checked_at": "2026-12-26T12:37:15.113795+00:00",
-          "last_success": "2026-12-26T12:37:15.113795+00:00",
+          "last_attempt": "2026-12-26T12:56:08.630643+00:00",
+          "checked_at": "2026-12-26T12:56:09.690684+00:00",
+          "last_success": "2026-12-26T12:56:09.690684+00:00",
           "stale": false
         },
         "frontend": {
           "status": "disabled",
           "reason": "retired_endpoint",
-          "last_attempt": "2026-12-26T12:37:14.229977+00:00",
-          "checked_at": "2026-12-26T12:37:15.113795+00:00"
+          "last_attempt": "2026-12-26T12:56:08.630643+00:00",
+          "checked_at": "2026-12-26T12:56:09.690684+00:00"
         }
       },
       "execution_status": "ok",
-      "last_healthy_coverage": "2026-12-26T12:33:12.525359+00:00"
+      "last_healthy_coverage": "2026-12-26T12:54:18.037758+00:00"
     },
     "code-references": {
       "poll_interval_seconds": 900,
       "stale": false,
-      "last_attempt": "2026-12-26T12:33:12.525415+00:00",
+      "last_attempt": "2026-12-26T12:54:15.679423+00:00",
       "status": "ok",
-      "last_success": "2026-12-26T12:33:13.188717+00:00",
+      "last_success": "2026-12-26T12:54:16.003832+00:00",
       "error_type": null,
       "error_detail": null,
       "consecutive_failures": 0,
-      "duration_seconds": 0.663,
+      "duration_seconds": 0.324,
       "execution_status": "ok",
-      "last_healthy_coverage": "2026-12-26T12:33:13.188717+00:00"
+      "last_healthy_coverage": "2026-12-26T12:54:16.003832+00:00"
     },
     "arena": {
       "poll_interval_seconds": 180,
       "stale": false,
-      "last_attempt": "2026-12-26T12:33:13.188764+00:00",
+      "last_attempt": "2026-12-26T12:54:16.003877+00:00",
       "status": "ok",
-      "last_success": "2026-12-26T12:34:24.531991+00:00",
+      "last_success": "2026-12-26T12:55:08.208042+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 71.349,
+      "duration_seconds": 52.205,
       "error_detail": null,
       "execution_status": "ok",
-      "last_healthy_coverage": "2026-12-26T12:34:24.531991+00:00"
+      "last_healthy_coverage": "2026-12-26T12:55:08.208042+00:00"
     },
     "huggingface": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-26T12:33:15.852395+00:00",
+      "last_attempt": "2026-12-26T12:54:18.050936+00:00",
       "status": "ok",
-      "last_success": "2026-12-26T12:33:45.901387+00:00",
+      "last_success": "2026-12-26T12:54:35.012829+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 30.082,
+      "duration_seconds": 16.963,
       "error_detail": null,
       "execution_status": "ok",
-      "last_healthy_coverage": "2026-12-26T12:33:45.901387+00:00"
+      "last_healthy_coverage": "2026-12-26T12:54:35.012829+00:00"
     },
     "openai-spec": {
       "poll_interval_seconds": 120,
-      "stale": true,
-      "last_attempt": "2026-12-26T12:33:16.180257+00:00",
-      "status": "failed",
-      "last_success": "2026-12-25T13:19:51.772272+00:00",
-      "error_type": "HTTPError",
-      "consecutive_failures": 1,
-      "duration_seconds": 0.776,
-      "error_detail": "HTTP Error 503: Backend.max_conn reached",
-      "execution_status": "failed",
-      "last_healthy_coverage": "2026-12-25T13:19:51.772272+00:00"
+      "stale": false,
+      "last_attempt": "2026-12-26T12:54:32.439763+00:00",
+      "status": "ok",
+      "last_success": "2026-12-26T12:54:33.422123+00:00",
+      "error_type": null,
+      "consecutive_failures": 0,
+      "duration_seconds": 0.982,
+      "error_detail": null,
+      "execution_status": "ok",
+      "last_healthy_coverage": "2026-12-26T12:54:33.422123+00:00"
     },
     "api-schema-diff": {
       "poll_interval_seconds": 900,
       "stale": false,
-      "last_attempt": "2026-12-26T12:33:16.955791+00:00",
+      "last_attempt": "2026-12-26T12:54:32.910073+00:00",
       "status": "ok",
-      "last_success": "2026-12-26T12:33:24.586000+00:00",
+      "last_success": "2026-12-26T12:54:36.944111+00:00",
       "error_type": null,
       "error_detail": null,
       "consecutive_failures": 0,
-      "duration_seconds": 7.63,
+      "duration_seconds": 4.034,
       "execution_status": "ok",
-      "last_healthy_coverage": "2026-12-26T12:33:24.586000+00:00"
+      "last_healthy_coverage": "2026-12-26T12:54:36.944111+00:00"
     },
     "github-watch": {
       "poll_interval_seconds": 900,
       "stale": false,
-      "last_attempt": "2026-12-26T12:33:45.934498+00:00",
+      "last_attempt": "2026-12-26T12:54:35.014386+00:00",
       "status": "ok",
-      "last_success": "2026-12-26T12:33:56.497540+00:00",
+      "last_success": "2026-12-26T12:54:41.848322+00:00",
       "error_type": null,
       "error_detail": null,
       "consecutive_failures": 0,
-      "duration_seconds": 10.563,
+      "duration_seconds": 6.834,
       "execution_status": "ok",
-      "last_healthy_coverage": "2026-12-26T12:33:56.497540+00:00"
+      "last_healthy_coverage": "2026-12-26T12:54:41.848322+00:00"
     },
     "high-alpha-fast": {
       "poll_interval_seconds": 25,
       "stale": false,
-      "last_attempt": "2026-12-26T12:37:14.229514+00:00",
+      "last_attempt": "2026-12-26T12:56:08.630383+00:00",
       "status": "degraded",
-      "last_success": "2026-12-26T12:37:16.189785+00:00",
+      "last_success": "2026-12-26T12:56:10.170331+00:00",
       "error_type": null,
       "error_detail": null,
       "consecutive_failures": 0,
-      "duration_seconds": 1.96,
+      "duration_seconds": 1.54,
       "subsources": {
         "gemini-v1alpha": {
           "status": "ok",
-          "scheduled_at": "2026-12-26T12:37:14.480934+00:00",
-          "checked_at": "2026-12-26T12:37:14.480934+00:00",
-          "last_success": "2026-12-26T12:37:14.480934+00:00",
+          "scheduled_at": "2026-12-26T12:56:09.016601+00:00",
+          "checked_at": "2026-12-26T12:56:09.016601+00:00",
+          "last_success": "2026-12-26T12:56:09.016601+00:00",
           "reason": "",
-          "last_attempt": "2026-12-26T12:37:14.229514+00:00",
+          "last_attempt": "2026-12-26T12:56:08.630383+00:00",
           "stale": false
         },
         "design-arena": {
           "status": "ok",
-          "scheduled_at": "2026-12-26T12:37:14.567663+00:00",
-          "checked_at": "2026-12-26T12:37:14.567663+00:00",
-          "last_success": "2026-12-26T12:37:14.567663+00:00",
+          "scheduled_at": "2026-12-26T12:56:09.413980+00:00",
+          "checked_at": "2026-12-26T12:56:09.413980+00:00",
+          "last_success": "2026-12-26T12:56:09.413980+00:00",
           "reason": "",
-          "last_attempt": "2026-12-26T12:37:14.229514+00:00",
+          "last_attempt": "2026-12-26T12:56:08.630383+00:00",
           "stale": false
         },
         "gemini-v1beta": {
           "status": "ok",
-          "scheduled_at": "2026-12-26T12:37:14.577178+00:00",
-          "checked_at": "2026-12-26T12:37:14.577178+00:00",
-          "last_success": "2026-12-26T12:37:14.577178+00:00",
+          "scheduled_at": "2026-12-26T12:56:09.316569+00:00",
+          "checked_at": "2026-12-26T12:56:09.316569+00:00",
+          "last_success": "2026-12-26T12:56:09.316569+00:00",
           "reason": "",
-          "last_attempt": "2026-12-26T12:37:14.229514+00:00",
+          "last_attempt": "2026-12-26T12:56:08.630383+00:00",
           "stale": false
         },
         "live-api-cohere": {
           "status": "skipped",
-          "scheduled_at": "2026-12-26T12:37:14.577286+00:00",
+          "scheduled_at": "2026-12-26T12:56:09.316685+00:00",
           "checked_at": null,
           "last_success": null,
           "reason": "cooldown",
-          "last_attempt": "2026-12-26T12:37:14.229514+00:00"
+          "last_attempt": "2026-12-26T12:56:08.630383+00:00"
         },
         "chatgpt-workspace": {
           "status": "degraded",
-          "scheduled_at": "2026-12-26T12:37:15.961440+00:00",
-          "checked_at": "2026-12-26T12:37:15.961440+00:00",
+          "scheduled_at": "2026-12-26T12:56:10.148633+00:00",
+          "checked_at": "2026-12-26T12:56:10.148633+00:00",
           "last_success": null,
           "reason": "https://chatgpt.com/codex/pricing yielded 0 workspace models",
-          "last_attempt": "2026-12-26T12:37:14.229514+00:00",
+          "last_attempt": "2026-12-26T12:56:08.630383+00:00",
           "stale": false
         },
         "live-api-openai": {
           "status": "ok",
-          "scheduled_at": "2026-12-26T12:37:15.449730+00:00",
-          "checked_at": "2026-12-26T12:37:15.449730+00:00",
-          "last_success": "2026-12-26T12:37:15.449730+00:00",
+          "scheduled_at": "2026-12-26T12:56:10.077658+00:00",
+          "checked_at": "2026-12-26T12:56:10.077658+00:00",
+          "last_success": "2026-12-26T12:56:10.077658+00:00",
           "reason": "",
-          "last_attempt": "2026-12-26T12:37:14.229514+00:00",
+          "last_attempt": "2026-12-26T12:56:08.630383+00:00",
           "stale": false
         },
         "live-api-anthropic": {
           "status": "ok",
-          "scheduled_at": "2026-12-26T12:37:15.449882+00:00",
-          "checked_at": "2026-12-26T12:37:15.449882+00:00",
-          "last_success": "2026-12-26T12:37:15.449882+00:00",
+          "scheduled_at": "2026-12-26T12:56:10.077791+00:00",
+          "checked_at": "2026-12-26T12:56:10.077791+00:00",
+          "last_success": "2026-12-26T12:56:10.077791+00:00",
           "reason": "",
-          "last_attempt": "2026-12-26T12:37:14.229514+00:00",
+          "last_attempt": "2026-12-26T12:56:08.630383+00:00",
           "stale": false
         },
         "live-api-zai": {
           "status": "ok",
-          "scheduled_at": "2026-12-26T12:37:15.450064+00:00",
-          "checked_at": "2026-12-26T12:37:15.450064+00:00",
-          "last_success": "2026-12-26T12:37:15.450064+00:00",
+          "scheduled_at": "2026-12-26T12:56:10.077887+00:00",
+          "checked_at": "2026-12-26T12:56:10.077887+00:00",
+          "last_success": "2026-12-26T12:56:10.077887+00:00",
           "reason": "",
-          "last_attempt": "2026-12-26T12:37:14.229514+00:00",
+          "last_attempt": "2026-12-26T12:56:08.630383+00:00",
           "stale": false
         },
         "live-api-deepseek": {
           "status": "ok",
-          "scheduled_at": "2026-12-26T12:37:15.450092+00:00",
-          "checked_at": "2026-12-26T12:37:15.450092+00:00",
-          "last_success": "2026-12-26T12:37:15.450092+00:00",
+          "scheduled_at": "2026-12-26T12:56:10.077903+00:00",
+          "checked_at": "2026-12-26T12:56:10.077903+00:00",
+          "last_success": "2026-12-26T12:56:10.077903+00:00",
           "reason": "",
-          "last_attempt": "2026-12-26T12:37:14.229514+00:00",
+          "last_attempt": "2026-12-26T12:56:08.630383+00:00",
           "stale": false
         },
         "live-api-xai": {
           "status": "failed",
-          "scheduled_at": "2026-12-26T12:37:15.450192+00:00",
-          "checked_at": "2026-12-26T12:37:15.450192+00:00",
+          "scheduled_at": "2026-12-26T12:56:10.077981+00:00",
+          "checked_at": "2026-12-26T12:56:10.077981+00:00",
           "last_success": null,
           "reason": "HTTPError (HTTP 403:permission-denied)",
-          "last_attempt": "2026-12-26T12:37:14.229514+00:00",
+          "last_attempt": "2026-12-26T12:56:08.630383+00:00",
           "stale": false
         },
         "live-api-moonshot": {
           "status": "ok",
-          "scheduled_at": "2026-12-26T12:37:15.450256+00:00",
-          "checked_at": "2026-12-26T12:37:15.450256+00:00",
-          "last_success": "2026-12-26T12:37:15.450256+00:00",
+          "scheduled_at": "2026-12-26T12:56:10.078024+00:00",
+          "checked_at": "2026-12-26T12:56:10.078024+00:00",
+          "last_success": "2026-12-26T12:56:10.078024+00:00",
           "reason": "",
-          "last_attempt": "2026-12-26T12:37:14.229514+00:00",
+          "last_attempt": "2026-12-26T12:56:08.630383+00:00",
           "stale": false
         },
         "live-api-groq": {
           "status": "ok",
-          "scheduled_at": "2026-12-26T12:37:15.450284+00:00",
-          "checked_at": "2026-12-26T12:37:15.450284+00:00",
-          "last_success": "2026-12-26T12:37:15.450284+00:00",
+          "scheduled_at": "2026-12-26T12:56:10.078049+00:00",
+          "checked_at": "2026-12-26T12:56:10.078049+00:00",
+          "last_success": "2026-12-26T12:56:10.078049+00:00",
           "reason": "",
-          "last_attempt": "2026-12-26T12:37:14.229514+00:00",
+          "last_attempt": "2026-12-26T12:56:08.630383+00:00",
           "stale": false
         },
         "keyless-provider-catalogs": {
           "status": "skipped",
-          "scheduled_at": "2026-12-26T12:37:14.382604+00:00",
-          "checked_at": "2026-12-26T12:32:18.845249+00:00",
-          "last_success": "2026-12-26T12:32:18.845249+00:00",
+          "scheduled_at": "2026-12-26T12:56:08.792018+00:00",
+          "checked_at": "2026-12-26T12:53:50.480760+00:00",
+          "last_success": "2026-12-26T12:53:50.480760+00:00",
           "reason": "cooldown",
-          "last_attempt": "2026-12-26T12:37:14.229514+00:00",
+          "last_attempt": "2026-12-26T12:56:08.630383+00:00",
           "stale": false
         },
         "opencode-zen-gateway": {
           "status": "ok",
-          "scheduled_at": "2026-12-26T12:37:15.113983+00:00",
-          "checked_at": "2026-12-26T12:37:15.113983+00:00",
-          "last_success": "2026-12-26T12:37:15.113983+00:00",
+          "scheduled_at": "2026-12-26T12:56:09.309052+00:00",
+          "checked_at": "2026-12-26T12:56:09.309052+00:00",
+          "last_success": "2026-12-26T12:56:09.309052+00:00",
           "reason": "",
-          "last_attempt": "2026-12-26T12:37:14.229514+00:00",
+          "last_attempt": "2026-12-26T12:56:08.630383+00:00",
           "stale": false
         },
         "vercel-ai-gateway": {
           "status": "ok",
-          "scheduled_at": "2026-12-26T12:37:15.114231+00:00",
-          "checked_at": "2026-12-26T12:37:15.114231+00:00",
-          "last_success": "2026-12-26T12:37:15.114231+00:00",
+          "scheduled_at": "2026-12-26T12:56:09.309226+00:00",
+          "checked_at": "2026-12-26T12:56:09.309226+00:00",
+          "last_success": "2026-12-26T12:56:09.309226+00:00",
           "reason": "",
-          "last_attempt": "2026-12-26T12:37:14.229514+00:00",
+          "last_attempt": "2026-12-26T12:56:08.630383+00:00",
           "stale": false
         },
         "deepinfra-gateway": {
           "status": "ok",
-          "scheduled_at": "2026-12-26T12:37:15.117098+00:00",
-          "checked_at": "2026-12-26T12:37:15.117098+00:00",
-          "last_success": "2026-12-26T12:37:15.117098+00:00",
+          "scheduled_at": "2026-12-26T12:56:09.310734+00:00",
+          "checked_at": "2026-12-26T12:56:09.310734+00:00",
+          "last_success": "2026-12-26T12:56:09.310734+00:00",
           "reason": "",
-          "last_attempt": "2026-12-26T12:37:14.229514+00:00",
+          "last_attempt": "2026-12-26T12:56:08.630383+00:00",
           "stale": false
         },
         "chutes-gateway": {
           "status": "ok",
-          "scheduled_at": "2026-12-26T12:37:15.118376+00:00",
-          "checked_at": "2026-12-26T12:37:15.118376+00:00",
-          "last_success": "2026-12-26T12:37:15.118376+00:00",
+          "scheduled_at": "2026-12-26T12:56:09.311337+00:00",
+          "checked_at": "2026-12-26T12:56:09.311337+00:00",
+          "last_success": "2026-12-26T12:56:09.311337+00:00",
           "reason": "",
-          "last_attempt": "2026-12-26T12:37:14.229514+00:00",
+          "last_attempt": "2026-12-26T12:56:08.630383+00:00",
           "stale": false
         }
       },
@@ -187541,60 +187576,60 @@
     "openrouter-fast": {
       "poll_interval_seconds": 25,
       "stale": false,
-      "last_attempt": "2026-12-26T12:37:14.229977+00:00",
+      "last_attempt": "2026-12-26T12:56:08.630643+00:00",
       "status": "ok",
-      "last_success": "2026-12-26T12:37:15.113795+00:00",
+      "last_success": "2026-12-26T12:56:09.690684+00:00",
       "error_type": null,
       "error_detail": null,
       "consecutive_failures": 0,
-      "duration_seconds": 0.884,
+      "duration_seconds": 1.06,
       "subsources": {
         "primary": {
           "status": "ok",
-          "last_attempt": "2026-12-26T12:37:14.229977+00:00",
-          "checked_at": "2026-12-26T12:37:15.113795+00:00",
-          "last_success": "2026-12-26T12:37:15.113795+00:00",
+          "last_attempt": "2026-12-26T12:56:08.630643+00:00",
+          "checked_at": "2026-12-26T12:56:09.690684+00:00",
+          "last_success": "2026-12-26T12:56:09.690684+00:00",
           "stale": false
         },
         "frontend": {
           "status": "disabled",
           "reason": "retired_endpoint",
-          "last_attempt": "2026-12-26T12:37:14.229977+00:00",
-          "checked_at": "2026-12-26T12:37:15.113795+00:00"
+          "last_attempt": "2026-12-26T12:56:08.630643+00:00",
+          "checked_at": "2026-12-26T12:56:09.690684+00:00"
         }
       },
       "execution_status": "ok",
-      "last_healthy_coverage": "2026-12-26T12:37:15.113795+00:00"
+      "last_healthy_coverage": "2026-12-26T12:56:09.690684+00:00"
     },
     "official-changelogs": {
       "poll_interval_seconds": 300,
       "stale": false,
-      "last_attempt": "2026-12-26T12:33:24.586043+00:00",
+      "last_attempt": "2026-12-26T12:54:33.422163+00:00",
       "status": "ok",
-      "last_success": "2026-12-26T12:33:48.616734+00:00",
+      "last_success": "2026-12-26T12:54:43.226718+00:00",
       "error_type": null,
       "error_detail": null,
       "consecutive_failures": 0,
-      "duration_seconds": 24.031,
+      "duration_seconds": 9.805,
       "execution_status": "ok",
-      "last_healthy_coverage": "2026-12-26T12:33:48.616734+00:00"
+      "last_healthy_coverage": "2026-12-26T12:54:43.226718+00:00"
     },
     "native-distributions": {
       "poll_interval_seconds": 180,
       "stale": false,
-      "last_attempt": "2026-12-26T12:33:48.616772+00:00",
+      "last_attempt": "2026-12-26T12:54:36.944151+00:00",
       "status": "ok",
-      "last_success": "2026-12-26T12:34:26.875837+00:00",
+      "last_success": "2026-12-26T12:54:57.644490+00:00",
       "error_type": null,
       "error_detail": null,
       "consecutive_failures": 0,
-      "duration_seconds": 38.259,
+      "duration_seconds": 20.7,
       "execution_status": "ok",
-      "last_healthy_coverage": "2026-12-26T12:34:26.875837+00:00"
+      "last_healthy_coverage": "2026-12-26T12:54:57.644490+00:00"
     }
   },
   "identities": {
-    "identifiers": 37720,
+    "identifiers": 37722,
     "declared_aliases": 13266,
     "pending_candidates": 26
   },
@@ -187602,7 +187637,7 @@
     "window": "Retained non-backfill cards; not an all-time performance claim",
     "detection_lag": {
       "samples": 358,
-      "seconds_mean": 98607.01140017039,
+      "seconds_mean": 98653.82491933797,
       "basis": "Observation minus first inspected build timestamp; upper-bound publication lag, not exact introduction time"
     },
     "missed_discoveries": {
@@ -187616,14 +187651,14 @@
       "rate": null
     },
     "evidence_completeness": {
-      "complete": 390,
+      "complete": 389,
       "events": 401,
-      "rate": 0.972568578553616
+      "rate": 0.970074812967581
     },
     "source_health": {
       "sources": 24,
-      "failed": 1,
-      "stale": 1
+      "failed": 0,
+      "stale": 0
     }
   }
 }
