@@ -1,0 +1,49 @@
+name: ModelPulse Scanner Health Watchdog
+
+# Independent monitor for repeated workflow failures or stale scan timestamps.
+# Runs on its own schedule so failures in model-tracker.yml cannot silence alerts.
+on:
+  schedule:
+    - cron: "7,37 * * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: modelpulse-scanner-health-watchdog
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  actions: read
+  issues: write
+
+jobs:
+  watchdog:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Verify watchdog unit tests
+        run: python -m unittest tests.test_ops_watchdog -v
+
+      - name: Evaluate scanner health and sync ops alert
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          # Optional private ops webhook only; intentionally never falls back to public DISCORD_WEBHOOK_URL
+          OPS_DISCORD_WEBHOOK_URL: ${{ secrets.OPS_DISCORD_WEBHOOK_URL }}
+        run: |
+          python -m tracker.ops_watchdog check \
+            --repo "${GITHUB_REPOSITORY}" \
+            --alert-failures 3 \
+            --stale-minutes 45 \
+            --sync-issue \
+            --fail-on-unhealthy

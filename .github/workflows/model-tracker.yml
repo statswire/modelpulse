@@ -94,6 +94,7 @@ jobs:
           PY
 
       - name: Run unit & invariant tests
+        id: tests
         run: |
           node --test tests/feed-selection.test.js
           python -m unittest discover -s tests -v
@@ -105,6 +106,7 @@ jobs:
         run: python -m tracker.intelligence --backfill --since 2026-10-01 --until 2026-12-01
 
       - name: Warm single-process dual-lane scan daemon (20s unblocked fast-lane + 3m parallel deep scan)
+        id: daemon
         env:
           LOOP_MINUTES: "335"
           FAST_INTERVAL_SECONDS: "20"
@@ -161,8 +163,18 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
 
-      - name: Re-dispatch next scan loop
+      - name: Re-dispatch next scan loop (circuit-breaker guarded)
         if: success() || failure()
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh workflow run model-tracker.yml --ref main --repo "${{ github.repository }}"
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: |
+          python -m tracker.ops_watchdog redispatch \
+            --repo "${GITHUB_REPOSITORY}" \
+            --job-status "${{ job.status }}" \
+            --tests-outcome "${{ steps.tests.outcome }}" \
+            --daemon-outcome "${{ steps.daemon.outcome }}" \
+            --run-id "${{ github.run_id }}" \
+            --max-consecutive-failures 2 \
+            --max-failures-per-hour 3 \
+            --dispatch
