@@ -1286,10 +1286,11 @@ class ModelsDevGitScanner(ModelRegistryScanner):
 def reconcile_identities(state_dir: pathlib.Path = STATE_DIR, *, full: bool = False) -> Dict[str, Any]:
     """Verify retained gzipped evidence snapshots and update identities.json.
 
-    Reads and validates immutable content-addressed ``.json.gz`` files without
-    holding ``_LEDGER_LOCK`` across disk/decompression I/O, and skips files
-    already recorded with matching size in ``reconciliation.json`` when
-    ``identities.json`` is present (unless ``full=True``).
+    Streams one content-addressed ``.json.gz`` file at a time (constant memory —
+    never buffers multiple decompressed snapshots in RAM), reads/decompresses
+    outside ``_LEDGER_LOCK``, skips immutable files already recorded with
+    matching size in ``reconciliation.json`` when ``identities.json`` exists
+    (unless ``full=True``), and checkpoints progress incrementally.
     """
     state_dir = pathlib.Path(state_dir)
     prior_rec = _read(state_dir / "reconciliation.json")
@@ -1298,9 +1299,11 @@ def reconcile_identities(state_dir: pathlib.Path = STATE_DIR, *, full: bool = Fa
 
     checked = 0
     skipped_cached = 0
+    ingested_since_flush = 0
     failures: list[str] = []
     reconciled_files: Dict[str, int] = dict(prior_files) if can_incremental else {}
-    to_ingest: list[tuple[str, Dict[str, Any], Dict[str, Any], str, str]] = []
+    with _LEDGER_LOCK:
+        ledger = IdentityLedger(state_dir)
 
     for path in sorted((state_dir / "evidence").glob("*/*.json.gz")):
         rel = path.relative_to(state_dir).as_posix()
@@ -1313,26 +1316,30 @@ def reconcile_identities(state_dir: pathlib.Path = STATE_DIR, *, full: bool = Fa
             checked += 1
             skipped_cached += 1
             continue
+        # Read & decompress OUTSIDE _LEDGER_LOCK; discard snapshot immediately after ingest
         snapshot = _read(path)
         if not snapshot.get("registry") or snapshot.get("artifact_sha256") != path.name.removesuffix(".json.gz"):
             failures.append(rel)
             reconciled_files.pop(rel, None)
             continue
-        to_ingest.append((
-            snapshot["source"],
-            snapshot["registry"],
-            snapshot["build"],
-            "data/intelligence/" + rel,
-            snapshot["observed_at"],
-        ))
+        source = snapshot["source"]
+        registry = snapshot["registry"]
+        build = snapshot["build"]
+        obs_at = snapshot["observed_at"]
+        del snapshot
+        with _LEDGER_LOCK:
+            ledger.ingest(source, registry, build, "data/intelligence/" + rel, obs_at, persist=False)
+            ingested_since_flush += 1
+            if ingested_since_flush >= 25 and not failures:
+                with exclusive(state_dir / "identities.json"):
+                    ledger.flush()
+                ingested_since_flush = 0
+        del registry
         reconciled_files[rel] = fsize
         checked += 1
 
     with _LEDGER_LOCK, exclusive(state_dir / "identities.json"):
-        ledger = IdentityLedger(state_dir)
-        for source, registry, build, ev_path, obs_at in to_ingest:
-            ledger.ingest(source, registry, build, ev_path, obs_at, persist=False)
-        if not failures and to_ingest:
+        if not failures and ingested_since_flush > 0:
             ledger.flush()
         summary = ledger.summarize()
 
