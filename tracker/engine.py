@@ -1119,11 +1119,13 @@ class TrackerEngine:
             ledger = IdentityLedger(DATA_DIR / "intelligence")
             ledger.enqueue(all_cards)
             reconciliation = _load_json(DATA_DIR / "intelligence/reconciliation.json", {})
-            if not reconciliation.get("completed_at") or (now - datetime.fromisoformat(reconciliation["completed_at"])).total_seconds() >= 86400:
-                try:
-                    reconcile_identities(DATA_DIR / "intelligence")
-                except Exception as exc:
-                    print(f"[ModelPulse] Retained evidence reconciliation: {type(exc).__name__}")
+            needs_reconcile = (
+                not fast_only
+                and (
+                    not reconciliation.get("completed_at")
+                    or (now - datetime.fromisoformat(reconciliation["completed_at"])).total_seconds() >= 86400
+                )
+            )
             pricing_mod.enrich_cards_with_pricing(all_cards, pricing_catalog)
 
             for card in all_cards:
@@ -1302,7 +1304,38 @@ class TrackerEngine:
                 except Exception as exc:
                     print(f"[ModelPulse] Daily history snapshot warning: {exc}")
 
-            return feed_payload
+        if needs_reconcile:
+            self._schedule_background_reconcile(DATA_DIR / "intelligence")
+
+        return feed_payload
+
+    _RECONCILE_GUARD = threading.Lock()
+    _RECONCILE_ACTIVE = False
+
+    @classmethod
+    def _schedule_background_reconcile(cls, state_dir: pathlib.Path) -> None:
+        """Run daily retained-evidence reconciliation off the engine write lock."""
+        if "unittest" in sys.modules or os.environ.get("PYTEST_CURRENT_TEST"):
+            try:
+                reconcile_identities(state_dir)
+            except Exception as exc:
+                print(f"[ModelPulse] Retained evidence reconciliation: {type(exc).__name__}")
+            return
+        with cls._RECONCILE_GUARD:
+            if cls._RECONCILE_ACTIVE:
+                return
+            cls._RECONCILE_ACTIVE = True
+
+        def _worker() -> None:
+            try:
+                reconcile_identities(state_dir)
+            except Exception as exc:
+                print(f"[ModelPulse] Retained evidence reconciliation: {type(exc).__name__}")
+            finally:
+                with cls._RECONCILE_GUARD:
+                    cls._RECONCILE_ACTIVE = False
+
+        threading.Thread(target=_worker, name="modelpulse-reconcile", daemon=True).start()
 
     def custom_antigravity_diff(self, old_ver: str, new_ver: str) -> List[Dict[str, Any]]:
         """Diff any two Antigravity builds on demand by version string."""

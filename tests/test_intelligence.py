@@ -549,6 +549,45 @@ class RegistryTests(unittest.TestCase):
             self.assertEqual(node["first_seen"], "2026-11-01")
             self.assertEqual(node["build"], "new")
 
+    def test_reconcile_identities_is_incremental_and_reuses_verified_gzip_snapshots(self):
+        from tracker.intelligence import _write
+
+        with tempfile.TemporaryDirectory() as directory:
+            sdir = pathlib.Path(directory)
+            sha1 = "a" * 64
+            ev1 = sdir / "evidence" / "devin-cli" / f"{sha1}.json.gz"
+            _write(ev1, {
+                "source": "devin-cli",
+                "artifact_sha256": sha1,
+                "observed_at": "2026-12-26T10:00:00+00:00",
+                "build": {"version": "1.0", "published_at": "2026-12-26T09:00:00+00:00"},
+                "registry": {"alpha-one": {"provider": "openai", "metadata": {}}},
+            })
+            r1 = reconcile_identities(sdir)
+            self.assertEqual(r1["snapshots_checked"], 1)
+            self.assertEqual(r1["snapshots_reused"], 0)
+            self.assertIn("devin-cli:alpha-one", _read(sdir / "identities.json")["nodes"])
+
+            # Second run must reuse the already-verified immutable snapshot without re-reading gzip
+            r2 = reconcile_identities(sdir)
+            self.assertEqual(r2["snapshots_checked"], 1)
+            self.assertEqual(r2["snapshots_reused"], 1)
+
+            # Adding a second snapshot ingests only the new file
+            sha2 = "b" * 64
+            ev2 = sdir / "evidence" / "devin-cli" / f"{sha2}.json.gz"
+            _write(ev2, {
+                "source": "devin-cli",
+                "artifact_sha256": sha2,
+                "observed_at": "2026-12-26T11:00:00+00:00",
+                "build": {"version": "1.1", "published_at": "2026-12-26T10:30:00+00:00"},
+                "registry": {"beta-two": {"provider": "google", "metadata": {}}},
+            })
+            r3 = reconcile_identities(sdir)
+            self.assertEqual(r3["snapshots_checked"], 2)
+            self.assertEqual(r3["snapshots_reused"], 1)
+            self.assertIn("devin-cli:beta-two", _read(sdir / "identities.json")["nodes"])
+
     def test_yaml_registry_and_no_constructor_execution(self):
         records = extract_registry(b'models:\n  unknown-model:\n    provider: google\n', "models.yaml")
         self.assertEqual(records["unknown-model"]["provider"], "google")

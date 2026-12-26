@@ -1283,25 +1283,68 @@ class ModelsDevGitScanner(ModelRegistryScanner):
         return records, digest, "Commit-pinned source definitions; local SHA-256 retained"
 
 
-def reconcile_identities(state_dir: pathlib.Path = STATE_DIR) -> Dict[str, Any]:
-    with _LEDGER_LOCK, exclusive(state_dir / "identities.json"):
-        return _reconcile_locked(state_dir)
+def reconcile_identities(state_dir: pathlib.Path = STATE_DIR, *, full: bool = False) -> Dict[str, Any]:
+    """Verify retained gzipped evidence snapshots and update identities.json.
 
+    Reads and validates immutable content-addressed ``.json.gz`` files without
+    holding ``_LEDGER_LOCK`` across disk/decompression I/O, and skips files
+    already recorded with matching size in ``reconciliation.json`` when
+    ``identities.json`` is present (unless ``full=True``).
+    """
+    state_dir = pathlib.Path(state_dir)
+    prior_rec = _read(state_dir / "reconciliation.json")
+    prior_files = prior_rec.get("reconciled_files") if isinstance(prior_rec.get("reconciled_files"), dict) else {}
+    can_incremental = (not full) and (state_dir / "identities.json").is_file() and bool(prior_files)
 
-def _reconcile_locked(state_dir: pathlib.Path) -> Dict[str, Any]:
-    ledger = IdentityLedger(state_dir)
     checked = 0
-    failures = []
+    skipped_cached = 0
+    failures: list[str] = []
+    reconciled_files: Dict[str, int] = dict(prior_files) if can_incremental else {}
+    to_ingest: list[tuple[str, Dict[str, Any], Dict[str, Any], str, str]] = []
+
     for path in sorted((state_dir / "evidence").glob("*/*.json.gz")):
+        rel = path.relative_to(state_dir).as_posix()
+        try:
+            fsize = path.stat().st_size
+        except OSError:
+            failures.append(rel)
+            continue
+        if can_incremental and prior_files.get(rel) == fsize:
+            checked += 1
+            skipped_cached += 1
+            continue
         snapshot = _read(path)
         if not snapshot.get("registry") or snapshot.get("artifact_sha256") != path.name.removesuffix(".json.gz"):
-            failures.append(path.relative_to(state_dir).as_posix())
+            failures.append(rel)
+            reconciled_files.pop(rel, None)
             continue
-        ledger.ingest(snapshot["source"], snapshot["registry"], snapshot["build"], "data/intelligence/" + path.relative_to(state_dir).as_posix(), snapshot["observed_at"], persist=False)
+        to_ingest.append((
+            snapshot["source"],
+            snapshot["registry"],
+            snapshot["build"],
+            "data/intelligence/" + rel,
+            snapshot["observed_at"],
+        ))
+        reconciled_files[rel] = fsize
         checked += 1
-    if not failures:
-        ledger.flush()
-    result = {"completed_at": datetime.now(timezone.utc).isoformat(), "snapshots_checked": checked, "invalid_evidence": failures, "identities": ledger.summarize(), "mode": "Offline retained evidence replay; no historical alerts or binary execution"}
+
+    with _LEDGER_LOCK, exclusive(state_dir / "identities.json"):
+        ledger = IdentityLedger(state_dir)
+        for source, registry, build, ev_path, obs_at in to_ingest:
+            ledger.ingest(source, registry, build, ev_path, obs_at, persist=False)
+        if not failures and to_ingest:
+            ledger.flush()
+        summary = ledger.summarize()
+
+    result = {
+        "completed_at": datetime.now(timezone.utc).isoformat(),
+        "snapshots_checked": checked,
+        "snapshots_reused": skipped_cached,
+        "invalid_evidence": failures,
+        "identities": summary,
+        "reconciled_files": reconciled_files,
+        "mode": "Offline retained evidence replay; no historical alerts or binary execution",
+    }
     _write(state_dir / "reconciliation.json", result)
     if failures:
         raise ValueError("Retained evidence reconciliation failed")
