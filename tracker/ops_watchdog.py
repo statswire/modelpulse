@@ -514,7 +514,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     if args.cmd == "check":
         runs = _fetch_workflow_runs(args.repo)
         subprocess.run(
-            ["git", "fetch", "--quiet", "--no-tags", "--depth=1", "origin", "status:refs/remotes/origin/status"],
+            ["git", "fetch", "--quiet", "--no-tags", "--depth=1", "origin", "+status:refs/remotes/origin/status"],
             capture_output=True,
             timeout=30,
         )
