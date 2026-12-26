@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from datetime import datetime, timezone
 import io
 import pathlib
 import tempfile
@@ -99,7 +100,12 @@ class CliInsightsTests(unittest.TestCase):
             detected_at="2026-12-07T09:00:00+00:00",
             icon_slug="antigravity",
         )
-        stories = build_stories([card], catalog=ReleasedCatalog({}, set()), pricing_catalog=PricingCatalog({}))
+        stories = build_stories(
+            [card],
+            catalog=ReleasedCatalog({}, set()),
+            now=datetime(2026, 12, 7, 10, 0, tzinfo=timezone.utc),
+            pricing_catalog=PricingCatalog({}),
+        )
         self.assertEqual(len(stories), 1)
         story = stories[0]
         self.assertTrue(story.get("is_cli_insights"))
@@ -494,7 +500,7 @@ class CliInsightsTests(unittest.TestCase):
                 "links": [{"label": "Gemini Models Docs", "url": "https://ai.google.dev/gemini-api/docs/models"}],
             },
         ]
-        stories = build_stories(cards)
+        stories = build_stories(cards, now=datetime(2026, 12, 16, 0, 0, tzinfo=timezone.utc))
         self.assertEqual(len(stories), 1)
         st = stories[0]
         self.assertTrue(st.get("is_removal"))

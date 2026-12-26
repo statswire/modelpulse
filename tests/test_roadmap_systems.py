@@ -8,6 +8,7 @@
 
 from __future__ import annotations
 
+from datetime import datetime, timezone
 import io
 import json
 import pathlib
@@ -552,7 +553,7 @@ components:
                 "released_on": "2026-12-14",
             }],
             "links": [{"label": "models.dev API", "url": "https://models.dev/api.json?type=all"}],
-        }], catalog=ReleasedCatalog({}), pricing_catalog=PricingCatalog({}))
+        }], catalog=ReleasedCatalog({}), now=datetime(2026, 12, 14, 15, 0, tzinfo=timezone.utc), pricing_catalog=PricingCatalog({}))
         self.assertEqual(len(stories), 1)
         self.assertFalse(stories[0].get("intelligence_only"))
         self.assertNotEqual(stories[0].get("kind"), "registry")

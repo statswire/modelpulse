@@ -215,7 +215,7 @@ class TestRetiredNoisyCards(unittest.TestCase):
             "detected_at": "2026-12-19T15:14:00+00:00",
         }
         with patch("tracker.stories.get_pricing_catalog", return_value=PricingCatalog({})):
-            stories = build_stories([chutes_card], catalog=None)
+            stories = build_stories([chutes_card], catalog=None, now=datetime(2026, 12, 19, 16, 0, tzinfo=timezone.utc))
         self.assertEqual(len(stories), 1)
         self.assertNotEqual(stories[0]["provider_slug"], "openrouter")
         self.assertEqual(stories[0]["provider_slug"], "sn120")

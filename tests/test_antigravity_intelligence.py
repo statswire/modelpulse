@@ -1,5 +1,6 @@
 """Regression tests for Deep Antigravity Intelligence (protobuf enums, graduation lifecycle, changelogs, Range wheel inspection)."""
 
+from datetime import datetime, timezone
 import io
 import json
 import pathlib
@@ -89,7 +90,7 @@ class DeepAntigravityTests(unittest.TestCase):
                 self.assertEqual(grad2["id"], grad["id"])
 
                 # 4. Separate graduation story preserves original Insiders leak story untouched
-                built = stories.build_stories([ins_cards[0], grad])
+                built = stories.build_stories([ins_cards[0], grad], now=datetime(2026, 12, 18, 0, 0, tzinfo=timezone.utc))
                 by_id = {s["id"]: s for s in built}
                 self.assertIn("story-gemini-helium", by_id)
                 self.assertIn("story-graduation-gemini-helium-2.42.0", by_id)

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from datetime import datetime, timezone
 import pathlib
 import tempfile
 import unittest
@@ -146,6 +147,7 @@ class TestEvalLeaderboardsAndCanarySuite(unittest.TestCase):
         stories = build_stories(
             [card],
             catalog=ReleasedCatalog.from_models_dev({}),
+            now=datetime(2026, 12, 8, 14, 0, tzinfo=timezone.utc),
             pricing_catalog=PricingCatalog({}),
         )
         self.assertEqual(len(stories), 1)

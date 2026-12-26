@@ -345,7 +345,7 @@ class OfficialChangelogWatcherTests(unittest.TestCase):
             "provider_name": "OPENROUTER",
             "models": [{"id": "stepaudio-3-chat", "name": "StepAudio 3 Chat"}],
             "detected_at": "2026-12-18T17:22:00+00:00",
-        }])
+        }], now=datetime(2026, 12, 18, 18, 0, tzinfo=timezone.utc))
         self.assertEqual(sf_stories[0]["provider_slug"], "stepfun")
         self.assertEqual(sf_stories[0]["provider_name"], "StepFun")
 

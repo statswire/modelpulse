@@ -368,25 +368,26 @@ class Phase2ExpansionAndDiffTests(unittest.TestCase):
             }
             for i in range(60)
         ]
+        base_dt = datetime.now(timezone.utc) - timedelta(hours=1)
         # Seed initial snapshot cleanly
         baselines: dict = {
             "openrouter_models_v2": [m["id"] for m in base_models],
             "openrouter_all_modalities_seeded": True,
         }
         with patch.object(sc_mod, "_http_get_json", side_effect=[{"data": base_models}, {"data": []}]):
-            c0 = scanner._scan_openrouter(baselines, "2026-12-06T01:00:00+00:00")
+            c0 = scanner._scan_openrouter(baselines, base_dt.isoformat())
         self.assertEqual(c0, [])
 
         # Truncated response (<85%) must NOT emit removals
         with patch.object(sc_mod, "_http_get_json", side_effect=[{"data": base_models[:50]}, {"data": []}]):
-            c_trunc = scanner._scan_openrouter(baselines, "2026-12-06T01:05:00+00:00")
+            c_trunc = scanner._scan_openrouter(baselines, (base_dt + timedelta(minutes=5)).isoformat())
         self.assertEqual(c_trunc, [])
 
         # Update model-0 context length & drop model-1 (1st miss -> no removal yet)
         step2 = [dict(m) for m in base_models if m["id"] != "vendor/model-1"]
         step2[0]["context_length"] = 256000
         with patch.object(sc_mod, "_http_get_json", side_effect=[{"data": step2}, {"data": []}]):
-            c2 = scanner._scan_openrouter(baselines, "2026-12-06T01:10:00+00:00")
+            c2 = scanner._scan_openrouter(baselines, (base_dt + timedelta(minutes=10)).isoformat())
         self.assertEqual(len(c2), 1)
         self.assertEqual(c2[0]["scanner"], "openrouter-diff")
         self.assertTrue(c2[0]["is_metadata_diff"])
@@ -396,7 +397,7 @@ class Phase2ExpansionAndDiffTests(unittest.TestCase):
 
         # 2nd consecutive miss for vendor/model-1 does NOT emit noisy OpenRouter removal cards
         with patch.object(sc_mod, "_http_get_json", side_effect=[{"data": step2}, {"data": []}]):
-            c3 = scanner._scan_openrouter(baselines, "2026-12-06T01:15:00+00:00")
+            c3 = scanner._scan_openrouter(baselines, (base_dt + timedelta(minutes=15)).isoformat())
         self.assertEqual(c3, [])
 
         # Spec diff card still survives novelty.apply() even when catalog has old dates
@@ -405,7 +406,12 @@ class Phase2ExpansionAndDiffTests(unittest.TestCase):
         self.assertEqual(len(kept), 1)
 
         # Build stories -> diff- story marked skip_discord
-        stories = build_stories(kept, catalog=cat, pricing_catalog=pr_mod.PricingCatalog({}))
+        stories = build_stories(
+            kept,
+            catalog=cat,
+            now=base_dt + timedelta(hours=1),
+            pricing_catalog=pr_mod.PricingCatalog({}),
+        )
         self.assertEqual(len(stories), 1)
         self.assertEqual(stories[0]["group"].split("-")[0], "diff")
         self.assertTrue(stories[0]["skip_discord"])

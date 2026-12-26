@@ -370,7 +370,11 @@ class TestProviderAttributionAndCards(unittest.TestCase):
         self.assertEqual(c["output_modalities"], ["text"])
         self.assertEqual(c["pricing"], "$0.80 / $3.10 per 1M")
 
-        stories = build_stories(cards, pricing_catalog=PricingCatalog({}))
+        stories = build_stories(
+            cards,
+            pricing_catalog=PricingCatalog({}),
+            now=datetime(2026, 12, 4, 8, 30, tzinfo=timezone.utc),
+        )
         self.assertEqual(len(stories), 1)
         st = stories[0]
         self.assertEqual(st["context_length"], 1000000)
@@ -384,6 +388,34 @@ class TestProviderAttributionAndCards(unittest.TestCase):
         self.assertIsNotNone(png)
         assert png is not None
         self.assertEqual(int.from_bytes(png[16:20], "big"), 1200)
+
+    def test_build_stories_honors_explicit_now_for_story_window_cutoff(self) -> None:
+        card = {
+            "id": "openrouter-window-boundary",
+            "scanner": "openrouter",
+            "header": "OPENROUTER",
+            "title": "MiniMax M4",
+            "provider_slug": "minimax",
+            "provider_name": "MiniMax",
+            "models": [{"id": "minimax/minimax-m4", "name": "MiniMax M4"}],
+            "detected_at": "2026-12-04T08:00:00+00:00",
+        }
+        empty_pricing = PricingCatalog({})
+        # Within 21-day STORY_WINDOW -> kept
+        self.assertEqual(
+            len(build_stories([card], pricing_catalog=empty_pricing, now=datetime(2026, 12, 4, 9, 0, tzinfo=timezone.utc))),
+            1,
+        )
+        # Exact 21-day STORY_WINDOW boundary -> kept
+        self.assertEqual(
+            len(build_stories([card], pricing_catalog=empty_pricing, now=datetime(2026, 12, 25, 8, 0, 0, tzinfo=timezone.utc))),
+            1,
+        )
+        # 1 second past 21-day STORY_WINDOW -> expired
+        self.assertEqual(
+            len(build_stories([card], pricing_catalog=empty_pricing, now=datetime(2026, 12, 25, 8, 0, 1, tzinfo=timezone.utc))),
+            0,
+        )
 
     def test_live_provider_api_zai_account_visible_and_transient_pull_detection(self) -> None:
         from tracker import scanners as sc_mod

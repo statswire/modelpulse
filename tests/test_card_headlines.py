@@ -1,4 +1,5 @@
 import contextlib
+from datetime import datetime, timezone
 import json
 import pathlib
 import tempfile
@@ -40,7 +41,11 @@ class TestCardHeadlinesAndQuotaFilters(unittest.TestCase):
             "detected_at": "2026-12-09T05:40:36Z",
         }
         self.assertEqual(resolve_card_headline(card), "New Antigravity RPC")
-        stories = build_stories([card], pricing_catalog=PricingCatalog({}))
+        stories = build_stories(
+            [card],
+            pricing_catalog=PricingCatalog({}),
+            now=datetime(2026, 12, 9, 6, 0, tzinfo=timezone.utc),
+        )
         self.assertEqual(len(stories), 1)
         self.assertTrue(stories[0].get("is_feature_rpc"))
         self.assertEqual(resolve_card_headline(stories[0]), "New Antigravity RPC")
@@ -112,7 +117,11 @@ class TestCardHeadlinesAndQuotaFilters(unittest.TestCase):
             "models": creator["models"], "detected_at": "2026-12-10T11:14:00Z",
             "links": [{"url": "https://opencode.ai/zen/v1/models"}],
         }
-        story, = build_stories([gateway, creator], pricing_catalog=PricingCatalog({}))
+        story, = build_stories(
+            [gateway, creator],
+            pricing_catalog=PricingCatalog({}),
+            now=datetime(2026, 12, 10, 12, 0, tzinfo=timezone.utc),
+        )
         self.assertEqual(story["provider_slug"], "google")
         self.assertEqual(resolve_card_headline(story), "Listed on OpenCode Zen")
         self.assertEqual(story["active_source"]["url"], gateway["links"][0]["url"])
@@ -142,7 +151,11 @@ class TestCardHeadlinesAndQuotaFilters(unittest.TestCase):
             "id": "newer", "scanner": "gateway-radar", "gateway_name": "Example gateway",
             "detected_at": "2026-12-10T12:00:00Z", "models": [{"id": "Qwen/Qwen4-35B-A3B:batch"}],
         }
-        story = next(s for s in build_stories([older, newer], pricing_catalog=PricingCatalog({}))
+        story = next(s for s in build_stories(
+            [older, newer],
+            pricing_catalog=PricingCatalog({}),
+            now=datetime(2026, 12, 10, 13, 0, tzinfo=timezone.utc),
+        )
                      if s["active_source"]["label"] == "Example gateway")
         for text in (build_story_embed(story)["description"], story_x_text(story)):
             self.assertIn("Qwen/Qwen4-35B-A3B:batch", text)
@@ -339,7 +352,7 @@ class TestCardHeadlinesAndQuotaFilters(unittest.TestCase):
             "links": [{"label": "Google Discovery Schema", "url": "https://generativelanguage.googleapis.com/$discovery/rest?version=v1beta"}],
             "detected_at": "2026-12-17T11:11:00+00:00",
         }
-        stories = build_stories([card])
+        stories = build_stories([card], now=datetime(2026, 12, 17, 12, 0, tzinfo=timezone.utc))
         self.assertEqual(len(stories), 1)
         st = stories[0]
         self.assertEqual(st["card_headline"], "New thinking level in Google Discovery Schema")
