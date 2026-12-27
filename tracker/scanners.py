@@ -8095,6 +8095,7 @@ class HighAlphaLeakChannelsScanner:
     def __init__(self) -> None:
         self.source_health: Dict[str, Any] = {}
         self._health_lock = threading.RLock()
+        self._chatgpt_unauth_recheck_after: float = 0.0
 
     def _record_source_health(
         self,
@@ -10717,7 +10718,7 @@ class HighAlphaLeakChannelsScanner:
         return cards, changed
 
     ARTIFICIAL_ANALYSIS_URLS = (
-        "https://artificialanalysis.ai/api/v2/data/llms/models",
+        "https://artificialanalysis.ai/api/v2/language/models/free",
         "https://artificialanalysis.ai/api/v2/language/models",
     )
     ARTIFICIAL_ANALYSIS_POLL_SECONDS = 1800  # 30-min cooldown (~48 req/day, <5% of 1,000/day free quota)
@@ -11974,8 +11975,8 @@ class HighAlphaLeakChannelsScanner:
             "MINIMAX",
             "minimax",
             "#ec4899",
-            "https://platform.minimaxi.com/docs/llms.txt",
-            "https://platform.minimaxi.com/docs/guides/models-intro",
+            "https://platform.minimax.cn/docs/llms.txt",
+            "https://platform.minimax.cn/docs/guides/text-models-matrix",
             re.compile(r"\b(minimax-m(?:3\.[1-9]|[45])[a-z0-9._-]{0,24})\b", re.IGNORECASE),
         ),
         (
@@ -11984,7 +11985,7 @@ class HighAlphaLeakChannelsScanner:
             "minimax",
             "#ec4899",
             "https://platform.minimax.io/docs/llms.txt",
-            "https://platform.minimax.io/docs/guides/models-intro",
+            "https://platform.minimax.io/docs/guides/text-models-matrix",
             re.compile(r"\b(minimax-m(?:3\.[1-9]|[45])[a-z0-9._-]{0,24})\b", re.IGNORECASE),
         ),
     ]
@@ -12037,6 +12038,80 @@ class HighAlphaLeakChannelsScanner:
             links[page] = (url, line_no)
         return links
 
+    @staticmethod
+    def _provider_model_matrix_links(
+        raw: str,
+        index_url: str,
+        pat: re.Pattern[str],
+        fetch_fn: Callable[[str], str],
+    ) -> Dict[str, Tuple[str, int]]:
+        """Fallback for official docs indexes listing models in structured matrix/FAQ tables."""
+        origin = urllib.parse.urlsplit(index_url)
+        preferred: List[str] = []
+        fallback: List[str] = []
+        fence = ""
+        for line in raw.splitlines():
+            marker = re.match(r"^ {0,3}(`{3,}|~{3,})", line)
+            if marker:
+                token = marker[1]
+                if not fence:
+                    fence = token
+                elif token.startswith(fence):
+                    fence = ""
+                continue
+            if fence:
+                continue
+            entry = re.fullmatch(r" {0,3}[-*] \[[^\]]+\]\(([^()\s]+)\)(?::.*)?\s*", line)
+            if not entry:
+                continue
+            target = entry.group(1)
+            url = urllib.parse.urljoin(index_url, target)
+            dest = urllib.parse.urlsplit(url)
+            if dest.scheme != "https" or dest.query or dest.fragment:
+                continue
+            if dest.netloc != origin.netloc:
+                if origin.netloc == "platform.minimax.cn" and dest.netloc == "platform.minimaxi.com":
+                    url = urllib.parse.urlunsplit(("https", origin.netloc, dest.path, "", ""))
+                else:
+                    continue
+            path_low = dest.path.rstrip("/").lower()
+            if path_low.endswith("/docs/guides/text-models-matrix.md"):
+                if url not in preferred:
+                    preferred.append(url)
+            elif path_low.endswith("/docs/faq/models.md"):
+                if url not in fallback:
+                    fallback.append(url)
+
+        for matrix_url in preferred + fallback:
+            try:
+                page_raw = fetch_fn(matrix_url)
+            except Exception:
+                continue
+            links: Dict[str, Tuple[str, int]] = {}
+            page_fence = ""
+            for line_no, line in enumerate(page_raw.splitlines(), 1):
+                marker = re.match(r"^ {0,3}(`{3,}|~{3,})", line)
+                if marker:
+                    token = marker[1]
+                    if not page_fence:
+                        page_fence = token
+                    elif token.startswith(page_fence):
+                        page_fence = ""
+                    continue
+                if page_fence:
+                    continue
+                m_td = re.search(r"<td>\s*`([A-Za-z0-9._-]+)`\s*</td>", line, re.IGNORECASE)
+                m_md = re.match(r"^\|\s*`([A-Za-z0-9._-]+)`\s*\|", line)
+                match = m_td or m_md
+                if not match:
+                    continue
+                mid = match.group(1).strip()
+                if pat.fullmatch(mid):
+                    links.setdefault(mid.lower(), (matrix_url, line_no))
+            if links:
+                return links
+        return {}
+
     def _scan_provider_openapi_specs(
         self,
         baselines: MutableMapping[str, Any],
@@ -12059,6 +12134,8 @@ class HighAlphaLeakChannelsScanner:
                     continue
                 raw = self._fetch_provider_doc_index(spec_url)
                 links = self._provider_model_doc_links(raw, spec_url)
+                if not links:
+                    links = self._provider_model_matrix_links(raw, spec_url, pat, self._fetch_provider_doc_index)
                 if not links:
                     self._record_source_health(key, "blind", "no_structured_model_links")
                     continue
@@ -14487,9 +14564,14 @@ class HighAlphaLeakChannelsScanner:
 
         meta = _http_get_json("https://registry.npmjs.org/@factory/cli/latest", timeout=15)
         if not isinstance(meta, dict):
+            self._record_source_health("factory-droid-cli", "failed", "invalid_npm_metadata")
             return cards, changed
         curr_ver = str(meta.get("version") or "").strip()
-        if not curr_ver or curr_ver == last_ver:
+        if not curr_ver:
+            self._record_source_health("factory-droid-cli", "failed", "missing_version")
+            return cards, changed
+        if curr_ver == last_ver:
+            self._record_source_health("factory-droid-cli", "ok", f"v{curr_ver} unchanged")
             return cards, changed
 
         bin_url = f"https://downloads.factory.ai/factory-cli/releases/{curr_ver}/linux/x64/droid"
@@ -14513,6 +14595,7 @@ class HighAlphaLeakChannelsScanner:
 
         head = _range_get(0, 4095)
         if len(head) < 64 or head[:4] != b"\x7fELF":
+            self._record_source_health("factory-droid-cli", "failed", "missing_bun_section")
             return cards, changed
         e_shoff = struct.unpack_from("<Q", head, 40)[0]
         e_shentsize, e_shnum, e_shstrndx = struct.unpack_from("<HHH", head, 58)
@@ -14539,6 +14622,7 @@ class HighAlphaLeakChannelsScanner:
                 break
 
         if not bun_text:
+            self._record_source_health("factory-droid-cli", "failed", "missing_bun_section")
             return cards, changed
 
         found = sorted(
@@ -14663,6 +14747,7 @@ class HighAlphaLeakChannelsScanner:
             "unchanged_count": len(transitions["UNCHANGED"]),
         }
         baselines["factory_droid_cli"] = droid_state
+        self._record_source_health("factory-droid-cli", "ok", f"v{curr_ver} ({len(found)} models)")
         return cards, True
 
     _AMP_NON_MODEL_GPT_TAILS: Set[str] = {
@@ -15225,6 +15310,7 @@ class HighAlphaLeakChannelsScanner:
     ) -> Tuple[List[Dict[str, Any]], bool]:
         """Run independent sub-scanners concurrently on isolated baseline copies, then deterministically merge deltas."""
         original = dict(baselines)
+        run_start = datetime.now(timezone.utc).isoformat()
 
         def _exec(item: _Subscan):
             t_name, t_fn = item
@@ -15245,6 +15331,14 @@ class HighAlphaLeakChannelsScanner:
                 print(f"[{log_prefix}] {t_name} failed: {exc}")
                 self._record_source_health(t_name, "failed", type(exc).__name__)
                 continue
+            with self._health_lock:
+                prev_h = self.source_health.get(t_name)
+                if (
+                    isinstance(prev_h, dict)
+                    and prev_h.get("status") == "failed"
+                    and str(prev_h.get("scheduled_at") or "") < run_start
+                ):
+                    self._record_source_health(t_name, "ok", "recovered")
             all_cards.extend(c_list)
             if ch:
                 any_changed = True
@@ -15305,6 +15399,10 @@ class HighAlphaLeakChannelsScanner:
         now_dt = datetime.now(timezone.utc)
         now_iso = now_dt.isoformat()
 
+        if fast_only and time.monotonic() < self._chatgpt_unauth_recheck_after:
+            self._record_source_health("chatgpt-workspace", "disabled", "retired_unauth_statsig")
+            return [], False
+
         if fast_only and state.get("last_checked"):
             try:
                 prev_dt = datetime.fromisoformat(str(state["last_checked"]).replace("Z", "+00:00"))
@@ -15327,25 +15425,39 @@ class HighAlphaLeakChannelsScanner:
         parsed: Optional[Dict[str, Any]] = None
         used_url = ""
         last_err = ""
+        fetched_count = 0
+        unauth_mweb_count = 0
         for url in self.CHATGPT_WORKSPACE_URLS:
             try:
                 html_text = _http_get_text(url, timeout=12, extra_headers=headers)
+                fetched_count += 1
                 cand = self._parse_chatgpt_workspace_permissions(html_text)
                 if len(cand.get("models") or {}) >= 5:
                     parsed = cand
                     used_url = url
                     break
+                if len(cand.get("models") or {}) == 0 and "/unauth-mweb/" in html_text:
+                    unauth_mweb_count += 1
                 last_err = f"{url} yielded {len(cand.get('models') or {})} workspace models"
             except Exception as exc:
                 last_err = f"{url}: {type(exc).__name__}"
 
         if parsed is None:
-            self._record_source_health(
-                "chatgpt-workspace",
-                "degraded",
-                last_err or "too few workspace models",
-            )
+            if fetched_count > 0 and unauth_mweb_count == fetched_count:
+                self._chatgpt_unauth_recheck_after = time.monotonic() + 1800
+                self._record_source_health(
+                    "chatgpt-workspace",
+                    "disabled",
+                    "retired_unauth_statsig",
+                )
+            else:
+                self._record_source_health(
+                    "chatgpt-workspace",
+                    "degraded",
+                    last_err or "too few workspace models",
+                )
             return [], False
+        self._chatgpt_unauth_recheck_after = 0.0
 
         curr_models: Dict[str, List[str]] = dict(parsed.get("models") or {})
         curr_ver: Optional[int] = parsed.get("config_version")

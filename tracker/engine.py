@@ -13,7 +13,7 @@ import re
 import sys
 import threading
 import time
-from typing import Any, Callable, Dict, List, Optional, Set, Tuple
+from typing import Any, Callable, Dict, FrozenSet, List, Optional, Set, Tuple
 
 from tracker import novelty, pricing as pricing_mod, stories as story_mod
 from tracker.api_schema_diff import ApiSchemaCapabilityScanner
@@ -275,6 +275,23 @@ def _is_duplicate_insights_story(story: Dict[str, Any], previous_stories: List[D
         if prev.get("discord_alerted_at"):
             prior_alerted = True
     return bool(prior_alerted and cur_ids <= prior_ids)
+
+
+RETIRED_HEALTH_SUBSOURCES: FrozenSet[str] = frozenset({"github-pr-scrub", "github-code-leaks"})
+
+
+def _prune_retired_source_health(source_health: Dict[str, Any]) -> None:
+    """Drop permanently retired subsources so cached health snapshots cannot stay stale/degraded."""
+    for key in list(source_health.keys()):
+        if key in RETIRED_HEALTH_SUBSOURCES:
+            source_health.pop(key, None)
+            continue
+        row = source_health.get(key)
+        subs = row.get("subsources") if isinstance(row, dict) else None
+        if isinstance(subs, dict):
+            for sub_key in list(subs.keys()):
+                if sub_key in RETIRED_HEALTH_SUBSOURCES:
+                    subs.pop(sub_key, None)
 
 
 def _is_retired_card(card: Dict[str, Any]) -> bool:
@@ -750,6 +767,7 @@ class TrackerEngine:
         scanner_runs = _load_json(SCANNER_RUNS_FILE, {})
         health_path = DATA_DIR / "intelligence/source_health.json"
         source_health = _load_json(health_path, {})
+        _prune_retired_source_health(source_health)
         public_names = _public_names_snapshot()
         now = datetime.now(timezone.utc)
         catalog = None
@@ -947,6 +965,7 @@ class TrackerEngine:
                 if (timestamp(scanner_runs.get(name)) or now) <= now:
                     scanner_runs[name] = now.isoformat()
             source_health = merge_health(source_health, attempts)
+            _prune_retired_source_health(source_health)
             health_counts = summarize(source_health, datetime.now(timezone.utc))
             intelligence_status = {name: source_health[name] for name in intelligence_by_source if name in source_health}
             _save_json(SCANNER_RUNS_FILE, scanner_runs)

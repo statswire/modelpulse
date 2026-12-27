@@ -210,6 +210,43 @@ class TestChatGptWorkspaceScanner(unittest.TestCase):
         self.assertEqual(cards, [])
         self.assertEqual(seed, snapshot_before)
 
+    def test_unauth_mweb_marks_retired_disabled_without_mutating_baseline(self) -> None:
+        seed = {
+            "chatgpt_workspace_registry": {
+                "config_version": 141,
+                "total_keys": 111,
+                "models": {"gpt-6.2-astra": list(_STD_CAPS)},
+                "seen_models": ["gpt-6.2-astra"],
+                "seen_capabilities": list(_STD_CAPS),
+                "last_checked": "2026-12-15T05:00:00+00:00",
+            }
+        }
+        snapshot_before = json.loads(json.dumps(seed))
+        unauth_html = '<html><script src="/unauth-mweb/assets/classic-page-client.js"></script></html>'
+
+        with patch("tracker.scanners._http_get_text", return_value=unauth_html):
+            cards, changed = self.scanner._scan_chatgpt_workspace_registry(seed)
+            self.assertEqual(cards, [])
+            self.assertFalse(changed)
+            self.assertEqual(seed, snapshot_before)
+            self.assertEqual(self.scanner.source_health["chatgpt-workspace"]["status"], "disabled")
+            self.assertEqual(self.scanner.source_health["chatgpt-workspace"]["reason"], "retired_unauth_statsig")
+
+        # fast_only cooldown suppresses repeat network calls while staying disabled
+        with patch("tracker.scanners._http_get_text", side_effect=AssertionError("should skip unauth recheck")):
+            cards_fast, changed_fast = self.scanner._scan_chatgpt_workspace_registry(seed, fast_only=True)
+            self.assertEqual(cards_fast, [])
+            self.assertFalse(changed_fast)
+            self.assertEqual(self.scanner.source_health["chatgpt-workspace"]["status"], "disabled")
+
+        # Generic challenge HTML (non-/unauth-mweb/) still reports degraded
+        scanner2 = HighAlphaLeakChannelsScanner()
+        with patch("tracker.scanners._http_get_text", return_value="<html>blocked challenge</html>"):
+            cards2, changed2 = scanner2._scan_chatgpt_workspace_registry(seed)
+            self.assertEqual(cards2, [])
+            self.assertFalse(changed2)
+            self.assertEqual(scanner2.source_health["chatgpt-workspace"]["status"], "degraded")
+
     def test_fast_only_respects_poll_cooldown(self) -> None:
         recent_iso = (datetime.now(timezone.utc) - timedelta(seconds=10)).isoformat()
         baselines = {

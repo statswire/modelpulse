@@ -173,6 +173,59 @@ class TestRetiredNoisyCards(unittest.TestCase):
         self.assertNotIn("github-pr-scrub", scheduled_names)
         self.assertNotIn("github-code-leaks", scheduled_names)
 
+    def test_prune_retired_source_health_clears_stale_scrub_and_degraded_parent(self) -> None:
+        from tracker.health import summarize
+
+        now_iso = datetime.now(timezone.utc).isoformat()
+        source_health = {
+            "high-alpha": {
+                "status": "ok",
+                "execution_status": "ok",
+                "last_success": now_iso,
+                "poll_interval_seconds": 120,
+                "subsources": {
+                    "amp-cli": {"status": "ok", "checked_at": now_iso},
+                    "github-pr-scrub": {"status": "ok", "checked_at": "2026-12-10T22:45:31Z", "stale": True},
+                    "github-code-leaks": {"status": "failed", "checked_at": "2026-12-10T22:45:31Z", "stale": True},
+                },
+            },
+            "github-pr-scrub": {"status": "ok", "checked_at": "2026-12-10T22:45:31Z", "stale": True},
+        }
+        engine._prune_retired_source_health(source_health)
+        self.assertNotIn("github-pr-scrub", source_health)
+        self.assertNotIn("github-pr-scrub", source_health["high-alpha"]["subsources"])
+        self.assertNotIn("github-code-leaks", source_health["high-alpha"]["subsources"])
+        counts = summarize(source_health, datetime.now(timezone.utc))
+        self.assertEqual(source_health["high-alpha"]["status"], "ok")
+        self.assertEqual(counts["children_ok"], 1)
+        self.assertEqual(counts["children_total"], 1)
+
+    def test_factory_droid_cli_reports_ok_on_unchanged_and_recovers_prior_failure(self) -> None:
+        scanner = scanners.HighAlphaLeakChannelsScanner()
+        scanner.source_health["factory-droid-cli"] = {
+            "status": "failed",
+            "scheduled_at": "2026-12-25T04:07:27+00:00",
+            "reason": "HTTPError",
+        }
+        baselines = {"factory_droid_cli": {"version": "1.42.0", "current_models": ["gpt-5"], "seen_models": ["gpt-5"]}}
+        with patch.object(scanners, "_http_get_json", return_value={"version": "1.42.0"}):
+            cards, changed = scanner._scan_factory_droid_cli(baselines, set())
+        self.assertEqual(cards, [])
+        self.assertFalse(changed)
+        self.assertEqual(scanner.source_health["factory-droid-cli"]["status"], "ok")
+        self.assertEqual(scanner.source_health["factory-droid-cli"]["reason"], "v1.42.0 unchanged")
+
+        # Also verify _run_parallel_subscanners auto-recovers a stale failed marker when task returns cleanly
+        scanner2 = scanners.HighAlphaLeakChannelsScanner()
+        scanner2.source_health["sample-sub"] = {
+            "status": "failed",
+            "scheduled_at": "2026-12-25T04:07:27+00:00",
+            "reason": "HTTPError",
+        }
+        scanner2._run_parallel_subscanners({}, [("sample-sub", lambda b: ([], False))], max_workers=1, log_prefix="Test")
+        self.assertEqual(scanner2.source_health["sample-sub"]["status"], "ok")
+        self.assertEqual(scanner2.source_health["sample-sub"]["reason"], "recovered")
+
     def test_dec20_audit_retired_cards_and_vllm_schema_filter(self) -> None:
         self.assertTrue(engine._is_retired_card({"id": "vllm-arch-3cdbbd469b", "scanner": "vllm-registry"}))
         self.assertTrue(engine._is_retired_card({"id": "vertex-quota-google-658ec557", "scanner": "vertex-ai-quotas"}))

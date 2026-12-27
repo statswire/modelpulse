@@ -330,6 +330,58 @@ class TestProviderAttributionAndCards(unittest.TestCase):
         self.assertIn("lists identifier", mm_cards[0]["title"])
         self.assertIn("+ [minimax-m4]", mm_cards[0]["evidence_diff"])
 
+    def test_provider_docs_minimax_matrix_table_fallback_and_cn_host_rewrite(self) -> None:
+        from tracker import scanners as sc_mod
+
+        llms_cn = (
+            "- [模型对比](https://platform.minimaxi.com/docs/guides/text-models-matrix.md): compare\n"
+            "- [模型列表](https://platform.minimaxi.com/docs/faq/models.md): list\n"
+        )
+        matrix_md = (
+            "<table><tbody>\n"
+            "<tr><td>`MiniMax-M4`</td></tr>\n"
+            "<tr><td>`MiniMax-M4-Highspeed`</td></tr>\n"
+            "<tr><td>`MiniMax-M3.1-Flash`</td></tr>\n"
+            "<tr><td>`MiniMax-Internal-Model`</td></tr>\n"
+            "<tr><td>`DeepSeek-Flash`</td></tr>\n"
+            "</tbody></table>\n"
+            "```\n<td>`MiniMax-M9`</td>\n```\n"
+        )
+        fetched_urls: list[str] = []
+
+        def fake_fetch(url: str) -> str:
+            fetched_urls.append(url)
+            if url == "https://platform.minimax.cn/docs/llms.txt":
+                return llms_cn
+            if url == "https://platform.minimax.cn/docs/guides/text-models-matrix.md":
+                return matrix_md
+            return ""
+
+        scanner = sc_mod.HighAlphaLeakChannelsScanner()
+        cn_src = next(s for s in scanner.PROVIDER_OPENAPI_SOURCES if s[0] == "minimax-docs-cn")
+        baselines: dict = {}
+        with patch.object(scanner, "PROVIDER_OPENAPI_SOURCES", [cn_src]), patch.object(
+            scanner, "_fetch_provider_doc_index", side_effect=fake_fetch
+        ):
+            c1, ch1 = scanner._scan_provider_openapi_specs(baselines, set())
+            self.assertEqual(c1, [])
+            self.assertTrue(ch1)
+            self.assertEqual(scanner.source_health["minimax-docs-cn"]["status"], "ok")
+            self.assertEqual(
+                baselines["provider_model_doc_links_v1"]["minimax-docs-cn"]["ids"],
+                ["minimax-m3.1-flash", "minimax-m4", "minimax-m4-highspeed"],
+            )
+            self.assertIn("https://platform.minimax.cn/docs/guides/text-models-matrix.md", fetched_urls)
+            self.assertFalse(any("platform.minimaxi.com" in u for u in fetched_urls))
+
+            matrix_md += "\n| `MiniMax-M5` | 1M |\n"
+            c2, ch2 = scanner._scan_provider_openapi_specs(baselines, set())
+            self.assertTrue(ch2)
+            self.assertEqual(len(c2), 1)
+            self.assertEqual(c2[0]["models"][0]["id"], "minimax-m5")
+            self.assertEqual(c2[0]["provider_slug"], "minimax")
+            self.assertIn("text-models-matrix.md", c2[0]["links"][1]["url"])
+
     def test_openrouter_all_modalities_metadata_propagates_to_story_discord_and_png(self) -> None:
         from tracker import scanners as sc_mod
 
@@ -708,14 +760,14 @@ class TestProviderAttributionAndCards(unittest.TestCase):
             }
             for i, sc in enumerate(scores, start=1)
         ]
-        # 2. First scan uses single-request /api/v2/data/llms/models cleanly (0 cards, ok) with tie rank 1, 2, 2, 4
+        # 2. First scan uses single-request /api/v2/language/models/free cleanly (0 cards, ok) with tie rank 1, 2, 2, 4
         single_resp = {
             "intelligence_index_version": 5,
             "data": base_rows,
         }
 
         def fake_fetch_boot(url, timeout=15, extra_headers=None):
-            self.assertIn("/api/v2/data/llms/models", url)
+            self.assertIn("/api/v2/language/models/free", url)
             return single_resp
 
         with patch.dict(os.environ, {"ARTIFICIAL_ANALYSIS_API_KEY": "aa-test-key"}, clear=False):
@@ -741,7 +793,7 @@ class TestProviderAttributionAndCards(unittest.TestCase):
         # 3b. HTTP 429 rate-limit records failed + persists aa_last_checked backoff so next poll skips cleanly
         import urllib.error
         baselines.pop("aa_last_checked", None)
-        err_429 = urllib.error.HTTPError("https://artificialanalysis.ai/api/v2/data/llms/models", 429, "Too Many Requests", {}, None)
+        err_429 = urllib.error.HTTPError("https://artificialanalysis.ai/api/v2/language/models/free", 429, "Too Many Requests", {}, None)
         with patch.dict(os.environ, {"ARTIFICIAL_ANALYSIS_API_KEY": "aa-test-key"}, clear=False):
             with patch.object(sc_mod, "_http_get_json", side_effect=err_429):
                 c_429, ch_429 = scanner._scan_artificial_analysis(baselines)
