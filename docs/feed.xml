@@ -3,10 +3,30 @@
   <id>https://statswire.github.io/modelpulse/feed.xml</id>
   <title>Stats Wire Model Tracker</title>
   <subtitle>Live AI model leaks, releases, open-weight drops, removals &amp; spec diffs</subtitle>
-  <updated>2026-12-26T23:53:36.163389+00:00</updated>
+  <updated>2026-12-27T00:04:56.525249+00:00</updated>
   <link rel="self" type="application/atom+xml" href="https://statswire.github.io/modelpulse/feed.xml" />
   <link rel="alternate" type="text/html" href="https://statswire.github.io/modelpulse/" />
   <generator>Stats Wire Model Tracker</generator>
+  <entry>
+    <id>urn:modelpulse:story:story-diff-mistral-large</id>
+    <title>Mistral: Mistral Large 3 2512 Spec Diff</title>
+    <link rel="alternate" type="text/html" href="https://statswire.github.io/modelpulse/#model/diff-mistral-large" />
+    <published>2026-12-27T00:04:54.233378+00:00</published>
+    <updated>2026-12-27T00:04:54.233378+00:00</updated>
+    <author><name>Mistral</name></author>
+    <category term="registry" />
+    <category term="mistral" />
+    <summary type="text">Source: OpenRouter Spec Diff
+Models: mistral-large-2512
+Context: 262,144
+Prior absent at: 2026-12-27T00:04:34.239945+00:00
+Change pricing: $0.50 / $1.50 per 1M ($0.05 cached) -&gt; $0.50 / $1.50 per 1M
+Diff:
+--- openrouter.ai/api/v1/models (mistralai/mistral-large-2512) (2026-12-27T00:04:34.239945+00:00)
++++ openrouter.ai/api/v1/models (mistralai/mistral-large-2512) (2026-12-27T00:04:54.233378+00:00)
+- pricing: $0.50 / $1.50 per 1M ($0.05 cached)
++ pricing: $0.50 / $1.50 per 1M</summary>
+  </entry>
   <entry>
     <id>urn:modelpulse:story:story-diff-qwen-3-8</id>
     <title>Qwen3.8 27B</title>
@@ -1225,14 +1245,14 @@ Diff:
     <summary type="text">Source: OpenRouter Spec Diff
 Models: gemma-3-4b-it
 Context: 131,072
-Prior absent at: 2026-12-22T21:58:52.493647+00:00
+Prior absent at: 2026-12-27T00:04:34.239945+00:00
 Change pricing: $0.08 / $0.16 per 1M -&gt; $0.08 / $0.45 per 1M ($0.04 cached)
 Change pricing: $0.05 / $0.10 per 1M -&gt; $0.04 / $0.05 per 1M ($0.02 cached)
 Change pricing: $0.08 / $0.45 per 1M ($0.04 cached) -&gt; $0.08 / $0.16 per 1M
 Change pricing: $0.04 / $0.05 per 1M ($0.02 cached) -&gt; $0.05 / $0.10 per 1M
 Diff:
---- openrouter.ai/api/v1/models (google/gemma-3-27b-it) (2026-12-22T21:58:52.493647+00:00)
-+++ openrouter.ai/api/v1/models (google/gemma-3-27b-it) (2026-12-22T22:06:17.425450+00:00)
+--- openrouter.ai/api/v1/models (google/gemma-3-27b-it) (2026-12-27T00:04:34.239945+00:00)
++++ openrouter.ai/api/v1/models (google/gemma-3-27b-it) (2026-12-27T00:04:54.233378+00:00)
 - pricing: $0.08 / $0.16 per 1M
 + pricing: $0.08 / $0.45 per 1M ($0.04 cached)</summary>
   </entry>
@@ -1754,20 +1774,5 @@ Diff:
 + repo: nvidia/FoundationFlow
 + pipeline: robotics
 + createdAt: 2026-11-12T19:15:49.000Z</summary>
-  </entry>
-  <entry>
-    <id>urn:modelpulse:story:story-cli-insights-antigravity-cli-1.6.2-1.6.3</id>
-    <title>New Antigravity CLI Insights</title>
-    <link rel="alternate" type="text/html" href="https://statswire.github.io/modelpulse/#model/cli-insights-antigravity-cli-1.6.2-1.6.3" />
-    <published>2026-12-22T18:06:24+00:00</published>
-    <updated>2026-12-22T18:06:24+00:00</updated>
-    <author><name>Google</name></author>
-    <category term="leak" />
-    <category term="google" />
-    <summary type="text">Source: Antigravity CLI build
-Version: 1.6.2 -&gt; 1.6.3
-- Hooks, Plugins &amp; Skills: Added a review step in `/plugin` that shows a plugin's hooks and the commands they run before you install it or enable one awaiting review, plus a `needs review` badge on plugins that stay off until you review them.
-- Remote &amp; Voice Control: Added `/rewind` (and `/undo`) and double-`Esc` rewind to `--remote-agent` sessions, returning a remote conversation to an earlier message and restoring your prompt draft if the rewind fails.
-- On-Demand Subagent Models: Added support for subagents to run on any Gemini model enabled in your model picker, in addition **to the built-in model tiers**, when the main conversation uses a Gemini model on a personal Google Account.</summary>
   </entry>
 </feed>
