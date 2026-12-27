@@ -1,22 +1,192 @@
 {
-  "generated_at": "2026-12-27T17:53:09.511045+00:00",
-  "scan_completed_at": "2026-12-27T17:54:20.199083+00:00",
+  "generated_at": "2026-12-27T18:05:40.281363+00:00",
+  "scan_completed_at": "2026-12-27T18:06:53.365689+00:00",
   "github_user": "statswire",
   "stats": {
     "stories": 624,
     "leaks": 172,
     "releases": 137,
-    "stories_24h": 19,
+    "stories_24h": 20,
     "sources_ok": 22,
     "sources_total": 24,
-    "children_ok": 35,
-    "children_total": 37,
+    "children_ok": 36,
+    "children_total": 38,
     "health_version": 2,
-    "total_cards": 1173,
+    "total_cards": 1174,
     "new_in_this_scan": 0,
     "scan_mode": "fast"
   },
   "stories": [
+    {
+      "id": "story-jev-1-13",
+      "group": "jev-1-13",
+      "scanner": "litellm-intelligence",
+      "scanners": [
+        "litellm-intelligence"
+      ],
+      "kind": "registry",
+      "open_weights": false,
+      "title": "Jev 1.13",
+      "provider_slug": "unknown",
+      "provider_name": "Unattributed",
+      "accent_color": "#0891b2",
+      "detected_at": "2026-12-16T17:48:00.570750+00:00",
+      "updated_at": "2026-12-27T18:05:41.797197+00:00",
+      "first_source": "LiteLLM commit-pinned registry",
+      "lead": "",
+      "released_on": "",
+      "pricing": "",
+      "codenames": [],
+      "models": [
+        {
+          "id": "jev-1.13",
+          "name": "typesafe/jev-1.13.0"
+        },
+        {
+          "id": "jev-1.14",
+          "name": "typesafe/jev-1.14.0"
+        }
+      ],
+      "sources": [
+        {
+          "label": "LiteLLM commit-pinned registry",
+          "scanner": "litellm-intelligence",
+          "detected_at": "2026-12-16T17:48:00.570750+00:00",
+          "title": "jev-1.13.0",
+          "url": "https://raw.githubusercontent.com/BerriAI/litellm/f32dee3d3ac0089b7070961d3dc82d223b53f67e/model_prices_and_context_window.json",
+          "backfill": false,
+          "build": "f32dee3d3ac0089b7070961d3dc82d223b53f67e",
+          "evidence_path": "data/intelligence/evidence/litellm-intelligence/d61b6f9704f7dcc42bdaeb83566c52898ef7d78edf1889aed4463ca3356e33d9.json.gz"
+        }
+      ],
+      "active_source": {
+        "scanner": "litellm-intelligence",
+        "label": "LiteLLM commit-pinned registry",
+        "url": "https://raw.githubusercontent.com/BerriAI/litellm/f32dee3d3ac0089b7070961d3dc82d223b53f67e/model_prices_and_context_window.json",
+        "detected_at": "2026-12-16T17:48:00.570750+00:00"
+      },
+      "source_count": 1,
+      "backfill": false,
+      "header": "REGISTRY UPDATE · UNATTRIBUTED",
+      "card_ids": [
+        "intel-10b7da97f707adf5cc63",
+        "intel-3d73480e4fc96de1d153",
+        "intel-683cde53b051e936d283"
+      ],
+      "event_label": "Registry update",
+      "intelligence_only": true,
+      "candidate_only": false,
+      "registry_evidence": [
+        {
+          "id": "typesafe/jev-1.13.0",
+          "family": "jev-1.13.0",
+          "file_path": "model_prices_and_context_window.json",
+          "excerpt": "{\"typesafe/jev-1.13.0\": {\"input_cost_per_token\": 4.2e-08, \"litellm_provider\": \"typesafe\", \"max_input_tokens\": 65536, \"mode\": \"decisions\", \"output_cost_per_token\": 0.0, \"source\": \"https://docs.typesafe.ai/models\", \"supports_vision\": true}}",
+          "provider": "unknown",
+          "provider_evidence": "Integration route is not lab ownership",
+          "file_sha256": "d61b6f9704f7dcc42bdaeb83566c52898ef7d78edf1889aed4463ca3356e33d9",
+          "method": "structured registry",
+          "build": "f32dee3d3ac0089b7070961d3dc82d223b53f67e",
+          "source_url": "https://raw.githubusercontent.com/BerriAI/litellm/f32dee3d3ac0089b7070961d3dc82d223b53f67e/model_prices_and_context_window.json",
+          "first_seen": "2026-12-16T17:43:11+00:00"
+        },
+        {
+          "id": "vercel_ai_gateway/typesafe-ai/jev-1.13.0",
+          "family": "jev-1.13.0",
+          "file_path": "model_prices_and_context_window.json",
+          "excerpt": "{\"vercel_ai_gateway/typesafe-ai/jev-1.13.0\": {\"input_cost_per_token\": 4.2e-08, \"litellm_provider\": \"vercel_ai_gateway\", \"max_input_tokens\": 32000, \"metadata\": {\"notes\": \"Vercel AI Gateway model list entry typesafe-ai/jev-1.13.0, read 2026-11-09: input 0.000000042 per token, output 0, context window 32000. Direct /v1/decisions probes on 2026-11-10 asking whether a 768x768 picture is a smooth gradient answered 0.99 for a gradient and 0.12 for solid gray.\"}, \"mode\": \"decisions\", \"output_cost_per_token\": 0.0, \"source\": \"https://ai-gateway.vercel.sh/v1/models\", \"supported_modalities\": [\"text\", \"image\"], \"supports_vision\": true}}",
+          "provider": "unknown",
+          "provider_evidence": "Integration route is not lab ownership",
+          "file_sha256": "d61b6f9704f7dcc42bdaeb83566c52898ef7d78edf1889aed4463ca3356e33d9",
+          "method": "structured registry",
+          "build": "f32dee3d3ac0089b7070961d3dc82d223b53f67e",
+          "source_url": "https://raw.githubusercontent.com/BerriAI/litellm/f32dee3d3ac0089b7070961d3dc82d223b53f67e/model_prices_and_context_window.json",
+          "first_seen": "2026-12-16T17:43:11+00:00"
+        },
+        {
+          "id": "opencode/jev-1.13",
+          "family": "jev-1.13",
+          "file_path": "model_prices_and_context_window.json",
+          "excerpt": "{\"opencode/jev-1.13\": {\"litellm_provider\": \"opencode\", \"mode\": \"decisions\", \"supported_endpoints\": [\"/v1/decisions\", \"/v1/systemone\"], \"max_input_tokens\": 64000, \"input_cost_per_token\": 4.2e-08, \"output_cost_per_token\": 0.0, \"supports_function_calling\": false, \"supports_reasoning\": false, \"supports_response_schema\": true, \"supports_vision\": true, \"supported_modalities\": [\"text\", \"image\"], \"source\": \"https://opencode.ai/inference/v1/models\"}}",
+          "provider": "unknown",
+          "provider_evidence": "Integration route is not lab ownership",
+          "file_sha256": "6036a2ae50374953462680cedfa414a172b7448e22923017cadec1ee62b724c3",
+          "method": "structured registry",
+          "build": "ddba50ee058109f3c4f0ca4bcfd99ded8c3ce6a9",
+          "source_url": "https://raw.githubusercontent.com/BerriAI/litellm/ddba50ee058109f3c4f0ca4bcfd99ded8c3ce6a9/model_prices_and_context_window.json",
+          "first_seen": "2026-12-27T18:04:39+00:00"
+        },
+        {
+          "id": "opencode/jev-1.13-free",
+          "family": "jev-1.13-free",
+          "file_path": "model_prices_and_context_window.json",
+          "excerpt": "{\"opencode/jev-1.13-free\": {\"litellm_provider\": \"opencode\", \"mode\": \"decisions\", \"supported_endpoints\": [\"/v1/decisions\", \"/v1/systemone\"], \"max_input_tokens\": 64000, \"input_cost_per_token\": 0.0, \"output_cost_per_token\": 0.0, \"supports_function_calling\": false, \"supports_reasoning\": false, \"supports_response_schema\": true, \"supports_vision\": true, \"supported_modalities\": [\"text\", \"image\"], \"source\": \"https://opencode.ai/inference/v1/models\"}}",
+          "provider": "unknown",
+          "provider_evidence": "Integration route is not lab ownership",
+          "file_sha256": "6036a2ae50374953462680cedfa414a172b7448e22923017cadec1ee62b724c3",
+          "method": "structured registry",
+          "build": "ddba50ee058109f3c4f0ca4bcfd99ded8c3ce6a9",
+          "source_url": "https://raw.githubusercontent.com/BerriAI/litellm/ddba50ee058109f3c4f0ca4bcfd99ded8c3ce6a9/model_prices_and_context_window.json",
+          "first_seen": "2026-12-27T18:04:39+00:00"
+        }
+      ],
+      "card_headline": "Registry update in LiteLLM registry",
+      "subject_type": "model",
+      "observations": [
+        {
+          "id": "intel-3d73480e4fc96de1d153",
+          "scanner": "litellm-intelligence",
+          "detected_at": "2026-12-27T18:05:41.797197+00:00",
+          "tracker_observed_at": "2026-12-27T18:05:44.623875+00:00",
+          "links": [
+            {
+              "label": "LiteLLM model registry",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/ddba50ee058109f3c4f0ca4bcfd99ded8c3ce6a9/model_prices_and_context_window.json"
+            },
+            {
+              "label": "Release metadata",
+              "url": "https://github.com/BerriAI/litellm/commit/ddba50ee058109f3c4f0ca4bcfd99ded8c3ce6a9"
+            }
+          ],
+          "backfill": false
+        },
+        {
+          "id": "intel-10b7da97f707adf5cc63",
+          "scanner": "litellm-intelligence",
+          "detected_at": "2026-12-16T17:48:00.570750+00:00",
+          "tracker_observed_at": "2026-12-22T06:36:10.386313+00:00",
+          "links": [
+            {
+              "label": "LiteLLM model registry",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/f32dee3d3ac0089b7070961d3dc82d223b53f67e/model_prices_and_context_window.json"
+            },
+            {
+              "label": "Release metadata",
+              "url": "https://github.com/BerriAI/litellm/commit/f32dee3d3ac0089b7070961d3dc82d223b53f67e"
+            }
+          ],
+          "backfill": false
+        },
+        {
+          "id": "intel-683cde53b051e936d283",
+          "scanner": "litellm-intelligence",
+          "detected_at": "2026-12-16T17:48:00.570750+00:00",
+          "tracker_observed_at": "2026-12-22T06:36:10.386313+00:00",
+          "links": [
+            {
+              "label": "LiteLLM model registry",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/f32dee3d3ac0089b7070961d3dc82d223b53f67e/model_prices_and_context_window.json"
+            },
+            {
+              "label": "Release metadata",
+              "url": "https://github.com/BerriAI/litellm/commit/f32dee3d3ac0089b7070961d3dc82d223b53f67e"
+            }
+          ],
+          "backfill": false
+        }
+      ],
+      "x_post_text": "LiteLLM commit-pinned registry f32dee3d3ac0: jev-1.13\n\nregistry evidence, not a model launch. availability and lab ownership still need verification.\nhttps://raw.githubusercontent.com/BerriAI/litellm/f32dee3d3ac0089b7070961d3dc82d223b53f67e/model_prices_and_context_window.json"
+    },
     {
       "id": "story-cli-insights-perplexity-api-changelog-init-December_2026-21605b47",
       "group": "cli-insights-perplexity-api-changelog-init-December_2026-21605b47",
@@ -9689,7 +9859,7 @@
           "id": "intel-814d0982cb68903aaf68",
           "scanner": "litellm-intelligence",
           "detected_at": "2026-12-24T22:59:18.061325+00:00",
-          "tracker_observed_at": "2026-12-27T17:53:10.069436+00:00",
+          "tracker_observed_at": "2026-12-27T18:05:44.623875+00:00",
           "links": [
             {
               "label": "LiteLLM model registry",
@@ -9706,7 +9876,7 @@
           "id": "intel-422023047a12885587d3",
           "scanner": "litellm-intelligence",
           "detected_at": "2026-12-24T22:59:18.061325+00:00",
-          "tracker_observed_at": "2026-12-27T17:53:10.069436+00:00",
+          "tracker_observed_at": "2026-12-27T18:05:44.623875+00:00",
           "links": [
             {
               "label": "LiteLLM model registry",
@@ -10062,6 +10232,19 @@
           "build": "274bd785ea57f5e58641a784229b5e6139c621e9",
           "source_url": "https://raw.githubusercontent.com/BerriAI/litellm/274bd785ea57f5e58641a784229b5e6139c621e9/model_prices_and_context_window.json",
           "first_seen": "2026-12-24T22:56:11+00:00"
+        },
+        {
+          "id": "opencode/gpt-6-luna-decision",
+          "family": "gpt-6-luna-decision",
+          "file_path": "model_prices_and_context_window.json",
+          "excerpt": "{\"opencode/gpt-6-luna-decision\": {\"litellm_provider\": \"opencode\", \"mode\": \"decisions\", \"supported_endpoints\": [\"/v1/decisions\", \"/v1/systemone\"], \"max_input_tokens\": 922000, \"max_output_tokens\": 128000, \"input_cost_per_token\": 1e-07, \"output_cost_per_token\": 0.0, \"cache_read_input_token_cost\": 1e-08, \"cache_creation_input_token_cost\": 1.25e-07, \"cache_creation_input_token_cost_above_12hr\": 2.5e-07, \"tiered_pricing\": [{\"range\": [0, 272000], \"input_cost_per_token\": 1e-07, \"output_cost_per_token\": 0.0, \"cache_read_input_token_cost\": 1e-08, \"cache_creation_input_token_cost\": 1.25e-07, \"cache_creation_input_token_cost_above_12hr\": 2.5e-07}, {\"range\": [272000, 1050000], \"input_cost_per_token\": 2e-07, \"output_cost_per_token\": 0.0, \"cache_read_input_token_cost\": 2e-08, \"cache_creation_input_token_cost\": 2.5e-07, \"cache_creation_input_token_cost_above_12hr\": 5e-07}], \"supports_function_calling\": false, \"supports_reasoning\": false, \"supports_vision\": true, \"supported_modalities\": [\"text\", \"image\"], \"source\": \"https://opencode.ai/inference/v1/models\"}}",
+          "provider": "unknown",
+          "provider_evidence": "Integration route is not lab ownership",
+          "file_sha256": "6036a2ae50374953462680cedfa414a172b7448e22923017cadec1ee62b724c3",
+          "method": "structured registry",
+          "build": "ddba50ee058109f3c4f0ca4bcfd99ded8c3ce6a9",
+          "source_url": "https://raw.githubusercontent.com/BerriAI/litellm/ddba50ee058109f3c4f0ca4bcfd99ded8c3ce6a9/model_prices_and_context_window.json",
+          "first_seen": "2026-12-27T18:04:39+00:00"
         }
       ],
       "card_headline": "Registry update in LiteLLM registry",
@@ -30245,6 +30428,19 @@
           "build": "274bd785ea57f5e58641a784229b5e6139c621e9",
           "source_url": "https://raw.githubusercontent.com/BerriAI/litellm/274bd785ea57f5e58641a784229b5e6139c621e9/model_prices_and_context_window.json",
           "first_seen": "2026-12-24T22:56:11+00:00"
+        },
+        {
+          "id": "opencode/gemini-decision-1",
+          "family": "gemini-decision-1",
+          "file_path": "model_prices_and_context_window.json",
+          "excerpt": "{\"opencode/gemini-decision-1\": {\"litellm_provider\": \"opencode\", \"mode\": \"decisions\", \"supported_endpoints\": [\"/v1/decisions\", \"/v1/systemone\"], \"max_input_tokens\": 262144, \"input_cost_per_token\": 1e-07, \"output_cost_per_token\": 0.0, \"supports_function_calling\": false, \"supports_reasoning\": false, \"supports_vision\": true, \"supports_audio_input\": true, \"supports_video_input\": true, \"supports_pdf_input\": true, \"supported_modalities\": [\"text\", \"image\", \"audio\", \"video\"], \"source\": \"https://opencode.ai/inference/v1/models\"}}",
+          "provider": "unknown",
+          "provider_evidence": "Integration route is not lab ownership",
+          "file_sha256": "6036a2ae50374953462680cedfa414a172b7448e22923017cadec1ee62b724c3",
+          "method": "structured registry",
+          "build": "ddba50ee058109f3c4f0ca4bcfd99ded8c3ce6a9",
+          "source_url": "https://raw.githubusercontent.com/BerriAI/litellm/ddba50ee058109f3c4f0ca4bcfd99ded8c3ce6a9/model_prices_and_context_window.json",
+          "first_seen": "2026-12-27T18:04:39+00:00"
         }
       ],
       "card_headline": "Registry update in LiteLLM registry",
@@ -44365,7 +44561,7 @@
         "ag-2.41.3-2.42.0-gemini-helium-medium",
         "vertex-quota-google-c99c589b",
         "live-api-gemini-97202a93",
-        "obs-s11-gemini-helium-3c47a48e",
+        "obs-s11-gemini-helium-ce3364a7",
         "vercel-gateway-diff-55475988",
         "intel-4ba06c6411f3242ba1c6",
         "openrouter-model-google_gemini-helium",
@@ -45147,7 +45343,7 @@
           "discord_alerted_at": "2026-12-18T16:43:07.130752+00:00"
         },
         {
-          "id": "obs-s11-gemini-helium-3c47a48e",
+          "id": "obs-s11-gemini-helium-ce3364a7",
           "scanner": "obs-s11",
           "detected_at": "2026-12-18T15:56:18.457180+00:00",
           "links": [
@@ -52721,6 +52917,19 @@
           "first_seen": "2026-12-24T22:56:11+00:00"
         },
         {
+          "id": "opencode/jev-1.16",
+          "family": "jev-1.16",
+          "file_path": "model_prices_and_context_window.json",
+          "excerpt": "{\"opencode/jev-1.16\": {\"litellm_provider\": \"opencode\", \"mode\": \"decisions\", \"supported_endpoints\": [\"/v1/decisions\", \"/v1/systemone\"], \"max_input_tokens\": 64000, \"input_cost_per_token\": 2.1e-08, \"output_cost_per_token\": 0.0, \"supports_function_calling\": false, \"supports_reasoning\": false, \"supports_response_schema\": true, \"supports_vision\": true, \"supported_modalities\": [\"text\", \"image\"], \"source\": \"https://opencode.ai/inference/v1/models\"}}",
+          "provider": "unknown",
+          "provider_evidence": "Integration route is not lab ownership",
+          "file_sha256": "6036a2ae50374953462680cedfa414a172b7448e22923017cadec1ee62b724c3",
+          "method": "structured registry",
+          "build": "ddba50ee058109f3c4f0ca4bcfd99ded8c3ce6a9",
+          "source_url": "https://raw.githubusercontent.com/BerriAI/litellm/ddba50ee058109f3c4f0ca4bcfd99ded8c3ce6a9/model_prices_and_context_window.json",
+          "first_seen": "2026-12-27T18:04:39+00:00"
+        },
+        {
           "id": "openrouter/typesafe/jev-1.16",
           "family": "jev-1.16",
           "file_path": "providers/openrouter/models/typesafe/jev-1.16.toml",
@@ -53180,19 +53389,6 @@
           "build": "b04cfb5ef4a3eca7e6c608f8c2ec66ad70ce77601f3b1e9754bd009e045e11c9",
           "source_url": "https://models.dev/api.json?type=all",
           "first_seen": "2026-12-17T04:55:31.918747+00:00"
-        },
-        {
-          "id": "typesafe/jev-1.16.0",
-          "family": "jev-1.16.0",
-          "file_path": "model_prices_and_context_window.json",
-          "excerpt": "{\"typesafe/jev-1.16.0\": {\"input_cost_per_token\": 2.1e-08, \"litellm_provider\": \"typesafe\", \"max_input_tokens\": 65536, \"metadata\": {\"notes\": \"TypeSafe's models page, read 2026-12-16: 50% off Jev 1.16 API usage through December 31, 2026 (UTC), the introductory rate for jev-1.16.0 is $0.021 per million input tokens and the standard rate of $0.042 applies from January 1, 2027 at 00:00 UTC.\"}, \"mode\": \"decisions\", \"output_cost_per_token\": 0.0, \"scheduled_pricing\": [{\"effective_at\": \"2027-01-01T00:00:00Z\", \"input_cost_per_token\": 4.2e-08, \"source\": \"https://docs.typesafe.ai/models\"}], \"source\": \"https://docs.typesafe.ai/models\", \"supports_box_questions\": true, \"supports_vision\": true}}",
-          "provider": "unknown",
-          "provider_evidence": "Integration route is not lab ownership",
-          "file_sha256": "62f0c85ec88ea1fd133db9ccc030af84798d91482195817ab2341e67eb1d0bb1",
-          "method": "structured registry",
-          "build": "2aef186b0b1a7b07fad6c1bb04e4abcdc857e2ae",
-          "source_url": "https://raw.githubusercontent.com/BerriAI/litellm/2aef186b0b1a7b07fad6c1bb04e4abcdc857e2ae/model_prices_and_context_window.json",
-          "first_seen": "2026-12-17T03:00:21+00:00"
         }
       ],
       "observed_models": [
@@ -56840,6 +57036,19 @@
           "build": "274bd785ea57f5e58641a784229b5e6139c621e9",
           "source_url": "https://raw.githubusercontent.com/BerriAI/litellm/274bd785ea57f5e58641a784229b5e6139c621e9/model_prices_and_context_window.json",
           "first_seen": "2026-12-24T22:56:11+00:00"
+        },
+        {
+          "id": "opencode/gemini-decision-2",
+          "family": "gemini-decision-2",
+          "file_path": "model_prices_and_context_window.json",
+          "excerpt": "{\"opencode/gemini-decision-2\": {\"litellm_provider\": \"opencode\", \"mode\": \"decisions\", \"supported_endpoints\": [\"/v1/decisions\", \"/v1/systemone\"], \"max_input_tokens\": 262144, \"input_cost_per_token\": 1e-07, \"output_cost_per_token\": 0.0, \"supports_function_calling\": false, \"supports_reasoning\": false, \"supports_vision\": true, \"supports_audio_input\": true, \"supports_video_input\": true, \"supports_pdf_input\": true, \"supported_modalities\": [\"text\", \"image\", \"audio\", \"video\"], \"source\": \"https://opencode.ai/inference/v1/models\"}}",
+          "provider": "unknown",
+          "provider_evidence": "Integration route is not lab ownership",
+          "file_sha256": "6036a2ae50374953462680cedfa414a172b7448e22923017cadec1ee62b724c3",
+          "method": "structured registry",
+          "build": "ddba50ee058109f3c4f0ca4bcfd99ded8c3ce6a9",
+          "source_url": "https://raw.githubusercontent.com/BerriAI/litellm/ddba50ee058109f3c4f0ca4bcfd99ded8c3ce6a9/model_prices_and_context_window.json",
+          "first_seen": "2026-12-27T18:04:39+00:00"
         }
       ],
       "prior_absent_at": "2026-12-15T17:00:17.591941+00:00",
@@ -68821,132 +69030,6 @@
       "x_post_text": "registry evidence, not a launch: strands-decider-2B-hobson-v19\nhttps://raw.githubusercontent.com/BerriAI/litellm/f32dee3d3ac0089b7070961d3dc82d223b53f67e/model_prices_and_context_window.json"
     },
     {
-      "id": "story-jev-1-13",
-      "group": "jev-1-13",
-      "scanner": "litellm-intelligence",
-      "scanners": [
-        "litellm-intelligence"
-      ],
-      "kind": "registry",
-      "open_weights": false,
-      "title": "Jev 1.13",
-      "provider_slug": "unknown",
-      "provider_name": "Unattributed",
-      "accent_color": "#0891b2",
-      "detected_at": "2026-12-16T17:48:00.570750+00:00",
-      "updated_at": "2026-12-16T17:48:00.570750+00:00",
-      "first_source": "LiteLLM commit-pinned registry",
-      "lead": "",
-      "released_on": "",
-      "pricing": "",
-      "codenames": [],
-      "models": [
-        {
-          "id": "jev-1.13.0",
-          "name": "typesafe/jev-1.13.0"
-        },
-        {
-          "id": "jev-1.14",
-          "name": "typesafe/jev-1.14.0"
-        }
-      ],
-      "sources": [
-        {
-          "label": "LiteLLM commit-pinned registry",
-          "scanner": "litellm-intelligence",
-          "detected_at": "2026-12-16T17:48:00.570750+00:00",
-          "title": "jev-1.13.0",
-          "url": "https://raw.githubusercontent.com/BerriAI/litellm/f32dee3d3ac0089b7070961d3dc82d223b53f67e/model_prices_and_context_window.json",
-          "backfill": false,
-          "build": "f32dee3d3ac0089b7070961d3dc82d223b53f67e",
-          "evidence_path": "data/intelligence/evidence/litellm-intelligence/d61b6f9704f7dcc42bdaeb83566c52898ef7d78edf1889aed4463ca3356e33d9.json.gz"
-        }
-      ],
-      "active_source": {
-        "scanner": "litellm-intelligence",
-        "label": "LiteLLM commit-pinned registry",
-        "url": "https://raw.githubusercontent.com/BerriAI/litellm/f32dee3d3ac0089b7070961d3dc82d223b53f67e/model_prices_and_context_window.json",
-        "detected_at": "2026-12-16T17:48:00.570750+00:00"
-      },
-      "source_count": 1,
-      "backfill": false,
-      "header": "REGISTRY UPDATE · UNATTRIBUTED",
-      "card_ids": [
-        "intel-10b7da97f707adf5cc63",
-        "intel-683cde53b051e936d283"
-      ],
-      "event_label": "Registry update",
-      "intelligence_only": true,
-      "candidate_only": false,
-      "registry_evidence": [
-        {
-          "id": "typesafe/jev-1.13.0",
-          "family": "jev-1.13.0",
-          "file_path": "model_prices_and_context_window.json",
-          "excerpt": "{\"typesafe/jev-1.13.0\": {\"input_cost_per_token\": 4.2e-08, \"litellm_provider\": \"typesafe\", \"max_input_tokens\": 65536, \"mode\": \"decisions\", \"output_cost_per_token\": 0.0, \"source\": \"https://docs.typesafe.ai/models\", \"supports_vision\": true}}",
-          "provider": "unknown",
-          "provider_evidence": "Integration route is not lab ownership",
-          "file_sha256": "d61b6f9704f7dcc42bdaeb83566c52898ef7d78edf1889aed4463ca3356e33d9",
-          "method": "structured registry",
-          "build": "f32dee3d3ac0089b7070961d3dc82d223b53f67e",
-          "source_url": "https://raw.githubusercontent.com/BerriAI/litellm/f32dee3d3ac0089b7070961d3dc82d223b53f67e/model_prices_and_context_window.json",
-          "first_seen": "2026-12-16T17:43:11+00:00"
-        },
-        {
-          "id": "vercel_ai_gateway/typesafe-ai/jev-1.13.0",
-          "family": "jev-1.13.0",
-          "file_path": "model_prices_and_context_window.json",
-          "excerpt": "{\"vercel_ai_gateway/typesafe-ai/jev-1.13.0\": {\"input_cost_per_token\": 4.2e-08, \"litellm_provider\": \"vercel_ai_gateway\", \"max_input_tokens\": 32000, \"metadata\": {\"notes\": \"Vercel AI Gateway model list entry typesafe-ai/jev-1.13.0, read 2026-11-09: input 0.000000042 per token, output 0, context window 32000. Direct /v1/decisions probes on 2026-11-10 asking whether a 768x768 picture is a smooth gradient answered 0.99 for a gradient and 0.12 for solid gray.\"}, \"mode\": \"decisions\", \"output_cost_per_token\": 0.0, \"source\": \"https://ai-gateway.vercel.sh/v1/models\", \"supported_modalities\": [\"text\", \"image\"], \"supports_vision\": true}}",
-          "provider": "unknown",
-          "provider_evidence": "Integration route is not lab ownership",
-          "file_sha256": "d61b6f9704f7dcc42bdaeb83566c52898ef7d78edf1889aed4463ca3356e33d9",
-          "method": "structured registry",
-          "build": "f32dee3d3ac0089b7070961d3dc82d223b53f67e",
-          "source_url": "https://raw.githubusercontent.com/BerriAI/litellm/f32dee3d3ac0089b7070961d3dc82d223b53f67e/model_prices_and_context_window.json",
-          "first_seen": "2026-12-16T17:43:11+00:00"
-        }
-      ],
-      "card_headline": "Registry update in LiteLLM registry",
-      "subject_type": "model",
-      "observations": [
-        {
-          "id": "intel-10b7da97f707adf5cc63",
-          "scanner": "litellm-intelligence",
-          "detected_at": "2026-12-16T17:48:00.570750+00:00",
-          "tracker_observed_at": "2026-12-22T06:36:10.386313+00:00",
-          "links": [
-            {
-              "label": "LiteLLM model registry",
-              "url": "https://raw.githubusercontent.com/BerriAI/litellm/f32dee3d3ac0089b7070961d3dc82d223b53f67e/model_prices_and_context_window.json"
-            },
-            {
-              "label": "Release metadata",
-              "url": "https://github.com/BerriAI/litellm/commit/f32dee3d3ac0089b7070961d3dc82d223b53f67e"
-            }
-          ],
-          "backfill": false
-        },
-        {
-          "id": "intel-683cde53b051e936d283",
-          "scanner": "litellm-intelligence",
-          "detected_at": "2026-12-16T17:48:00.570750+00:00",
-          "tracker_observed_at": "2026-12-22T06:36:10.386313+00:00",
-          "links": [
-            {
-              "label": "LiteLLM model registry",
-              "url": "https://raw.githubusercontent.com/BerriAI/litellm/f32dee3d3ac0089b7070961d3dc82d223b53f67e/model_prices_and_context_window.json"
-            },
-            {
-              "label": "Release metadata",
-              "url": "https://github.com/BerriAI/litellm/commit/f32dee3d3ac0089b7070961d3dc82d223b53f67e"
-            }
-          ],
-          "backfill": false
-        }
-      ],
-      "x_post_text": "LiteLLM commit-pinned registry f32dee3d3ac0: jev-1.13.0\n\nregistry evidence, not a model launch. availability and lab ownership still need verification.\nhttps://raw.githubusercontent.com/BerriAI/litellm/f32dee3d3ac0089b7070961d3dc82d223b53f67e/model_prices_and_context_window.json"
-    },
-    {
       "id": "story-jev",
       "group": "jev",
       "scanner": "litellm-intelligence",
@@ -69454,7 +69537,7 @@
           "id": "intel-b59b71b5ed9888a99c1b",
           "scanner": "models-dev-api",
           "detected_at": "2026-12-16T07:29:16.443244+00:00",
-          "tracker_observed_at": "2026-12-27T17:53:10.062288+00:00",
+          "tracker_observed_at": "2026-12-27T18:05:40.787846+00:00",
           "links": [
             {
               "label": "models.dev full catalog",
@@ -85408,6 +85491,103 @@
   ],
   "cards": [
     {
+      "id": "intel-3d73480e4fc96de1d153",
+      "scanner": "litellm-intelligence",
+      "intelligence": true,
+      "header": "REGISTRY UPDATE · MULTI-PROVIDER",
+      "title": "jev-1.13-free",
+      "event_label": "Registry update",
+      "registry_update": true,
+      "subtitle": "1 identifier(s) observed in LiteLLM model registry; not a model release claim.",
+      "confidence": {
+        "existence": {
+          "level": "high",
+          "basis": "Identifier present in retained static evidence; not proof of a serving model"
+        },
+        "attribution": {
+          "level": "unknown",
+          "basis": "Explicit source metadata only; not independently verified lab ownership"
+        },
+        "availability": {
+          "level": "unknown",
+          "basis": "No authenticated inference or official launch verification performed"
+        },
+        "novelty": {
+          "level": "registry update",
+          "basis": "Never-forget source baseline; registry changes are not launches"
+        }
+      },
+      "candidate_only": false,
+      "timestamp_source": "Upstream release/commit timestamp; first inspected presence is an upper bound",
+      "family": "jev-1.13-free",
+      "provider_slug": "unknown",
+      "provider_name": "Unattributed",
+      "provider_evidence": "No lab attribution established",
+      "models": [
+        {
+          "id": "opencode/jev-1.13-free",
+          "name": "opencode/jev-1.13-free",
+          "registry_update": true
+        }
+      ],
+      "detected_at": "2026-12-27T18:05:41.797197+00:00",
+      "first_seen": "2026-12-27T18:04:39+00:00",
+      "observed_at": "2026-12-27T18:05:41.797197+00:00",
+      "backfill": false,
+      "build_label": "LiteLLM model registry",
+      "build_transition": "8e73aa4a05453e91fe2732109eb5442ad0588f63 -> ddba50ee058109f3c4f0ca4bcfd99ded8c3ce6a9",
+      "build": "ddba50ee058109f3c4f0ca4bcfd99ded8c3ce6a9",
+      "source_text": "https://raw.githubusercontent.com/BerriAI/litellm/ddba50ee058109f3c4f0ca4bcfd99ded8c3ce6a9/model_prices_and_context_window.json",
+      "artifact_sha256": "6036a2ae50374953462680cedfa414a172b7448e22923017cadec1ee62b724c3",
+      "verification": "Commit-pinned upstream registry; local SHA-256 retained",
+      "evidence": "data/intelligence/evidence/litellm-intelligence/6036a2ae50374953462680cedfa414a172b7448e22923017cadec1ee62b724c3.json.gz",
+      "evidence_path": "data/intelligence/evidence/litellm-intelligence/6036a2ae50374953462680cedfa414a172b7448e22923017cadec1ee62b724c3.json.gz",
+      "evidence_retained": true,
+      "registry_evidence": [
+        {
+          "id": "opencode/jev-1.13-free",
+          "family": "jev-1.13-free",
+          "file_path": "model_prices_and_context_window.json",
+          "excerpt": "{\"opencode/jev-1.13-free\": {\"litellm_provider\": \"opencode\", \"mode\": \"decisions\", \"supported_endpoints\": [\"/v1/decisions\", \"/v1/systemone\"], \"max_input_tokens\": 64000, \"input_cost_per_token\": 0.0, \"output_cost_per_token\": 0.0, \"supports_function_calling\": false, \"supports_reasoning\": false, \"supports_response_schema\": true, \"supports_vision\": true, \"supported_modalities\": [\"text\", \"image\"], \"source\": \"https://opencode.ai/inference/v1/models\"}}",
+          "provider": "unknown",
+          "provider_evidence": "Integration route is not lab ownership",
+          "file_sha256": "6036a2ae50374953462680cedfa414a172b7448e22923017cadec1ee62b724c3",
+          "method": "structured registry",
+          "build": "ddba50ee058109f3c4f0ca4bcfd99ded8c3ce6a9",
+          "source_url": "https://raw.githubusercontent.com/BerriAI/litellm/ddba50ee058109f3c4f0ca4bcfd99ded8c3ce6a9/model_prices_and_context_window.json",
+          "first_seen": "2026-12-27T18:04:39+00:00"
+        }
+      ],
+      "sightings": [
+        {
+          "source": "models-dev-api",
+          "identifier": "opencode/jev-1.13-free",
+          "first_seen": "2026-11-18T12:44:53.499743+00:00",
+          "evidence_path": "data/intelligence/evidence/models-dev-api/5fb61fa654599b689b32c0bfb634c1721fc4c24ddc6d7e9bcee52101c2f13b59.json.gz"
+        },
+        {
+          "source": "models-dev-git",
+          "identifier": "opencode/jev-1.13-free",
+          "first_seen": "2026-11-18T12:32:34+00:00",
+          "evidence_path": "data/intelligence/evidence/models-dev-git/5833f4cbba48489895f5313b66771b048359e969ff64bdd6f95ef0877fd1592f.json.gz"
+        }
+      ],
+      "accent_color": "#0891b2",
+      "links": [
+        {
+          "label": "LiteLLM model registry",
+          "url": "https://raw.githubusercontent.com/BerriAI/litellm/ddba50ee058109f3c4f0ca4bcfd99ded8c3ce6a9/model_prices_and_context_window.json"
+        },
+        {
+          "label": "Release metadata",
+          "url": "https://github.com/BerriAI/litellm/commit/ddba50ee058109f3c4f0ca4bcfd99ded8c3ce6a9"
+        }
+      ],
+      "tracker_observed_at": "2026-12-27T18:05:44.623875+00:00",
+      "pricing": null,
+      "x_post_text": "registry evidence, not a launch: opencode/jev-1.13-free\nhttps://raw.githubusercontent.com/BerriAI/litellm/ddba50ee058109f3c4f0ca4bcfd99ded8c3ce6a9/model_prices_and_context_window.json"
+    },
+    {
       "id": "cli-insights-perplexity-api-changelog-init-December_2026-21605b47",
       "category": "cli-insights",
       "scanner": "official-changelogs",
@@ -91640,7 +91820,7 @@
           "url": "https://github.com/BerriAI/litellm/commit/274bd785ea57f5e58641a784229b5e6139c621e9"
         }
       ],
-      "tracker_observed_at": "2026-12-27T17:53:10.069436+00:00",
+      "tracker_observed_at": "2026-12-27T18:05:44.623875+00:00",
       "pricing": null,
       "x_post_text": "registry evidence, not a launch: opencode/cohere-embed-v5-fast\nhttps://raw.githubusercontent.com/BerriAI/litellm/274bd785ea57f5e58641a784229b5e6139c621e9/model_prices_and_context_window.json"
     },
@@ -91731,7 +91911,7 @@
           "url": "https://github.com/BerriAI/litellm/commit/274bd785ea57f5e58641a784229b5e6139c621e9"
         }
       ],
-      "tracker_observed_at": "2026-12-27T17:53:10.069436+00:00",
+      "tracker_observed_at": "2026-12-27T18:05:44.623875+00:00",
       "pricing": null,
       "x_post_text": "registry evidence, not a launch: opencode/cohere-embed-v5-pro\nhttps://raw.githubusercontent.com/BerriAI/litellm/274bd785ea57f5e58641a784229b5e6139c621e9/model_prices_and_context_window.json"
     },
@@ -92052,11 +92232,16 @@
           "id": "opencode_go/gpt-6-luna-decision",
           "name": "opencode_go/gpt-6-luna-decision",
           "registry_update": true
+        },
+        {
+          "id": "opencode/gpt-6-luna-decision",
+          "name": "opencode/gpt-6-luna-decision",
+          "registry_update": true
         }
       ],
       "detected_at": "2026-12-24T22:59:18.061325+00:00",
       "first_seen": "2026-12-24T22:56:11+00:00",
-      "observed_at": "2026-12-24T22:59:18.061325+00:00",
+      "observed_at": "2026-12-27T18:05:41.797197+00:00",
       "backfill": false,
       "build_label": "LiteLLM model registry",
       "build_transition": "fd877a7b6be9888336b4a943f96fc7d484afceef -> 274bd785ea57f5e58641a784229b5e6139c621e9",
@@ -92080,6 +92265,19 @@
           "build": "274bd785ea57f5e58641a784229b5e6139c621e9",
           "source_url": "https://raw.githubusercontent.com/BerriAI/litellm/274bd785ea57f5e58641a784229b5e6139c621e9/model_prices_and_context_window.json",
           "first_seen": "2026-12-24T22:56:11+00:00"
+        },
+        {
+          "id": "opencode/gpt-6-luna-decision",
+          "family": "gpt-6-luna-decision",
+          "file_path": "model_prices_and_context_window.json",
+          "excerpt": "{\"opencode/gpt-6-luna-decision\": {\"litellm_provider\": \"opencode\", \"mode\": \"decisions\", \"supported_endpoints\": [\"/v1/decisions\", \"/v1/systemone\"], \"max_input_tokens\": 922000, \"max_output_tokens\": 128000, \"input_cost_per_token\": 1e-07, \"output_cost_per_token\": 0.0, \"cache_read_input_token_cost\": 1e-08, \"cache_creation_input_token_cost\": 1.25e-07, \"cache_creation_input_token_cost_above_12hr\": 2.5e-07, \"tiered_pricing\": [{\"range\": [0, 272000], \"input_cost_per_token\": 1e-07, \"output_cost_per_token\": 0.0, \"cache_read_input_token_cost\": 1e-08, \"cache_creation_input_token_cost\": 1.25e-07, \"cache_creation_input_token_cost_above_12hr\": 2.5e-07}, {\"range\": [272000, 1050000], \"input_cost_per_token\": 2e-07, \"output_cost_per_token\": 0.0, \"cache_read_input_token_cost\": 2e-08, \"cache_creation_input_token_cost\": 2.5e-07, \"cache_creation_input_token_cost_above_12hr\": 5e-07}], \"supports_function_calling\": false, \"supports_reasoning\": false, \"supports_vision\": true, \"supported_modalities\": [\"text\", \"image\"], \"source\": \"https://opencode.ai/inference/v1/models\"}}",
+          "provider": "unknown",
+          "provider_evidence": "Integration route is not lab ownership",
+          "file_sha256": "6036a2ae50374953462680cedfa414a172b7448e22923017cadec1ee62b724c3",
+          "method": "structured registry",
+          "build": "ddba50ee058109f3c4f0ca4bcfd99ded8c3ce6a9",
+          "source_url": "https://raw.githubusercontent.com/BerriAI/litellm/ddba50ee058109f3c4f0ca4bcfd99ded8c3ce6a9/model_prices_and_context_window.json",
+          "first_seen": "2026-12-27T18:04:39+00:00"
         }
       ],
       "sightings": [
@@ -92102,6 +92300,12 @@
         }
       ],
       "tracker_observed_at": "2026-12-24T22:59:20.501913+00:00",
+      "source_scanners": [
+        "litellm-intelligence"
+      ],
+      "merged_card_ids": [
+        "intel-822ad6fae22d9430a4d6"
+      ],
       "pricing": null,
       "x_post_text": "registry evidence, not a launch: opencode_go/gpt-6-luna-decision\nhttps://raw.githubusercontent.com/BerriAI/litellm/274bd785ea57f5e58641a784229b5e6139c621e9/model_prices_and_context_window.json"
     },
@@ -111237,11 +111441,16 @@
           "id": "opencode_go/gemini-decision-1",
           "name": "opencode_go/gemini-decision-1",
           "registry_update": true
+        },
+        {
+          "id": "opencode/gemini-decision-1",
+          "name": "opencode/gemini-decision-1",
+          "registry_update": true
         }
       ],
       "detected_at": "2026-12-22T00:41:35.915079+00:00",
       "first_seen": "2026-12-22T00:40:49+00:00",
-      "observed_at": "2026-12-24T22:59:18.061325+00:00",
+      "observed_at": "2026-12-27T18:05:41.797197+00:00",
       "backfill": false,
       "build_label": "LiteLLM model registry",
       "build_transition": "e01d3acfb39da76a47059ec0a4d17e07c03105a6 -> 9c07e70cb8c823b09efe1d25020943013930e4ee",
@@ -111278,6 +111487,19 @@
           "build": "274bd785ea57f5e58641a784229b5e6139c621e9",
           "source_url": "https://raw.githubusercontent.com/BerriAI/litellm/274bd785ea57f5e58641a784229b5e6139c621e9/model_prices_and_context_window.json",
           "first_seen": "2026-12-24T22:56:11+00:00"
+        },
+        {
+          "id": "opencode/gemini-decision-1",
+          "family": "gemini-decision-1",
+          "file_path": "model_prices_and_context_window.json",
+          "excerpt": "{\"opencode/gemini-decision-1\": {\"litellm_provider\": \"opencode\", \"mode\": \"decisions\", \"supported_endpoints\": [\"/v1/decisions\", \"/v1/systemone\"], \"max_input_tokens\": 262144, \"input_cost_per_token\": 1e-07, \"output_cost_per_token\": 0.0, \"supports_function_calling\": false, \"supports_reasoning\": false, \"supports_vision\": true, \"supports_audio_input\": true, \"supports_video_input\": true, \"supports_pdf_input\": true, \"supported_modalities\": [\"text\", \"image\", \"audio\", \"video\"], \"source\": \"https://opencode.ai/inference/v1/models\"}}",
+          "provider": "unknown",
+          "provider_evidence": "Integration route is not lab ownership",
+          "file_sha256": "6036a2ae50374953462680cedfa414a172b7448e22923017cadec1ee62b724c3",
+          "method": "structured registry",
+          "build": "ddba50ee058109f3c4f0ca4bcfd99ded8c3ce6a9",
+          "source_url": "https://raw.githubusercontent.com/BerriAI/litellm/ddba50ee058109f3c4f0ca4bcfd99ded8c3ce6a9/model_prices_and_context_window.json",
+          "first_seen": "2026-12-27T18:04:39+00:00"
         }
       ],
       "sightings": [
@@ -111310,7 +111532,8 @@
         "litellm-intelligence"
       ],
       "merged_card_ids": [
-        "intel-33886ca1774fdcaa364e"
+        "intel-33886ca1774fdcaa364e",
+        "intel-b08e4fa71d51c153ebde"
       ],
       "pricing": null,
       "x_post_text": "registry evidence, not a launch: gemini/gemini-decision-1\nhttps://raw.githubusercontent.com/BerriAI/litellm/9c07e70cb8c823b09efe1d25020943013930e4ee/model_prices_and_context_window.json"
@@ -141955,7 +142178,7 @@
       "discord_alerted_at": "2026-12-18T16:00:33.339219+00:00"
     },
     {
-      "id": "obs-s11-gemini-helium-3c47a48e",
+      "id": "obs-s11-gemini-helium-ce3364a7",
       "category": "cli-sdk-diff",
       "scanner": "obs-s11",
       "header": "AI STUDIO PRICING · GOOGLE",
@@ -152446,7 +152669,7 @@
       ],
       "detected_at": "2026-12-17T00:23:48.745831+00:00",
       "first_seen": "2026-12-17T00:20:26+00:00",
-      "observed_at": "2026-12-24T22:59:18.061325+00:00",
+      "observed_at": "2026-12-27T18:05:41.797197+00:00",
       "backfill": false,
       "build_label": "LiteLLM model registry",
       "build_transition": "a342c01b3f2b70ed69f5abdf090f5f6697ea567f -> 35ca2d2b1ac6b9f6e84e7550841e8641ab3aac6b",
@@ -152552,6 +152775,19 @@
           "build": "274bd785ea57f5e58641a784229b5e6139c621e9",
           "source_url": "https://raw.githubusercontent.com/BerriAI/litellm/274bd785ea57f5e58641a784229b5e6139c621e9/model_prices_and_context_window.json",
           "first_seen": "2026-12-24T22:56:11+00:00"
+        },
+        {
+          "id": "opencode/jev-1.16",
+          "family": "jev-1.16",
+          "file_path": "model_prices_and_context_window.json",
+          "excerpt": "{\"opencode/jev-1.16\": {\"litellm_provider\": \"opencode\", \"mode\": \"decisions\", \"supported_endpoints\": [\"/v1/decisions\", \"/v1/systemone\"], \"max_input_tokens\": 64000, \"input_cost_per_token\": 2.1e-08, \"output_cost_per_token\": 0.0, \"supports_function_calling\": false, \"supports_reasoning\": false, \"supports_response_schema\": true, \"supports_vision\": true, \"supported_modalities\": [\"text\", \"image\"], \"source\": \"https://opencode.ai/inference/v1/models\"}}",
+          "provider": "unknown",
+          "provider_evidence": "Integration route is not lab ownership",
+          "file_sha256": "6036a2ae50374953462680cedfa414a172b7448e22923017cadec1ee62b724c3",
+          "method": "structured registry",
+          "build": "ddba50ee058109f3c4f0ca4bcfd99ded8c3ce6a9",
+          "source_url": "https://raw.githubusercontent.com/BerriAI/litellm/ddba50ee058109f3c4f0ca4bcfd99ded8c3ce6a9/model_prices_and_context_window.json",
+          "first_seen": "2026-12-27T18:04:39+00:00"
         },
         {
           "id": "openrouter/typesafe/jev-1.16",
@@ -153013,19 +153249,6 @@
           "build": "b04cfb5ef4a3eca7e6c608f8c2ec66ad70ce77601f3b1e9754bd009e045e11c9",
           "source_url": "https://models.dev/api.json?type=all",
           "first_seen": "2026-12-17T04:55:31.918747+00:00"
-        },
-        {
-          "id": "typesafe/jev-1.16.0",
-          "family": "jev-1.16.0",
-          "file_path": "model_prices_and_context_window.json",
-          "excerpt": "{\"typesafe/jev-1.16.0\": {\"input_cost_per_token\": 2.1e-08, \"litellm_provider\": \"typesafe\", \"max_input_tokens\": 65536, \"metadata\": {\"notes\": \"TypeSafe's models page, read 2026-12-16: 50% off Jev 1.16 API usage through December 31, 2026 (UTC), the introductory rate for jev-1.16.0 is $0.021 per million input tokens and the standard rate of $0.042 applies from January 1, 2027 at 00:00 UTC.\"}, \"mode\": \"decisions\", \"output_cost_per_token\": 0.0, \"scheduled_pricing\": [{\"effective_at\": \"2027-01-01T00:00:00Z\", \"input_cost_per_token\": 4.2e-08, \"source\": \"https://docs.typesafe.ai/models\"}], \"source\": \"https://docs.typesafe.ai/models\", \"supports_box_questions\": true, \"supports_vision\": true}}",
-          "provider": "unknown",
-          "provider_evidence": "Integration route is not lab ownership",
-          "file_sha256": "62f0c85ec88ea1fd133db9ccc030af84798d91482195817ab2341e67eb1d0bb1",
-          "method": "structured registry",
-          "build": "2aef186b0b1a7b07fad6c1bb04e4abcdc857e2ae",
-          "source_url": "https://raw.githubusercontent.com/BerriAI/litellm/2aef186b0b1a7b07fad6c1bb04e4abcdc857e2ae/model_prices_and_context_window.json",
-          "first_seen": "2026-12-17T03:00:21+00:00"
         }
       ],
       "sightings": [
@@ -153071,7 +153294,8 @@
         "intel-b493ce8827487fa76f03",
         "intel-4667f77caaad807c251f",
         "intel-6f6e244f70d21ca88b0c",
-        "intel-9880a093e45866e4f1d5"
+        "intel-9880a093e45866e4f1d5",
+        "intel-26fd5d202a105664bca3"
       ],
       "pricing": null,
       "x_post_text": "LiteLLM model registry 35ca2d2b1ac6: typesafe/jev-1.16.0\n\nregistry evidence, not a model launch. availability and lab ownership still need verification.\nhttps://raw.githubusercontent.com/BerriAI/litellm/35ca2d2b1ac6b9f6e84e7550841e8641ab3aac6b/model_prices_and_context_window.json"
@@ -161421,11 +161645,16 @@
           "id": "vercel_ai_gateway/typesafe-ai/jev-1.13.0",
           "name": "vercel_ai_gateway/typesafe-ai/jev-1.13.0",
           "registry_update": true
+        },
+        {
+          "id": "opencode/jev-1.13",
+          "name": "opencode/jev-1.13",
+          "registry_update": true
         }
       ],
       "detected_at": "2026-12-16T17:48:00.570750+00:00",
       "first_seen": "2026-12-16T17:43:11+00:00",
-      "observed_at": "2026-12-16T17:48:00.570750+00:00",
+      "observed_at": "2026-12-27T18:05:41.797197+00:00",
       "backfill": false,
       "build_label": "LiteLLM model registry",
       "build_transition": "3d67ded09f2f385c751ce280c49a7da6669a0130 -> f32dee3d3ac0089b7070961d3dc82d223b53f67e",
@@ -161462,6 +161691,19 @@
           "build": "f32dee3d3ac0089b7070961d3dc82d223b53f67e",
           "source_url": "https://raw.githubusercontent.com/BerriAI/litellm/f32dee3d3ac0089b7070961d3dc82d223b53f67e/model_prices_and_context_window.json",
           "first_seen": "2026-12-16T17:43:11+00:00"
+        },
+        {
+          "id": "opencode/jev-1.13",
+          "family": "jev-1.13",
+          "file_path": "model_prices_and_context_window.json",
+          "excerpt": "{\"opencode/jev-1.13\": {\"litellm_provider\": \"opencode\", \"mode\": \"decisions\", \"supported_endpoints\": [\"/v1/decisions\", \"/v1/systemone\"], \"max_input_tokens\": 64000, \"input_cost_per_token\": 4.2e-08, \"output_cost_per_token\": 0.0, \"supports_function_calling\": false, \"supports_reasoning\": false, \"supports_response_schema\": true, \"supports_vision\": true, \"supported_modalities\": [\"text\", \"image\"], \"source\": \"https://opencode.ai/inference/v1/models\"}}",
+          "provider": "unknown",
+          "provider_evidence": "Integration route is not lab ownership",
+          "file_sha256": "6036a2ae50374953462680cedfa414a172b7448e22923017cadec1ee62b724c3",
+          "method": "structured registry",
+          "build": "ddba50ee058109f3c4f0ca4bcfd99ded8c3ce6a9",
+          "source_url": "https://raw.githubusercontent.com/BerriAI/litellm/ddba50ee058109f3c4f0ca4bcfd99ded8c3ce6a9/model_prices_and_context_window.json",
+          "first_seen": "2026-12-27T18:04:39+00:00"
         }
       ],
       "sightings": [
@@ -161476,6 +161718,18 @@
           "identifier": "typesafe/jev-1.13.0",
           "first_seen": "2026-11-18T12:32:34+00:00",
           "evidence_path": "data/intelligence/evidence/models-dev-git/ab520a1e30f7e2881930a9a84a8117eda9bbcf5661efa0f28a752db0e90e5f45.json.gz"
+        },
+        {
+          "source": "models-dev-api",
+          "identifier": "opencode/jev-1.13",
+          "first_seen": "2026-11-18T12:44:53.499743+00:00",
+          "evidence_path": "data/intelligence/evidence/models-dev-api/5fb61fa654599b689b32c0bfb634c1721fc4c24ddc6d7e9bcee52101c2f13b59.json.gz"
+        },
+        {
+          "source": "models-dev-git",
+          "identifier": "nearai/typesafe/jev-1.13",
+          "first_seen": "2026-11-18T12:32:34+00:00",
+          "evidence_path": "data/intelligence/evidence/models-dev-git/5833f4cbba48489895f5313b66771b048359e969ff64bdd6f95ef0877fd1592f.json.gz"
         }
       ],
       "accent_color": "#0891b2",
@@ -161490,6 +161744,12 @@
         }
       ],
       "tracker_observed_at": "2026-12-22T06:36:10.386313+00:00",
+      "source_scanners": [
+        "litellm-intelligence"
+      ],
+      "merged_card_ids": [
+        "intel-a8434f6de277250ad3d9"
+      ],
       "pricing": null,
       "x_post_text": "LiteLLM model registry f32dee3d3ac0: typesafe/jev-1.13.0\n\nregistry evidence, not a model launch. availability and lab ownership still need verification.\nhttps://raw.githubusercontent.com/BerriAI/litellm/f32dee3d3ac0089b7070961d3dc82d223b53f67e/model_prices_and_context_window.json"
     },
@@ -161541,11 +161801,16 @@
           "id": "opencode_go/jev-1.14",
           "name": "opencode_go/jev-1.14",
           "registry_update": true
+        },
+        {
+          "id": "opencode/jev-1.14",
+          "name": "opencode/jev-1.14",
+          "registry_update": true
         }
       ],
       "detected_at": "2026-12-16T17:48:00.570750+00:00",
       "first_seen": "2026-12-16T17:43:11+00:00",
-      "observed_at": "2026-12-24T22:59:18.061325+00:00",
+      "observed_at": "2026-12-27T18:05:41.797197+00:00",
       "backfill": false,
       "build_label": "LiteLLM model registry",
       "build_transition": "3d67ded09f2f385c751ce280c49a7da6669a0130 -> f32dee3d3ac0089b7070961d3dc82d223b53f67e",
@@ -161595,6 +161860,19 @@
           "build": "274bd785ea57f5e58641a784229b5e6139c621e9",
           "source_url": "https://raw.githubusercontent.com/BerriAI/litellm/274bd785ea57f5e58641a784229b5e6139c621e9/model_prices_and_context_window.json",
           "first_seen": "2026-12-24T22:56:11+00:00"
+        },
+        {
+          "id": "opencode/jev-1.14",
+          "family": "jev-1.14",
+          "file_path": "model_prices_and_context_window.json",
+          "excerpt": "{\"opencode/jev-1.14\": {\"litellm_provider\": \"opencode\", \"mode\": \"decisions\", \"supported_endpoints\": [\"/v1/decisions\", \"/v1/systemone\"], \"max_input_tokens\": 64000, \"input_cost_per_token\": 4.2e-08, \"output_cost_per_token\": 0.0, \"supports_function_calling\": false, \"supports_reasoning\": false, \"supports_response_schema\": true, \"supports_vision\": true, \"supported_modalities\": [\"text\", \"image\"], \"source\": \"https://opencode.ai/inference/v1/models\"}}",
+          "provider": "unknown",
+          "provider_evidence": "Integration route is not lab ownership",
+          "file_sha256": "6036a2ae50374953462680cedfa414a172b7448e22923017cadec1ee62b724c3",
+          "method": "structured registry",
+          "build": "ddba50ee058109f3c4f0ca4bcfd99ded8c3ce6a9",
+          "source_url": "https://raw.githubusercontent.com/BerriAI/litellm/ddba50ee058109f3c4f0ca4bcfd99ded8c3ce6a9/model_prices_and_context_window.json",
+          "first_seen": "2026-12-27T18:04:39+00:00"
         }
       ],
       "sightings": [
@@ -161639,7 +161917,8 @@
         "litellm-intelligence"
       ],
       "merged_card_ids": [
-        "intel-4dcdbbc1045b4517e1e1"
+        "intel-4dcdbbc1045b4517e1e1",
+        "intel-9487d33a237dcba3db07"
       ],
       "pricing": null,
       "x_post_text": "LiteLLM model registry f32dee3d3ac0: typesafe/jev-1.14.0\n\nregistry evidence, not a model launch. availability and lab ownership still need verification.\nhttps://raw.githubusercontent.com/BerriAI/litellm/f32dee3d3ac0089b7070961d3dc82d223b53f67e/model_prices_and_context_window.json"
@@ -162414,7 +162693,7 @@
           "url": "https://models.dev/api.json?type=all"
         }
       ],
-      "tracker_observed_at": "2026-12-27T17:53:10.062288+00:00",
+      "tracker_observed_at": "2026-12-27T18:05:40.787846+00:00",
       "pricing": null,
       "x_post_text": "models.dev full catalog c93a1c7ff412: concentrate/clef-2\n\nregistry evidence, not a model launch. availability and lab ownership still need verification.\nhttps://models.dev/api.json?type=all"
     },
@@ -164084,11 +164363,16 @@
           "id": "opencode_go/gemini-decision-2",
           "name": "opencode_go/gemini-decision-2",
           "registry_update": true
+        },
+        {
+          "id": "opencode/gemini-decision-2",
+          "name": "opencode/gemini-decision-2",
+          "registry_update": true
         }
       ],
       "detected_at": "2026-12-15T22:39:13.881404+00:00",
       "first_seen": "2026-12-15T22:36:30+00:00",
-      "observed_at": "2026-12-24T22:59:18.061325+00:00",
+      "observed_at": "2026-12-27T18:05:41.797197+00:00",
       "backfill": false,
       "build_label": "LiteLLM model registry",
       "build_transition": "85dd0753feaac218ff56f861cabc97a740a06660 -> d8bf8f2c92335677d4393f7ea5569a0186f28820",
@@ -164234,6 +164518,19 @@
           "build": "274bd785ea57f5e58641a784229b5e6139c621e9",
           "source_url": "https://raw.githubusercontent.com/BerriAI/litellm/274bd785ea57f5e58641a784229b5e6139c621e9/model_prices_and_context_window.json",
           "first_seen": "2026-12-24T22:56:11+00:00"
+        },
+        {
+          "id": "opencode/gemini-decision-2",
+          "family": "gemini-decision-2",
+          "file_path": "model_prices_and_context_window.json",
+          "excerpt": "{\"opencode/gemini-decision-2\": {\"litellm_provider\": \"opencode\", \"mode\": \"decisions\", \"supported_endpoints\": [\"/v1/decisions\", \"/v1/systemone\"], \"max_input_tokens\": 262144, \"input_cost_per_token\": 1e-07, \"output_cost_per_token\": 0.0, \"supports_function_calling\": false, \"supports_reasoning\": false, \"supports_vision\": true, \"supports_audio_input\": true, \"supports_video_input\": true, \"supports_pdf_input\": true, \"supported_modalities\": [\"text\", \"image\", \"audio\", \"video\"], \"source\": \"https://opencode.ai/inference/v1/models\"}}",
+          "provider": "unknown",
+          "provider_evidence": "Integration route is not lab ownership",
+          "file_sha256": "6036a2ae50374953462680cedfa414a172b7448e22923017cadec1ee62b724c3",
+          "method": "structured registry",
+          "build": "ddba50ee058109f3c4f0ca4bcfd99ded8c3ce6a9",
+          "source_url": "https://raw.githubusercontent.com/BerriAI/litellm/ddba50ee058109f3c4f0ca4bcfd99ded8c3ce6a9/model_prices_and_context_window.json",
+          "first_seen": "2026-12-27T18:04:39+00:00"
         }
       ],
       "sightings": [
@@ -164280,7 +164577,8 @@
         "intel-eb0b1fb1fe4e39a8bd29",
         "intel-0e648b80b65e330b3326",
         "intel-75b3950a59b7889563b0",
-        "intel-a626a1d576be1eda2663"
+        "intel-a626a1d576be1eda2663",
+        "intel-c0f97743dd3e64b5aee2"
       ],
       "pricing": null,
       "x_post_text": "registry evidence, not a launch: vertex_ai/gemini-decision-2\nhttps://raw.githubusercontent.com/BerriAI/litellm/d8bf8f2c92335677d4393f7ea5569a0186f28820/model_prices_and_context_window.json"
@@ -181428,452 +181726,452 @@
     "models-dev-api": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-27T17:53:09.515855+00:00",
+      "last_attempt": "2026-12-27T18:05:40.293404+00:00",
       "status": "ok",
-      "last_success": "2026-12-27T17:53:10.062288+00:00",
+      "last_success": "2026-12-27T18:05:40.787846+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 0.547,
+      "duration_seconds": 0.495,
       "latest_build": "5fb61fa654599b689b32c0bfb634c1721fc4c24ddc6d7e9bcee52101c2f13b59",
       "builds_retained": 860,
       "identifiers": 12258,
       "error_detail": null,
       "execution_status": "ok",
-      "last_healthy_coverage": "2026-12-27T17:53:10.062288+00:00"
+      "last_healthy_coverage": "2026-12-27T18:05:40.787846+00:00"
     },
     "litellm-intelligence": {
       "poll_interval_seconds": 180,
       "stale": false,
-      "last_attempt": "2026-12-27T17:53:09.515985+00:00",
+      "last_attempt": "2026-12-27T18:05:40.298142+00:00",
       "status": "ok",
-      "last_success": "2026-12-27T17:53:10.069436+00:00",
+      "last_success": "2026-12-27T18:05:44.623875+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 0.556,
-      "latest_build": "8e73aa4a05453e91fe2732109eb5442ad0588f63",
-      "builds_retained": 361,
-      "identifiers": 7851,
+      "duration_seconds": 4.327,
+      "latest_build": "ddba50ee058109f3c4f0ca4bcfd99ded8c3ce6a9",
+      "builds_retained": 362,
+      "identifiers": 7858,
       "error_detail": null,
       "execution_status": "ok",
-      "last_healthy_coverage": "2026-12-27T17:53:10.069436+00:00"
+      "last_healthy_coverage": "2026-12-27T18:05:44.623875+00:00"
     },
     "models-dev-git": {
       "poll_interval_seconds": 600,
       "stale": false,
-      "last_attempt": "2026-12-27T17:49:01.022943+00:00",
+      "last_attempt": "2026-12-27T18:01:27.770194+00:00",
       "status": "ok",
-      "last_success": "2026-12-27T17:49:01.877152+00:00",
+      "last_success": "2026-12-27T18:01:28.637842+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 0.856,
+      "duration_seconds": 0.904,
       "latest_build": "0ab22a54497a6fde0d34e66fa8885fe90d282b05",
       "builds_retained": 931,
       "identifiers": 14187,
       "error_detail": null,
       "execution_status": "ok",
-      "last_healthy_coverage": "2026-12-27T17:49:01.877152+00:00"
+      "last_healthy_coverage": "2026-12-27T18:01:28.637842+00:00"
     },
     "devin-cli": {
       "poll_interval_seconds": 300,
       "stale": false,
-      "last_attempt": "2026-12-27T17:49:04.583943+00:00",
+      "last_attempt": "2026-12-27T18:05:44.792146+00:00",
       "status": "ok",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 0.183,
+      "duration_seconds": 0.147,
       "error_detail": null,
-      "last_success": "2026-12-27T17:49:04.767350+00:00",
+      "last_success": "2026-12-27T18:05:44.938917+00:00",
       "latest_build": "3000.18.13",
       "builds_retained": 7,
       "identifiers": 0,
       "note": "latest build has no static embedded model table (server-side catalog)",
       "execution_status": "ok",
-      "last_healthy_coverage": "2026-12-27T17:49:04.767350+00:00"
+      "last_healthy_coverage": "2026-12-27T18:05:44.938917+00:00"
     },
     "devin-desktop": {
       "poll_interval_seconds": 900,
       "stale": false,
-      "last_attempt": "2026-12-27T17:40:49.797849+00:00",
+      "last_attempt": "2026-12-27T17:57:26.516329+00:00",
       "status": "ok",
-      "last_success": "2026-12-27T17:40:50.060201+00:00",
+      "last_success": "2026-12-27T17:57:26.679602+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 0.262,
+      "duration_seconds": 0.163,
       "latest_build": "3.18.13",
       "builds_retained": 15,
       "identifiers": 3506,
       "error_detail": null,
       "execution_status": "ok",
-      "last_healthy_coverage": "2026-12-27T17:40:50.060201+00:00"
+      "last_healthy_coverage": "2026-12-27T17:57:26.679602+00:00"
     }
   },
   "source_health": {
     "npm": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-27T17:53:09.515370+00:00",
+      "last_attempt": "2026-12-27T18:05:40.281918+00:00",
       "status": "ok",
-      "last_success": "2026-12-27T17:53:12.398653+00:00",
+      "last_success": "2026-12-27T18:05:44.976038+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 2.883,
+      "duration_seconds": 4.694,
       "error_detail": null,
       "execution_status": "ok",
-      "last_healthy_coverage": "2026-12-27T17:53:12.398653+00:00"
+      "last_healthy_coverage": "2026-12-27T18:05:44.976038+00:00"
     },
     "antigravity-acp": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-27T17:53:09.515485+00:00",
+      "last_attempt": "2026-12-27T18:05:40.282029+00:00",
       "status": "ok",
-      "last_success": "2026-12-27T17:53:11.283663+00:00",
+      "last_success": "2026-12-27T18:05:42.314808+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 1.768,
+      "duration_seconds": 2.033,
       "error_detail": null,
       "execution_status": "ok",
-      "last_healthy_coverage": "2026-12-27T17:53:11.283663+00:00"
+      "last_healthy_coverage": "2026-12-27T18:05:42.314808+00:00"
     },
     "docs-registries": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-27T17:53:09.515572+00:00",
+      "last_attempt": "2026-12-27T18:05:40.282524+00:00",
       "status": "ok",
-      "last_success": "2026-12-27T17:53:22.073527+00:00",
+      "last_success": "2026-12-27T18:05:56.649200+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 12.558,
+      "duration_seconds": 16.367,
       "error_detail": null,
       "execution_status": "ok",
-      "last_healthy_coverage": "2026-12-27T17:53:22.073527+00:00"
+      "last_healthy_coverage": "2026-12-27T18:05:56.649200+00:00"
     },
     "high-alpha": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-27T17:53:09.515640+00:00",
+      "last_attempt": "2026-12-27T18:05:40.292290+00:00",
       "status": "degraded",
-      "last_success": "2026-12-27T17:53:27.668489+00:00",
+      "last_success": "2026-12-27T18:06:15.197147+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 18.153,
+      "duration_seconds": 34.905,
       "subsources": {
         "cloud-billing": {
           "status": "ok",
-          "scheduled_at": "2026-12-27T17:53:11.728861+00:00",
-          "checked_at": "2026-12-27T17:53:11.728861+00:00",
-          "last_success": "2026-12-27T17:53:11.728861+00:00",
+          "scheduled_at": "2026-12-27T18:05:44.333431+00:00",
+          "checked_at": "2026-12-27T18:05:44.333431+00:00",
+          "last_success": "2026-12-27T18:05:44.333431+00:00",
           "reason": "",
           "stale": false,
-          "last_attempt": "2026-12-27T17:53:09.515640+00:00"
+          "last_attempt": "2026-12-27T18:05:40.292290+00:00"
         },
         "cloud-billing-public": {
           "status": "skipped",
-          "scheduled_at": "2026-12-27T17:53:11.764451+00:00",
+          "scheduled_at": "2026-12-27T18:05:44.474101+00:00",
           "checked_at": "2026-12-17T22:01:16.033248+00:00",
           "last_success": "2026-12-17T22:01:16.033248+00:00",
           "reason": "authenticated_catalog_ok",
           "stale": true,
-          "last_attempt": "2026-12-27T17:53:09.515640+00:00"
+          "last_attempt": "2026-12-27T18:05:40.292290+00:00"
         },
         "gemini-v1alpha": {
           "status": "ok",
-          "scheduled_at": "2026-12-27T17:54:19.188538+00:00",
-          "checked_at": "2026-12-27T17:54:19.188538+00:00",
-          "last_success": "2026-12-27T17:54:19.188538+00:00",
+          "scheduled_at": "2026-12-27T18:06:19.981659+00:00",
+          "checked_at": "2026-12-27T18:06:19.981659+00:00",
+          "last_success": "2026-12-27T18:06:19.981659+00:00",
           "reason": "",
-          "last_attempt": "2026-12-27T17:54:19.037122+00:00",
+          "last_attempt": "2026-12-27T18:06:19.752480+00:00",
           "stale": false
         },
         "gemini-v1beta": {
           "status": "ok",
-          "scheduled_at": "2026-12-27T17:54:19.271871+00:00",
-          "checked_at": "2026-12-27T17:54:19.271871+00:00",
-          "last_success": "2026-12-27T17:54:19.271871+00:00",
+          "scheduled_at": "2026-12-27T18:06:20.147893+00:00",
+          "checked_at": "2026-12-27T18:06:20.147893+00:00",
+          "last_success": "2026-12-27T18:06:20.147893+00:00",
           "reason": "",
-          "last_attempt": "2026-12-27T17:54:19.037122+00:00",
+          "last_attempt": "2026-12-27T18:06:19.752480+00:00",
           "stale": false
         },
         "live-api-openai": {
           "status": "ok",
-          "scheduled_at": "2026-12-27T17:54:20.130900+00:00",
-          "checked_at": "2026-12-27T17:54:20.130900+00:00",
-          "last_success": "2026-12-27T17:54:20.130900+00:00",
+          "scheduled_at": "2026-12-27T18:06:20.971927+00:00",
+          "checked_at": "2026-12-27T18:06:20.971927+00:00",
+          "last_success": "2026-12-27T18:06:20.971927+00:00",
           "reason": "",
-          "last_attempt": "2026-12-27T17:54:19.037122+00:00",
+          "last_attempt": "2026-12-27T18:06:19.752480+00:00",
           "stale": false
         },
         "live-api-anthropic": {
           "status": "ok",
-          "scheduled_at": "2026-12-27T17:54:20.131012+00:00",
-          "checked_at": "2026-12-27T17:54:20.131012+00:00",
-          "last_success": "2026-12-27T17:54:20.131012+00:00",
+          "scheduled_at": "2026-12-27T18:06:20.972036+00:00",
+          "checked_at": "2026-12-27T18:06:20.972036+00:00",
+          "last_success": "2026-12-27T18:06:20.972036+00:00",
           "reason": "",
-          "last_attempt": "2026-12-27T17:54:19.037122+00:00",
+          "last_attempt": "2026-12-27T18:06:19.752480+00:00",
           "stale": false
         },
         "live-api-zai": {
           "status": "ok",
-          "scheduled_at": "2026-12-27T17:54:20.131079+00:00",
-          "checked_at": "2026-12-27T17:54:20.131079+00:00",
-          "last_success": "2026-12-27T17:54:20.131079+00:00",
+          "scheduled_at": "2026-12-27T18:06:20.972107+00:00",
+          "checked_at": "2026-12-27T18:06:20.972107+00:00",
+          "last_success": "2026-12-27T18:06:20.972107+00:00",
           "reason": "",
-          "last_attempt": "2026-12-27T17:54:19.037122+00:00",
+          "last_attempt": "2026-12-27T18:06:19.752480+00:00",
           "stale": false
         },
         "live-api-deepseek": {
           "status": "ok",
-          "scheduled_at": "2026-12-27T17:54:20.131096+00:00",
-          "checked_at": "2026-12-27T17:54:20.131096+00:00",
-          "last_success": "2026-12-27T17:54:20.131096+00:00",
+          "scheduled_at": "2026-12-27T18:06:20.972123+00:00",
+          "checked_at": "2026-12-27T18:06:20.972123+00:00",
+          "last_success": "2026-12-27T18:06:20.972123+00:00",
           "reason": "",
-          "last_attempt": "2026-12-27T17:54:19.037122+00:00",
+          "last_attempt": "2026-12-27T18:06:19.752480+00:00",
           "stale": false
         },
         "live-api-moonshot": {
           "status": "ok",
-          "scheduled_at": "2026-12-27T17:54:20.131190+00:00",
-          "checked_at": "2026-12-27T17:54:20.131190+00:00",
-          "last_success": "2026-12-27T17:54:20.131190+00:00",
+          "scheduled_at": "2026-12-27T18:06:20.972216+00:00",
+          "checked_at": "2026-12-27T18:06:20.972216+00:00",
+          "last_success": "2026-12-27T18:06:20.972216+00:00",
           "reason": "",
-          "last_attempt": "2026-12-27T17:54:19.037122+00:00",
+          "last_attempt": "2026-12-27T18:06:19.752480+00:00",
           "stale": false
         },
         "live-api-groq": {
           "status": "ok",
-          "scheduled_at": "2026-12-27T17:54:20.131210+00:00",
-          "checked_at": "2026-12-27T17:54:20.131210+00:00",
-          "last_success": "2026-12-27T17:54:20.131210+00:00",
+          "scheduled_at": "2026-12-27T18:06:20.972238+00:00",
+          "checked_at": "2026-12-27T18:06:20.972238+00:00",
+          "last_success": "2026-12-27T18:06:20.972238+00:00",
           "reason": "",
-          "last_attempt": "2026-12-27T17:54:19.037122+00:00",
+          "last_attempt": "2026-12-27T18:06:19.752480+00:00",
           "stale": false
         },
         "live-api-cohere": {
           "status": "skipped",
-          "scheduled_at": "2026-12-27T17:54:19.271965+00:00",
+          "scheduled_at": "2026-12-27T18:06:20.148000+00:00",
           "checked_at": "2026-12-27T05:40:09.975605+00:00",
           "last_success": null,
           "reason": "cooldown",
-          "last_attempt": "2026-12-27T17:54:19.037122+00:00",
+          "last_attempt": "2026-12-27T18:06:19.752480+00:00",
           "stale": false
         },
         "design-arena": {
           "status": "ok",
-          "scheduled_at": "2026-12-27T17:54:19.248298+00:00",
-          "checked_at": "2026-12-27T17:54:19.248298+00:00",
-          "last_success": "2026-12-27T17:54:19.248298+00:00",
+          "scheduled_at": "2026-12-27T18:06:20.281787+00:00",
+          "checked_at": "2026-12-27T18:06:20.281787+00:00",
+          "last_success": "2026-12-27T18:06:20.281787+00:00",
           "reason": "",
-          "last_attempt": "2026-12-27T17:54:19.037122+00:00",
+          "last_attempt": "2026-12-27T18:06:19.752480+00:00",
           "stale": false
         },
         "artificial-analysis": {
-          "status": "skipped",
-          "scheduled_at": "2026-12-27T17:53:09.908166+00:00",
-          "checked_at": "2026-12-27T17:24:19.636181+00:00",
-          "last_success": "2026-12-27T17:24:19.636181+00:00",
-          "reason": "cooldown",
-          "last_attempt": "2026-12-27T17:53:09.515640+00:00",
+          "status": "ok",
+          "scheduled_at": "2026-12-27T18:05:43.321711+00:00",
+          "checked_at": "2026-12-27T18:05:43.321711+00:00",
+          "last_success": "2026-12-27T18:05:43.321711+00:00",
+          "reason": "",
+          "last_attempt": "2026-12-27T18:05:40.292290+00:00",
           "stale": false
         },
         "keyless-provider-catalogs": {
           "status": "skipped",
-          "scheduled_at": "2026-12-27T17:54:19.105073+00:00",
-          "checked_at": "2026-12-27T17:52:09.194202+00:00",
-          "last_success": "2026-12-27T17:52:09.194202+00:00",
+          "scheduled_at": "2026-12-27T18:06:19.811260+00:00",
+          "checked_at": "2026-12-27T18:04:59.741631+00:00",
+          "last_success": "2026-12-27T18:04:59.741631+00:00",
           "reason": "cooldown",
-          "last_attempt": "2026-12-27T17:54:19.037122+00:00",
+          "last_attempt": "2026-12-27T18:06:19.752480+00:00",
           "stale": false
         },
         "opencode-zen-gateway": {
           "status": "ok",
-          "scheduled_at": "2026-12-27T17:54:19.448827+00:00",
-          "checked_at": "2026-12-27T17:54:19.448827+00:00",
-          "last_success": "2026-12-27T17:54:19.448827+00:00",
+          "scheduled_at": "2026-12-27T18:06:20.440385+00:00",
+          "checked_at": "2026-12-27T18:06:20.440385+00:00",
+          "last_success": "2026-12-27T18:06:20.440385+00:00",
           "reason": "",
-          "last_attempt": "2026-12-27T17:54:19.037122+00:00",
+          "last_attempt": "2026-12-27T18:06:19.752480+00:00",
           "stale": false
         },
         "vercel-ai-gateway": {
           "status": "ok",
-          "scheduled_at": "2026-12-27T17:54:19.448954+00:00",
-          "checked_at": "2026-12-27T17:54:19.448954+00:00",
-          "last_success": "2026-12-27T17:54:19.448954+00:00",
+          "scheduled_at": "2026-12-27T18:06:20.440580+00:00",
+          "checked_at": "2026-12-27T18:06:20.440580+00:00",
+          "last_success": "2026-12-27T18:06:20.440580+00:00",
           "reason": "",
-          "last_attempt": "2026-12-27T17:54:19.037122+00:00",
+          "last_attempt": "2026-12-27T18:06:19.752480+00:00",
           "stale": false
         },
         "deepinfra-gateway": {
           "status": "ok",
-          "scheduled_at": "2026-12-27T17:54:19.450104+00:00",
-          "checked_at": "2026-12-27T17:54:19.450104+00:00",
-          "last_success": "2026-12-27T17:54:19.450104+00:00",
+          "scheduled_at": "2026-12-27T18:06:20.441847+00:00",
+          "checked_at": "2026-12-27T18:06:20.441847+00:00",
+          "last_success": "2026-12-27T18:06:20.441847+00:00",
           "reason": "",
-          "last_attempt": "2026-12-27T17:54:19.037122+00:00",
+          "last_attempt": "2026-12-27T18:06:19.752480+00:00",
           "stale": false
         },
         "chutes-gateway": {
           "status": "ok",
-          "scheduled_at": "2026-12-27T17:54:19.450604+00:00",
-          "checked_at": "2026-12-27T17:54:19.450604+00:00",
-          "last_success": "2026-12-27T17:54:19.450604+00:00",
+          "scheduled_at": "2026-12-27T18:06:20.442314+00:00",
+          "checked_at": "2026-12-27T18:06:20.442314+00:00",
+          "last_success": "2026-12-27T18:06:20.442314+00:00",
           "reason": "",
-          "last_attempt": "2026-12-27T17:54:19.037122+00:00",
+          "last_attempt": "2026-12-27T18:06:19.752480+00:00",
           "stale": false
         },
         "docker-hub-tags": {
           "status": "skipped",
-          "scheduled_at": "2026-12-27T17:53:10.234644+00:00",
-          "checked_at": "2026-12-27T17:40:48.413795+00:00",
-          "last_success": "2026-12-27T17:40:48.413795+00:00",
+          "scheduled_at": "2026-12-27T18:05:41.537083+00:00",
+          "checked_at": "2026-12-27T17:57:25.576527+00:00",
+          "last_success": "2026-12-27T17:57:25.576527+00:00",
           "reason": "cooldown",
-          "last_attempt": "2026-12-27T17:53:09.515640+00:00",
+          "last_attempt": "2026-12-27T18:05:40.292290+00:00",
           "stale": false
         },
         "cloud-catalog-azure": {
           "status": "skipped",
-          "scheduled_at": "2026-12-27T17:53:10.234654+00:00",
+          "scheduled_at": "2026-12-27T18:05:41.537093+00:00",
           "checked_at": "2026-12-17T21:56:30.529548+00:00",
           "last_success": "2026-12-17T21:56:30.529548+00:00",
           "reason": "disabled",
-          "last_attempt": "2026-12-27T17:53:09.515640+00:00"
+          "last_attempt": "2026-12-27T18:05:40.292290+00:00"
         },
         "cloud-catalog-bedrock": {
           "status": "skipped",
-          "scheduled_at": "2026-12-27T17:53:10.234680+00:00",
-          "checked_at": "2026-12-27T17:24:21.037892+00:00",
-          "last_success": "2026-12-27T17:24:21.037892+00:00",
+          "scheduled_at": "2026-12-27T18:05:41.537112+00:00",
+          "checked_at": "2026-12-27T17:57:25.567261+00:00",
+          "last_success": "2026-12-27T17:57:25.567261+00:00",
           "reason": "cooldown",
-          "last_attempt": "2026-12-27T17:53:09.515640+00:00",
+          "last_attempt": "2026-12-27T18:05:40.292290+00:00",
           "stale": false
         },
         "media-labs-radar": {
           "status": "skipped",
-          "scheduled_at": "2026-12-27T17:53:10.234693+00:00",
-          "checked_at": "2026-12-27T17:24:24.784448+00:00",
-          "last_success": "2026-12-27T17:24:24.784448+00:00",
+          "scheduled_at": "2026-12-27T18:05:41.537123+00:00",
+          "checked_at": "2026-12-27T17:57:26.729343+00:00",
+          "last_success": "2026-12-27T17:57:26.729343+00:00",
           "reason": "cooldown",
-          "last_attempt": "2026-12-27T17:53:09.515640+00:00",
+          "last_attempt": "2026-12-27T18:05:40.292290+00:00",
           "stale": false
         },
         "benchmark-radar": {
           "status": "skipped",
-          "scheduled_at": "2026-12-27T17:53:10.234696+00:00",
-          "checked_at": "2026-12-27T17:24:24.925096+00:00",
-          "last_success": "2026-12-27T17:24:24.925096+00:00",
+          "scheduled_at": "2026-12-27T18:05:41.537125+00:00",
+          "checked_at": "2026-12-27T17:57:26.896322+00:00",
+          "last_success": "2026-12-27T17:57:26.896322+00:00",
           "reason": "cooldown",
-          "last_attempt": "2026-12-27T17:53:09.515640+00:00",
+          "last_attempt": "2026-12-27T18:05:40.292290+00:00",
           "stale": false
         },
         "lab-newsrooms-rss": {
           "status": "skipped",
-          "scheduled_at": "2026-12-27T17:53:10.234706+00:00",
-          "checked_at": "2026-12-27T17:40:49.069705+00:00",
-          "last_success": "2026-12-27T17:40:49.069705+00:00",
+          "scheduled_at": "2026-12-27T18:05:41.537135+00:00",
+          "checked_at": "2026-12-27T17:57:26.138795+00:00",
+          "last_success": "2026-12-27T17:57:26.138795+00:00",
           "reason": "cooldown",
-          "last_attempt": "2026-12-27T17:53:09.515640+00:00",
+          "last_attempt": "2026-12-27T18:05:40.292290+00:00",
           "stale": false
         },
         "modelscope-hub": {
           "status": "skipped",
-          "scheduled_at": "2026-12-27T17:53:10.234726+00:00",
+          "scheduled_at": "2026-12-27T18:05:41.537155+00:00",
           "checked_at": null,
           "last_success": null,
           "reason": "cooldown",
-          "last_attempt": "2026-12-27T17:53:09.515640+00:00"
+          "last_attempt": "2026-12-27T18:05:40.292290+00:00"
         },
         "google-discovery-schemas": {
           "status": "skipped",
-          "scheduled_at": "2026-12-27T17:53:10.234628+00:00",
-          "checked_at": "2026-12-27T17:40:48.710291+00:00",
-          "last_success": "2026-12-27T17:40:48.710291+00:00",
+          "scheduled_at": "2026-12-27T18:05:41.537067+00:00",
+          "checked_at": "2026-12-27T17:57:25.885220+00:00",
+          "last_success": "2026-12-27T17:57:25.885220+00:00",
           "reason": "cooldown",
-          "last_attempt": "2026-12-27T17:53:09.515640+00:00",
+          "last_attempt": "2026-12-27T18:05:40.292290+00:00",
           "stale": false
         },
         "live-api-xai": {
           "status": "failed",
-          "scheduled_at": "2026-12-27T17:54:20.131154+00:00",
-          "checked_at": "2026-12-27T17:54:20.131154+00:00",
+          "scheduled_at": "2026-12-27T18:06:20.972177+00:00",
+          "checked_at": "2026-12-27T18:06:20.972177+00:00",
           "last_success": null,
           "reason": "HTTPError (HTTP 403:permission-denied)",
-          "last_attempt": "2026-12-27T17:54:19.037122+00:00",
+          "last_attempt": "2026-12-27T18:06:19.752480+00:00",
           "stale": false
         },
         "eval-leaderboards": {
           "status": "skipped",
-          "scheduled_at": "2026-12-27T17:53:09.908578+00:00",
-          "checked_at": "2026-12-27T17:24:22.137478+00:00",
-          "last_success": "2026-12-27T17:24:22.137478+00:00",
+          "scheduled_at": "2026-12-27T18:05:40.703392+00:00",
+          "checked_at": "2026-12-27T17:57:26.614136+00:00",
+          "last_success": "2026-12-27T17:57:26.614136+00:00",
           "reason": "cooldown",
-          "last_attempt": "2026-12-27T17:53:09.515640+00:00",
+          "last_attempt": "2026-12-27T18:05:40.292290+00:00",
           "stale": false
         },
         "chatgpt-workspace": {
           "status": "disabled",
-          "scheduled_at": "2026-12-27T17:54:20.132677+00:00",
+          "scheduled_at": "2026-12-27T18:06:19.811968+00:00",
           "checked_at": "2026-12-27T17:08:38.561347+00:00",
           "last_success": null,
           "reason": "retired_unauth_statsig",
-          "last_attempt": "2026-12-27T17:54:19.037122+00:00",
+          "last_attempt": "2026-12-27T18:06:19.752480+00:00",
           "stale": false
         },
         "official-changelogs": {
           "status": "skipped",
-          "scheduled_at": "2026-12-27T17:53:10.234715+00:00",
-          "checked_at": "2026-12-27T17:40:51.389593+00:00",
-          "last_success": "2026-12-27T17:40:51.389593+00:00",
+          "scheduled_at": "2026-12-27T18:05:41.537145+00:00",
+          "checked_at": "2026-12-27T17:57:30.932743+00:00",
+          "last_success": "2026-12-27T17:57:30.932743+00:00",
           "reason": "cooldown",
-          "last_attempt": "2026-12-27T17:53:09.515640+00:00",
+          "last_attempt": "2026-12-27T18:05:40.292290+00:00",
           "stale": false
         },
         "zai-docs": {
           "status": "ok",
-          "scheduled_at": "2026-12-27T17:53:10.503666+00:00",
-          "checked_at": "2026-12-27T17:53:10.503666+00:00",
-          "last_success": "2026-12-27T17:53:10.503666+00:00",
+          "scheduled_at": "2026-12-27T18:05:41.301824+00:00",
+          "checked_at": "2026-12-27T18:05:41.301824+00:00",
+          "last_success": "2026-12-27T18:05:41.301824+00:00",
           "reason": "",
           "stale": false,
-          "last_attempt": "2026-12-27T17:53:09.515640+00:00"
+          "last_attempt": "2026-12-27T18:05:40.292290+00:00"
         },
         "bigmodel-docs": {
           "status": "ok",
-          "scheduled_at": "2026-12-27T17:53:11.169050+00:00",
-          "checked_at": "2026-12-27T17:53:11.169050+00:00",
-          "last_success": "2026-12-27T17:53:11.169050+00:00",
+          "scheduled_at": "2026-12-27T18:05:41.904946+00:00",
+          "checked_at": "2026-12-27T18:05:41.904946+00:00",
+          "last_success": "2026-12-27T18:05:41.904946+00:00",
           "reason": "",
           "stale": false,
-          "last_attempt": "2026-12-27T17:53:09.515640+00:00"
+          "last_attempt": "2026-12-27T18:05:40.292290+00:00"
         },
         "minimax-docs-cn": {
           "status": "ok",
-          "scheduled_at": "2026-12-27T17:53:14.897594+00:00",
-          "checked_at": "2026-12-27T17:53:14.897594+00:00",
-          "last_success": "2026-12-27T17:53:14.897594+00:00",
+          "scheduled_at": "2026-12-27T18:05:46.346010+00:00",
+          "checked_at": "2026-12-27T18:05:46.346010+00:00",
+          "last_success": "2026-12-27T18:05:46.346010+00:00",
           "reason": "",
           "stale": false,
-          "last_attempt": "2026-12-27T17:53:09.515640+00:00"
+          "last_attempt": "2026-12-27T18:05:40.292290+00:00"
         },
         "minimax-docs": {
           "status": "ok",
-          "scheduled_at": "2026-12-27T17:53:15.504001+00:00",
-          "checked_at": "2026-12-27T17:53:15.504001+00:00",
-          "last_success": "2026-12-27T17:53:15.504001+00:00",
+          "scheduled_at": "2026-12-27T18:05:47.316254+00:00",
+          "checked_at": "2026-12-27T18:05:47.316254+00:00",
+          "last_success": "2026-12-27T18:05:47.316254+00:00",
           "reason": "",
           "stale": false,
-          "last_attempt": "2026-12-27T17:53:09.515640+00:00"
+          "last_attempt": "2026-12-27T18:05:40.292290+00:00"
         },
         "vertex-ai-quotas": {
           "status": "ok",
-          "scheduled_at": "2026-12-27T17:53:26.715680+00:00",
-          "checked_at": "2026-12-27T17:53:26.715680+00:00",
-          "last_success": "2026-12-27T17:53:09.908600+00:00",
+          "scheduled_at": "2026-12-27T18:06:14.329282+00:00",
+          "checked_at": "2026-12-27T18:06:14.329282+00:00",
+          "last_success": "2026-12-27T18:05:40.707529+00:00",
           "reason": "",
-          "last_attempt_at": "2026-12-27T17:53:09.908600+00:00",
-          "last_success_at": "2026-12-27T17:53:09.908600+00:00",
+          "last_attempt_at": "2026-12-27T18:05:40.707529+00:00",
+          "last_success_at": "2026-12-27T18:05:40.707529+00:00",
           "last_failure_at": null,
           "last_change_at": "2026-12-21T21:08:23.084515+00:00",
           "execution_status": "ok",
           "consecutive_failures": 0,
-          "duration_ms": 16804,
+          "duration_ms": 33618,
           "services_checked": [
             "aiplatform.googleapis.com",
             "generativelanguage.googleapis.com"
@@ -181890,16 +182188,16 @@
           "removed_model_count": 0,
           "error_category": null,
           "sanitized_error_message": "",
-          "last_attempt": "2026-12-27T17:53:09.515640+00:00",
+          "last_attempt": "2026-12-27T18:05:40.292290+00:00",
           "stale": false
         },
         "factory-droid-cli": {
           "status": "ok",
-          "scheduled_at": "2026-12-27T17:53:10.220970+00:00",
-          "checked_at": "2026-12-27T17:53:10.220970+00:00",
-          "last_success": "2026-12-27T17:53:10.220970+00:00",
+          "scheduled_at": "2026-12-27T18:05:40.925556+00:00",
+          "checked_at": "2026-12-27T18:05:40.925556+00:00",
+          "last_success": "2026-12-27T18:05:40.925556+00:00",
           "reason": "v1.42.0 unchanged",
-          "last_attempt": "2026-12-27T17:53:09.515640+00:00",
+          "last_attempt": "2026-12-27T18:05:40.292290+00:00",
           "stale": false
         }
       },
@@ -181909,403 +182207,403 @@
     "models-dev-api": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-27T17:53:09.515855+00:00",
+      "last_attempt": "2026-12-27T18:05:40.293404+00:00",
       "status": "ok",
-      "last_success": "2026-12-27T17:53:10.062288+00:00",
+      "last_success": "2026-12-27T18:05:40.787846+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 0.547,
+      "duration_seconds": 0.495,
       "latest_build": "5fb61fa654599b689b32c0bfb634c1721fc4c24ddc6d7e9bcee52101c2f13b59",
       "builds_retained": 860,
       "identifiers": 12258,
       "error_detail": null,
       "execution_status": "ok",
-      "last_healthy_coverage": "2026-12-27T17:53:10.062288+00:00"
+      "last_healthy_coverage": "2026-12-27T18:05:40.787846+00:00"
     },
     "litellm-intelligence": {
       "poll_interval_seconds": 180,
       "stale": false,
-      "last_attempt": "2026-12-27T17:53:09.515985+00:00",
+      "last_attempt": "2026-12-27T18:05:40.298142+00:00",
       "status": "ok",
-      "last_success": "2026-12-27T17:53:10.069436+00:00",
+      "last_success": "2026-12-27T18:05:44.623875+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 0.556,
-      "latest_build": "8e73aa4a05453e91fe2732109eb5442ad0588f63",
-      "builds_retained": 361,
-      "identifiers": 7851,
+      "duration_seconds": 4.327,
+      "latest_build": "ddba50ee058109f3c4f0ca4bcfd99ded8c3ce6a9",
+      "builds_retained": 362,
+      "identifiers": 7858,
       "error_detail": null,
       "execution_status": "ok",
-      "last_healthy_coverage": "2026-12-27T17:53:10.069436+00:00"
+      "last_healthy_coverage": "2026-12-27T18:05:44.623875+00:00"
     },
     "models-dev-git": {
       "poll_interval_seconds": 600,
       "stale": false,
-      "last_attempt": "2026-12-27T17:49:01.022943+00:00",
+      "last_attempt": "2026-12-27T18:01:27.770194+00:00",
       "status": "ok",
-      "last_success": "2026-12-27T17:49:01.877152+00:00",
+      "last_success": "2026-12-27T18:01:28.637842+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 0.856,
+      "duration_seconds": 0.904,
       "latest_build": "0ab22a54497a6fde0d34e66fa8885fe90d282b05",
       "builds_retained": 931,
       "identifiers": 14187,
       "error_detail": null,
       "execution_status": "ok",
-      "last_healthy_coverage": "2026-12-27T17:49:01.877152+00:00"
+      "last_healthy_coverage": "2026-12-27T18:01:28.637842+00:00"
     },
     "devin-cli": {
       "poll_interval_seconds": 300,
       "stale": false,
-      "last_attempt": "2026-12-27T17:49:04.583943+00:00",
+      "last_attempt": "2026-12-27T18:05:44.792146+00:00",
       "status": "ok",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 0.183,
+      "duration_seconds": 0.147,
       "error_detail": null,
-      "last_success": "2026-12-27T17:49:04.767350+00:00",
+      "last_success": "2026-12-27T18:05:44.938917+00:00",
       "latest_build": "3000.18.13",
       "builds_retained": 7,
       "identifiers": 0,
       "note": "latest build has no static embedded model table (server-side catalog)",
       "execution_status": "ok",
-      "last_healthy_coverage": "2026-12-27T17:49:04.767350+00:00"
+      "last_healthy_coverage": "2026-12-27T18:05:44.938917+00:00"
     },
     "devin-desktop": {
       "poll_interval_seconds": 900,
       "stale": false,
-      "last_attempt": "2026-12-27T17:40:49.797849+00:00",
+      "last_attempt": "2026-12-27T17:57:26.516329+00:00",
       "status": "ok",
-      "last_success": "2026-12-27T17:40:50.060201+00:00",
+      "last_success": "2026-12-27T17:57:26.679602+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 0.262,
+      "duration_seconds": 0.163,
       "latest_build": "3.18.13",
       "builds_retained": 15,
       "identifiers": 3506,
       "error_detail": null,
       "execution_status": "ok",
-      "last_healthy_coverage": "2026-12-27T17:40:50.060201+00:00"
+      "last_healthy_coverage": "2026-12-27T17:57:26.679602+00:00"
     },
     "antigravity": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-27T17:53:09.516855+00:00",
+      "last_attempt": "2026-12-27T18:05:40.305083+00:00",
       "status": "ok",
-      "last_success": "2026-12-27T17:53:10.960666+00:00",
+      "last_success": "2026-12-27T18:05:42.039337+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 1.444,
+      "duration_seconds": 1.734,
       "error_detail": null,
       "execution_status": "ok",
-      "last_healthy_coverage": "2026-12-27T17:53:10.960666+00:00"
+      "last_healthy_coverage": "2026-12-27T18:05:42.039337+00:00"
     },
     "antigravity-ide": {
       "poll_interval_seconds": 900,
       "stale": false,
-      "last_attempt": "2026-12-27T17:40:46.437707+00:00",
+      "last_attempt": "2026-12-27T17:57:23.020604+00:00",
       "status": "ok",
-      "last_success": "2026-12-27T17:40:46.863829+00:00",
+      "last_success": "2026-12-27T17:57:23.574305+00:00",
       "error_type": null,
       "error_detail": null,
       "consecutive_failures": 0,
-      "duration_seconds": 0.426,
+      "duration_seconds": 0.554,
       "execution_status": "ok",
-      "last_healthy_coverage": "2026-12-27T17:40:46.863829+00:00"
+      "last_healthy_coverage": "2026-12-27T17:57:23.574305+00:00"
     },
     "antigravity-cli": {
       "poll_interval_seconds": 300,
       "stale": false,
-      "last_attempt": "2026-12-27T17:49:01.846173+00:00",
+      "last_attempt": "2026-12-27T18:05:40.427521+00:00",
       "status": "ok",
-      "last_success": "2026-12-27T17:49:02.322804+00:00",
+      "last_success": "2026-12-27T18:05:41.305211+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 0.477,
+      "duration_seconds": 0.878,
       "error_detail": null,
       "execution_status": "ok",
-      "last_healthy_coverage": "2026-12-27T17:49:02.322804+00:00"
+      "last_healthy_coverage": "2026-12-27T18:05:41.305211+00:00"
     },
     "cli-insights": {
       "poll_interval_seconds": 600,
       "stale": false,
-      "last_attempt": "2026-12-27T17:49:01.878785+00:00",
+      "last_attempt": "2026-12-27T18:01:28.389808+00:00",
       "status": "ok",
-      "last_success": "2026-12-27T17:49:06.491342+00:00",
+      "last_success": "2026-12-27T18:01:34.803448+00:00",
       "error_type": null,
       "error_detail": null,
       "consecutive_failures": 0,
-      "duration_seconds": 4.613,
+      "duration_seconds": 6.414,
       "execution_status": "ok",
-      "last_healthy_coverage": "2026-12-27T17:49:06.491342+00:00"
+      "last_healthy_coverage": "2026-12-27T18:01:34.803448+00:00"
     },
     "kimi-vllm-openrouter": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-27T17:53:09.716594+00:00",
+      "last_attempt": "2026-12-27T18:05:40.788187+00:00",
       "status": "ok",
-      "last_success": "2026-12-27T17:53:12.370807+00:00",
+      "last_success": "2026-12-27T18:05:44.792095+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 2.654,
+      "duration_seconds": 4.004,
       "error_detail": null,
       "subsources": {
         "primary": {
           "status": "ok",
-          "last_attempt": "2026-12-27T17:54:19.037290+00:00",
-          "checked_at": "2026-12-27T17:54:19.396028+00:00",
-          "last_success": "2026-12-27T17:54:19.396028+00:00",
+          "last_attempt": "2026-12-27T18:06:19.752648+00:00",
+          "checked_at": "2026-12-27T18:06:20.467280+00:00",
+          "last_success": "2026-12-27T18:06:20.467280+00:00",
           "stale": false
         },
         "frontend": {
           "status": "disabled",
           "reason": "retired_endpoint",
-          "last_attempt": "2026-12-27T17:54:19.037290+00:00",
-          "checked_at": "2026-12-27T17:54:19.396028+00:00"
+          "last_attempt": "2026-12-27T18:06:19.752648+00:00",
+          "checked_at": "2026-12-27T18:06:20.467280+00:00"
         }
       },
       "execution_status": "ok",
-      "last_healthy_coverage": "2026-12-27T17:53:12.370807+00:00"
+      "last_healthy_coverage": "2026-12-27T18:05:44.792095+00:00"
     },
     "code-references": {
       "poll_interval_seconds": 900,
       "stale": false,
-      "last_attempt": "2026-12-27T17:40:47.098814+00:00",
+      "last_attempt": "2026-12-27T17:57:23.574331+00:00",
       "status": "ok",
-      "last_success": "2026-12-27T17:40:47.922039+00:00",
+      "last_success": "2026-12-27T17:57:23.915040+00:00",
       "error_type": null,
       "error_detail": null,
       "consecutive_failures": 0,
-      "duration_seconds": 0.823,
+      "duration_seconds": 0.341,
       "execution_status": "ok",
-      "last_healthy_coverage": "2026-12-27T17:40:47.922039+00:00"
+      "last_healthy_coverage": "2026-12-27T17:57:23.915040+00:00"
     },
     "arena": {
       "poll_interval_seconds": 180,
       "stale": false,
-      "last_attempt": "2026-12-27T17:53:10.062593+00:00",
+      "last_attempt": "2026-12-27T18:05:41.305231+00:00",
       "status": "ok",
-      "last_success": "2026-12-27T17:53:39.391332+00:00",
+      "last_success": "2026-12-27T18:06:06.758575+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 29.329,
+      "duration_seconds": 25.453,
       "error_detail": null,
       "execution_status": "ok",
-      "last_healthy_coverage": "2026-12-27T17:53:39.391332+00:00"
+      "last_healthy_coverage": "2026-12-27T18:06:06.758575+00:00"
     },
     "huggingface": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-27T17:53:10.071853+00:00",
+      "last_attempt": "2026-12-27T18:05:42.039361+00:00",
       "status": "ok",
-      "last_success": "2026-12-27T17:53:12.602799+00:00",
+      "last_success": "2026-12-27T18:05:45.416547+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 2.531,
+      "duration_seconds": 3.377,
       "error_detail": null,
       "execution_status": "ok",
-      "last_healthy_coverage": "2026-12-27T17:53:12.602799+00:00"
+      "last_healthy_coverage": "2026-12-27T18:05:45.416547+00:00"
     },
     "openai-spec": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-27T17:53:10.960694+00:00",
+      "last_attempt": "2026-12-27T18:05:42.314829+00:00",
       "status": "ok",
-      "last_success": "2026-12-27T17:53:11.025036+00:00",
+      "last_success": "2026-12-27T18:05:42.443856+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 0.064,
+      "duration_seconds": 0.129,
       "error_detail": null,
       "execution_status": "ok",
-      "last_healthy_coverage": "2026-12-27T17:53:11.025036+00:00"
+      "last_healthy_coverage": "2026-12-27T18:05:42.443856+00:00"
     },
     "api-schema-diff": {
       "poll_interval_seconds": 900,
       "stale": false,
-      "last_attempt": "2026-12-27T17:40:48.619362+00:00",
+      "last_attempt": "2026-12-27T17:57:24.197506+00:00",
       "status": "ok",
-      "last_success": "2026-12-27T17:40:49.050267+00:00",
+      "last_success": "2026-12-27T17:57:24.554788+00:00",
       "error_type": null,
       "error_detail": null,
       "consecutive_failures": 0,
-      "duration_seconds": 0.431,
+      "duration_seconds": 0.357,
       "execution_status": "ok",
-      "last_healthy_coverage": "2026-12-27T17:40:49.050267+00:00"
+      "last_healthy_coverage": "2026-12-27T17:57:24.554788+00:00"
     },
     "github-watch": {
       "poll_interval_seconds": 900,
       "stale": false,
-      "last_attempt": "2026-12-27T17:40:49.050294+00:00",
+      "last_attempt": "2026-12-27T17:57:24.780880+00:00",
       "status": "ok",
-      "last_success": "2026-12-27T17:40:51.034623+00:00",
+      "last_success": "2026-12-27T17:57:26.902613+00:00",
       "error_type": null,
       "error_detail": null,
       "consecutive_failures": 0,
-      "duration_seconds": 1.984,
+      "duration_seconds": 2.122,
       "execution_status": "ok",
-      "last_healthy_coverage": "2026-12-27T17:40:51.034623+00:00"
+      "last_healthy_coverage": "2026-12-27T17:57:26.902613+00:00"
     },
     "high-alpha-fast": {
       "poll_interval_seconds": 25,
       "stale": false,
-      "last_attempt": "2026-12-27T17:54:19.037122+00:00",
+      "last_attempt": "2026-12-27T18:06:19.752480+00:00",
       "status": "degraded",
-      "last_success": "2026-12-27T17:54:20.159702+00:00",
+      "last_success": "2026-12-27T18:06:20.986888+00:00",
       "error_type": null,
       "error_detail": null,
       "consecutive_failures": 0,
-      "duration_seconds": 1.123,
+      "duration_seconds": 1.234,
       "subsources": {
         "gemini-v1alpha": {
           "status": "ok",
-          "scheduled_at": "2026-12-27T17:54:19.188538+00:00",
-          "checked_at": "2026-12-27T17:54:19.188538+00:00",
-          "last_success": "2026-12-27T17:54:19.188538+00:00",
+          "scheduled_at": "2026-12-27T18:06:19.981659+00:00",
+          "checked_at": "2026-12-27T18:06:19.981659+00:00",
+          "last_success": "2026-12-27T18:06:19.981659+00:00",
           "reason": "",
-          "last_attempt": "2026-12-27T17:54:19.037122+00:00",
+          "last_attempt": "2026-12-27T18:06:19.752480+00:00",
           "stale": false
         },
         "design-arena": {
           "status": "ok",
-          "scheduled_at": "2026-12-27T17:54:19.248298+00:00",
-          "checked_at": "2026-12-27T17:54:19.248298+00:00",
-          "last_success": "2026-12-27T17:54:19.248298+00:00",
+          "scheduled_at": "2026-12-27T18:06:20.281787+00:00",
+          "checked_at": "2026-12-27T18:06:20.281787+00:00",
+          "last_success": "2026-12-27T18:06:20.281787+00:00",
           "reason": "",
-          "last_attempt": "2026-12-27T17:54:19.037122+00:00",
+          "last_attempt": "2026-12-27T18:06:19.752480+00:00",
           "stale": false
         },
         "gemini-v1beta": {
           "status": "ok",
-          "scheduled_at": "2026-12-27T17:54:19.271871+00:00",
-          "checked_at": "2026-12-27T17:54:19.271871+00:00",
-          "last_success": "2026-12-27T17:54:19.271871+00:00",
+          "scheduled_at": "2026-12-27T18:06:20.147893+00:00",
+          "checked_at": "2026-12-27T18:06:20.147893+00:00",
+          "last_success": "2026-12-27T18:06:20.147893+00:00",
           "reason": "",
-          "last_attempt": "2026-12-27T17:54:19.037122+00:00",
+          "last_attempt": "2026-12-27T18:06:19.752480+00:00",
           "stale": false
         },
         "live-api-cohere": {
           "status": "skipped",
-          "scheduled_at": "2026-12-27T17:54:19.271965+00:00",
+          "scheduled_at": "2026-12-27T18:06:20.148000+00:00",
           "checked_at": null,
           "last_success": null,
           "reason": "cooldown",
-          "last_attempt": "2026-12-27T17:54:19.037122+00:00"
+          "last_attempt": "2026-12-27T18:06:19.752480+00:00"
         },
         "chatgpt-workspace": {
           "status": "disabled",
-          "scheduled_at": "2026-12-27T17:54:20.132677+00:00",
+          "scheduled_at": "2026-12-27T18:06:19.811968+00:00",
           "checked_at": "2026-12-27T17:08:38.561347+00:00",
           "last_success": null,
           "reason": "retired_unauth_statsig",
-          "last_attempt": "2026-12-27T17:54:19.037122+00:00",
+          "last_attempt": "2026-12-27T18:06:19.752480+00:00",
           "stale": false
         },
         "live-api-openai": {
           "status": "ok",
-          "scheduled_at": "2026-12-27T17:54:20.130900+00:00",
-          "checked_at": "2026-12-27T17:54:20.130900+00:00",
-          "last_success": "2026-12-27T17:54:20.130900+00:00",
+          "scheduled_at": "2026-12-27T18:06:20.971927+00:00",
+          "checked_at": "2026-12-27T18:06:20.971927+00:00",
+          "last_success": "2026-12-27T18:06:20.971927+00:00",
           "reason": "",
-          "last_attempt": "2026-12-27T17:54:19.037122+00:00",
+          "last_attempt": "2026-12-27T18:06:19.752480+00:00",
           "stale": false
         },
         "live-api-anthropic": {
           "status": "ok",
-          "scheduled_at": "2026-12-27T17:54:20.131012+00:00",
-          "checked_at": "2026-12-27T17:54:20.131012+00:00",
-          "last_success": "2026-12-27T17:54:20.131012+00:00",
+          "scheduled_at": "2026-12-27T18:06:20.972036+00:00",
+          "checked_at": "2026-12-27T18:06:20.972036+00:00",
+          "last_success": "2026-12-27T18:06:20.972036+00:00",
           "reason": "",
-          "last_attempt": "2026-12-27T17:54:19.037122+00:00",
+          "last_attempt": "2026-12-27T18:06:19.752480+00:00",
           "stale": false
         },
         "live-api-zai": {
           "status": "ok",
-          "scheduled_at": "2026-12-27T17:54:20.131079+00:00",
-          "checked_at": "2026-12-27T17:54:20.131079+00:00",
-          "last_success": "2026-12-27T17:54:20.131079+00:00",
+          "scheduled_at": "2026-12-27T18:06:20.972107+00:00",
+          "checked_at": "2026-12-27T18:06:20.972107+00:00",
+          "last_success": "2026-12-27T18:06:20.972107+00:00",
           "reason": "",
-          "last_attempt": "2026-12-27T17:54:19.037122+00:00",
+          "last_attempt": "2026-12-27T18:06:19.752480+00:00",
           "stale": false
         },
         "live-api-deepseek": {
           "status": "ok",
-          "scheduled_at": "2026-12-27T17:54:20.131096+00:00",
-          "checked_at": "2026-12-27T17:54:20.131096+00:00",
-          "last_success": "2026-12-27T17:54:20.131096+00:00",
+          "scheduled_at": "2026-12-27T18:06:20.972123+00:00",
+          "checked_at": "2026-12-27T18:06:20.972123+00:00",
+          "last_success": "2026-12-27T18:06:20.972123+00:00",
           "reason": "",
-          "last_attempt": "2026-12-27T17:54:19.037122+00:00",
+          "last_attempt": "2026-12-27T18:06:19.752480+00:00",
           "stale": false
         },
         "live-api-xai": {
           "status": "failed",
-          "scheduled_at": "2026-12-27T17:54:20.131154+00:00",
-          "checked_at": "2026-12-27T17:54:20.131154+00:00",
+          "scheduled_at": "2026-12-27T18:06:20.972177+00:00",
+          "checked_at": "2026-12-27T18:06:20.972177+00:00",
           "last_success": null,
           "reason": "HTTPError (HTTP 403:permission-denied)",
-          "last_attempt": "2026-12-27T17:54:19.037122+00:00",
+          "last_attempt": "2026-12-27T18:06:19.752480+00:00",
           "stale": false
         },
         "live-api-moonshot": {
           "status": "ok",
-          "scheduled_at": "2026-12-27T17:54:20.131190+00:00",
-          "checked_at": "2026-12-27T17:54:20.131190+00:00",
-          "last_success": "2026-12-27T17:54:20.131190+00:00",
+          "scheduled_at": "2026-12-27T18:06:20.972216+00:00",
+          "checked_at": "2026-12-27T18:06:20.972216+00:00",
+          "last_success": "2026-12-27T18:06:20.972216+00:00",
           "reason": "",
-          "last_attempt": "2026-12-27T17:54:19.037122+00:00",
+          "last_attempt": "2026-12-27T18:06:19.752480+00:00",
           "stale": false
         },
         "live-api-groq": {
           "status": "ok",
-          "scheduled_at": "2026-12-27T17:54:20.131210+00:00",
-          "checked_at": "2026-12-27T17:54:20.131210+00:00",
-          "last_success": "2026-12-27T17:54:20.131210+00:00",
+          "scheduled_at": "2026-12-27T18:06:20.972238+00:00",
+          "checked_at": "2026-12-27T18:06:20.972238+00:00",
+          "last_success": "2026-12-27T18:06:20.972238+00:00",
           "reason": "",
-          "last_attempt": "2026-12-27T17:54:19.037122+00:00",
+          "last_attempt": "2026-12-27T18:06:19.752480+00:00",
           "stale": false
         },
         "keyless-provider-catalogs": {
           "status": "skipped",
-          "scheduled_at": "2026-12-27T17:54:19.105073+00:00",
-          "checked_at": "2026-12-27T17:52:09.194202+00:00",
-          "last_success": "2026-12-27T17:52:09.194202+00:00",
+          "scheduled_at": "2026-12-27T18:06:19.811260+00:00",
+          "checked_at": "2026-12-27T18:04:59.741631+00:00",
+          "last_success": "2026-12-27T18:04:59.741631+00:00",
           "reason": "cooldown",
-          "last_attempt": "2026-12-27T17:54:19.037122+00:00",
+          "last_attempt": "2026-12-27T18:06:19.752480+00:00",
           "stale": false
         },
         "opencode-zen-gateway": {
           "status": "ok",
-          "scheduled_at": "2026-12-27T17:54:19.448827+00:00",
-          "checked_at": "2026-12-27T17:54:19.448827+00:00",
-          "last_success": "2026-12-27T17:54:19.448827+00:00",
+          "scheduled_at": "2026-12-27T18:06:20.440385+00:00",
+          "checked_at": "2026-12-27T18:06:20.440385+00:00",
+          "last_success": "2026-12-27T18:06:20.440385+00:00",
           "reason": "",
-          "last_attempt": "2026-12-27T17:54:19.037122+00:00",
+          "last_attempt": "2026-12-27T18:06:19.752480+00:00",
           "stale": false
         },
         "vercel-ai-gateway": {
           "status": "ok",
-          "scheduled_at": "2026-12-27T17:54:19.448954+00:00",
-          "checked_at": "2026-12-27T17:54:19.448954+00:00",
-          "last_success": "2026-12-27T17:54:19.448954+00:00",
+          "scheduled_at": "2026-12-27T18:06:20.440580+00:00",
+          "checked_at": "2026-12-27T18:06:20.440580+00:00",
+          "last_success": "2026-12-27T18:06:20.440580+00:00",
           "reason": "",
-          "last_attempt": "2026-12-27T17:54:19.037122+00:00",
+          "last_attempt": "2026-12-27T18:06:19.752480+00:00",
           "stale": false
         },
         "deepinfra-gateway": {
           "status": "ok",
-          "scheduled_at": "2026-12-27T17:54:19.450104+00:00",
-          "checked_at": "2026-12-27T17:54:19.450104+00:00",
-          "last_success": "2026-12-27T17:54:19.450104+00:00",
+          "scheduled_at": "2026-12-27T18:06:20.441847+00:00",
+          "checked_at": "2026-12-27T18:06:20.441847+00:00",
+          "last_success": "2026-12-27T18:06:20.441847+00:00",
           "reason": "",
-          "last_attempt": "2026-12-27T17:54:19.037122+00:00",
+          "last_attempt": "2026-12-27T18:06:19.752480+00:00",
           "stale": false
         },
         "chutes-gateway": {
           "status": "ok",
-          "scheduled_at": "2026-12-27T17:54:19.450604+00:00",
-          "checked_at": "2026-12-27T17:54:19.450604+00:00",
-          "last_success": "2026-12-27T17:54:19.450604+00:00",
+          "scheduled_at": "2026-12-27T18:06:20.442314+00:00",
+          "checked_at": "2026-12-27T18:06:20.442314+00:00",
+          "last_success": "2026-12-27T18:06:20.442314+00:00",
           "reason": "",
-          "last_attempt": "2026-12-27T17:54:19.037122+00:00",
+          "last_attempt": "2026-12-27T18:06:19.752480+00:00",
           "stale": false
         }
       },
@@ -182314,68 +182612,68 @@
     "openrouter-fast": {
       "poll_interval_seconds": 25,
       "stale": false,
-      "last_attempt": "2026-12-27T17:54:19.037290+00:00",
+      "last_attempt": "2026-12-27T18:06:19.752648+00:00",
       "status": "ok",
-      "last_success": "2026-12-27T17:54:19.396028+00:00",
+      "last_success": "2026-12-27T18:06:20.467280+00:00",
       "error_type": null,
       "error_detail": null,
       "consecutive_failures": 0,
-      "duration_seconds": 0.359,
+      "duration_seconds": 0.715,
       "subsources": {
         "primary": {
           "status": "ok",
-          "last_attempt": "2026-12-27T17:54:19.037290+00:00",
-          "checked_at": "2026-12-27T17:54:19.396028+00:00",
-          "last_success": "2026-12-27T17:54:19.396028+00:00",
+          "last_attempt": "2026-12-27T18:06:19.752648+00:00",
+          "checked_at": "2026-12-27T18:06:20.467280+00:00",
+          "last_success": "2026-12-27T18:06:20.467280+00:00",
           "stale": false
         },
         "frontend": {
           "status": "disabled",
           "reason": "retired_endpoint",
-          "last_attempt": "2026-12-27T17:54:19.037290+00:00",
-          "checked_at": "2026-12-27T17:54:19.396028+00:00"
+          "last_attempt": "2026-12-27T18:06:19.752648+00:00",
+          "checked_at": "2026-12-27T18:06:20.467280+00:00"
         }
       },
       "execution_status": "ok",
-      "last_healthy_coverage": "2026-12-27T17:54:19.396028+00:00"
+      "last_healthy_coverage": "2026-12-27T18:06:20.467280+00:00"
     },
     "official-changelogs": {
       "poll_interval_seconds": 300,
       "stale": false,
-      "last_attempt": "2026-12-27T17:49:03.197318+00:00",
+      "last_attempt": "2026-12-27T18:05:42.443888+00:00",
       "status": "ok",
-      "last_success": "2026-12-27T17:49:07.270044+00:00",
+      "last_success": "2026-12-27T18:05:50.039615+00:00",
       "error_type": null,
       "error_detail": null,
       "consecutive_failures": 0,
-      "duration_seconds": 4.073,
+      "duration_seconds": 7.596,
       "execution_status": "ok",
-      "last_healthy_coverage": "2026-12-27T17:49:07.270044+00:00"
+      "last_healthy_coverage": "2026-12-27T18:05:50.039615+00:00"
     },
     "native-distributions": {
       "poll_interval_seconds": 180,
       "stale": false,
-      "last_attempt": "2026-12-27T17:53:11.025077+00:00",
+      "last_attempt": "2026-12-27T18:05:44.625439+00:00",
       "status": "ok",
-      "last_success": "2026-12-27T17:53:16.488961+00:00",
+      "last_success": "2026-12-27T18:05:49.122127+00:00",
       "error_type": null,
       "error_detail": null,
       "consecutive_failures": 0,
-      "duration_seconds": 5.464,
+      "duration_seconds": 4.497,
       "execution_status": "ok",
-      "last_healthy_coverage": "2026-12-27T17:53:16.488961+00:00"
+      "last_healthy_coverage": "2026-12-27T18:05:49.122127+00:00"
     }
   },
   "identities": {
-    "identifiers": 37802,
+    "identifiers": 37809,
     "declared_aliases": 13309,
     "pending_candidates": 26
   },
   "intelligence_metrics": {
     "window": "Retained non-backfill cards; not an all-time performance claim",
     "detection_lag": {
-      "samples": 353,
-      "seconds_mean": 79340.47738783002,
+      "samples": 354,
+      "seconds_mean": 85216.47237544633,
       "basis": "Observation minus first inspected build timestamp; upper-bound publication lag, not exact introduction time"
     },
     "missed_discoveries": {
@@ -182389,9 +182687,9 @@
       "rate": null
     },
     "evidence_completeness": {
-      "complete": 379,
-      "events": 391,
-      "rate": 0.969309462915601
+      "complete": 380,
+      "events": 392,
+      "rate": 0.9693877551020408
     },
     "source_health": {
       "sources": 24,
