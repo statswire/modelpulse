@@ -5431,8 +5431,8 @@
     "grok-imagine-video": {
       "org": "xai",
       "provider": "xai",
-      "caps": "in:text, in:video, out:video",
-      "model_id": "019c78d9-8148-794d-ba5e-59c1a29a1dc3",
+      "caps": "in:text, in:image, out:video",
+      "model_id": "019c2116-1107-7146-b617-c70a53abcb3f",
       "route": "code",
       "seen_ids": [
         "019c2116-1107-7146-b617-c70a53abcb3f",
@@ -5536,8 +5536,8 @@
     "hunyuan-video-1.5": {
       "org": "tencent",
       "provider": "tencent",
-      "caps": "in:text, in:image, out:video",
-      "model_id": "019b28b8-671b-7d8c-9d32-0cd757a60a6c",
+      "caps": "in:text, out:video",
+      "model_id": "019b28b8-5801-708c-9a7c-e77999d624d6",
       "route": "code",
       "seen_ids": [
         "019b28b8-5801-708c-9a7c-e77999d624d6",
@@ -5755,8 +5755,8 @@
     "kling-v3": {
       "org": "kling",
       "provider": "fal",
-      "caps": "in:text, in:image, out:video",
-      "model_id": "019c59fa-8a41-7042-baf7-121d052c04b8",
+      "caps": "in:text, out:video",
+      "model_id": "019c59fa-6567-7c42-97af-f51b52ce47d5",
       "route": "code",
       "seen_ids": [
         "019c59fa-6567-7c42-97af-f51b52ce47d5",
@@ -5952,8 +5952,8 @@
     "minimax-h3-max": {
       "org": "minimax",
       "provider": "fal",
-      "caps": "in:text, out:video",
-      "model_id": "01a04421-8705-7ac3-b814-0b4750bf2ea3",
+      "caps": "in:text, in:image, out:video",
+      "model_id": "01a04423-3cd2-767a-9f26-0593ff09d518",
       "route": "code",
       "seen_ids": [
         "01a04421-8705-7ac3-b814-0b4750bf2ea3",
@@ -7320,7 +7320,7 @@
     "models": 2331,
     "rsc_ckpts": 108,
     "empty_samples": [
-      "https://arena.ai/ len=206124 rsc=49752 title='Arena AI: The Official AI Ranking &amp; LLM Leaderboard' flags=next_f,initialModels",
+      "https://arena.ai/ len=206127 rsc=49755 title='Arena AI: The Official AI Ranking &amp; LLM Leaderboard' flags=next_f,initialModels",
       "https://arena.ai/leaderboard/code len=70482 rsc=26841 title='AI Coding Leaderboard: Best AI Models for Coding' flags=next_f"
     ]
   },
@@ -29618,7 +29618,7 @@
     "xai.grok-4.3",
     "xai.grok-4.6"
   ],
-  "cloud_catalog_bedrock_last_checked": "2026-12-27T17:57:25.479106+00:00",
+  "cloud_catalog_bedrock_last_checked": "2026-12-27T18:30:37.645462+00:00",
   "cloud_catalogs_last_checked": "2026-12-06T03:50:03.301175+00:00",
   "code_ref_alerted": [
     "Tinker model_info.py|deepseek-v3.1",
@@ -29661,7 +29661,7 @@
     "Tinker model_info.py|qwen4",
     "Tinker model_info.py|qwen4-35b-a3b"
   ],
-  "code_ref_last_checked": "2026-12-27T17:57:23.765940+00:00",
+  "code_ref_last_checked": "2026-12-27T18:30:36.020090+00:00",
   "code_ref_pending": {
     "Tinker model_info.py|deepseek-v3.1": 2,
     "Tinker model_info.py|deepseek-v3.1-base": 2,
@@ -33684,7 +33684,7 @@
       "website": ""
     }
   },
-  "docker_hub_last_checked": "2026-12-27T17:57:25.319258+00:00",
+  "docker_hub_last_checked": "2026-12-27T18:30:37.643910+00:00",
   "docker_hub_seen_cores": {
     "lmsysorg/sglang": [
       "cann9-2-0-950",
@@ -35501,10 +35501,6 @@
       1122
     ],
     "ggml-org/llama.cpp": [
-      35768,
-      35769,
-      35770,
-      35771,
       35772,
       35773,
       35774,
@@ -35700,10 +35696,13 @@
       36060,
       36061,
       36062,
-      36064
+      36064,
+      36066,
+      36067,
+      36068,
+      36069
     ],
     "huggingface/transformers": [
-      52198,
       52199,
       52201,
       52202,
@@ -35902,7 +35901,8 @@
       52441,
       52442,
       52443,
-      52444
+      52444,
+      52445
     ],
     "mistralai/mistral-vibe": [
       1217,
@@ -36149,11 +36149,6 @@
       20978
     ],
     "sgl-project/sglang": [
-      62002,
-      62003,
-      62004,
-      62005,
-      62006,
       62007,
       62008,
       62009,
@@ -36348,11 +36343,14 @@
       62221,
       62222,
       62223,
-      62224
+      62224,
+      62225,
+      62226,
+      62227,
+      62228,
+      62229
     ],
     "vllm-project/vllm": [
-      78069,
-      78071,
       78072,
       78073,
       78074,
@@ -36550,7 +36548,9 @@
       78305,
       78306,
       78307,
-      78308
+      78308,
+      78309,
+      78310
     ]
   },
   "eval_leaderboards": {
@@ -36660,7 +36660,7 @@
           "google-gemini-3-5-flash-lite": 10.3,
           "openai-gpt-5": 9.9
         },
-        "updated_at": "2026-12-27T17:57:23.366198+00:00"
+        "updated_at": "2026-12-27T18:30:34.880321+00:00"
       },
       "livebench": {
         "ranks": {
@@ -36724,7 +36724,7 @@
           "nemotron-super-vl-3-5": 43.67,
           "nemotron-super-vl-3-5-nvfp4": 39.28
         },
-        "updated_at": "2026-12-27T17:57:23.366198+00:00"
+        "updated_at": "2026-12-27T18:30:34.880321+00:00"
       },
       "terminal-bench": {
         "ranks": {
@@ -36827,10 +36827,10 @@
           "nemotron-3-5-super-vl-none-mini-swe-agent": 0.3,
           "inkling-none-mini-swe-agent": 0.0
         },
-        "updated_at": "2026-12-27T17:57:23.366198+00:00"
+        "updated_at": "2026-12-27T18:30:34.880321+00:00"
       }
     },
-    "last_checked": "2026-12-27T17:57:23.366198+00:00"
+    "last_checked": "2026-12-27T18:30:34.880321+00:00"
   },
   "factory_droid_cli": {
     "current_models": [
@@ -39116,7 +39116,7 @@
     "veo-3.1-lite-generate-preview"
   ],
   "google_schema_radar": {
-    "last_checked_at": "2026-12-27T17:57:24.308054+00:00",
+    "last_checked_at": "2026-12-27T18:30:36.910741+00:00",
     "revisions": {
       "aiplatform-v1beta1": "20261218",
       "generativelanguage-v1alpha": "20261223",
@@ -39733,7 +39733,7 @@
       "XAI_USER"
     ]
   },
-  "hf_last_checked_at": "2026-12-27T18:05:44.861916+00:00",
+  "hf_last_checked_at": "2026-12-27T18:22:21.966239+00:00",
   "hf_pending_mirror_checks": {
     "nvidia": {
       "nvidia/Qwen4-35B-A3B-NVFP4": {
@@ -39743,7 +39743,7 @@
           "id": "nvidia/Qwen4-35B-A3B-NVFP4",
           "pipeline_tag": "text-generation"
         },
-        "last_attempt": "2026-12-27T18:05:44.861916+00:00",
+        "last_attempt": "2026-12-27T18:34:45.820982+00:00",
         "prior_absent_at": "2026-12-15T23:37:52.148254+00:00"
       },
       "nvidia/Qwen4-35B-NVFP4": {
@@ -39753,7 +39753,7 @@
           "id": "nvidia/Qwen4-35B-NVFP4",
           "pipeline_tag": "text-generation"
         },
-        "last_attempt": "2026-12-27T18:05:44.861916+00:00",
+        "last_attempt": "2026-12-27T18:34:45.820982+00:00",
         "prior_absent_at": "2026-12-15T15:34:23.451945+00:00"
       },
       "nvidia/ADEPT": {
@@ -39763,7 +39763,7 @@
           "id": "nvidia/ADEPT",
           "createdAt": "2026-11-26T09:54:50.000Z"
         },
-        "last_attempt": "2026-12-27T18:05:44.861916+00:00"
+        "last_attempt": "2026-12-27T18:34:45.820982+00:00"
       }
     }
   },
@@ -48717,6 +48717,8 @@
     "opencode/gemini-4-carbon",
     "opencode/gemini-4-hydrogen",
     "opencode/gemini-4-neon",
+    "opencode/gemini-decision-1",
+    "opencode/gemini-decision-2",
     "opencode/gemini-embedding-001",
     "opencode/gemini-embedding-2",
     "opencode/gemini-helium",
@@ -48745,6 +48747,7 @@
     "opencode/gpt-5.6-terra",
     "opencode/gpt-6-astra",
     "opencode/gpt-6-luna",
+    "opencode/gpt-6-luna-decision",
     "opencode/gpt-6-sol",
     "opencode/gpt-6.1-sol",
     "opencode/gpt-6.2-astra",
@@ -48760,6 +48763,10 @@
     "opencode/hy4",
     "opencode/hy4-flash-free",
     "opencode/iceman-free",
+    "opencode/jev-1.13",
+    "opencode/jev-1.13-free",
+    "opencode/jev-1.14",
+    "opencode/jev-1.16",
     "opencode/kimi-k3",
     "opencode/kimi-k3.1-pro",
     "opencode/kimi-k3.1-pro-fast",
@@ -50738,7 +50745,7 @@
   ],
   "live_api_last_poll_at": "2026-12-21T19:24:18.372261+00:00",
   "live_provider_api_backoff_until": {
-    "cohere": "2026-12-27T18:27:37.231748+00:00"
+    "cohere": "2026-12-27T19:00:51.529423+00:00"
   },
   "live_provider_api_current": {
     "anthropic": [
@@ -51010,7 +51017,7 @@
     "anthropic:claude-sonnet-5-6": "2026-12-21T19:24:18.372261+00:00"
   },
   "live_provider_api_last_checked": {
-    "cohere": "2026-12-27T17:57:37.231748+00:00"
+    "cohere": "2026-12-27T18:30:51.529423+00:00"
   },
   "live_provider_api_models": {
     "anthropic": [
@@ -51641,7 +51648,7 @@
       "zai-org/GLM-5.3-Flash"
     ]
   },
-  "mdev_provider_discoveries_last_checked": "2026-12-27T18:04:59.512614+00:00",
+  "mdev_provider_discoveries_last_checked": "2026-12-27T18:36:06.638891+00:00",
   "mdev_recent_canonical": {
     "abliteratedmodellargeflashv2": "2026-12-20",
     "subqsavant15": "2026-12-21",
@@ -51671,7 +51678,7 @@
     "kimik31pro": "2026-12-20",
     "drexmaxv25": "2026-12-24"
   },
-  "media_bench_last_checked": "2026-12-27T17:57:25.495739+00:00",
+  "media_bench_last_checked": "2026-12-27T18:30:37.672203+00:00",
   "media_labs_seen_models": {
     "bfl": [
       "flux-2-flex",
@@ -64256,14 +64263,14 @@
     "zhipuai/glm-5v-turbo",
     "zhipuai/glm-ocr"
   ],
-  "modelscope_last_checked_at": "2026-12-27T18:01:29.077522+00:00",
+  "modelscope_last_checked_at": "2026-12-27T18:26:24.167858+00:00",
   "ms_copilot_waza_evals_v2": [
     "gpt-5.5",
     "gpt-5.6-terra",
     "gpt-6.1-sol",
     "gpt-6.1-terra"
   ],
-  "newsroom_last_checked": "2026-12-27T17:57:25.567740+00:00",
+  "newsroom_last_checked": "2026-12-27T18:30:37.841418+00:00",
   "npm_binary_models": {
     "@anthropic-ai/claude-code-linux-x64@2.1.353": [
       "claude-fable-5-2claude-opus-4-5",
@@ -66017,7 +66024,7 @@
       "last_updated": "2026-12-24T04:51:16.179280+00:00"
     }
   },
-  "official_changelog_last_checked": "2026-12-27T17:57:25.576559+00:00",
+  "official_changelog_last_checked": "2026-12-27T18:30:37.870224+00:00",
   "official_changelog_seen_entries": {
     "anthropic-api-release-notes": [
       "1d2a872100557fa9",
@@ -68401,7 +68408,7 @@
     "whisper-large-v3-turbo"
   ],
   "openrouter_all_modalities_seeded": true,
-  "openrouter_last_checked_at": "2026-12-27T17:54:39.054736+00:00",
+  "openrouter_last_checked_at": "2026-12-27T18:25:02.321721+00:00",
   "openrouter_live_prev": [
     "aion-labs/aion-2.0",
     "aion-labs/aion-3.0",
@@ -80447,13 +80454,13 @@
       "ztmpr"
     ],
     "health": {
-      "last_attempt_at": "2026-12-27T18:05:40.707529+00:00",
-      "last_success_at": "2026-12-27T18:05:40.707529+00:00",
+      "last_attempt_at": "2026-12-27T18:34:42.183480+00:00",
+      "last_success_at": "2026-12-27T18:34:42.183480+00:00",
       "last_failure_at": null,
       "last_change_at": "2026-12-21T21:08:23.084515+00:00",
       "execution_status": "ok",
       "consecutive_failures": 0,
-      "duration_ms": 33618,
+      "duration_ms": 15147,
       "services_checked": [
         "aiplatform.googleapis.com",
         "generativelanguage.googleapis.com"
@@ -81065,7 +81072,7 @@
     "grok-4-6",
     "grok-4-7"
   ],
-  "zai_gateway_last_checked_at": "2026-12-27T18:05:40.948213+00:00",
+  "zai_gateway_last_checked_at": "2026-12-27T18:34:42.340238+00:00",
   "zai_gateway_models": [
     "deep-research-max-preview-04-2026",
     "deep-research-preview-04-2026",
