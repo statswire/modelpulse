@@ -172797,7 +172797,7 @@
               "source": "openrouter-diff",
               "source_text": "official public OpenRouter /api/v1/models JSON registry."
             },
-            "value": "$0.04 / $0.56 per 1M ($0.01 cached)"
+            "value": "$0.04 / $0.30 per 1M ($0.01 cached)"
           },
           {
             "phase": "after",
@@ -173392,7 +173392,7 @@
         },
         {
           "after": "$0.10 / $0.29 per 1M ($0.0029 cached)",
-          "before": "$0.04 / $0.56 per 1M ($0.01 cached)",
+          "before": "$0.04 / $0.30 per 1M ($0.01 cached)",
           "category": "pricing",
           "event": "feed_metadata_change",
           "field": "pricing",
@@ -183827,6 +183827,17 @@
             "value": "$0.03 / $0.18 per 1M ($0.001 cached)"
           },
           {
+            "phase": "before",
+            "provenance": {
+              "card_id": "openrouter-diff-deepseek_deepseek-v4.1-flash-1214_batch-a9fb0722",
+              "evidence_status": "spec_diff_card_observed",
+              "observed_at": "2026-12-27T04:49:04.470799+00:00",
+              "source": "openrouter-diff",
+              "source_text": "official public OpenRouter /api/v1/models JSON registry."
+            },
+            "value": "$0.01 / $0.09 per 1M ($0.001 cached)"
+          },
+          {
             "phase": "after",
             "provenance": {
               "card_id": "openrouter-diff-deepseek_deepseek-v4.1-flash-1214_batch-a9fb0722",
@@ -183836,17 +183847,6 @@
               "source_text": "official public OpenRouter /api/v1/models JSON registry."
             },
             "value": "$0.02 / $0.14 per 1M ($0.001 cached)"
-          },
-          {
-            "phase": "before",
-            "provenance": {
-              "card_id": "openrouter-diff-deepseek_deepseek-v4.1-flash-1214_batch-a9fb0722",
-              "evidence_status": "spec_diff_card_observed",
-              "observed_at": "2026-12-27T04:49:04.470799+00:00",
-              "source": "openrouter-diff",
-              "source_text": "official public OpenRouter /api/v1/models JSON registry."
-            },
-            "value": "$0.03 / $0.15 per 1M ($0.001 cached)"
           },
           {
             "phase": "after",
@@ -188973,7 +188973,7 @@
         },
         {
           "after": "$0.02 / $0.14 per 1M ($0.001 cached)",
-          "before": "$0.03 / $0.15 per 1M ($0.001 cached)",
+          "before": "$0.01 / $0.09 per 1M ($0.001 cached)",
           "category": "pricing",
           "event": "feed_metadata_change",
           "field": "pricing",
@@ -365867,7 +365867,8 @@
     },
     {
       "evidence_statuses": [
-        "feed_card_observed"
+        "feed_card_observed",
+        "sdk_declared"
       ],
       "fields": {
         "name": [
@@ -366016,6 +366017,26 @@
               "source_text": "https://raw.githubusercontent.com/BerriAI/litellm/1a4bef6927ca82d9f0d2153e0ec198359cd305b0/model_prices_and_context_window.json"
             },
             "value": true
+          }
+        ],
+        "sdk_literal.sdk_type": [
+          {
+            "provenance": {
+              "evidence_status": "sdk_declared",
+              "kind": "sdk_literal",
+              "observed_at": "2026-12-27T23:14:02.733576+00:00",
+              "proof": {
+                "count": 32,
+                "sha256": "715ef4582602337a9587bdd3cf0c092e628f050cc0f98c049d8b0b550b4c3ba2",
+                "source_url": "https://raw.githubusercontent.com/openai/openai-python/main/src/openai/types/shared/responses_model.py",
+                "url": "https://raw.githubusercontent.com/openai/openai-python/main/src/openai/types/shared/responses_model.py",
+                "verification": "public_source"
+              },
+              "scope": "ResponsesModel",
+              "source": "openai-responses",
+              "source_url": "https://raw.githubusercontent.com/openai/openai-python/main/src/openai/types/shared/responses_model.py"
+            },
+            "value": "ResponsesModel"
           }
         ]
       },
@@ -366254,6 +366275,30 @@
             "source_text": "OpenAI's published OpenAPI specification."
           },
           "value": "openai"
+        },
+        {
+          "category": "spec",
+          "event": "first_observed",
+          "kind": "sdk_literal",
+          "provenance": {
+            "evidence_status": "sdk_declared",
+            "kind": "sdk_literal",
+            "observed_at": "2026-12-27T23:14:02.733576+00:00",
+            "proof": {
+              "count": 32,
+              "sha256": "715ef4582602337a9587bdd3cf0c092e628f050cc0f98c049d8b0b550b4c3ba2",
+              "source_url": "https://raw.githubusercontent.com/openai/openai-python/main/src/openai/types/shared/responses_model.py",
+              "url": "https://raw.githubusercontent.com/openai/openai-python/main/src/openai/types/shared/responses_model.py",
+              "verification": "public_source"
+            },
+            "scope": "ResponsesModel",
+            "source": "openai-responses",
+            "source_url": "https://raw.githubusercontent.com/openai/openai-python/main/src/openai/types/shared/responses_model.py"
+          },
+          "scope": "ResponsesModel",
+          "values": {
+            "sdk_type": "ResponsesModel"
+          }
         }
       ]
     },
@@ -468466,26 +468511,6 @@
         "context_length": [
           {
             "provenance": {
-              "card_id": "openrouter-diff-meta_muse-glimmer-30b-804661a8",
-              "evidence_status": "spec_diff_card_observed",
-              "observed_at": "2026-12-13T20:28:36.665484+00:00",
-              "source": "openrouter-diff",
-              "source_text": "official public OpenRouter /api/v1/models JSON registry."
-            },
-            "value": 131072
-          },
-          {
-            "provenance": {
-              "card_id": "openrouter-diff-meta_muse-glimmer-30b-804661a8",
-              "evidence_status": "spec_diff_card_observed",
-              "observed_at": "2026-12-13T20:28:36.665484+00:00",
-              "source": "openrouter-diff",
-              "source_text": "official public OpenRouter /api/v1/models JSON registry."
-            },
-            "value": 131072
-          },
-          {
-            "provenance": {
               "card_id": "openrouter-diff-meta_muse-glimmer-30b-8875f274",
               "evidence_status": "spec_diff_card_observed",
               "observed_at": "2026-12-18T16:56:47.948286+00:00",
@@ -468506,32 +468531,6 @@
           }
         ],
         "input_modalities": [
-          {
-            "provenance": {
-              "card_id": "openrouter-diff-meta_muse-glimmer-30b-804661a8",
-              "evidence_status": "spec_diff_card_observed",
-              "observed_at": "2026-12-13T20:28:36.665484+00:00",
-              "source": "openrouter-diff",
-              "source_text": "official public OpenRouter /api/v1/models JSON registry."
-            },
-            "value": [
-              "text",
-              "image"
-            ]
-          },
-          {
-            "provenance": {
-              "card_id": "openrouter-diff-meta_muse-glimmer-30b-804661a8",
-              "evidence_status": "spec_diff_card_observed",
-              "observed_at": "2026-12-13T20:28:36.665484+00:00",
-              "source": "openrouter-diff",
-              "source_text": "official public OpenRouter /api/v1/models JSON registry."
-            },
-            "value": [
-              "text",
-              "image"
-            ]
-          },
           {
             "provenance": {
               "card_id": "openrouter-diff-meta_muse-glimmer-30b-8875f274",
@@ -468562,16 +468561,6 @@
         "name": [
           {
             "provenance": {
-              "card_id": "openrouter-diff-meta_muse-glimmer-30b-804661a8",
-              "evidence_status": "spec_diff_card_observed",
-              "observed_at": "2026-12-13T20:28:36.665484+00:00",
-              "source": "openrouter-diff",
-              "source_text": "official public OpenRouter /api/v1/models JSON registry."
-            },
-            "value": "Meta: Muse Glimmer 30B"
-          },
-          {
-            "provenance": {
               "card_id": "openrouter-diff-meta_muse-glimmer-30b-8875f274",
               "evidence_status": "spec_diff_card_observed",
               "observed_at": "2026-12-18T16:56:47.948286+00:00",
@@ -468582,30 +468571,6 @@
           }
         ],
         "output_modalities": [
-          {
-            "provenance": {
-              "card_id": "openrouter-diff-meta_muse-glimmer-30b-804661a8",
-              "evidence_status": "spec_diff_card_observed",
-              "observed_at": "2026-12-13T20:28:36.665484+00:00",
-              "source": "openrouter-diff",
-              "source_text": "official public OpenRouter /api/v1/models JSON registry."
-            },
-            "value": [
-              "text"
-            ]
-          },
-          {
-            "provenance": {
-              "card_id": "openrouter-diff-meta_muse-glimmer-30b-804661a8",
-              "evidence_status": "spec_diff_card_observed",
-              "observed_at": "2026-12-13T20:28:36.665484+00:00",
-              "source": "openrouter-diff",
-              "source_text": "official public OpenRouter /api/v1/models JSON registry."
-            },
-            "value": [
-              "text"
-            ]
-          },
           {
             "provenance": {
               "card_id": "openrouter-diff-meta_muse-glimmer-30b-8875f274",
@@ -468633,28 +468598,6 @@
         ],
         "pricing": [
           {
-            "phase": "after",
-            "provenance": {
-              "card_id": "openrouter-diff-meta_muse-glimmer-30b-804661a8",
-              "evidence_status": "spec_diff_card_observed",
-              "observed_at": "2026-12-13T20:28:36.665484+00:00",
-              "source": "openrouter-diff",
-              "source_text": "official public OpenRouter /api/v1/models JSON registry."
-            },
-            "value": "$0.13 / $0.90 per 1M ($0.02 cached)"
-          },
-          {
-            "phase": "before",
-            "provenance": {
-              "card_id": "openrouter-diff-meta_muse-glimmer-30b-804661a8",
-              "evidence_status": "spec_diff_card_observed",
-              "observed_at": "2026-12-13T20:28:36.665484+00:00",
-              "source": "openrouter-diff",
-              "source_text": "official public OpenRouter /api/v1/models JSON registry."
-            },
-            "value": "$0.30 / $1.20 per 1M ($0.04 cached)"
-          },
-          {
             "phase": "before",
             "provenance": {
               "card_id": "openrouter-diff-meta_muse-glimmer-30b-8875f274",
@@ -468680,16 +468623,6 @@
         "provider_name": [
           {
             "provenance": {
-              "card_id": "openrouter-diff-meta_muse-glimmer-30b-804661a8",
-              "evidence_status": "spec_diff_card_observed",
-              "observed_at": "2026-12-13T20:28:36.665484+00:00",
-              "source": "openrouter-diff",
-              "source_text": "official public OpenRouter /api/v1/models JSON registry."
-            },
-            "value": "META"
-          },
-          {
-            "provenance": {
               "card_id": "openrouter-diff-meta_muse-glimmer-30b-8875f274",
               "evidence_status": "spec_diff_card_observed",
               "observed_at": "2026-12-18T16:56:47.948286+00:00",
@@ -468700,16 +468633,6 @@
           }
         ],
         "provider_slug": [
-          {
-            "provenance": {
-              "card_id": "openrouter-diff-meta_muse-glimmer-30b-804661a8",
-              "evidence_status": "spec_diff_card_observed",
-              "observed_at": "2026-12-13T20:28:36.665484+00:00",
-              "source": "openrouter-diff",
-              "source_text": "official public OpenRouter /api/v1/models JSON registry."
-            },
-            "value": "meta"
-          },
           {
             "provenance": {
               "card_id": "openrouter-diff-meta_muse-glimmer-30b-8875f274",
@@ -468724,160 +468647,6 @@
       },
       "identifier": "meta/muse-glimmer-30b",
       "timeline": [
-        {
-          "category": "pricing",
-          "event": "feed_field_observed",
-          "field": "pricing",
-          "provenance": {
-            "card_id": "openrouter-diff-meta_muse-glimmer-30b-804661a8",
-            "evidence_status": "spec_diff_card_observed",
-            "observed_at": "2026-12-13T20:28:36.665484+00:00",
-            "source": "openrouter-diff",
-            "source_text": "official public OpenRouter /api/v1/models JSON registry."
-          },
-          "value": null
-        },
-        {
-          "after": "$0.13 / $0.90 per 1M ($0.02 cached)",
-          "before": "$0.30 / $1.20 per 1M ($0.04 cached)",
-          "category": "pricing",
-          "event": "feed_metadata_change",
-          "field": "pricing",
-          "provenance": {
-            "card_id": "openrouter-diff-meta_muse-glimmer-30b-804661a8",
-            "evidence_status": "spec_diff_card_observed",
-            "observed_at": "2026-12-13T20:28:36.665484+00:00",
-            "source": "openrouter-diff",
-            "source_text": "official public OpenRouter /api/v1/models JSON registry."
-          }
-        },
-        {
-          "category": "spec",
-          "event": "feed_field_observed",
-          "field": "context_length",
-          "provenance": {
-            "card_id": "openrouter-diff-meta_muse-glimmer-30b-804661a8",
-            "evidence_status": "spec_diff_card_observed",
-            "observed_at": "2026-12-13T20:28:36.665484+00:00",
-            "source": "openrouter-diff",
-            "source_text": "official public OpenRouter /api/v1/models JSON registry."
-          },
-          "value": 131072
-        },
-        {
-          "category": "spec",
-          "event": "feed_field_observed",
-          "field": "context_length",
-          "provenance": {
-            "card_id": "openrouter-diff-meta_muse-glimmer-30b-804661a8",
-            "evidence_status": "spec_diff_card_observed",
-            "observed_at": "2026-12-13T20:28:36.665484+00:00",
-            "source": "openrouter-diff",
-            "source_text": "official public OpenRouter /api/v1/models JSON registry."
-          },
-          "value": 131072
-        },
-        {
-          "category": "spec",
-          "event": "feed_field_observed",
-          "field": "input_modalities",
-          "provenance": {
-            "card_id": "openrouter-diff-meta_muse-glimmer-30b-804661a8",
-            "evidence_status": "spec_diff_card_observed",
-            "observed_at": "2026-12-13T20:28:36.665484+00:00",
-            "source": "openrouter-diff",
-            "source_text": "official public OpenRouter /api/v1/models JSON registry."
-          },
-          "value": [
-            "text",
-            "image"
-          ]
-        },
-        {
-          "category": "spec",
-          "event": "feed_field_observed",
-          "field": "input_modalities",
-          "provenance": {
-            "card_id": "openrouter-diff-meta_muse-glimmer-30b-804661a8",
-            "evidence_status": "spec_diff_card_observed",
-            "observed_at": "2026-12-13T20:28:36.665484+00:00",
-            "source": "openrouter-diff",
-            "source_text": "official public OpenRouter /api/v1/models JSON registry."
-          },
-          "value": [
-            "text",
-            "image"
-          ]
-        },
-        {
-          "category": "spec",
-          "event": "feed_field_observed",
-          "field": "name",
-          "provenance": {
-            "card_id": "openrouter-diff-meta_muse-glimmer-30b-804661a8",
-            "evidence_status": "spec_diff_card_observed",
-            "observed_at": "2026-12-13T20:28:36.665484+00:00",
-            "source": "openrouter-diff",
-            "source_text": "official public OpenRouter /api/v1/models JSON registry."
-          },
-          "value": "Meta: Muse Glimmer 30B"
-        },
-        {
-          "category": "spec",
-          "event": "feed_field_observed",
-          "field": "output_modalities",
-          "provenance": {
-            "card_id": "openrouter-diff-meta_muse-glimmer-30b-804661a8",
-            "evidence_status": "spec_diff_card_observed",
-            "observed_at": "2026-12-13T20:28:36.665484+00:00",
-            "source": "openrouter-diff",
-            "source_text": "official public OpenRouter /api/v1/models JSON registry."
-          },
-          "value": [
-            "text"
-          ]
-        },
-        {
-          "category": "spec",
-          "event": "feed_field_observed",
-          "field": "output_modalities",
-          "provenance": {
-            "card_id": "openrouter-diff-meta_muse-glimmer-30b-804661a8",
-            "evidence_status": "spec_diff_card_observed",
-            "observed_at": "2026-12-13T20:28:36.665484+00:00",
-            "source": "openrouter-diff",
-            "source_text": "official public OpenRouter /api/v1/models JSON registry."
-          },
-          "value": [
-            "text"
-          ]
-        },
-        {
-          "category": "spec",
-          "event": "feed_field_observed",
-          "field": "provider_name",
-          "provenance": {
-            "card_id": "openrouter-diff-meta_muse-glimmer-30b-804661a8",
-            "evidence_status": "spec_diff_card_observed",
-            "observed_at": "2026-12-13T20:28:36.665484+00:00",
-            "source": "openrouter-diff",
-            "source_text": "official public OpenRouter /api/v1/models JSON registry."
-          },
-          "value": "META"
-        },
-        {
-          "category": "spec",
-          "event": "feed_field_observed",
-          "field": "provider_slug",
-          "provenance": {
-            "card_id": "openrouter-diff-meta_muse-glimmer-30b-804661a8",
-            "evidence_status": "spec_diff_card_observed",
-            "observed_at": "2026-12-13T20:28:36.665484+00:00",
-            "source": "openrouter-diff",
-            "source_text": "official public OpenRouter /api/v1/models JSON registry."
-          },
-          "value": "meta"
-        },
         {
           "category": "pricing",
           "event": "feed_field_observed",
