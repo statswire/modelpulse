@@ -7312,7 +7312,7 @@
     "models": 2331,
     "rsc_ckpts": 108,
     "empty_samples": [
-      "https://arena.ai/ len=206219 rsc=49750 title='Arena AI: The Official AI Ranking &amp; LLM Leaderboard' flags=next_f,initialModels",
+      "https://arena.ai/ len=205461 rsc=49754 title='Arena AI: The Official AI Ranking &amp; LLM Leaderboard' flags=next_f,initialModels",
       "https://arena.ai/leaderboard/code len=70482 rsc=26841 title='AI Coding Leaderboard: Best AI Models for Coding' flags=next_f"
     ]
   },
@@ -36143,7 +36143,6 @@
       20990
     ],
     "sgl-project/sglang": [
-      62122,
       62123,
       62124,
       62125,
@@ -36342,7 +36341,8 @@
       62341,
       62342,
       62344,
-      62345
+      62345,
+      62346
     ],
     "vllm-project/vllm": [
       78136,
@@ -39738,7 +39738,7 @@
           "id": "nvidia/Qwen4-35B-A3B-NVFP4",
           "pipeline_tag": "text-generation"
         },
-        "last_attempt": "2026-12-28T04:38:38.413495+00:00",
+        "last_attempt": "2026-12-28T04:44:21.918025+00:00",
         "prior_absent_at": "2026-12-15T23:37:52.148254+00:00"
       },
       "nvidia/Qwen4-35B-NVFP4": {
@@ -39748,7 +39748,7 @@
           "id": "nvidia/Qwen4-35B-NVFP4",
           "pipeline_tag": "text-generation"
         },
-        "last_attempt": "2026-12-28T04:38:38.413495+00:00",
+        "last_attempt": "2026-12-28T04:44:21.918025+00:00",
         "prior_absent_at": "2026-12-15T15:34:23.451945+00:00"
       },
       "nvidia/ADEPT": {
@@ -39758,7 +39758,7 @@
           "id": "nvidia/ADEPT",
           "createdAt": "2026-11-26T09:54:50.000Z"
         },
-        "last_attempt": "2026-12-28T04:38:38.413495+00:00"
+        "last_attempt": "2026-12-28T04:44:21.918025+00:00"
       }
     }
   },
@@ -51643,7 +51643,7 @@
       "zai-org/GLM-5.3-Flash"
     ]
   },
-  "mdev_provider_discoveries_last_checked": "2026-12-28T04:38:15.207522+00:00",
+  "mdev_provider_discoveries_last_checked": "2026-12-28T04:44:19.380283+00:00",
   "mdev_recent_canonical": {
     "subqsavant15": "2026-12-21",
     "claudesonnet56": "2026-12-21",
@@ -65675,6 +65675,7 @@
         "938da646d5b277a9",
         "9aa60262cd859f9e",
         "9c16e500b8caea55",
+        "a0445f76974f3117",
         "a64138859e977db8",
         "b103e073818e2eca",
         "c5e935e0e7dbd834",
@@ -65700,6 +65701,7 @@
         "deepseek v4 1 flash 1017 sunsets on january 15 2027",
         "deepseek v4 1 flash 1214 has a 1 048 576 token context window",
         "deepseek v4 1 flash 1214 on the orchestrator api",
+        "deepseek v4 1 flash 1214 supports up to 393 216 output tokens",
         "flex service tier on google gemini models",
         "gemini helium on the agent api and orchestrator api",
         "gpt 5 mini and gpt 5 nano removed from the orchestrator api",
@@ -65723,7 +65725,7 @@
         "seedance 2 6 on the orchestrator api"
       ],
       "latest_card": {
-        "id": "cli-insights-perplexity-api-changelog-init-December_2026-21605b47",
+        "id": "cli-insights-perplexity-api-changelog-init-December_2026-5860afbf",
         "category": "cli-insights",
         "scanner": "official-changelogs",
         "header": "API CHANGELOG \u00b7 PERPLEXITY API CHANGELOG",
@@ -65741,13 +65743,13 @@
         "cli_insights": [
           {
             "topic": "API Update",
-            "text": "Orchestrator API: `amazon/ergo-1.0` accepts earlier function calls whose arguments are not a JSON object \u2014 `amazon/ergo-1.0` needs the `arguments` string of each earlier function call\u2026"
+            "text": "DeepSeek V4.1 Flash 1214 supports up to 393,216 output tokens \u2014 The maximum output for `perplexity/deepseek-v4.1-flash-1214` increases from 65,536 to 393,216 tokens, including\u2026"
           }
         ],
         "is_cli_insights": true,
         "models": [
           {
-            "id": "perplexity-api-changelog@December 2026#21605b47",
+            "id": "perplexity-api-changelog@December 2026#5860afbf",
             "name": "Perplexity API Changelog December 2026"
           }
         ],
@@ -65764,21 +65766,21 @@
             "url": "https://docs.perplexity.ai/changelog/changelog"
           }
         ],
-        "detected_at": "2026-12-27T17:24:26.955712+00:00",
+        "detected_at": "2026-12-28T04:44:22.881473+00:00",
         "changelog_entries": [
           {
-            "id": "7459ae65e5fb8a2f",
-            "norm_title": "orchestrator api amazon ergo 1 0 accepts earlier function calls whose arguments are not a json o",
+            "id": "a0445f76974f3117",
+            "norm_title": "deepseek v4 1 flash 1214 supports up to 393 216 output tokens",
             "date": "December 2026",
             "anchor": "",
-            "title": "Orchestrator API: `amazon/ergo-1.0` accepts earlier function calls whose arguments are not a JSON object",
-            "body": "`amazon/ergo-1.0` needs the `arguments` string of each earlier function call in a request to be a JSON object. On `/chat/completions` and `/responses`, when an earlier function call has other `arguments`, such as plain text or JSON that is cut off, the Orchestrator API now sends `{}` as the arguments of that call, and the request does not fail. The model sees the call and its output, but not the original arguments.",
+            "title": "DeepSeek V4.1 Flash 1214 supports up to 393,216 output tokens",
+            "body": "The maximum output for `perplexity/deepseek-v4.1-flash-1214` increases from 65,536 to 393,216 tokens, including reasoning. Input and output still share the 1,048,576-token context window. To leave room for the full output budget, keep your input at or below 655,360 tokens.",
             "topic": "API Update",
-            "text": "Orchestrator API: `amazon/ergo-1.0` accepts earlier function calls whose arguments are not a JSON object \u2014 `amazon/ergo-1.0` needs the `arguments` string of each earlier function call\u2026"
+            "text": "DeepSeek V4.1 Flash 1214 supports up to 393,216 output tokens \u2014 The maximum output for `perplexity/deepseek-v4.1-flash-1214` increases from 65,536 to 393,216 tokens, including\u2026"
           }
         ]
       },
-      "last_updated": "2026-12-27T17:24:26.955712+00:00"
+      "last_updated": "2026-12-28T04:44:22.881473+00:00"
     },
     "xai-api-changelog": {
       "seeded_at": "2026-12-17T08:02:12.739135+00:00",
@@ -80442,13 +80444,13 @@
       "ztmpr"
     ],
     "health": {
-      "last_attempt_at": "2026-12-28T04:38:36.235497+00:00",
-      "last_success_at": "2026-12-28T04:38:36.235497+00:00",
+      "last_attempt_at": "2026-12-28T04:44:19.669660+00:00",
+      "last_success_at": "2026-12-28T04:44:19.669660+00:00",
       "last_failure_at": null,
       "last_change_at": "2026-12-21T21:08:23.084515+00:00",
       "execution_status": "ok",
       "consecutive_failures": 0,
-      "duration_ms": 16071,
+      "duration_ms": 18302,
       "services_checked": [
         "aiplatform.googleapis.com",
         "generativelanguage.googleapis.com"
@@ -81060,7 +81062,7 @@
     "grok-4-6",
     "grok-4-7"
   ],
-  "zai_gateway_last_checked_at": "2026-12-28T04:38:36.711135+00:00",
+  "zai_gateway_last_checked_at": "2026-12-28T04:44:20.113224+00:00",
   "zai_gateway_models": [
     "deep-research-max-preview-04-2026",
     "deep-research-preview-04-2026",
