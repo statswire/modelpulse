@@ -101,21 +101,7 @@ OFFICIAL_API_CHANGELOGS: List[Dict[str, str]] = [
         "source_text": "official xAI API release notes.",
         "link_label": "xAI Release Notes",
     },
-    {
-        "key": "perplexity-api-changelog",
-        "parser": "perplexity",
-        "url": "https://docs.perplexity.ai/changelog/changelog.md",
-        "page_url": "https://docs.perplexity.ai/changelog/changelog",
-        "tool_slug": "perplexity-api-changelog",
-        "tool_name": "Perplexity API Changelog",
-        "provider_slug": "perplexity",
-        "provider_name": "Perplexity",
-        "icon_slug": "perplexity",
-        "accent_color": "#20B2AA",
-        "evidence": "docs.perplexity.ai/changelog/changelog.md",
-        "source_text": "official Perplexity API changelog.",
-        "link_label": "Perplexity Changelog",
-    },
+    # perplexity-api-changelog disabled per user request
     {
         "key": "fireworks-api-changelog",
         "parser": "fireworks",

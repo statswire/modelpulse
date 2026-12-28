@@ -385,6 +385,14 @@ class OfficialChangelogWatcherTests(unittest.TestCase):
                     engine.notify_verified_follow_ups(True, seen_ids, datetime(2026, 12, 19, 5, 0, tzinfo=timezone.utc))
                 self.assertEqual(delivered_ids, ["google/gemini-helium"])
 
+    def test_perplexity_api_changelog_disabled(self) -> None:
+        from tracker.engine import _is_retired_card
+
+        keys = [cfg["key"] for cfg in OFFICIAL_API_CHANGELOGS]
+        self.assertNotIn("perplexity-api-changelog", keys)
+        self.assertTrue(_is_retired_card({"id": "cli-insights-perplexity-api-changelog-init-December_2026-5860afbf"}))
+        self.assertTrue(_is_retired_card({"id": "other", "insights_tool_slug": "perplexity-api-changelog"}))
+
 
 if __name__ == "__main__":
     unittest.main()
