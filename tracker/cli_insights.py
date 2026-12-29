@@ -15,8 +15,16 @@ from typing import Any, Dict, Iterable, List, Optional, Sequence, Tuple
 REPO_ROOT = pathlib.Path(__file__).resolve().parent.parent
 CACHE_DIR = REPO_ROOT / ".cache"
 
-_CHANGELOG_HEADING_RE = re.compile(r"^##\s+\[?v?([0-9]+\.[0-9]+\.[0-9A-Za-z._-]+)\]?", re.M)
+_CHANGELOG_HEADING_RE = re.compile(
+    r"^#{2,3}\s+\[?v?([0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?)\]?(?=$|[\s\-\(\u2014\u2013:\]|])",
+    re.M,
+)
 _BACKTICK_CODE_RE = re.compile(r"`([^`\n]{1,64})`")
+
+
+def _normalize_semver(version: str) -> str:
+    """Normalize a semver string by stripping whitespace and a leading v/V prefix only."""
+    return re.sub(r"^[vV](?=\d)", "", str(version or "").strip())
 
 # High-signal keywords that elevate a changelog line even if it starts with "Fixed" or generic verbs.
 _HIGH_SIGNAL_KEYWORDS = (
@@ -147,7 +155,9 @@ def extract_markdown_changelog_sections(text: str, max_sections: int = 8) -> Dic
         return {}
     sections: Dict[str, List[str]] = {}
     for idx, match in enumerate(matches[:max_sections]):
-        ver = match.group(1).strip()
+        ver = _normalize_semver(match.group(1))
+        if not ver:
+            continue
         start = match.end()
         end = matches[idx + 1].start() if idx + 1 < len(matches) else min(len(text), start + 14000)
         body = text[start:end]
@@ -155,6 +165,43 @@ def extract_markdown_changelog_sections(text: str, max_sections: int = 8) -> Dic
         if bullets and ver not in sections:
             sections[ver] = bullets
     return sections
+
+
+def extract_changelog_section_for_version(
+    text_or_sections: Any,
+    target_version: str,
+) -> Optional[List[str]]:
+    """Return bullets ONLY for an exact normalized semver match; never grab an adjacent version."""
+    target = _normalize_semver(target_version)
+    if not target:
+        return None
+    if isinstance(text_or_sections, str):
+        sections = extract_markdown_changelog_sections(text_or_sections, max_sections=200)
+    elif isinstance(text_or_sections, dict):
+        sections = {
+            _normalize_semver(k): v
+            for k, v in text_or_sections.items()
+            if isinstance(v, list)
+        }
+    else:
+        return None
+    bullets = sections.get(target)
+    if not bullets:
+        return None
+    cleaned = [str(b) for b in bullets if str(b).strip()]
+    return cleaned or None
+
+
+def match_changelog_version(
+    sections: Dict[str, List[str]],
+    target_version: str,
+) -> Tuple[str, List[str]]:
+    """Match an exact semver section against target_version, returning ('', []) if unmatched."""
+    target = _normalize_semver(target_version)
+    matched = extract_changelog_section_for_version(sections, target)
+    if matched:
+        return target, matched
+    return "", []
 
 
 def _parse_markdown_bullets(body: str) -> List[str]:
@@ -208,17 +255,48 @@ def _clean_bullet(text: str) -> str:
     return s.strip()
 
 
-def extract_agy_embedded_changelog(raw_bytes: bytes, max_sections: int = 5) -> Dict[str, List[str]]:
-    """Extract embedded Markdown `## 1.x.y` changelog sections directly from an `agy` binary buffer."""
-    # Locate the newest `## 1.` (or `## 2.`) changelog heading followed by a bullet `- `
-    m = re.search(rb"## ([1-9]\.[0-9]+\.[0-9]+)\r?\n\r?\n- ", raw_bytes)
-    if not m:
+def extract_agy_embedded_changelog(
+    raw_bytes: bytes,
+    max_sections: int = 5,
+    target_version: str = "",
+) -> Dict[str, List[str]]:
+    """Extract embedded Markdown `## X.Y.Z` changelog sections directly from an `agy` binary buffer.
+
+    When ``target_version`` is provided, scans all embedded changelog headings and returns
+    ONLY the exact normalized semver match (never substituting an adjacent version).
+    """
+    if not raw_bytes:
         return {}
-    start = m.start()
-    window = raw_bytes[start : min(len(raw_bytes), start + 36000)]
-    # Stop if we hit a long run of NUL/binary bytes (end of embedded string literal)
-    text = re.sub(rb"[^\x09\x0a\x0d\x20-\x7e]+", b"\n", window).decode("ascii", "ignore")
-    return extract_markdown_changelog_sections(text, max_sections=max_sections)
+    heading_re = re.compile(
+        rb"## \[?v?([1-9]\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z.-]+)?)\]?(?:[^\r\n]{0,40})\r?\n(?:\r?\n)?- "
+    )
+    target = _normalize_semver(target_version) if target_version else ""
+    if not target:
+        m = heading_re.search(raw_bytes)
+        if not m:
+            return {}
+        start = m.start()
+        window = raw_bytes[start : min(len(raw_bytes), start + 36000)]
+        nul_run = window.find(b"\x00\x00\x00\x00")
+        if nul_run > 0:
+            window = window[:nul_run]
+        text = re.sub(rb"[^\x09\x0a\x0d\x20-\x7e]+", b"\n", window).decode("ascii", "ignore")
+        return extract_markdown_changelog_sections(text, max_sections=max_sections)
+
+    for m in heading_re.finditer(raw_bytes):
+        ver = _normalize_semver(m.group(1).decode("ascii", "ignore"))
+        if ver != target:
+            continue
+        start = m.start()
+        window = raw_bytes[start : min(len(raw_bytes), start + 36000)]
+        nul_run = window.find(b"\x00\x00\x00\x00")
+        if nul_run > 0:
+            window = window[:nul_run]
+        text = re.sub(rb"[^\x09\x0a\x0d\x20-\x7e]+", b"\n", window).decode("ascii", "ignore")
+        matched = extract_changelog_section_for_version(text, target)
+        if matched:
+            return {target: matched}
+    return {}
 
 
 def extract_agy_cli_features(raw_bytes: bytes) -> Dict[str, List[str]]:
@@ -542,6 +620,8 @@ def build_cli_insights_card(
     build_label: str = "Version",
     insights_subtitle: str = "CLI Insights",
     card_id_suffix: str = "",
+    changelog_match_status: str = "",
+    extra_metadata: Optional[Dict[str, Any]] = None,
 ) -> Dict[str, Any]:
     """Construct a standardized ModelPulse `cli-insights` card payload."""
     transition = f"{old_version} -> {new_version}" if old_version and old_version != new_version else new_version
@@ -600,4 +680,10 @@ def build_cli_insights_card(
     }
     if skip_discord:
         card["skip_discord"] = True
+    if changelog_match_status:
+        card["changelog_match_status"] = changelog_match_status
+    if extra_metadata:
+        for mk, mv in extra_metadata.items():
+            if mk not in card:
+                card[mk] = mv
     return card

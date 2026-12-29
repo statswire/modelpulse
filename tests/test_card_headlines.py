@@ -307,6 +307,7 @@ class TestCardHeadlinesAndQuotaFilters(unittest.TestCase):
                     ((eng.ag_cli_scanner, "scan"), {"return_value": []}),
                     ((eng.cli_insights_scanner, "scan"), {"return_value": []}),
                     ((eng.kimi_router_scanner, "scan"), {"return_value": []}),
+                    ((eng.code_ref_scanner, "scan"), {"return_value": []}),
                     ((eng.arena_scanner, "scan"), {"return_value": []}),
                     ((eng.hf_scanner, "scan"), {"return_value": []}),
                     ((eng.openai_spec_scanner, "scan"), {"return_value": []}),
@@ -326,6 +327,7 @@ class TestCardHeadlinesAndQuotaFilters(unittest.TestCase):
                     ((eng_mod, "SCANNER_RUNS_FILE"), {"new": root / "runs.json"}),
                 ]:
                     stack.enter_context(patch.object(target[0], target[1], **kw))
+                stack.enter_context(patch("tracker.scanners.BASELINES_FILE", data_dir / "source_baselines.json"))
                 feed = eng.run_all_scans(notify_discord=False, fast_only=False)
 
         card_ids = {c["id"] for c in feed["cards"]}

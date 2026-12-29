@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import contextmanager
 from datetime import datetime, timedelta, timezone
 import gzip
 import hashlib
@@ -13,11 +14,23 @@ import re
 import sys
 import threading
 import time
-from typing import Any, Callable, Dict, FrozenSet, List, Optional, Set, Tuple
+from typing import Any, Callable, Dict, FrozenSet, Iterator, List, Optional, Set, Tuple
 
 from tracker import novelty, pricing as pricing_mod, stories as story_mod
+from tracker.antigravity_docs import AntigravityDocsScanner
+from tracker.antigravity_extensions import (
+    AntigravityEclipseScanner,
+    AntigravityExtensionsScanner,
+    AntigravityJetBrainsScanner,
+)
+from tracker.antigravity_marketplace import AntigravityMarketplaceScanner
+from tracker.antigravity_sdk import AntigravitySdkScanner
+from tracker.antigravity_web import AntigravityWebScanner
 from tracker.api_schema_diff import ApiSchemaCapabilityScanner
+from tracker.artifact_extractor import scan_overlap_lock
 from tracker.changelog_watcher import OfficialChangelogScanner
+from tracker.deepseek_harness import DeepSeekHarnessScanner
+from tracker.discovery_classifier import DiscoveryCorrelator, should_suppress_new_model_alert
 from tracker.github_watch import GitHubWatchScanner, is_noisy_arch_stem
 from tracker.native_distributions import NativeDistributionScanner
 from tracker.history import run_daily_history_snapshot
@@ -31,7 +44,8 @@ from tracker.notifiers import (
     send_discord_webhook,
 )
 from tracker.feeds import write_syndication_feeds
-from tracker.health import merge_health, summarize, timestamp
+from tracker.health import HEALTH_RECORD_FIELDS, merge_health, summarize, timestamp
+from tracker.source_health import VALID_HEALTH_STATUSES, build_health_record
 from tracker.state import exclusive, replace_text
 from tracker.scanners import acknowledge_discoveries, pending_discoveries
 from tracker.model_pages import write_feed_manifest, write_model_pages, write_outcomes_page
@@ -39,7 +53,9 @@ from tracker.discord_receipts import read_json as read_receipts, record_delivery
 from tracker.scanners import (
     BASELINES_FILE,
     AntigravityAcpScanner,
+    AntigravityAptScanner,
     AntigravityCliScanner,
+    AntigravityCrossPlatformScanner,
     AntigravityDesktopScanner,
     AntigravityIdeScanner,
     CliInsightsScanner,
@@ -189,11 +205,30 @@ RETIRED_CARD_IDS: Set[str] = {
 }
 
 # Scanners that re-emit their complete card set on every successful run (previous cards are replaced, not retained)
-AUTHORITATIVE_SCANNERS: Set[str] = {"antigravity", "antigravity-cli", "antigravity-acp"}
+AUTHORITATIVE_SCANNERS: Set[str] = {"antigravity", "antigravity-cli", "antigravity-acp", "antigravity-ide"}
 # Status/radar cards that are never "new events" and never notify
 SNAPSHOT_SCANNERS: Set[str] = set()
 # Cards whose detected_at is the source's own publish timestamp (not first-seen time)
-REFRESH_TIMESTAMP_SCANNERS: Set[str] = {"antigravity", "antigravity-cli", "antigravity-acp"}
+REFRESH_TIMESTAMP_SCANNERS: Set[str] = {"antigravity", "antigravity-cli", "antigravity-acp", "antigravity-ide"}
+EXTENDED_SCANNER_NAMES: FrozenSet[str] = frozenset({
+    "antigravity-cross-platform",
+    "antigravity-apt-legacy",
+    "antigravity-sdk",
+    "antigravity-extensions",
+    "antigravity-jetbrains",
+    "antigravity-eclipse",
+    "antigravity-web",
+    "antigravity-marketplace",
+    "antigravity-docs",
+    "deepseek-harness",
+})
+_HEALTH_STATUS_TO_LEGACY = {
+    "healthy": "ok",
+    "degraded": "degraded",
+    "stale": "stale",
+    "unavailable": "failed",
+}
+_SCAN_LOCK_LOCAL = threading.local()
 CARD_RETENTION = timedelta(days=14)
 NOTIFY_MAX_AGE = timedelta(hours=48)
 STORY_ALERT_VERSION = "alerts:evidence:v1"
@@ -201,6 +236,314 @@ FOLLOWUP_ALERT_VERSION = "alerts:followups:v1"
 AG_GRADUATION_ALERT_VERSION = "alerts:ag-graduation:v1"
 _ENGINE_WRITE_LOCK = threading.RLock()
 _RETRACTED_MODEL_IDS = {"gemini-cw-1", "gemini-cw-200", "gemini-4-caching-pricing-changes"}
+
+
+@contextmanager
+def _reentrant_scan_overlap_lock(lock_path: pathlib.Path, scope: str = "scan") -> Iterator[None]:
+    """Process-local re-entrant wrapper over cross-process scan_overlap_lock."""
+    key = (str(lock_path.resolve()), scope)
+    held: Optional[Dict[Tuple[str, str], int]] = getattr(_SCAN_LOCK_LOCAL, "held", None)
+    if held is None:
+        held = {}
+        _SCAN_LOCK_LOCAL.held = held
+    depth = held.get(key, 0)
+    if depth > 0:
+        held[key] = depth + 1
+        try:
+            yield
+        finally:
+            held[key] = depth
+        return
+    with scan_overlap_lock(lock_path, scope=scope):
+        held[key] = 1
+        try:
+            yield
+        finally:
+            held.pop(key, None)
+
+
+def _health_to_dict(record: Any) -> Dict[str, Any]:
+    if record is None:
+        return {}
+    if hasattr(record, "to_dict"):
+        data = record.to_dict()
+        return dict(data) if isinstance(data, dict) else {}
+    return dict(record) if isinstance(record, dict) else {}
+
+
+def _normalize_child_health_map(raw_children: Dict[str, Any], default_interval: int = 0) -> Dict[str, Dict[str, Any]]:
+    out: Dict[str, Dict[str, Any]] = {}
+    for key, raw in (raw_children or {}).items():
+        row = _health_to_dict(raw)
+        if not row:
+            continue
+        hs = str(row.get("health_status") or "").strip().lower()
+        if hs in VALID_HEALTH_STATUSES:
+            row.setdefault("status", _HEALTH_STATUS_TO_LEGACY[hs])
+            row.setdefault("checked_at", row.get("last_attempted_check") or row.get("last_successful_check") or "")
+            row.setdefault("last_success", row.get("last_successful_check") or "")
+            row.setdefault("last_attempt", row.get("last_attempted_check") or "")
+        if default_interval:
+            row.setdefault("poll_interval_seconds", default_interval)
+        out[str(key)] = row
+    return out
+
+
+def _aggregate_child_health(children: Dict[str, Dict[str, Any]], now_iso: str) -> Dict[str, Any]:
+    if not children:
+        return {}
+    total = len(children)
+    statuses = [str(c.get("health_status") or "").strip().lower() for c in children.values()]
+    healthy_n = sum(1 for st in statuses if st == "healthy")
+    unavail_n = sum(1 for st in statuses if st == "unavailable")
+    degraded_n = sum(1 for st in statuses if st == "degraded")
+    stale_n = sum(1 for st in statuses if st == "stale")
+    anomalies: List[str] = []
+    for k, c in children.items():
+        for a in c.get("anomalies") or []:
+            tag = f"{k}:{a}" if ":" not in str(a) else str(a)
+            if tag not in anomalies:
+                anomalies.append(tag)
+    if unavail_n == total:
+        agg_status = "unavailable"
+    elif degraded_n > 0 or unavail_n > 0 or anomalies:
+        agg_status = "degraded"
+    elif stale_n > 0:
+        agg_status = "stale"
+    else:
+        agg_status = "healthy"
+    last_attempt = max((str(c.get("last_attempted_check") or "") for c in children.values()), default=now_iso) or now_iso
+    last_success = max((str(c.get("last_successful_check") or "") for c in children.values()), default="")
+    last_change = max((str(c.get("last_meaningful_change") or "") for c in children.values()), default="")
+    cur_ver = next((str(c.get("current_observed_version") or "") for c in children.values() if c.get("current_observed_version")), "")
+    proc_ver = next((str(c.get("last_successfully_processed_version") or "") for c in children.values() if c.get("last_successfully_processed_version")), "")
+    err_cat = next((str(c.get("error_category") or "") for c in children.values() if c.get("error_category")), "")
+    max_fail = max((int(c.get("consecutive_failures") or 0) for c in children.values()), default=0)
+    cov = round(healthy_n / max(1, total), 4)
+    rec = build_health_record(
+        last_attempted_check=last_attempt,
+        last_successful_check=last_success if healthy_n > 0 else "",
+        last_meaningful_change=last_change,
+        current_observed_version=cur_ver,
+        last_successfully_processed_version=proc_ver,
+        consecutive_failures=0 if healthy_n == total else max_fail,
+        error_category="" if agg_status == "healthy" else err_cat,
+        coverage_completeness=cov,
+        health_status=agg_status,
+        anomalies=anomalies,
+    )
+    out = rec.to_dict()
+    out["subsources"] = children
+    return out
+
+
+def _apply_rich_health_record(
+    health: Dict[str, Any],
+    rich: Dict[str, Any],
+    *,
+    previous_row: Dict[str, Any],
+) -> None:
+    if not rich:
+        return
+    for field in HEALTH_RECORD_FIELDS:
+        if field in rich:
+            health[field] = rich[field]
+    if "anomalies" in rich:
+        health["anomalies"] = list(dict.fromkeys(str(a) for a in (rich.get("anomalies") or []) if a))
+    rich_hs = str(rich.get("health_status") or "").strip().lower()
+    deep_failed = bool(rich.get("deep_inspection_required")) and rich.get("deep_inspection_ok") is False
+    if deep_failed:
+        meta_ok = rich.get("metadata_check_ok") is True
+        try:
+            cov = float(rich["coverage_completeness"]) if rich.get("coverage_completeness") is not None else 1.0
+        except (TypeError, ValueError):
+            cov = 1.0
+        health["coverage_completeness"] = min(cov, 0.5) if meta_ok else 0.0
+        anoms = list(dict.fromkeys(str(a) for a in (health.get("anomalies") or []) if a))
+        if "deep_inspection_failed" not in anoms:
+            anoms.append("deep_inspection_failed")
+        health["anomalies"] = anoms
+        rich_hs = "degraded" if meta_ok else "unavailable"
+        health["health_status"] = rich_hs
+    if rich_hs not in VALID_HEALTH_STATUSES:
+        return
+    err_cat = str(rich.get("error_category") or "").strip()
+    try:
+        consec = int(rich.get("consecutive_failures") or 0)
+    except (TypeError, ValueError):
+        consec = 0
+
+    if rich_hs == "unavailable":
+        health["status"] = "failed"
+        health["execution_status"] = "failed"
+        health["health_status"] = "unavailable"
+        health["last_success"] = previous_row.get("last_success")
+        health["last_successful_check"] = (
+            previous_row.get("last_successful_check") or rich.get("last_successful_check") or ""
+        )
+        health["last_successfully_processed_version"] = (
+            previous_row.get("last_successfully_processed_version")
+            or rich.get("last_successfully_processed_version")
+            or ""
+        )
+        if err_cat:
+            health["error_type"] = err_cat
+    elif rich_hs == "degraded":
+        health["status"] = "degraded"
+        health["execution_status"] = "degraded"
+        health["health_status"] = "degraded"
+        if err_cat or consec > 0 or deep_failed:
+            health["last_success"] = previous_row.get("last_success")
+            health["last_successful_check"] = (
+                previous_row.get("last_successful_check") or rich.get("last_successful_check") or ""
+            )
+            health["last_successfully_processed_version"] = (
+                previous_row.get("last_successfully_processed_version")
+                or rich.get("last_successfully_processed_version")
+                or ""
+            )
+    elif rich_hs == "stale":
+        health["status"] = "stale"
+        health["execution_status"] = "stale"
+        health["health_status"] = "stale"
+    else:
+        health["health_status"] = "healthy"
+        if rich.get("last_successful_check"):
+            health["last_successful_check"] = rich["last_successful_check"]
+
+
+def _normalize_extended_scanner_output(
+    scanner_name: str,
+    raw_output: Any,
+    completed_iso: str,
+    *,
+    allow_alerts: bool = False,
+) -> Tuple[List[Dict[str, Any]], Dict[str, Any]]:
+    health_blob: Dict[str, Any] = {}
+    if isinstance(raw_output, dict):
+        if isinstance(raw_output.get("health"), dict):
+            health_blob = dict(raw_output["health"])
+        items = raw_output.get("cards") if isinstance(raw_output.get("cards"), list) else (
+            raw_output.get("alerts") if isinstance(raw_output.get("alerts"), list) else []
+        )
+    elif isinstance(raw_output, list):
+        items = raw_output
+    else:
+        items = []
+
+    cards: List[Dict[str, Any]] = []
+    for raw in items:
+        if not isinstance(raw, dict):
+            continue
+        card = dict(raw)
+        card.setdefault("scanner", scanner_name)
+        card.setdefault("detected_at", card.get("observed_at") or card.get("published_at") or completed_iso)
+        card.setdefault("provider_slug", "google")
+        card.setdefault("provider_name", "Google")
+        card.setdefault("title", card.get("subject") or f"{scanner_name} update")
+        card.setdefault("models", [])
+        if not card.get("id"):
+            sig_src = "|".join([
+                scanner_name,
+                str(card.get("wheel_sha256") or card.get("sha256") or card.get("bundle_sha256") or ""),
+                str(card.get("title") or ""),
+                str(card.get("detected_at") or ""),
+            ])
+            card["id"] = f"{scanner_name}-{hashlib.sha1(sig_src.encode('utf-8')).hexdigest()[:12]}"
+        suppress = (
+            bool(card.get("backfill"))
+            or bool(card.get("skip_discord"))
+            or not allow_alerts
+            or bool(card.get("is_metadata_only_change"))
+            or bool(card.get("schema_only"))
+            or (scanner_name == "deepseek-harness" and (not card.get("models") or card.get("model_leak_eligible") is False))
+        )
+        cls_name = str(card.get("classification") or "").strip()
+        if cls_name and should_suppress_new_model_alert(cls_name):
+            suppress = True
+        cls_list = card.get("classifications")
+        if isinstance(cls_list, list) and cls_list and all(
+            isinstance(entry, dict) and should_suppress_new_model_alert(str(entry.get("classification") or ""))
+            for entry in cls_list
+        ):
+            suppress = True
+        if suppress:
+            card["skip_discord"] = True
+        cards.append(card)
+    return cards, health_blob
+
+
+def _correlate_antigravity_cards(cards: List[Dict[str, Any]], correlator: DiscoveryCorrelator) -> Tuple[List[Dict[str, Any]], bool]:
+    """Deduplicate cross-surface Antigravity discoveries while preserving earliest first-seen."""
+    ag_indices: List[int] = []
+    for idx, card in enumerate(cards):
+        tag = str(card.get("scanner") or card.get("source") or "").strip().lower()
+        if tag.startswith("antigravity"):
+            ag_indices.append(idx)
+    if not ag_indices:
+        return cards, False
+
+    def _sort_key(idx: int) -> Tuple[str, str, str]:
+        c = cards[idx]
+        obs = str(c.get("detected_at") or c.get("observed_at") or c.get("published_at") or "")
+        tag = str(c.get("scanner") or c.get("source") or "")
+        return (obs, tag, str(c.get("id") or ""))
+
+    changed = False
+    for idx in sorted(ag_indices, key=_sort_key):
+        card = cards[idx]
+        surface = str(card.get("scanner") or card.get("source") or "").strip().lower()
+        obs_at = str(card.get("detected_at") or card.get("observed_at") or card.get("published_at") or "")
+        version = str(card.get("new_version") or card.get("version") or card.get("build_transition") or "")
+        cls_name = str(card.get("classification") or "new_model_checkpoint")
+
+        keys: List[str] = []
+        sha = str(card.get("sha256") or card.get("wheel_sha256") or card.get("bundle_sha256") or "").strip().lower()
+        if sha:
+            keys.append(f"artifact:{sha}")
+        models = card.get("models") or []
+        if not sha and models and not card.get("cli_insights") and not card.get("is_metadata_diff"):
+            for m in models:
+                if isinstance(m, dict) and m.get("id"):
+                    keys.append(f"ag-model:{str(m['id']).strip().lower()}")
+        if not keys:
+            continue
+
+        all_cross_dup = True
+        earliest_ts = obs_at
+        earliest_surf = surface
+        all_surfaces: List[str] = []
+        for key in keys:
+            res = correlator.record(
+                key,
+                surface=surface,
+                version=version,
+                observed_at=obs_at,
+                classification=cls_name,
+                metadata={"card_id": card.get("id", "")},
+            )
+            changed = True
+            fs_at = str(res.get("first_seen_at") or "")
+            fs_surf = str(res.get("first_seen_surface") or "")
+            if fs_at and (not earliest_ts or fs_at < earliest_ts):
+                earliest_ts = fs_at
+                earliest_surf = fs_surf
+            for s in res.get("correlated_surfaces") or []:
+                if s not in all_surfaces:
+                    all_surfaces.append(s)
+            is_cross_dup = bool(res.get("is_duplicate")) and bool(fs_surf) and fs_surf != surface
+            if not is_cross_dup:
+                all_cross_dup = False
+
+        if all_surfaces:
+            card["correlated_surfaces"] = all_surfaces
+        if earliest_ts:
+            card["first_seen_at"] = earliest_ts
+            card["first_seen_surface"] = earliest_surf
+        if all_cross_dup:
+            card["skip_discord"] = True
+            card["duplicate_of_surface"] = earliest_surf
+    return cards, changed
 
 
 def _story_alert_marks(story: Dict[str, Any]) -> Set[str]:
@@ -455,6 +798,41 @@ class TrackerEngine:
         self.ag_ide_scanner = AntigravityIdeScanner()
         self.ag_cli_scanner = AntigravityCliScanner()
         self.ag_acp_scanner = AntigravityAcpScanner()
+        self.ag_cross_platform_scanner = AntigravityCrossPlatformScanner()
+        self.ag_apt_scanner = AntigravityAptScanner()
+        self.ag_sdk_scanner = AntigravitySdkScanner(
+            state_path=DATA_DIR / "antigravity_sdk_state.json",
+            cache_dir=ROOT_DIR / ".cache" / "antigravity_sdk",
+            skip_discord=True,
+        )
+        self.ag_extensions_scanner = AntigravityExtensionsScanner(
+            state_path=DATA_DIR / "antigravity_extensions_state.json",
+            cache_dir=ROOT_DIR / ".cache" / "antigravity_extensions",
+        )
+        self.ag_jetbrains_scanner = AntigravityJetBrainsScanner(
+            state_path=DATA_DIR / "antigravity_jetbrains_state.json",
+            cache_dir=ROOT_DIR / ".cache" / "antigravity_jetbrains",
+        )
+        self.ag_eclipse_scanner = AntigravityEclipseScanner(
+            state_path=DATA_DIR / "antigravity_eclipse_state.json",
+            cache_dir=ROOT_DIR / ".cache" / "antigravity_eclipse",
+        )
+        self.ag_web_scanner = AntigravityWebScanner(
+            state_path=DATA_DIR / "antigravity_web_state.json",
+            cache_dir=ROOT_DIR / ".cache" / "antigravity_web",
+        )
+        self.ag_marketplace_scanner = AntigravityMarketplaceScanner(
+            state_path=DATA_DIR / "antigravity_marketplace_state.json",
+        )
+        self.ag_docs_scanner = AntigravityDocsScanner(
+            state_path=DATA_DIR / "antigravity_docs_state.json",
+            snapshot_dir=ROOT_DIR / ".cache" / "antigravity_docs_snapshots",
+        )
+        self.deepseek_harness_scanner = DeepSeekHarnessScanner(
+            state_path=DATA_DIR / "deepseek_harness_state.json",
+            cache_dir=ROOT_DIR / ".cache" / "deepseek_harness",
+            skip_discord=True,
+        )
         self.cli_insights_scanner = CliInsightsScanner()
         self.npm_scanner = NpmCliAndSdkScanner()
         self.kimi_router_scanner = KimiCodeAndRouterScanner()
@@ -757,7 +1135,108 @@ class TrackerEngine:
         with exclusive(SEEN_FILE):
             replace_text(SEEN_FILE, json.dumps(sorted(seen | self.load_seen_ids()), indent=2))
 
+    @staticmethod
+    def _extended_scanners_enabled() -> bool:
+        raw = os.environ.get("MODELPULSE_EXTENDED_SCANNERS", "").strip().lower()
+        if raw in {"1", "true", "yes", "on"}:
+            return True
+        if raw in {"0", "false", "no", "off"}:
+            return False
+        return "unittest" not in sys.modules and not os.environ.get("PYTEST_CURRENT_TEST")
+
+    @staticmethod
+    def _extended_alerts_enabled() -> bool:
+        return os.environ.get("MODELPULSE_EXTENDED_ALERTS", "").strip().lower() in {"1", "true", "yes", "on"}
+
+    def _extract_scanner_health(
+        self,
+        s_name: str,
+        raw_health: Dict[str, Any],
+        done_iso: str,
+        min_interval: int,
+    ) -> Tuple[Dict[str, Any], Dict[str, Dict[str, Any]]]:
+        if s_name in {"antigravity", "antigravity-cli", "antigravity-acp", "antigravity-ide", "antigravity-cross-platform", "antigravity-apt-legacy"}:
+            scanner_map = {
+                "antigravity": self.ag_scanner,
+                "antigravity-cli": self.ag_cli_scanner,
+                "antigravity-acp": self.ag_acp_scanner,
+                "antigravity-ide": self.ag_ide_scanner,
+                "antigravity-cross-platform": self.ag_cross_platform_scanner,
+                "antigravity-apt-legacy": self.ag_apt_scanner,
+            }
+            sc = scanner_map[s_name]
+            rec = _health_to_dict(getattr(sc, "last_health", None)) or _health_to_dict(
+                (getattr(sc, "source_health", None) or {}).get(s_name)
+            )
+            return rec, {}
+        if s_name == "native-distributions":
+            children = _normalize_child_health_map(
+                getattr(self.native_dist_scanner, "last_health_records", None) or {},
+                default_interval=min_interval,
+            )
+            if not children:
+                return {}, {}
+            return _aggregate_child_health(children, done_iso), children
+        if s_name == "antigravity-sdk":
+            blob = raw_health or dict(getattr(self.ag_sdk_scanner, "last_health_records", None) or {})
+            agg = _health_to_dict(blob.get("antigravity_sdk"))
+            children = _normalize_child_health_map(
+                {k: v for k, v in blob.items() if k != "antigravity_sdk"},
+                default_interval=min_interval,
+            )
+            if not agg and children:
+                agg = _aggregate_child_health(children, done_iso)
+            elif agg and children:
+                agg["subsources"] = children
+            return agg, children
+        if s_name == "deepseek-harness":
+            blob = raw_health or dict(getattr(self.deepseek_harness_scanner, "last_health_records", None) or {})
+            agg = _health_to_dict(blob.get("deepseek-harness"))
+            children = _normalize_child_health_map(
+                {k: v for k, v in blob.items() if k != "deepseek-harness"},
+                default_interval=min_interval,
+            )
+            if not agg and children:
+                agg = _aggregate_child_health(children, done_iso)
+            elif agg and children:
+                agg["subsources"] = children
+            return agg, children
+        if s_name in {"antigravity-extensions", "antigravity-jetbrains", "antigravity-eclipse", "antigravity-web"}:
+            sc_map = {
+                "antigravity-extensions": self.ag_extensions_scanner,
+                "antigravity-jetbrains": self.ag_jetbrains_scanner,
+                "antigravity-eclipse": self.ag_eclipse_scanner,
+                "antigravity-web": self.ag_web_scanner,
+            }
+            last_h = dict(getattr(sc_map[s_name], "last_health", None) or {})
+            if not last_h:
+                return {}, {}
+            if len(last_h) == 1 and s_name in {"antigravity-eclipse", "antigravity-web"}:
+                only = _health_to_dict(next(iter(last_h.values())))
+                return only, {}
+            children = _normalize_child_health_map(last_h, default_interval=min_interval)
+            return _aggregate_child_health(children, done_iso), children
+        if s_name in {"antigravity-marketplace", "antigravity-docs"}:
+            agg = _health_to_dict(raw_health)
+            if not agg:
+                return {}, {}
+            raw_subs = agg.get("subsources")
+            children = (
+                _normalize_child_health_map(raw_subs, default_interval=min_interval)
+                if isinstance(raw_subs, dict)
+                else {}
+            )
+            if children:
+                agg["subsources"] = children
+            return agg, children
+        return {}, {}
+
     def run_all_scans(self, notify_discord: bool = True, fast_only: bool = False) -> Dict[str, Any]:
+        lock_scope = "scan_fast" if fast_only else "scan_full"
+        with _reentrant_scan_overlap_lock(SCANNER_RUNS_FILE, scope=lock_scope):
+            return self._run_all_scans_locked(notify_discord=notify_discord, fast_only=fast_only)
+
+    def _run_all_scans_locked(self, notify_discord: bool = True, fast_only: bool = False) -> Dict[str, Any]:
         previous_feed_data = self._load_feed_cached()
         raw_prev_cards = previous_feed_data.get("cards", [])
         prev_timestamps = {c["id"]: c["detected_at"] for c in raw_prev_cards if c.get("id") and c.get("detected_at")}
@@ -806,6 +1285,19 @@ class TrackerEngine:
                 ("github-watch", self.github_watch_scanner.scan, 900, {"github-watch"}),
                 ("native-distributions", self.native_dist_scanner.scan, 180, {"claude-code-native"}),
             ]
+            if self._extended_scanners_enabled():
+                scanner_specs.extend([
+                    ("antigravity-cross-platform", lambda: self.ag_cross_platform_scanner.scan(skip_discord=not self._extended_alerts_enabled()), 1800, {"antigravity-cross-platform"}),
+                    ("antigravity-apt-legacy", lambda: self.ag_apt_scanner.scan(skip_discord=not self._extended_alerts_enabled()), 604800, {"antigravity-apt-legacy"}),
+                    ("antigravity-sdk", lambda: self.ag_sdk_scanner.scan(skip_discord=not self._extended_alerts_enabled()), 3600, {"antigravity-sdk"}),
+                    ("antigravity-extensions", lambda: self.ag_extensions_scanner.scan(respect_interval=True), 21600, {"antigravity-extensions"}),
+                    ("antigravity-jetbrains", lambda: self.ag_jetbrains_scanner.scan(respect_interval=True), 21600, {"antigravity-jetbrains"}),
+                    ("antigravity-eclipse", lambda: self.ag_eclipse_scanner.scan(respect_interval=True), 86400, {"antigravity-eclipse"}),
+                    ("antigravity-web", lambda: self.ag_web_scanner.scan(respect_interval=True), 86400, {"antigravity-web"}),
+                    ("antigravity-marketplace", self.ag_marketplace_scanner.scan, 21600, {"antigravity-marketplace"}),
+                    ("antigravity-docs", self.ag_docs_scanner.scan, 21600, {"antigravity-docs"}),
+                    ("deepseek-harness", lambda: self.deepseek_harness_scanner.scan(skip_discord=not self._extended_alerts_enabled()), 900, {"deepseek-harness"}),
+                ])
 
         fresh_cards: List[Dict[str, Any]] = []
         ran_ok_tags: Set[str] = set()
@@ -831,14 +1323,24 @@ class TrackerEngine:
             attempt_iso = datetime.now(timezone.utc).isoformat()
             t0 = time.monotonic()
             try:
-                out_cards = s_fn()
+                raw_out = s_fn()
                 done_iso = datetime.now(timezone.utc).isoformat()
                 dur = time.monotonic() - t0
+                raw_ext_health: Dict[str, Any] = {}
+                if s_name in EXTENDED_SCANNER_NAMES:
+                    out_cards, raw_ext_health = _normalize_extended_scanner_output(
+                        s_name,
+                        raw_out,
+                        done_iso,
+                        allow_alerts=self._extended_alerts_enabled(),
+                    )
+                else:
+                    out_cards = raw_out
                 if notify_discord and s_name in {"devin-cli", "devin-desktop"} and out_cards:
                     non_bf = [
                         dict(c, models=[dict(m) for m in c.get("models", [])])
                         for c in out_cards
-                        if not c.get("backfill") and not _is_retired_card(c)
+                        if not c.get("backfill") and not c.get("skip_discord") and not _is_retired_card(c)
                     ]
                     if non_bf:
                         for c in non_bf:
@@ -869,9 +1371,12 @@ class TrackerEngine:
                         children[k] = dict(v, last_attempt=attempt_iso, checked_at=done_iso)
                         if v["status"] == "ok":
                             children[k]["last_success"] = done_iso
-                return s_name, s_tags, attempt_iso, done_iso, dur, out_cards, None, children
+                rich_health, rich_children = self._extract_scanner_health(s_name, raw_ext_health, done_iso, s_min)
+                if rich_children:
+                    children.update(rich_children)
+                return s_name, s_tags, attempt_iso, done_iso, dur, out_cards, None, children, rich_health
             except Exception as exc:
-                return s_name, s_tags, attempt_iso, datetime.now(timezone.utc).isoformat(), time.monotonic() - t0, [], exc, {}
+                return s_name, s_tags, attempt_iso, datetime.now(timezone.utc).isoformat(), time.monotonic() - t0, [], exc, {}, {}
 
         # Keep devin-cli strictly sequenced ahead of devin-desktop so fast devin-cli alerts fire
         # before heavy 768MB desktop archive inspection begins, while all other scanners run in parallel.
@@ -921,14 +1426,24 @@ class TrackerEngine:
             source_health = merge_health(source_health, disk_health)
             attempts: Dict[str, Any] = {}
 
-            for name, tags, attempt_iso, completed, dur_s, cards, exc, children in exec_results:
-                health = attempts[name] = dict(source_health.get(name, {}))
+            for name, tags, attempt_iso, completed, dur_s, cards, exc, children, rich_health in exec_results:
+                prev_row = dict(source_health.get(name, {}))
+                health = attempts[name] = dict(prev_row)
                 health.pop("subsources", None)
                 health.pop("execution_status", None)
                 health["last_attempt"] = attempt_iso
                 if exc is not None:
                     print(f"[ModelPulse] {name}: FAILED after {dur_s:.1f}s: {type(exc).__name__}: {str(exc)[:140]}")
-                    health.update(status="failed", error_type=type(exc).__name__, error_detail=str(exc)[:140], consecutive_failures=health.get("consecutive_failures", 0) + 1, duration_seconds=round(dur_s, 3))
+                    health.update(
+                        status="failed",
+                        error_type=type(exc).__name__,
+                        error_detail=str(exc)[:140],
+                        consecutive_failures=health.get("consecutive_failures", 0) + 1,
+                        duration_seconds=round(dur_s, 3),
+                        last_attempted_check=attempt_iso,
+                        error_category=type(exc).__name__,
+                        health_status="unavailable",
+                    )
                     health["execution_status"] = "failed"
                     if name in intelligence_by_source:
                         intelligence_status[name] = dict(health)
@@ -942,6 +1457,8 @@ class TrackerEngine:
                             if previous.get(field):
                                 card.setdefault(field, previous[field])
                 health.update(status="ok", last_success=completed, error_type=None, error_detail=None, consecutive_failures=0, stale=False, duration_seconds=round(dur_s, 3))
+                if rich_health:
+                    _apply_rich_health_record(health, rich_health, previous_row=prev_row)
                 if children:
                     health["subsources"] = children
                     peer = {"high-alpha-fast": "high-alpha", "openrouter-fast": "kimi-vllm-openrouter"}.get(name)
@@ -1131,6 +1648,11 @@ class TrackerEngine:
             # (e.g. models-dev-api + models-dev-git listings of one release) into a
             # single card with merged sightings before alerting/publishing.
             all_cards = dedupe_intelligence_cards(all_cards)
+            correlator_path = DATA_DIR / "antigravity_discovery_correlator.json"
+            correlator = DiscoveryCorrelator.from_dict(_load_json(correlator_path, {}))
+            all_cards, correlator_changed = _correlate_antigravity_cards(all_cards, correlator)
+            if correlator_changed:
+                _save_json(correlator_path, correlator.to_dict())
             if len(all_cards) != n_before:
                 print(f"[ModelPulse] novelty filter: {n_before} -> {len(all_cards)} card(s) after filters/dedupe")
             else:
@@ -1180,6 +1702,7 @@ class TrackerEngine:
             _carry_identity_marks(stories, previous_stories, seen_ids)
             intel_ids_in_feed = {c["id"] for c in all_cards if c.get("intelligence")}
             skip_discord_ids_in_feed = {c["id"] for c in all_cards if c.get("skip_discord")}
+            backfill_ids_in_feed = {c["id"] for c in all_cards if c.get("backfill")}
             notify_cutoff = (now - NOTIFY_MAX_AGE).isoformat()
             notify_stories: List[Dict[str, Any]] = []
             story_seen_ids: Set[str] = set()
@@ -1189,6 +1712,9 @@ class TrackerEngine:
                 if marks <= seen_ids or s["backfill"] or s.get("candidate_only"):
                     continue
                 if s.get("kind") == "registry" or s.get("event_label") == "Registry update" or s.get("skip_discord") or s.get("is_metadata_diff") or s.get("timestamp_invalid"):
+                    continue
+                s_cids = list(s.get("card_ids") or [])
+                if s_cids and all(cid in skip_discord_ids_in_feed or cid in backfill_ids_in_feed for cid in s_cids):
                     continue
                 if _is_duplicate_insights_story(s, previous_stories):
                     continue
@@ -1231,7 +1757,7 @@ class TrackerEngine:
                         continue
                 muted_cids = {
                     cid for cid in s.get("card_ids", [])
-                    if cid in intel_ids_in_feed or cid in skip_discord_ids_in_feed or f"intel-alert-{cid}" in seen_ids
+                    if cid in intel_ids_in_feed or cid in skip_discord_ids_in_feed or cid in backfill_ids_in_feed or f"intel-alert-{cid}" in seen_ids
                 }
                 if muted_cids:
                     non_muted_cids = [cid for cid in s.get("card_ids", []) if cid not in muted_cids]

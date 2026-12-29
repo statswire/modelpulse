@@ -10,11 +10,15 @@ from __future__ import annotations
 
 from datetime import datetime, timezone
 import hashlib
+import html
 import json
 import pathlib
 import re
+import ssl
+import time
+import urllib.error
 import xml.etree.ElementTree as ET
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Callable, Dict, List, Optional, Tuple
 
 from tracker.extractor import humanize_model_id, infer_provider
 from tracker.novelty_db import (
@@ -48,9 +52,13 @@ CLAUDE_DESKTOP_WIN_RELEASES = "https://downloads.claude.ai/releases/win32/x64/RE
 CHATGPT_MAC_APPCAST = "https://persistent.oaistatic.com/sidekick/public/sparkle_public_appcast.xml"
 
 ANTIGRAVITY_IOS_BUNDLE_ID = "com.google.Antigravity"
-ANTIGRAVITY_IOS_REGIONS = ("us", "in", "gb", "de", "pl", "jp", "au")
+ANTIGRAVITY_IOS_REGIONS = ("us", "in", "gb", "de", "pl", "jp", "au", "ca", "fr", "kr", "sg", "br")
 ANTIGRAVITY_IOS_LOOKUP = f"https://itunes.apple.com/lookup?bundleId={ANTIGRAVITY_IOS_BUNDLE_ID}&country=us"
 ANTIGRAVITY_ANDROID_PLAY_URL = "https://play.google.com/store/apps/details?id=com.google.android.apps.antigravity&hl=en&gl=US"
+MOBILE_DEFAULT_TIMEOUT = 20.0
+MOBILE_DEFAULT_MAX_RETRIES = 3
+MOBILE_DEFAULT_BACKOFF_BASE = 0.5
+MOBILE_STALE_AFTER_SECONDS = 86400.0
 
 # Per-distribution streamed download size caps (bytes)
 DISTRIBUTION_SIZE_LIMITS: Dict[str, int] = {
@@ -107,6 +115,7 @@ PYPI_SDK_PACKAGES = (
     ("anthropic", "Anthropic", "anthropic", "#f97316"),
     ("openai", "OpenAI", "openai", "#10b981"),
     ("google-genai", "Google", "google", "#38bdf8"),
+    ("google-antigravity", "Google", "google", "#38bdf8"),
     ("xai-sdk", "xAI", "xai", "#e2e8f0"),
 )
 
@@ -288,40 +297,291 @@ def parse_pypi_release(raw: bytes) -> Dict[str, Any]:
     }
 
 
+def _make_verified_ssl_context() -> ssl.SSLContext:
+    """Create a standard TLS-verified SSLContext (never disables verification)."""
+    ctx = ssl.create_default_context()
+    ctx.check_hostname = True
+    ctx.verify_mode = ssl.CERT_REQUIRED
+    return ctx
+
+
+def _make_verified_ssl_opener() -> Callable[..., Any]:
+    """Return a urllib opener enforcing verified HTTPS certificates."""
+    import urllib.request
+
+    ctx = _make_verified_ssl_context()
+
+    def _open(req: Any, timeout: float = MOBILE_DEFAULT_TIMEOUT) -> Any:
+        return urllib.request.urlopen(req, timeout=timeout, context=ctx)
+
+    return _open
+
+
+def _strip_html_fragment(fragment: str) -> str:
+    """Convert minimal HTML fragment (e.g. Play Store description) into clean text."""
+    text = re.sub(r"<br\s*/?>", "\n", fragment or "", flags=re.I)
+    text = re.sub(r"</p\s*>", "\n", text, flags=re.I)
+    text = re.sub(r"<[^>]+>", " ", text)
+    text = html.unescape(text)
+    lines = [re.sub(r"[ \t]+", " ", ln).strip() for ln in text.splitlines()]
+    return "\n".join(ln for ln in lines if ln).strip()
+
+
+def _parse_int_safe(val: Any) -> int:
+    try:
+        if val is None or isinstance(val, bool):
+            return 0
+        s = str(val).strip()
+        return int(s) if s.isdigit() else 0
+    except (TypeError, ValueError):
+        return 0
+
+
+def _classify_mobile_error_category(probe: ProbeResult) -> str:
+    err_l = (probe.error or "").lower()
+    if probe.state == ProbeState.PARSER_FAILURE:
+        if "max_bytes" in err_l or "truncat" in err_l:
+            return "truncated"
+        return "parse_error"
+    if probe.state == ProbeState.ARTIFACT_NOT_FOUND:
+        return "http_404"
+    if probe.state == ProbeState.ACCESS_DENIED:
+        if probe.http_status == 429:
+            return "http_429"
+        return "auth_error"
+    if probe.http_status and probe.http_status >= 500:
+        return f"http_{probe.http_status}"
+    if "ssl" in err_l or "certificate" in err_l or "handshake" in err_l:
+        return "ssl_error"
+    if "timeout" in err_l or "timed out" in err_l:
+        return "timeout"
+    if probe.state == ProbeState.NETWORK_FAILURE:
+        return "network_error"
+    return ""
+
+
+def _compute_baseline_age_seconds(last_successful_check: str, now_dt: datetime) -> Optional[float]:
+    if not last_successful_check:
+        return None
+    try:
+        dt = datetime.fromisoformat(str(last_successful_check).replace("Z", "+00:00"))
+        if dt.tzinfo is None:
+            dt = dt.replace(tzinfo=timezone.utc)
+        return round(max(0.0, (now_dt - dt).total_seconds()), 3)
+    except ValueError:
+        return None
+
+
+def _build_mobile_health_record(
+    *,
+    last_attempted_check: str,
+    last_successful_check: str,
+    last_meaningful_change: str,
+    current_observed_version: str,
+    last_successfully_processed_version: str,
+    consecutive_failures: int,
+    error_category: str,
+    coverage_completeness: float,
+    now_dt: datetime,
+    metadata_status: str,
+    anomalies: Optional[List[str]] = None,
+    stale_after_seconds: float = MOBILE_STALE_AFTER_SECONDS,
+    metadata_check_ok: Optional[bool] = None,
+    deep_inspection_ok: Optional[bool] = None,
+    deep_inspection_required: bool = False,
+    fallback_events: int = 0,
+) -> Dict[str, Any]:
+    """Build a standardized source-health dict aligned with tracker.source_health."""
+    age_s = _compute_baseline_age_seconds(last_successful_check, now_dt)
+    anom_list = list(anomalies or [])
+    eff_cov = round(float(coverage_completeness), 4)
+    if deep_inspection_required and deep_inspection_ok is False:
+        if "deep_inspection_failed" not in anom_list:
+            anom_list.append("deep_inspection_failed")
+        if metadata_check_ok is True:
+            eff_cov = min(eff_cov, 0.5)
+        else:
+            eff_cov = 0.0
+
+    if not last_successful_check:
+        health_status = "unavailable"
+    elif consecutive_failures >= 3 or error_category in ("auth_error", "http_404"):
+        health_status = "unavailable"
+    elif deep_inspection_required and deep_inspection_ok is False:
+        health_status = "degraded" if metadata_check_ok is True else "unavailable"
+    elif consecutive_failures > 0 or eff_cov < 1.0 or metadata_status == "unavailable":
+        health_status = "degraded"
+    elif age_s is not None and age_s > stale_after_seconds:
+        health_status = "stale"
+    else:
+        health_status = "healthy"
+
+    try:
+        from tracker.source_health import build_health_record
+
+        rec = build_health_record(
+            last_attempted_check=last_attempted_check,
+            last_successful_check=last_successful_check,
+            last_meaningful_change=last_meaningful_change,
+            current_observed_version=current_observed_version,
+            last_successfully_processed_version=last_successfully_processed_version,
+            consecutive_failures=consecutive_failures,
+            error_category=error_category,
+            coverage_completeness=eff_cov,
+            baseline_age_seconds=age_s,
+            health_status=health_status,
+            anomalies=anom_list,
+            metadata_check_ok=metadata_check_ok,
+            deep_inspection_ok=deep_inspection_ok,
+            deep_inspection_required=deep_inspection_required,
+            fallback_events=fallback_events,
+        )
+        out = rec.to_dict() if hasattr(rec, "to_dict") else dict(rec)
+    except Exception:
+        out = {
+            "last_attempted_check": last_attempted_check,
+            "last_successful_check": last_successful_check,
+            "last_meaningful_change": last_meaningful_change,
+            "current_observed_version": current_observed_version,
+            "last_successfully_processed_version": last_successfully_processed_version,
+            "consecutive_failures": int(consecutive_failures),
+            "error_category": str(error_category or ""),
+            "coverage_completeness": eff_cov,
+            "baseline_age_seconds": age_s,
+            "health_status": health_status,
+            "anomalies": anom_list,
+            "metadata_check_ok": metadata_check_ok,
+            "deep_inspection_ok": deep_inspection_ok,
+            "deep_inspection_required": bool(deep_inspection_required),
+            "fallback_events": max(0, int(fallback_events)),
+        }
+    out["metadata_status"] = metadata_status
+    return out
+
+
 def parse_itunes_lookup(raw: bytes) -> Dict[str, Any]:
-    """Parse Apple iTunes Lookup API JSON for iOS app version & release date."""
+    """Parse Apple iTunes Lookup API JSON for iOS app version & rich store metadata."""
+    if not raw or not raw.strip():
+        raise ValueError("Empty iTunes Lookup response")
     doc = json.loads(raw.decode("utf-8"))
-    results = doc.get("results") if isinstance(doc, dict) else None
+    if not isinstance(doc, dict):
+        raise ValueError("Invalid iTunes Lookup JSON")
+    results = doc.get("results")
     if not isinstance(results, list):
         raise ValueError("Invalid iTunes Lookup JSON")
+    result_count = doc.get("resultCount")
+    if isinstance(result_count, int) and result_count > 0 and not results:
+        raise ValueError("iTunes Lookup resultCount/results mismatch")
     if not results:
-        return {"listed": False, "version": "", "track_id": "", "release_date": ""}
+        return {
+            "listed": False,
+            "version": "",
+            "track_id": "",
+            "release_date": "",
+            "initial_release_date": "",
+            "release_notes": "",
+            "minimum_os_version": "",
+            "file_size_bytes": 0,
+            "track_view_url": "",
+            "description": "",
+        }
     r0 = results[0]
+    if not isinstance(r0, dict):
+        raise ValueError("Invalid iTunes Lookup result entry")
     return {
         "listed": True,
         "version": str(r0.get("version") or ""),
         "track_id": str(r0.get("trackId") or ""),
         "bundle_id": str(r0.get("bundleId") or ""),
         "release_date": str(r0.get("currentVersionReleaseDate") or r0.get("releaseDate") or ""),
+        "initial_release_date": str(r0.get("releaseDate") or ""),
         "seller": str(r0.get("sellerName") or ""),
+        "release_notes": str(r0.get("releaseNotes") or ""),
+        "minimum_os_version": str(r0.get("minimumOsVersion") or ""),
+        "file_size_bytes": _parse_int_safe(r0.get("fileSizeBytes")),
+        "track_view_url": str(r0.get("trackViewUrl") or ""),
+        "description": str(r0.get("description") or ""),
     }
 
 
 def parse_google_play_listing(raw: bytes) -> Dict[str, Any]:
-    """Parse public Google Play app details HTML for listing status and updated metadata."""
+    """Parse public Google Play app details HTML for listing status and metadata.
+
+    Read-only public storefront metadata only; never retrieves APK/AAB packages.
+    """
+    if not raw or not raw.strip():
+        raise ValueError("Empty Google Play HTML response")
     text = raw.decode("utf-8", "ignore")
-    if "We're sorry, the requested URL was not found" in text or len(text) < 500:
-        return {"listed": False, "title": "", "updated_on": "", "version_hint": ""}
-    m_title = re.search(r"<title>([^<]{2,120})</title>", text, re.I)
+    if "We're sorry, the requested URL was not found" in text:
+        return {
+            "listed": False,
+            "title": "",
+            "updated_on": "",
+            "version_hint": "",
+            "description": "",
+            "whats_new": "",
+        }
+    text_l = text.lower()
+    if "<html" not in text_l and "<title" not in text_l:
+        raise ValueError("Invalid Google Play HTML response")
+    if len(text) < 500 or ("<html" in text_l and "</html>" not in text_l and len(text) < 2000):
+        raise ValueError("Truncated Google Play HTML response")
+
+    m_title = re.search(r"<title\b[^>]*>([^<]{2,200})</title>", text, re.I)
+    title = html.unescape(m_title.group(1)).strip() if m_title else ""
+
     m_upd = re.search(r"Updated on</div><div[^>]*>([^<]{4,40})</div>", text, re.I)
     if not m_upd:
         m_upd = re.search(r'"([A-Z][a-z]{2}\s+\d{1,2},\s+202\d)"', text)
+    updated_on = html.unescape(m_upd.group(1)).strip() if m_upd else ""
+
+    ld_doc: Dict[str, Any] = {}
+    for blk in re.findall(r'<script[^>]*type=["\']application/ld\+json["\'][^>]*>(.*?)</script>', text, re.S | re.I):
+        try:
+            cand = json.loads(blk.strip())
+            if isinstance(cand, dict) and cand.get("@type") == "SoftwareApplication":
+                ld_doc = cand
+                break
+        except Exception:
+            continue
+
     m_ver = re.search(r'\[\[\["(\d+\.\d+(?:\.\d+)*)"\]\]\]', text)
+    version_hint = m_ver.group(1).strip() if m_ver else str(ld_doc.get("softwareVersion") or "").strip()
+
+    description = ""
+    m_desc = re.search(r'<div[^>]*data-g-id="description"[^>]*>(.*?)</div>', text, re.S | re.I)
+    if m_desc:
+        description = _strip_html_fragment(m_desc.group(1))
+    if not description and ld_doc.get("description"):
+        description = html.unescape(str(ld_doc["description"])).strip()
+    if not description:
+        m_og = re.search(r'<meta[^>]*property="og:description"[^>]*content="([^"]+)"', text, re.I)
+        if not m_og:
+            m_og = re.search(r'<meta[^>]*name="description"[^>]*content="([^"]+)"', text, re.I)
+        if m_og:
+            description = html.unescape(m_og.group(1)).strip()
+
+    whats_new = ""
+    m_wn_attr = re.search(r'<div[^>]*data-g-id="whats_new"[^>]*>(.*?)</div>', text, re.S | re.I)
+    if m_wn_attr:
+        whats_new = _strip_html_fragment(m_wn_attr.group(1))
+    else:
+        m_wn = re.search(r"What(?:'|&#39;|&#x27;|\\u0027)s new", text, re.I)
+        if m_wn:
+            window = text[m_wn.end():m_wn.end() + 2500]
+            m_wn_body = re.search(r'<div[^>]*itemprop="description"[^>]*>(.*?)</div>', window, re.S | re.I)
+            if not m_wn_body:
+                m_wn_body = re.search(r'<div[^>]*class="[^"]*(?:SfzRHd|DWPxHb)[^"]*"[^>]*>(.*?)</div>', window, re.S | re.I)
+            if m_wn_body:
+                whats_new = _strip_html_fragment(m_wn_body.group(1))
+
     return {
         "listed": True,
-        "title": m_title.group(1).strip() if m_title else "",
-        "updated_on": m_upd.group(1).strip() if m_upd else "",
-        "version_hint": m_ver.group(1).strip() if m_ver else "",
+        "title": title,
+        "updated_on": updated_on,
+        "version_hint": version_hint,
+        "description": description,
+        "whats_new": whats_new,
     }
 
 
@@ -773,19 +1033,32 @@ class NativeDistributionScanner:
         state_path: Optional[pathlib.Path] = NATIVE_STATE_FILE,
         download_binaries: bool = False,
         baseline_store: Optional[Dict[str, Any]] = None,
+        mobile_timeout: float = MOBILE_DEFAULT_TIMEOUT,
+        mobile_max_retries: int = MOBILE_DEFAULT_MAX_RETRIES,
+        mobile_backoff_base: float = MOBILE_DEFAULT_BACKOFF_BASE,
+        sleep_fn: Optional[Callable[[float], None]] = None,
+        now_fn: Optional[Callable[[], datetime]] = None,
     ) -> None:
         self.state_path = state_path
         self._baseline_store = baseline_store
         loaded_state = self._load_state() if baseline_store is None else baseline_store
         probe_state = loaded_state.setdefault("probe_state", {})
+        self._now_fn = now_fn or (lambda: datetime.now(timezone.utc))
+        self._sleep_fn = sleep_fn or time.sleep
+        self.mobile_timeout = float(mobile_timeout)
+        self.mobile_max_retries = max(1, int(mobile_max_retries))
+        self.mobile_backoff_base = max(0.0, float(mobile_backoff_base))
         self.http = http_client or ConditionalHttpClient(
             state=probe_state,
             cache_dir=CACHE_DIR / "native_probes",
+            opener=_make_verified_ssl_opener(),
+            now_fn=self._now_fn,
         )
         self.novelty_db_path = novelty_db_path
         self.download_binaries = download_binaries
         self.last_probe_results: Dict[str, ProbeResult] = {}
         self.last_alerts: List[Dict[str, Any]] = []
+        self.last_health_records: Dict[str, Dict[str, Any]] = {}
 
     def _load_state(self) -> Dict[str, Any]:
         if self.state_path is None or not self.state_path.is_file():
@@ -1247,6 +1520,39 @@ class NativeDistributionScanner:
 
         return [], changed
 
+    def _fetch_mobile_with_retry(self, key: str, url: str, *, timeout: Optional[float] = None) -> Tuple[ProbeResult, int]:
+        """Fetch a mobile storefront endpoint with bounded retries and exponential backoff.
+
+        Returns ``(probe_result, fallback_retry_count)``. Counts at most 1 logical
+        failure per scan cycle in ``http.state[key]``.
+        """
+        eff_timeout = self.mobile_timeout if timeout is None else float(timeout)
+        prev_entry = self.http.state.get(key)
+        prev_failures = int(prev_entry.get("consecutive_failures") or 0) if isinstance(prev_entry, dict) else 0
+        last_probe: Optional[ProbeResult] = None
+        retries_used = 0
+
+        for attempt in range(self.mobile_max_retries):
+            probe = self.http.fetch(key, url, timeout=eff_timeout)
+            last_probe = probe
+            if probe.is_healthy:
+                return self._record_probe(probe), retries_used
+            retryable = (
+                probe.state == ProbeState.NETWORK_FAILURE
+                or (probe.http_status is not None and (probe.http_status == 429 or probe.http_status >= 500))
+            )
+            if not retryable or attempt + 1 >= self.mobile_max_retries:
+                break
+            retries_used += 1
+            delay = min(10.0, self.mobile_backoff_base * (2 ** attempt))
+            if delay > 0:
+                self._sleep_fn(delay)
+
+        assert last_probe is not None
+        if last_probe.state != ProbeState.ARTIFACT_NOT_FOUND and isinstance(self.http.state.get(key), dict):
+            self.http.state[key]["consecutive_failures"] = prev_failures + 1
+        return self._record_probe(last_probe), retries_used
+
     def scan_mobile_storefronts(
         self,
         state: Dict[str, Any],
@@ -1254,41 +1560,151 @@ class NativeDistributionScanner:
         *,
         ios_regions: Tuple[str, ...] = ANTIGRAVITY_IOS_REGIONS,
     ) -> Tuple[List[Dict[str, Any]], bool]:
-        """Monitor multi-region iOS App Store and Android Google Play storefronts."""
+        """Monitor multi-region iOS App Store and Android Google Play storefronts.
+
+        Distinguishes ``updated`` vs ``unchanged`` vs ``unavailable`` metadata,
+        preserves prior good state on failure, and emits standardized health records
+        under ``state["mobile_storefronts_health"]`` and ``self.last_health_records``.
+        """
         changed = False
+        now_dt = self._now_fn()
+        now_iso = now_dt.isoformat()
         mob_state = state.setdefault("mobile_storefronts", {})
         ios_state = mob_state.setdefault("antigravity_ios_regions", {})
+        health_state = state.setdefault("mobile_storefronts_health", {})
+
+        ios_tracked_fields = (
+            "listed",
+            "version",
+            "release_notes",
+            "release_date",
+            "minimum_os_version",
+            "file_size_bytes",
+            "description",
+        )
+        ios_ok_count = 0
+        ios_meta_ok_count = 0
+        ios_fallback_total = 0
+        ios_any_updated = False
+        ios_max_failures = 0
+        ios_last_error_cat = ""
+        ios_observed_ver = ""
+        ios_processed_ver = ""
+        ios_last_success_all = ""
+        ios_last_change_all = ""
 
         for region in ios_regions:
             key = f"antigravity_ios:{region}"
+            prev_h = health_state.get(key) if isinstance(health_state.get(key), dict) else {}
+            prev = ios_state.get(region) if isinstance(ios_state.get(region), dict) else {}
+            prev_success = str(prev_h.get("last_successful_check") or "")
+            prev_change = str(prev_h.get("last_meaningful_change") or "")
+            prev_processed = str(prev_h.get("last_successfully_processed_version") or prev.get("version") or "")
+            prev_observed = str(prev_h.get("current_observed_version") or prev.get("version") or "")
+            prev_failures = int(prev_h.get("consecutive_failures") or 0)
+
             if self.http.in_backoff(key):
+                rec = _build_mobile_health_record(
+                    last_attempted_check=now_iso,
+                    last_successful_check=prev_success,
+                    last_meaningful_change=prev_change,
+                    current_observed_version=prev_observed,
+                    last_successfully_processed_version=prev_processed,
+                    consecutive_failures=prev_failures,
+                    error_category="backoff",
+                    coverage_completeness=0.0,
+                    now_dt=now_dt,
+                    metadata_status="unavailable",
+                    metadata_check_ok=False,
+                    deep_inspection_ok=None,
+                    deep_inspection_required=True,
+                    fallback_events=0,
+                )
+                health_state[key] = rec
+                self.last_health_records[key] = rec
+                ios_max_failures = max(ios_max_failures, prev_failures)
+                ios_last_error_cat = ios_last_error_cat or "backoff"
                 continue
+
             url = f"https://itunes.apple.com/lookup?bundleId={ANTIGRAVITY_IOS_BUNDLE_ID}&country={region}"
-            probe = self._record_probe(self.http.fetch(key, url, timeout=8))
+            probe, retries_used = self._fetch_mobile_with_retry(key, url, timeout=self.mobile_timeout)
+            ios_fallback_total += retries_used
             if not probe.is_healthy or not probe.payload:
+                err_cat = _classify_mobile_error_category(probe)
+                new_failures = prev_failures + 1
+                rec = _build_mobile_health_record(
+                    last_attempted_check=probe.checked_at or now_iso,
+                    last_successful_check=prev_success,
+                    last_meaningful_change=prev_change,
+                    current_observed_version=prev_observed,
+                    last_successfully_processed_version=prev_processed,
+                    consecutive_failures=new_failures,
+                    error_category=err_cat,
+                    coverage_completeness=0.0,
+                    now_dt=now_dt,
+                    metadata_status="unavailable",
+                    metadata_check_ok=False,
+                    deep_inspection_ok=None,
+                    deep_inspection_required=True,
+                    fallback_events=retries_used,
+                )
+                health_state[key] = rec
+                self.last_health_records[key] = rec
+                ios_max_failures = max(ios_max_failures, new_failures)
+                ios_last_error_cat = ios_last_error_cat or err_cat
                 continue
+
+            ios_meta_ok_count += 1
             try:
                 parsed = parse_itunes_lookup(probe.payload)
             except Exception as exc:
-                self._record_probe(mark_parser_failure(probe, str(exc)))
+                pf = self._record_probe(mark_parser_failure(probe, str(exc)))
+                err_cat = _classify_mobile_error_category(pf)
+                new_failures = prev_failures + 1
+                rec = _build_mobile_health_record(
+                    last_attempted_check=pf.checked_at or now_iso,
+                    last_successful_check=prev_success,
+                    last_meaningful_change=prev_change,
+                    current_observed_version=prev_observed,
+                    last_successfully_processed_version=prev_processed,
+                    consecutive_failures=new_failures,
+                    error_category=err_cat,
+                    coverage_completeness=0.5,
+                    now_dt=now_dt,
+                    metadata_status="unavailable",
+                    anomalies=[f"parse_error:{type(exc).__name__}"],
+                    metadata_check_ok=True,
+                    deep_inspection_ok=False,
+                    deep_inspection_required=True,
+                    fallback_events=retries_used,
+                )
+                health_state[key] = rec
+                self.last_health_records[key] = rec
+                ios_max_failures = max(ios_max_failures, new_failures)
+                ios_last_error_cat = ios_last_error_cat or err_cat
                 continue
 
+            ios_ok_count += 1
             is_initial_seed = region not in ios_state
-            prev = ios_state.get(region) or {}
             was_listed = bool(prev.get("listed"))
             now_listed = bool(parsed.get("listed"))
             prev_ver = str(prev.get("version") or "")
             now_ver = str(parsed.get("version") or "")
             first_seen = prev.get("first_seen_at") or (probe.checked_at if now_listed else "")
+            meta_changed = is_initial_seed or any(prev.get(f) != parsed.get(f) for f in ios_tracked_fields)
+            meta_status = "updated" if meta_changed else "unchanged"
+            last_change_ts = probe.checked_at if meta_changed else (prev_change or str(prev.get("checked_at") or ""))
 
-            if is_initial_seed or was_listed != now_listed or (now_listed and now_ver != prev_ver):
+            if meta_changed:
                 ios_state[region] = {
                     **parsed,
                     "first_seen_at": first_seen,
                     "checked_at": probe.checked_at,
+                    "metadata_status": meta_status,
                 }
                 changed = True
-                if now_listed and (is_initial_seed or not was_listed):
+                ios_any_updated = True
+                if now_listed and (is_initial_seed or not was_listed or now_ver != prev_ver):
                     classification = "NEWLY_DISCOVERED_HISTORICAL" if is_initial_seed else "NEW_IMPLEMENTATION"
                     upsert_finding(
                         novelty_db,
@@ -1319,28 +1735,173 @@ class NativeDistributionScanner:
                             )
                         )
 
-        # Android Google Play Storefront
+            rec = _build_mobile_health_record(
+                last_attempted_check=probe.checked_at or now_iso,
+                last_successful_check=probe.checked_at or now_iso,
+                last_meaningful_change=last_change_ts,
+                current_observed_version=now_ver,
+                last_successfully_processed_version=now_ver,
+                consecutive_failures=0,
+                error_category="",
+                coverage_completeness=1.0,
+                now_dt=now_dt,
+                metadata_status=meta_status,
+                metadata_check_ok=True,
+                deep_inspection_ok=True,
+                deep_inspection_required=True,
+                fallback_events=retries_used,
+            )
+            health_state[key] = rec
+            self.last_health_records[key] = rec
+            if now_ver and not ios_observed_ver:
+                ios_observed_ver = now_ver
+            if now_ver and not ios_processed_ver:
+                ios_processed_ver = now_ver
+            if (probe.checked_at or now_iso) > ios_last_success_all:
+                ios_last_success_all = probe.checked_at or now_iso
+            if last_change_ts > ios_last_change_all:
+                ios_last_change_all = last_change_ts
+
+        # Aggregate iOS storefront health across all requested regions
+        prev_ios_agg = health_state.get("antigravity_ios") if isinstance(health_state.get("antigravity_ios"), dict) else {}
+        ios_coverage = (ios_ok_count / len(ios_regions)) if ios_regions else 1.0
+        ios_agg_meta_status = (
+            "unavailable" if ios_ok_count == 0
+            else ("updated" if ios_any_updated else "unchanged")
+        )
+        ios_all_ok = ios_ok_count == len(ios_regions)
+        ios_agg_rec = _build_mobile_health_record(
+            last_attempted_check=now_iso,
+            last_successful_check=ios_last_success_all or str(prev_ios_agg.get("last_successful_check") or ""),
+            last_meaningful_change=ios_last_change_all or str(prev_ios_agg.get("last_meaningful_change") or ""),
+            current_observed_version=ios_observed_ver or str(prev_ios_agg.get("current_observed_version") or ""),
+            last_successfully_processed_version=(
+                ios_processed_ver if ios_ok_count > 0 else str(prev_ios_agg.get("last_successfully_processed_version") or "")
+            ),
+            consecutive_failures=0 if ios_all_ok else ios_max_failures,
+            error_category="" if ios_all_ok else ios_last_error_cat,
+            coverage_completeness=ios_coverage,
+            now_dt=now_dt,
+            metadata_status=ios_agg_meta_status,
+            metadata_check_ok=(ios_meta_ok_count > 0),
+            deep_inspection_ok=ios_all_ok if ios_meta_ok_count > 0 else None,
+            deep_inspection_required=True,
+            fallback_events=ios_fallback_total,
+        )
+        health_state["antigravity_ios"] = ios_agg_rec
+        self.last_health_records["antigravity_ios"] = ios_agg_rec
+
+        # Android Google Play Storefront (public metadata HTML only — never downloads APKs/AABs)
         akey = "antigravity_android_play"
-        if not self.http.in_backoff(akey):
-            aprobe = self._record_probe(self.http.fetch(akey, ANTIGRAVITY_ANDROID_PLAY_URL, timeout=10))
-            if aprobe.is_healthy and aprobe.payload:
+        prev_ah = health_state.get(akey) if isinstance(health_state.get(akey), dict) else {}
+        prev_a = mob_state.get(akey) if isinstance(mob_state.get(akey), dict) else {}
+        prev_a_success = str(prev_ah.get("last_successful_check") or "")
+        prev_a_change = str(prev_ah.get("last_meaningful_change") or "")
+        prev_a_ver = str(prev_a.get("version_hint") or prev_a.get("updated_on") or "")
+        prev_a_processed = str(prev_ah.get("last_successfully_processed_version") or prev_a_ver)
+        prev_a_observed = str(prev_ah.get("current_observed_version") or prev_a_ver)
+        prev_a_failures = int(prev_ah.get("consecutive_failures") or 0)
+        play_tracked_fields = ("listed", "title", "updated_on", "version_hint", "description", "whats_new")
+
+        if self.http.in_backoff(akey):
+            arec = _build_mobile_health_record(
+                last_attempted_check=now_iso,
+                last_successful_check=prev_a_success,
+                last_meaningful_change=prev_a_change,
+                current_observed_version=prev_a_observed,
+                last_successfully_processed_version=prev_a_processed,
+                consecutive_failures=prev_a_failures,
+                error_category="backoff",
+                coverage_completeness=0.0,
+                now_dt=now_dt,
+                metadata_status="unavailable",
+                metadata_check_ok=False,
+                deep_inspection_ok=None,
+                deep_inspection_required=True,
+                fallback_events=0,
+            )
+            health_state[akey] = arec
+            self.last_health_records[akey] = arec
+        else:
+            aprobe, a_retries = self._fetch_mobile_with_retry(akey, ANTIGRAVITY_ANDROID_PLAY_URL, timeout=self.mobile_timeout)
+            if not aprobe.is_healthy or not aprobe.payload:
+                err_cat = _classify_mobile_error_category(aprobe)
+                arec = _build_mobile_health_record(
+                    last_attempted_check=aprobe.checked_at or now_iso,
+                    last_successful_check=prev_a_success,
+                    last_meaningful_change=prev_a_change,
+                    current_observed_version=prev_a_observed,
+                    last_successfully_processed_version=prev_a_processed,
+                    consecutive_failures=prev_a_failures + 1,
+                    error_category=err_cat,
+                    coverage_completeness=0.0,
+                    now_dt=now_dt,
+                    metadata_status="unavailable",
+                    metadata_check_ok=False,
+                    deep_inspection_ok=None,
+                    deep_inspection_required=True,
+                    fallback_events=a_retries,
+                )
+                health_state[akey] = arec
+                self.last_health_records[akey] = arec
+            else:
                 try:
                     aparsed = parse_google_play_listing(aprobe.payload)
-                    prev_a = mob_state.get(akey) or {}
-                    if (
-                        bool(prev_a.get("listed")) != bool(aparsed.get("listed"))
-                        or prev_a.get("updated_on") != aparsed.get("updated_on")
-                        or prev_a.get("version_hint") != aparsed.get("version_hint")
-                    ):
+                except Exception as exc:
+                    apf = self._record_probe(mark_parser_failure(aprobe, str(exc)))
+                    err_cat = _classify_mobile_error_category(apf)
+                    arec = _build_mobile_health_record(
+                        last_attempted_check=apf.checked_at or now_iso,
+                        last_successful_check=prev_a_success,
+                        last_meaningful_change=prev_a_change,
+                        current_observed_version=prev_a_observed,
+                        last_successfully_processed_version=prev_a_processed,
+                        consecutive_failures=prev_a_failures + 1,
+                        error_category=err_cat,
+                        coverage_completeness=0.5,
+                        now_dt=now_dt,
+                        metadata_status="unavailable",
+                        anomalies=[f"parse_error:{type(exc).__name__}"],
+                        metadata_check_ok=True,
+                        deep_inspection_ok=False,
+                        deep_inspection_required=True,
+                        fallback_events=a_retries,
+                    )
+                    health_state[akey] = arec
+                    self.last_health_records[akey] = arec
+                else:
+                    is_seed_a = akey not in mob_state
+                    meta_changed_a = is_seed_a or any(prev_a.get(f) != aparsed.get(f) for f in play_tracked_fields)
+                    meta_status_a = "updated" if meta_changed_a else "unchanged"
+                    now_a_ver = str(aparsed.get("version_hint") or aparsed.get("updated_on") or "")
+                    last_change_a = aprobe.checked_at if meta_changed_a else (prev_a_change or str(prev_a.get("checked_at") or ""))
+                    if meta_changed_a:
                         first_seen_a = prev_a.get("first_seen_at") or (aprobe.checked_at if aparsed.get("listed") else "")
                         mob_state[akey] = {
                             **aparsed,
                             "first_seen_at": first_seen_a,
                             "checked_at": aprobe.checked_at,
+                            "metadata_status": meta_status_a,
                         }
                         changed = True
-                except Exception as exc:
-                    self._record_probe(mark_parser_failure(aprobe, str(exc)))
+                    arec = _build_mobile_health_record(
+                        last_attempted_check=aprobe.checked_at or now_iso,
+                        last_successful_check=aprobe.checked_at or now_iso,
+                        last_meaningful_change=last_change_a,
+                        current_observed_version=now_a_ver,
+                        last_successfully_processed_version=now_a_ver,
+                        consecutive_failures=0,
+                        error_category="",
+                        coverage_completeness=1.0,
+                        now_dt=now_dt,
+                        metadata_status=meta_status_a,
+                        metadata_check_ok=True,
+                        deep_inspection_ok=True,
+                        deep_inspection_required=True,
+                        fallback_events=a_retries,
+                    )
+                    health_state[akey] = arec
+                    self.last_health_records[akey] = arec
 
         return [], changed
 
@@ -1348,6 +1909,7 @@ class NativeDistributionScanner:
         """Run all native distribution checks and persist state + novelty DB updates."""
         self.last_probe_results = {}
         self.last_alerts = []
+        self.last_health_records = {}
         state = self._baseline_store if self._baseline_store is not None else self._load_state()
         state["probe_state"] = self.http.state
         novelty_db = load_novelty_db(self.novelty_db_path)
@@ -1365,7 +1927,7 @@ class NativeDistributionScanner:
         if self.http.cache_dir is not None:
             prune_probe_cache(self.http.cache_dir)
 
-        if self._baseline_store is None and (ch1 or ch2 or ch3 or ch4 or self.last_probe_results):
+        if self._baseline_store is None and (ch1 or ch2 or ch3 or ch4 or self.last_probe_results or self.last_health_records):
             self._save_state(state)
         if ch1 or ch2 or ch3 or ch4:
             save_novelty_db(novelty_db, self.novelty_db_path)

@@ -12,6 +12,10 @@ on:
         description: "Backfill available October/November Devin and registry builds without alerts"
         type: boolean
         default: false
+      ide_cold_seed:
+        description: "Run one-shot shadow IDE cold inspection seed (586.8 MB) before daemon"
+        type: boolean
+        default: false
   push:
     branches: [main]
     paths-ignore:
@@ -105,12 +109,23 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: python -m tracker.intelligence --backfill --since 2026-10-01 --until 2026-12-01
 
+      - name: One-shot shadow IDE cold inspection seed (586.8 MB)
+        if: inputs.ide_cold_seed == true
+        env:
+          MODELPULSE_EXTENDED_SCANNERS: "1"
+          MODELPULSE_EXTENDED_ALERTS: "0"
+        run: |
+          python -c "from tracker.scanners import AntigravityIdeScanner; cards = AntigravityIdeScanner().scan(max_stable=2, backfill=True, skip_discord=True); print(f'IDE cold seed complete: {len(cards)} card(s) (silent/shadow)')"
+
       - name: Warm single-process dual-lane scan daemon (20s unblocked fast-lane + 3m parallel deep scan)
         id: daemon
         env:
           LOOP_MINUTES: "335"
           FAST_INTERVAL_SECONDS: "20"
           FULL_INTERVAL_SECONDS: "180"
+          # 48-hour shadow rollout: extended scanners enabled, extended live alerts strictly disabled until explicit operator approval.
+          MODELPULSE_EXTENDED_SCANNERS: "1"
+          MODELPULSE_EXTENDED_ALERTS: "0"
           GITHUB_USER: ${{ github.repository_owner }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
