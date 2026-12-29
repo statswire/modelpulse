@@ -10,7 +10,7 @@
       "url": "https://x.com/StatsWire"
     }
   ],
-  "_generated_at": "2026-12-29T17:47:05.779752+00:00",
+  "_generated_at": "2026-12-29T18:10:36.318663+00:00",
   "items": [
     {
       "id": "story-minicpm-o-5-5-vl-only-dspark",
@@ -950,7 +950,7 @@
       "url": "https://statswire.github.io/modelpulse/#model/cli-insights-antigravity-cli-1.6.4-1.6.5",
       "external_url": "https://antigravity-cli-auto-updater-974169037036.us-central1.run.app/releases",
       "title": "New Antigravity CLI Insights",
-      "content_text": "Source: Antigravity CLI build\nVersion: 1.6.4 -> 1.6.5\n- Terminal & UI Experience: Added a `Show Headless Sessions` setting in `/config` (`showHeadlessSessions` in `settings.json`, `on` by default) to control whether headless CLI runs (`-p` and `--input-format stream-json`) appear in `/resume` and Agent View before you resume them interactively, while keeping exact `/resume <id>` and `--continue`.\n- On-Demand Subagent Models: Added mouse click support for `ask_question` prompts in `full screen (altscreen)` rendering mode, so unmodified left clicks activate options, scroll overflow indicators, and actionable footer hints with hover highlighting.\n- MCP Support: Improved customization token-budget truncation **to evict skill, workflow**, and subagent summaries before MCP tools within the same scope when customizations exceed the 20,000-token budget (previously the largest items were evicted first), while keeping scope precedence such as global before workspace.",
+      "content_text": "Source: Antigravity CLI build\nVersion: 1.6.4 -> 1.6.5\n- Agent & Swarm Orchestration: Added `model.quota_bucket` to the JSON passed **to custom status line and terminal title scripts**, reporting the key in `quota` for the tightest enabled bucket with a remaining fraction that governs the selected model so scripts can look up its quota directly (ties break by soonest future reset, and local Orchestrator.\n- Workflow Upgrade: Improved streaming in `-p` and `--input-format stream-json` runs **to emit in-progress response text as it arrives** instead of pacing it through the interactive typing animation, so fast bursts appear sooner and in fewer small chunks in `text` and `stream-json` output.\n- VCS & Workspace Sync: Improved `/resume` scrolling and filtering responsiveness for large conversation histories in both flat and workspace-grouped views by reusing cached tab, group, and row lists instead of rebuilding and re-sorting them on every keystroke.",
       "date_published": "2026-12-29T01:59:44+00:00",
       "date_modified": "2026-12-29T01:59:44+00:00",
       "tags": [
