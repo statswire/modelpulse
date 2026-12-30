@@ -87,6 +87,10 @@ from tracker.ai_security_news import (
     AI_SECURITY_NEWS_SOURCES,
     scan_ai_security_and_corporate_news,
 )
+from tracker.help_center_monitor import (
+    HELP_CENTER_SOURCES,
+    scan_official_help_centers,
+)
 
 ANTIGRAVITY_RELEASES_URL = "https://antigravity-hub-auto-updater-974169037036.us-central1.run.app/releases"
 ANTIGRAVITY_HUB_UPDATER_ROOT = "https://antigravity-hub-auto-updater-974169037036.us-central1.run.app/"
@@ -563,6 +567,31 @@ def _billing_frame(raw: str) -> list:
             or (result[0] is not None and not isinstance(result[0], str))):
         raise IncompleteBilling("payload_shape")
     return result
+
+
+def _parse_retry_after_seconds(hdr_obj: Any, now_dt: Optional[datetime] = None) -> Optional[int]:
+    """Parse HTTP Retry-After header (delta-seconds or HTTP-date) into integer seconds."""
+    if not hdr_obj or not hasattr(hdr_obj, "get"):
+        return None
+    raw = hdr_obj.get("Retry-After") or hdr_obj.get("retry-after")
+    if raw is None:
+        return None
+    text = str(raw).strip()
+    if not text:
+        return None
+    try:
+        return max(0, int(float(text)))
+    except (TypeError, ValueError):
+        pass
+    try:
+        from email.utils import parsedate_to_datetime
+        dt = parsedate_to_datetime(text)
+        if dt.tzinfo is None:
+            dt = dt.replace(tzinfo=timezone.utc)
+        ref = now_dt or datetime.now(timezone.utc)
+        return max(0, int((dt.astimezone(timezone.utc) - ref).total_seconds()))
+    except Exception:
+        return None
 
 
 def _http_get_json(url: str, timeout: int = 12, extra_headers: Optional[Dict[str, str]] = None) -> Any:
@@ -1300,6 +1329,7 @@ class AntigravityDesktopScanner:
         self.last_health: Optional[SourceHealthRecord] = None
         self.source_health: Dict[str, Dict[str, Any]] = {}
         self.last_errors: List[Dict[str, str]] = []
+        self.last_run_report: Dict[str, Any] = {}
 
     def list_available_builds(self, max_stable: int = 8) -> List[Dict[str, str]]:
         builds: List[Dict[str, str]] = []
@@ -2380,6 +2410,7 @@ class AntigravityCliScanner:
         self.last_health: Optional[SourceHealthRecord] = None
         self.source_health: Dict[str, Dict[str, Any]] = {}
         self.last_errors: List[Dict[str, str]] = []
+        self.last_run_report: Dict[str, Any] = {}
 
     def fetch_rollout_status(self) -> Dict[str, Any]:
         """Fetch Cloud Run auto-updater root text to separate 100% public rollouts from dev sightings."""
@@ -2651,6 +2682,8 @@ class AntigravityCliScanner:
             replace_text(snap_file, json.dumps(snap, indent=2))
         except Exception:
             pass
+        snap["_cache_hit"] = False
+        snap["_bytes_downloaded"] = compressed_read
         return snap
 
     def diff_two_builds(
@@ -3066,6 +3099,7 @@ class AntigravityAcpScanner:
         self.last_health: Optional[SourceHealthRecord] = None
         self.source_health: Dict[str, Dict[str, Any]] = {}
         self.last_errors: List[Dict[str, str]] = []
+        self.last_run_report: Dict[str, Any] = {}
         self._last_registry_meta: Dict[str, Dict[str, Any]] = {}
         self._registry_error: str = ""
         self._registry_error_category: str = ""
@@ -3927,6 +3961,7 @@ class AntigravityIdeScanner:
         self.last_health: Optional[SourceHealthRecord] = None
         self.source_health: Dict[str, Dict[str, Any]] = {}
         self.last_errors: List[Dict[str, str]] = []
+        self.last_run_report: Dict[str, Any] = {}
 
     def list_available_builds(self, max_stable: int = 2) -> List[Dict[str, str]]:
         builds: List[Dict[str, str]] = []
@@ -4017,7 +4052,10 @@ class AntigravityIdeScanner:
                         cl_match = bool(head_meta.get("content_length") and cached.get("compressed_bytes") == head_meta["content_length"])
                         if etag_match or lm_match or cl_match or (not head_meta.get("etag") and not head_meta.get("last_modified")):
                             self.metrics.record_304()
-                            return cached
+                            cached_copy = dict(cached)
+                            cached_copy["_cache_hit"] = True
+                            cached_copy["_bytes_downloaded"] = 0
+                            return cached_copy
                 except Exception:
                     continue
 
@@ -4132,6 +4170,8 @@ class AntigravityIdeScanner:
             replace_text(snap_file, json.dumps(snap, indent=2))
         except Exception:
             pass
+        snap["_cache_hit"] = False
+        snap["_bytes_downloaded"] = compressed_read
         return snap
 
     def _emit_channel_insights(
@@ -4169,6 +4209,11 @@ class AntigravityIdeScanner:
             seen_state["tokens"] = sorted(all_new_rpcs | all_new_flags | all_old_rpcs | all_old_flags)
             seen_state["proto_tokens"] = sorted(all_new_proto | all_old_proto)
             return None, True
+
+        # Ensure proto_tokens baseline is also seeded on channels that already had legacy feature tokens
+        if not prev_proto_seen and (all_new_proto or all_old_proto):
+            seen_state["proto_tokens"] = sorted(all_new_proto | all_old_proto)
+            prev_proto_seen = set(seen_state["proto_tokens"])
 
         fresh_rpcs = sorted((all_new_rpcs - all_old_rpcs) - prev_seen)
         fresh_flags = sorted((all_new_flags - all_old_flags) - prev_seen)
@@ -4258,6 +4303,7 @@ class AntigravityIdeScanner:
         err_cat = ""
         baselines_dirty = False
         processed_channels: Set[str] = set()
+        inspected_snaps: Dict[str, Dict[str, Any]] = {}
 
         for i in range(len(builds) - 1):
             newer = builds[i]
@@ -4265,6 +4311,8 @@ class AntigravityIdeScanner:
             try:
                 old_snap = self.get_snapshot_for_build(older)
                 new_snap = self.get_snapshot_for_build(newer)
+                inspected_snaps.setdefault(older["version"], old_snap)
+                inspected_snaps.setdefault(newer["version"], new_snap)
                 if not old_snap.get("complete", True) or not new_snap.get("complete", True):
                     raise ValueError(f"[truncated_download] Incomplete IDE snapshot for {newer['version']}")
                 added = set(new_snap.get("models") or []) - set(old_snap.get("models") or [])
@@ -4377,6 +4425,20 @@ class AntigravityIdeScanner:
         _save_baselines(latest_bl)
         self.last_health = rec
         self.source_health["antigravity-ide"] = rec.to_dict()
+        self.last_run_report = {
+            "versions_processed": sorted(inspected_snaps.keys()),
+            "bytes_downloaded": sum(int(s.get("_bytes_downloaded") or 0) for s in inspected_snaps.values()),
+            "archive_bytes_total": sum(int(s.get("compressed_bytes") or 0) for s in inspected_snaps.values()),
+            "cache_hits": sum(1 for s in inspected_snaps.values() if s.get("_cache_hit") is True),
+            "cache_misses": sum(1 for s in inspected_snaps.values() if s.get("_cache_hit") is False),
+            "models_extracted": len({m for s in inspected_snaps.values() for m in (s.get("models") or [])}),
+            "proto_tokens_extracted": len({
+                p for s in inspected_snaps.values()
+                for p in list(s.get("model_enums") or []) + list(s.get("config_messages") or [])
+            }),
+            "coverage_completeness": rec.coverage_completeness,
+            "baseline_advanced": bool(baselines_dirty and diff_errors == 0),
+        }
         return cards
 
 
@@ -4395,6 +4457,7 @@ class AntigravityCrossPlatformScanner:
         self.last_health: Optional[SourceHealthRecord] = None
         self.source_health: Dict[str, Dict[str, Any]] = {}
         self.last_errors: List[Dict[str, str]] = []
+        self.last_run_report: Dict[str, Any] = {}
 
     @staticmethod
     def _parse_yml_version(text: str) -> str:
@@ -4608,6 +4671,7 @@ class AntigravityAptScanner:
         self.last_health: Optional[SourceHealthRecord] = None
         self.source_health: Dict[str, Dict[str, Any]] = {}
         self.last_errors: List[Dict[str, str]] = []
+        self.last_run_report: Dict[str, Any] = {}
 
     @staticmethod
     def _parse_packages(text: str) -> Dict[str, Any]:
@@ -12223,20 +12287,25 @@ class HighAlphaLeakChannelsScanner:
                     except Exception:
                         pass
                 reason = f"{type(exc).__name__} (HTTP {code}{detail_tag})" if code else type(exc).__name__
-                self._record_source_health(f"live-api-{pkey}", "failed", reason)
-                print(f"[HighAlphaScanner] Live API poll warning ({pkey}): {reason}")
                 if code == 429:
-                    wait_s = 1800
-                    hdr_obj = getattr(exc, "headers", None)
-                    ra_raw = hdr_obj.get("Retry-After") if hdr_obj and hasattr(hdr_obj, "get") else None
-                    if ra_raw is not None:
-                        try:
-                            wait_s = max(300, min(3600, int(float(str(ra_raw).strip()))))
-                        except (TypeError, ValueError):
-                            pass
+                    ra_s = _parse_retry_after_seconds(getattr(exc, "headers", None), now_dt)
+                    wait_s = max(300, min(3600, ra_s if ra_s is not None else 1800))
+                    self._record_source_health(f"live-api-{pkey}", "rate_limited", f"{reason}; backoff={wait_s}s")
+                    print(f"[HighAlphaScanner] Live API rate-limited ({pkey}): {reason} (backoff {wait_s}s)")
                     api_backoff_until[pkey] = (now_dt + timedelta(seconds=wait_s)).isoformat()
                     api_last_checked[pkey] = now_iso
                     changed = True
+                elif code in (401, 403) and detail_tag != ":cloudflare":
+                    unavail_reason = f"insufficient_permissions: {reason}" if code == 403 else f"auth_error: {reason}"
+                    self._record_source_health(f"live-api-{pkey}", "unavailable", unavail_reason)
+                    print(f"[HighAlphaScanner] Live API unavailable ({pkey}): {unavail_reason}")
+                    # Back off 1 hour on persistent auth/permission denial rather than polling every 20s
+                    api_backoff_until[pkey] = (now_dt + timedelta(seconds=3600)).isoformat()
+                    api_last_checked[pkey] = now_iso
+                    changed = True
+                else:
+                    self._record_source_health(f"live-api-{pkey}", "failed", reason)
+                    print(f"[HighAlphaScanner] Live API poll warning ({pkey}): {reason}")
 
         if changed:
             baselines["live_provider_api_models"] = api_baselines
@@ -12674,6 +12743,17 @@ class HighAlphaLeakChannelsScanner:
 
         now_dt = datetime.now(timezone.utc)
         now_iso = now_dt.isoformat()
+        backoff_until_raw = str(baselines.get("aa_backoff_until") or "").strip()
+        if backoff_until_raw:
+            try:
+                b_dt = datetime.fromisoformat(backoff_until_raw.replace("Z", "+00:00"))
+                if b_dt.tzinfo is None:
+                    b_dt = b_dt.replace(tzinfo=timezone.utc)
+                if now_dt < b_dt:
+                    self._record_source_health("artificial-analysis", "skipped", "rate_limit_cooldown")
+                    return cards, False
+            except Exception:
+                pass
         last_checked = str(baselines.get("aa_last_checked") or "").strip()
         if last_checked:
             try:
@@ -12692,9 +12772,17 @@ class HighAlphaLeakChannelsScanner:
             "Accept": "application/json",
             "Accept-Language": "en-US,en;q=0.9",
         }
+        has_existing_baseline = bool(baselines.get("artificial_analysis_top20"))
+        if has_existing_baseline:
+            if baselines.get("aa_etag"):
+                hdrs["If-None-Match"] = str(baselines["aa_etag"])
+            if baselines.get("aa_last_modified"):
+                hdrs["If-Modified-Since"] = str(baselines["aa_last_modified"])
+
         all_rows: List[Dict[str, Any]] = []
         idx_ver_raw: Any = None
         last_err: Optional[Exception] = None
+        got_not_modified = False
 
         for base_url in self.ARTIFICIAL_ANALYSIS_URLS:
             fetched: List[Dict[str, Any]] = []
@@ -12702,12 +12790,17 @@ class HighAlphaLeakChannelsScanner:
                 page = 1
                 for _ in range(10):
                     url = f"{base_url}?page={page}&page_size=100" if "language/models" in base_url else base_url
+                    req_hdrs = dict(hdrs) if page == 1 else {k: v for k, v in hdrs.items() if k not in ("If-None-Match", "If-Modified-Since")}
                     try:
-                        doc = _http_get_json(url, timeout=15, extra_headers=hdrs)
+                        doc = _http_get_json(url, timeout=15, extra_headers=req_hdrs)
                     except Exception as exc:
-                        if getattr(exc, "code", None) == 403:
+                        exc_code = getattr(exc, "code", None)
+                        if exc_code == 304 and page == 1 and has_existing_baseline:
+                            got_not_modified = True
+                            break
+                        if exc_code == 403:
                             try:
-                                doc = _http_get_json_browser(url, timeout=15, extra_headers=hdrs)
+                                doc = _http_get_json_browser(url, timeout=15, extra_headers=req_hdrs)
                             except ImportError:
                                 raise exc
                         else:
@@ -12724,6 +12817,8 @@ class HighAlphaLeakChannelsScanner:
                     if not pag.get("has_more") or "language/models" not in base_url:
                         break
                     page += 1
+                if got_not_modified:
+                    break
                 if fetched:
                     all_rows = fetched
                     break
@@ -12734,18 +12829,40 @@ class HighAlphaLeakChannelsScanner:
                     continue
                 break
 
+        if got_not_modified:
+            self._record_source_health("artificial-analysis", "ok", "304_not_modified")
+            baselines["aa_last_checked"] = now_iso
+            baselines["aa_429_streak"] = 0
+            baselines.pop("aa_backoff_until", None)
+            return cards, True
+
         if not all_rows:
             code = getattr(last_err, "code", None) if last_err else None
             reason = f"{type(last_err).__name__} (HTTP {code})" if (last_err and code) else (type(last_err).__name__ if last_err else "empty_response")
-            self._record_source_health("artificial-analysis", "failed", reason)
-            print(f"[HighAlphaScanner] Artificial Analysis warning: {reason}")
-            if code in (403, 429):
+            if code == 429:
+                streak = int(baselines.get("aa_429_streak") or 0) + 1
+                ra_s = _parse_retry_after_seconds(getattr(last_err, "headers", None), now_dt)
+                exp_wait = self.ARTIFICIAL_ANALYSIS_POLL_SECONDS * (2 ** min(streak - 1, 3))
+                wait_s = min(21600, max(ra_s or 0, exp_wait))
+                baselines["aa_429_streak"] = streak
+                baselines["aa_backoff_until"] = (now_dt + timedelta(seconds=wait_s)).isoformat()
+                baselines["aa_last_checked"] = now_iso
+                self._record_source_health("artificial-analysis", "rate_limited", f"{reason}; backoff={wait_s}s")
+                print(f"[HighAlphaScanner] Artificial Analysis rate-limited: {reason} (streak={streak}, backoff={wait_s}s)")
+                return cards, True
+            if code in (401, 403):
+                self._record_source_health("artificial-analysis", "unavailable", reason)
+                print(f"[HighAlphaScanner] Artificial Analysis warning: {reason}")
                 baselines["aa_last_checked"] = now_iso
                 return cards, True
+            self._record_source_health("artificial-analysis", "failed", reason)
+            print(f"[HighAlphaScanner] Artificial Analysis warning: {reason}")
             return cards, False
 
         self._record_source_health("artificial-analysis", "ok")
         baselines["aa_last_checked"] = now_iso
+        baselines["aa_429_streak"] = 0
+        baselines.pop("aa_backoff_until", None)
 
         scored: List[Dict[str, Any]] = []
         seen_slugs: Set[str] = set()
@@ -13413,6 +13530,20 @@ class HighAlphaLeakChannelsScanner:
         )
         status, detail = res["aggregate_health"]
         self._record_source_health("ai-security-corporate-news", status, detail)
+        return res["cards"], res["changed"]
+
+    def _scan_official_help_centers(
+        self,
+        baselines: MutableMapping[str, Any],
+    ) -> Tuple[List[Dict[str, Any]], bool]:
+        """Shadow-mode official AI provider help-center monitor (Anthropic, OpenAI, Google, xAI)."""
+        shadow_log_path = BASELINES_FILE.parent / "intelligence" / "shadow_help_centers.json"
+        res = scan_official_help_centers(
+            baselines,
+            shadow_log_path=shadow_log_path,
+        )
+        status, detail = res["aggregate_health"]
+        self._record_source_health("official-help-centers", status, detail)
         return res["cards"], res["changed"]
 
     @classmethod
@@ -17692,6 +17823,7 @@ class HighAlphaLeakChannelsScanner:
             ("media-benchmarks", lambda b: self._scan_media_labs_and_benchmarks(b, known_canon)),
             ("lab-newsrooms", lambda b: self._scan_lab_newsrooms(b)),
             ("ai-security-corporate-news", lambda b: self._scan_ai_security_and_corporate_news(b)),
+            ("official-help-centers", lambda b: self._scan_official_help_centers(b)),
             ("official-changelogs", lambda b: self._scan_official_changelogs(b)),
             ("modelscope-hub", lambda b: self._scan_modelscope_orgs(b, known_canon)),
         ]

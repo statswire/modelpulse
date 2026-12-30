@@ -115,8 +115,9 @@ jobs:
           MODELPULSE_EXTENDED_SCANNERS: "1"
           MODELPULSE_EXTENDED_ALERTS: "0"
           MODELPULSE_ENABLE_AI_SECURITY_NEWS_ALERTS: "0"
+          MODELPULSE_ENABLE_HELP_CENTER_ALERTS: "0"
         run: |
-          python -c "from tracker.scanners import AntigravityIdeScanner; cards = AntigravityIdeScanner().scan(max_stable=2, backfill=True, skip_discord=True); print(f'IDE cold seed complete: {len(cards)} card(s) (silent/shadow)')"
+          python -c "import json; from tracker.scanners import AntigravityIdeScanner; sc = AntigravityIdeScanner(); cards = sc.scan(max_stable=2, backfill=True, skip_discord=True); print(f'IDE cold seed complete: {len(cards)} card(s) (silent/shadow) | report={json.dumps(sc.last_run_report, sort_keys=True)}')"
 
       - name: Warm single-process dual-lane scan daemon (20s unblocked fast-lane + 3m parallel deep scan)
         id: daemon
@@ -128,6 +129,7 @@ jobs:
           MODELPULSE_EXTENDED_SCANNERS: "1"
           MODELPULSE_EXTENDED_ALERTS: "0"
           MODELPULSE_ENABLE_AI_SECURITY_NEWS_ALERTS: "0"
+          MODELPULSE_ENABLE_HELP_CENTER_ALERTS: "0"
           GITHUB_USER: ${{ github.repository_owner }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}

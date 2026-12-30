@@ -212,7 +212,7 @@ class CloudBillingTests(unittest.TestCase):
         ):
             cards2, _ = scanner2._scan_live_provider_apis({"live_provider_api_models": {"xai": ["grok-4"]}}, fast_only=True)
         self.assertEqual(cards2, [])
-        self.assertEqual(scanner2.source_health["live-api-xai"]["status"], "failed")
+        self.assertEqual(scanner2.source_health["live-api-xai"]["status"], "unavailable")
         self.assertIn("permission-denied", scanner2.source_health["live-api-xai"]["reason"])
 
     def test_cloud_billing_stays_separate_story_and_renders_dedicated_pricing_card(self):

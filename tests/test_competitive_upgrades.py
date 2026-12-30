@@ -61,7 +61,7 @@ class Phase1ScannerFixTests(unittest.TestCase):
             self.assertEqual(cards_429, [])
             self.assertTrue(ch_429)
             self.assertIn("cohere", baselines["live_provider_api_backoff_until"])
-            self.assertEqual(scanner.source_health["live-api-cohere"]["status"], "failed")
+            self.assertEqual(scanner.source_health["live-api-cohere"]["status"], "rate_limited")
             with patch.dict(os.environ, env, clear=True), \
                  patch.object(sc_mod, "_http_get_json", side_effect=AssertionError("Backoff must suppress request")):
                 scanner._scan_live_provider_apis(baselines, fast_only=False)

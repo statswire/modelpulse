@@ -800,8 +800,9 @@ class TestProviderAttributionAndCards(unittest.TestCase):
         self.assertEqual(c_429, [])
         self.assertTrue(ch_429)
         self.assertIn("aa_last_checked", baselines)
-        self.assertEqual(scanner.source_health["artificial-analysis"]["status"], "failed")
-        self.assertEqual(scanner.source_health["artificial-analysis"]["reason"], "HTTPError (HTTP 429)")
+        self.assertIn("aa_backoff_until", baselines)
+        self.assertEqual(scanner.source_health["artificial-analysis"]["status"], "rate_limited")
+        self.assertIn("HTTPError (HTTP 429)", scanner.source_health["artificial-analysis"]["reason"])
         with patch.dict(os.environ, {"ARTIFICIAL_ANALYSIS_API_KEY": "aa-test-key"}, clear=False):
             with patch.object(sc_mod, "_http_get_json", side_effect=AssertionError("should back off after 429")):
                 c_after_429, ch_after_429 = scanner._scan_artificial_analysis(baselines)
@@ -810,6 +811,7 @@ class TestProviderAttributionAndCards(unittest.TestCase):
 
         # 4. MiniMax-M4 enters at #15 (47.00), pushing model-15..model-19 down by 1 (delta=-1)
         baselines.pop("aa_last_checked", None)
+        baselines.pop("aa_backoff_until", None)
         step2_rows = list(base_rows) + [
             {
                 "id": "uuid-mm4",

@@ -556,8 +556,8 @@
       font-size: 0.67rem; font-weight: 800; padding: 1px 6px; border-radius: 4px; text-transform: uppercase; flex-shrink: 0;
     }
     .h-badge.ok { background: rgba(35, 165, 90, 0.18); color: #4ade80; }
-    .h-badge.stale { background: rgba(240, 178, 50, 0.18); color: #facc15; }
-    .h-badge.failed { background: rgba(239, 68, 68, 0.2); color: #f87171; }
+    .h-badge.stale, .h-badge.degraded, .h-badge.rate_limited { background: rgba(240, 178, 50, 0.18); color: #facc15; }
+    .h-badge.failed, .h-badge.unavailable { background: rgba(239, 68, 68, 0.2); color: #f87171; }
     .h-badge.disabled, .h-badge.skipped { background: rgba(148, 163, 184, 0.16); color: #94a3b8; }
     .feeds-grid { display: flex; flex-direction: column; gap: 8px; }
     .feed-row {
@@ -3036,7 +3036,7 @@
       const entries = allHealthEntries();
       const filtered = entries.filter(([, st]) => {
         const eff = (st.stale && st.status === "ok") ? "stale" : (st.status || "pending");
-        if (HEALTH_FILTER === "issues") return eff === "failed" || eff === "stale";
+        if (HEALTH_FILTER === "issues") return eff === "failed" || eff === "stale" || eff === "degraded" || eff === "rate_limited" || eff === "unavailable";
         if (HEALTH_FILTER === "healthy") return eff === "ok";
         if (HEALTH_FILTER === "disabled") return eff === "disabled" || eff === "skipped";
         return true;

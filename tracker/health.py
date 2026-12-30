@@ -76,7 +76,7 @@ def _is_failed_row(row: dict) -> bool:
         return True
     st = str(row.get("execution_status") or row.get("status") or "").strip().lower()
     hs = str(row.get("health_status") or "").strip().lower()
-    if st in {"failed", "error", "unavailable"}:
+    if st in {"failed", "error", "unavailable", "rate_limited"}:
         return True
     if hs == "unavailable":
         return True
@@ -107,8 +107,12 @@ def merge_health(previous: dict, updates: dict) -> dict:
         kept_old = newer is old and bool(old.get("last_attempt") or old.get("last_attempted_check"))
         if kept_old:
             row = dict(old)
-        if "status" in newer and "execution_status" not in newer:
-            row.pop("execution_status", None)
+        if not kept_old and "status" in newer:
+            if "execution_status" not in newer:
+                row.pop("execution_status", None)
+            if "health_status" not in newer:
+                # Never let a legacy scanner's fresh status inherit a sticky prior health_status (e.g. old "stale")
+                row.pop("health_status", None)
 
         newer_failed = _is_failed_row(newer)
         if not kept_old and newer_failed:
@@ -173,14 +177,25 @@ def _derive_summary_health_status(row: dict, status: str) -> str:
     raw_hs = str(row.get("health_status") or "").strip().lower()
     if raw_hs == "unavailable" or status in {"failed", "error", "unavailable"}:
         return "unavailable"
+    if status == "rate_limited":
+        return "degraded"
     cov = row.get("coverage_completeness")
     try:
         incomplete = cov is not None and float(cov) < 1.0
     except (TypeError, ValueError):
         incomplete = False
-    if status == "degraded" or raw_hs == "degraded" or bool(row.get("anomalies")) or incomplete:
+    anomalies = row.get("anomalies") or []
+    if status == "degraded" or raw_hs == "degraded" or bool(anomalies) or incomplete:
         return "degraded"
-    if status == "stale" or row.get("stale") or raw_hs == "stale":
+    # Only treat raw_hs=="stale" as stale when row["stale"] is actually True or an explicit
+    # version-stuck/aged-baseline signal is present (prevents sticky stale on recovered legacy scanners).
+    explicit_stale_signal = "silently_stuck_old_version" in anomalies
+    if not explicit_stale_signal and row.get("baseline_age_seconds") is not None:
+        try:
+            explicit_stale_signal = float(row["baseline_age_seconds"]) > (7 * 86400.0)
+        except (TypeError, ValueError):
+            explicit_stale_signal = False
+    if status == "stale" or row.get("stale") or (raw_hs == "stale" and explicit_stale_signal):
         return "stale"
     if status == "ok":
         return "healthy"
@@ -188,6 +203,16 @@ def _derive_summary_health_status(row: dict, status: str) -> str:
 
 
 def summarize(health: dict, now: datetime) -> dict:
+    detailed_keys = (
+        "healthy",
+        "degraded",
+        "stale",
+        "failed",
+        "rate_limited",
+        "unavailable",
+        "skipped",
+        "disabled",
+    )
     counts: dict[str, Any] = {
         "sources_ok": 0,
         "sources_total": 0,
@@ -195,6 +220,7 @@ def summarize(health: dict, now: datetime) -> dict:
         "children_total": 0,
         "health_version": 2,
         "health_status_counts": {name: 0 for name in VALID_HEALTH_STATUSES},
+        "detailed_status_counts": {name: 0 for name in detailed_keys},
     }
     for row in health.values():
         interval = row.get("poll_interval_seconds") or 120
@@ -204,6 +230,8 @@ def summarize(health: dict, now: datetime) -> dict:
         default_status = row.get("status") or _HS_TO_LEGACY_STATUS.get(raw_hs, "unknown")
         status = row.setdefault("execution_status", default_status)
         if status in {"skipped", "disabled"}:
+            row["status"] = status
+            counts["detailed_status_counts"][status] += 1
             continue
         if _enforce_deep_inspection_guard(row):
             status = "degraded" if row["health_status"] == "degraded" else "failed"
@@ -229,7 +257,7 @@ def summarize(health: dict, now: datetime) -> dict:
             elif "health_status" in child:
                 c_hs = str(child.get("health_status") or "").strip().lower()
                 c_st = child.get("status") or _HS_TO_LEGACY_STATUS.get(c_hs, "unknown")
-                if c_hs not in VALID_HEALTH_STATUSES:
+                if c_hs not in VALID_HEALTH_STATUSES or (c_hs == "stale" and not child["stale"] and c_st == "ok"):
                     child["health_status"] = _derive_summary_health_status(child, str(c_st))
         good = sum(
             (
@@ -243,8 +271,8 @@ def summarize(health: dict, now: datetime) -> dict:
         counts["children_total"] += len(eligible)
         counts["children_ok"] += good
         counts["sources_total"] += 1
-        if status == "ok" and (good < len(eligible) or (children and not eligible)):
-            status = "degraded" if good or not eligible else "failed"
+        if status == "ok" and eligible and good < len(eligible):
+            status = "degraded" if good else "failed"
         if status == "ok" and row["stale"]:
             status = "stale"
         mapped_hs = _derive_summary_health_status(row, status)
@@ -257,6 +285,8 @@ def summarize(health: dict, now: datetime) -> dict:
         row["status"] = status
         row["health_status"] = mapped_hs
         counts["health_status_counts"][mapped_hs] = counts["health_status_counts"].get(mapped_hs, 0) + 1
+        det_bucket = "healthy" if status == "ok" else (status if status in counts["detailed_status_counts"] else mapped_hs)
+        counts["detailed_status_counts"][det_bucket] = counts["detailed_status_counts"].get(det_bucket, 0) + 1
         if status == "ok":
             row["last_healthy_coverage"] = row.get("last_success") or row.get("last_successful_check")
         counts["sources_ok"] += int(status == "ok")
