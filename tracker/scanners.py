@@ -83,6 +83,10 @@ from tracker.source_health import (
 from tracker.novelty import get_catalog, normalize, strip_variants
 from tracker.state import exclusive, replace_text
 from tracker.health import timestamp
+from tracker.ai_security_news import (
+    AI_SECURITY_NEWS_SOURCES,
+    scan_ai_security_and_corporate_news,
+)
 
 ANTIGRAVITY_RELEASES_URL = "https://antigravity-hub-auto-updater-974169037036.us-central1.run.app/releases"
 ANTIGRAVITY_HUB_UPDATER_ROOT = "https://antigravity-hub-auto-updater-974169037036.us-central1.run.app/"
@@ -13397,6 +13401,20 @@ class HighAlphaLeakChannelsScanner:
             self._record_source_health("lab-newsrooms-rss", "failed", last_err)
         return cards, changed
 
+    def _scan_ai_security_and_corporate_news(
+        self,
+        baselines: MutableMapping[str, Any],
+    ) -> Tuple[List[Dict[str, Any]], bool]:
+        """Shadow-mode AI security, regulatory (SEC 8-K Item 1.05), and major corporate news scanner."""
+        shadow_log_path = BASELINES_FILE.parent / "intelligence" / "shadow_ai_security_news.json"
+        res = scan_ai_security_and_corporate_news(
+            baselines,
+            shadow_log_path=shadow_log_path,
+        )
+        status, detail = res["aggregate_health"]
+        self._record_source_health("ai-security-corporate-news", status, detail)
+        return res["cards"], res["changed"]
+
     @classmethod
     def _extract_official_changelog_entries(cls, raw_text: str, parser_fmt: str) -> List[str]:
         """Extract clean, deduplicated changelog/release-note entries from official HTML or Markdown pages."""
@@ -17673,6 +17691,7 @@ class HighAlphaLeakChannelsScanner:
             ("cloud-catalogs", lambda b: self._scan_cloud_model_catalogs(b, known_canon)),
             ("media-benchmarks", lambda b: self._scan_media_labs_and_benchmarks(b, known_canon)),
             ("lab-newsrooms", lambda b: self._scan_lab_newsrooms(b)),
+            ("ai-security-corporate-news", lambda b: self._scan_ai_security_and_corporate_news(b)),
             ("official-changelogs", lambda b: self._scan_official_changelogs(b)),
             ("modelscope-hub", lambda b: self._scan_modelscope_orgs(b, known_canon)),
         ]

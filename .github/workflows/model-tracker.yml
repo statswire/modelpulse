@@ -114,6 +114,7 @@ jobs:
         env:
           MODELPULSE_EXTENDED_SCANNERS: "1"
           MODELPULSE_EXTENDED_ALERTS: "0"
+          MODELPULSE_ENABLE_AI_SECURITY_NEWS_ALERTS: "0"
         run: |
           python -c "from tracker.scanners import AntigravityIdeScanner; cards = AntigravityIdeScanner().scan(max_stable=2, backfill=True, skip_discord=True); print(f'IDE cold seed complete: {len(cards)} card(s) (silent/shadow)')"
 
@@ -126,6 +127,7 @@ jobs:
           # 48-hour shadow rollout: extended scanners enabled, extended live alerts strictly disabled until explicit operator approval.
           MODELPULSE_EXTENDED_SCANNERS: "1"
           MODELPULSE_EXTENDED_ALERTS: "0"
+          MODELPULSE_ENABLE_AI_SECURITY_NEWS_ALERTS: "0"
           GITHUB_USER: ${{ github.repository_owner }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
