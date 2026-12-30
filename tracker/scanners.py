@@ -1323,13 +1323,181 @@ class AntigravityDesktopScanner:
     protobuf FileDescriptorProto AST / companion archive diffing, and source health tracking.
     """
 
-    def __init__(self) -> None:
+    def __init__(self, fetcher: Optional[ConditionalFetcher] = None) -> None:
         self.metrics = MetricsRecorder()
+        self.fetcher = fetcher or ConditionalFetcher(timeout=15.0, metrics=self.metrics)
         self.artifact_cache = ArtifactCacheManager(CACHE_DIR / "artifacts")
         self.last_health: Optional[SourceHealthRecord] = None
         self.source_health: Dict[str, Dict[str, Any]] = {}
         self.last_errors: List[Dict[str, str]] = []
         self.last_run_report: Dict[str, Any] = {}
+        self._build_meta_cache: Dict[str, Dict[str, Any]] = {}
+        self._official_release_dates: Dict[str, str] = {}
+
+    def fetch_stable_rollout_status(self) -> Dict[str, Any]:
+        """Fetch Hub Cloud Run auto-updater root text to track Stable rollout progression separately."""
+        resp = self.fetcher.get_conditional(ANTIGRAVITY_HUB_UPDATER_ROOT)
+        if not resp.ok or not resp.body:
+            if not resp.ok:
+                self.last_errors.append({
+                    "stage": "desktop_rollout_root",
+                    "error": resp.error,
+                    "error_category": resp.error_category or "network_error",
+                })
+            return {"ok": False, "version": "", "rollout_percent": None, "is_full_rollout": False, "error": resp.error}
+        parsed = _parse_updater_rollout(resp.body.decode("utf-8", "ignore"))
+        parsed["ok"] = True
+        parsed["etag"] = resp.etag
+        return parsed
+
+    def fetch_official_release_dates(self, baselines: MutableMapping[str, Any]) -> Dict[str, str]:
+        """Conditionally refresh official Desktop release dates from antigravity.google/api/releases.json."""
+        dates: Dict[str, str] = dict(baselines.get("ag_official_release_dates") or {})
+        meta = dict(baselines.get("ag_official_release_dates_meta") or {})
+        try:
+            resp = self.fetcher.get_conditional(
+                "https://antigravity.google/api/releases.json",
+                etag=meta.get("etag") or None,
+                last_modified=meta.get("last_modified") or None,
+            )
+            if resp.ok and not resp.not_modified and resp.body:
+                from tracker.antigravity_docs import parse_releases_json
+                parsed = parse_releases_json(resp.body)
+                for ver, dt_str in (parsed.get("version_dates") or {}).items():
+                    if ver and dt_str:
+                        dates[str(ver).lstrip("vV")] = str(dt_str)
+                latest_map = parsed.get("latest") or {}
+                latest_dates = parsed.get("latest_dates") or {}
+                for prod, ver in latest_map.items():
+                    if ver and latest_dates.get(prod):
+                        dates[str(ver).lstrip("vV")] = str(latest_dates[prod])
+                baselines["ag_official_release_dates"] = dates
+                baselines["ag_official_release_dates_meta"] = {
+                    "etag": resp.etag or meta.get("etag", ""),
+                    "last_modified": resp.last_modified or meta.get("last_modified", ""),
+                }
+        except Exception:
+            pass
+        self._official_release_dates = dict(dates)
+        return dates
+
+    @staticmethod
+    def _build_cache_identity(build: Dict[str, Any]) -> Tuple[str, str]:
+        """Return (ver_slug, identity_slug) keyed by version, execution_id, and available content validator."""
+        ver_slug = re.sub(r"[^0-9A-Za-z._-]", "_", str(build.get("version") or "unknown"))
+        exec_id = str(build.get("execution_id") or "").strip()
+        validator = str(
+            build.get("generation")
+            or build.get("etag")
+            or build.get("sha256")
+            or ""
+        ).strip().strip('"')
+        parts = [p for p in (exec_id, validator[:24] if validator else "") if p]
+        id_slug = re.sub(r"[^0-9A-Za-z._-]", "_", "_".join(parts)) if parts else ""
+        return ver_slug, id_slug
+
+    def get_build_metadata(self, build: Dict[str, Any], *, force_head: bool = False) -> Dict[str, Any]:
+        """Fetch and cache artifact HEAD metadata (Last-Modified, ETag, GCS generation, Content-Length).
+
+        Never substitutes datetime.now() for an unknown publication date.
+        """
+        CACHE_DIR.mkdir(parents=True, exist_ok=True)
+        ver_slug = re.sub(r"[^0-9A-Za-z._-]", "_", str(build.get("version") or "unknown"))
+        exec_slug = re.sub(r"[^0-9A-Za-z._-]", "_", str(build.get("execution_id") or ""))
+        mem_key = f"{ver_slug}|{exec_slug}|{build.get('binary_url', '')}"
+        if not force_head and mem_key in self._build_meta_cache:
+            return dict(self._build_meta_cache[mem_key])
+
+        meta_file = CACHE_DIR / (f"ag_meta_{ver_slug}_{exec_slug}.json" if exec_slug else f"ag_meta_{ver_slug}.json")
+        cached_meta: Dict[str, Any] = {}
+        if meta_file.is_file():
+            try:
+                loaded = json.loads(meta_file.read_text(encoding="utf-8"))
+                if isinstance(loaded, dict):
+                    cached_meta = loaded
+            except Exception:
+                cached_meta = {}
+
+        meta: Dict[str, Any] = {
+            "version": str(build.get("version") or ""),
+            "execution_id": str(build.get("execution_id") or ""),
+            "published_at": str(cached_meta.get("published_at") or ""),
+            "etag": str(cached_meta.get("etag") or build.get("etag") or "").strip('"'),
+            "generation": str(cached_meta.get("generation") or build.get("generation") or ""),
+            "metageneration": str(cached_meta.get("metageneration") or build.get("metageneration") or ""),
+            "content_length": cached_meta.get("content_length"),
+            "head_ok": False,
+        }
+
+        if build.get("binary_url"):
+            try:
+                from email.utils import parsedate_to_datetime
+                req = urllib.request.Request(
+                    build["binary_url"],
+                    method="HEAD",
+                    headers={"User-Agent": "ModelPulse-Tracker/2.0"},
+                )
+                with urllib.request.urlopen(req, timeout=10) as resp:
+                    hdrs = getattr(resp, "headers", None) or {}
+                    meta["head_ok"] = True
+                    lm = hdrs.get("Last-Modified")
+                    if lm:
+                        try:
+                            meta["published_at"] = parsedate_to_datetime(lm).astimezone(timezone.utc).isoformat()
+                        except Exception:
+                            pass
+                    etag = str(hdrs.get("ETag") or "").strip().strip('"')
+                    if etag:
+                        meta["etag"] = etag
+                    gen = str(hdrs.get("x-goog-generation") or "").strip()
+                    if gen:
+                        meta["generation"] = gen
+                    mgen = str(hdrs.get("x-goog-metageneration") or "").strip()
+                    if mgen:
+                        meta["metageneration"] = mgen
+                    cl_raw = str(hdrs.get("Content-Length") or "").strip()
+                    if cl_raw.isdigit():
+                        meta["content_length"] = int(cl_raw)
+            except Exception:
+                pass
+
+        # Insiders version strings carry an explicit embedded build timestamp (YYYYMMDDHHMMSS)
+        if not meta["published_at"]:
+            raw_v = str(build.get("raw_version") or "")
+            m = re.search(r"(202[0-9]{11})", raw_v)
+            if m:
+                d = m.group(1)
+                meta["published_at"] = f"{d[:4]}-{d[4:6]}-{d[6:8]}T{d[8:10]}:{d[10:12]}:{d[12:14]}Z"
+
+        # Reuse legacy timestamp cache only if HEAD did not supply one and not flagged as a rebuild
+        if not meta["published_at"] and not build.get("_is_same_version_rebuild"):
+            legacy_ts_file = CACHE_DIR / f"ag_ts_{ver_slug}.txt"
+            if legacy_ts_file.is_file():
+                try:
+                    val = legacy_ts_file.read_text(encoding="utf-8").strip()
+                    if val and timestamp(val):
+                        meta["published_at"] = val
+                except OSError:
+                    pass
+
+        if meta["published_at"] or meta["etag"] or meta["generation"]:
+            try:
+                replace_text(meta_file, json.dumps(meta, indent=2, sort_keys=True))
+            except OSError:
+                pass
+
+        # Propagate discovered validators onto build dict for downstream cache keying
+        if meta["etag"]:
+            build["etag"] = meta["etag"]
+        if meta["generation"]:
+            build["generation"] = meta["generation"]
+        if meta["metageneration"]:
+            build["metageneration"] = meta["metageneration"]
+        if meta["content_length"] is not None:
+            build["content_length"] = meta["content_length"]
+
+        self._build_meta_cache[mem_key] = dict(meta)
+        return meta
 
     def list_available_builds(self, max_stable: int = 8) -> List[Dict[str, str]]:
         builds: List[Dict[str, str]] = []
@@ -1373,47 +1541,33 @@ class AntigravityDesktopScanner:
         return builds
 
     def get_build_timestamp(self, build: Dict[str, str]) -> str:
-        """Fetch and cache the exact Last-Modified publication timestamp of a build on GCS."""
-        CACHE_DIR.mkdir(parents=True, exist_ok=True)
-        ver_slug = re.sub(r"[^0-9A-Za-z._-]", "_", build["version"])
-        ts_file = CACHE_DIR / f"ag_ts_{ver_slug}.txt"
-        if ts_file.exists():
-            return ts_file.read_text(encoding="utf-8").strip()
+        """Return authoritative artifact publication timestamp (Last-Modified / Insiders stamp / official date).
 
-        raw_v = build.get("raw_version", "")
-        m = re.search(r"(202[0-9]{11})", raw_v)
-        if m:
-            d = m.group(1)
-            iso = f"{d[:4]}-{d[4:6]}-{d[6:8]}T{d[8:10]}:{d[10:12]}:{d[12:14]}Z"
-            ts_file.write_text(iso, encoding="utf-8")
-            return iso
-
-        try:
-            from email.utils import parsedate_to_datetime
-            req = urllib.request.Request(
-                build["binary_url"],
-                method="HEAD",
-                headers={"User-Agent": "ModelPulse-Tracker/2.0"},
-            )
-            with urllib.request.urlopen(req, timeout=10) as resp:
-                lm = resp.headers.get("Last-Modified")
-                if lm:
-                    dt = parsedate_to_datetime(lm).astimezone(timezone.utc)
-                    iso = dt.isoformat()
-                    ts_file.write_text(iso, encoding="utf-8")
-                    return iso
-        except Exception:
-            pass
-        return datetime.now(timezone.utc).isoformat()
+        Never substitutes datetime.now() when publication timing cannot be established; returns "" instead.
+        """
+        meta = self.get_build_metadata(build)
+        if meta.get("published_at"):
+            return str(meta["published_at"])
+        ver_key = str(build.get("version") or "").strip().lstrip("vV")
+        official_date = str(self._official_release_dates.get(ver_key) or "").strip()
+        if re.fullmatch(r"\d{4}-\d{2}-\d{2}", official_date):
+            return f"{official_date}T00:00:00+00:00"
+        return ""
 
     def get_rodata_for_build(self, build: Dict[str, str]) -> bytes:
         """Fetch full ELF64 .rodata (32 MB ceiling; legacy 3.5 MB cap removed)."""
         return self.get_full_rodata_for_build(build)
 
     def get_full_rodata_for_build(self, build: Dict[str, str], max_bytes: int = 32_000_000) -> bytes:
-        """Fetch full ELF64 .rodata via extract_elf_rodata_full (default 32 MB, cached per build)."""
-        ver_slug = re.sub(r"[^0-9A-Za-z._-]", "_", build["version"])
-        ro_cache_file = CACHE_DIR / f"ag_rodata_full_{ver_slug}.bin"
+        """Fetch full ELF64 .rodata via extract_elf_rodata_full, keyed by (version, execution_id, validator)."""
+        ver_slug, id_slug = self._build_cache_identity(build)
+        ro_cache_file = (
+            CACHE_DIR / f"ag_rodata_full_{ver_slug}_{id_slug}.bin"
+            if id_slug
+            else CACHE_DIR / f"ag_rodata_full_{ver_slug}.bin"
+        )
+        legacy_ro_file = CACHE_DIR / f"ag_rodata_full_{ver_slug}.bin"
+
         if ro_cache_file.is_file():
             try:
                 cached = ro_cache_file.read_bytes()
@@ -1422,9 +1576,31 @@ class AntigravityDesktopScanner:
                     return cached[:max_bytes]
             except OSError:
                 pass
+
+        # Preserve valid existing legacy version-only cache when no same-version rebuild was detected
+        if (
+            ro_cache_file != legacy_ro_file
+            and not build.get("_is_same_version_rebuild")
+            and legacy_ro_file.is_file()
+        ):
+            try:
+                cached = legacy_ro_file.read_bytes()
+                if cached:
+                    self.metrics.record_cache_hit(len(cached))
+                    return cached[:max_bytes]
+            except OSError:
+                pass
+
+        cache_validator = str(
+            build.get("sha256")
+            or build.get("generation")
+            or build.get("etag")
+            or build.get("execution_id")
+            or ""
+        )
         data = extract_elf_rodata_full(
             build["binary_url"],
-            cache_key=build.get("sha256", ""),
+            cache_key=cache_validator,
             max_bytes=max_bytes,
             metrics=self.metrics,
             cache=self.artifact_cache,
@@ -2260,6 +2436,9 @@ class AntigravityDesktopScanner:
                         seen_state["proto_tokens"] = sorted(prev_proto_seen | set(fresh_tl) | set(fresh_enum_models))
                         seen_state["cfg_tokens"] = sorted(prev_cfg_seen | set(fresh_cfg_tokens))
                         seen_state["latest_version"] = new_build["version"]
+                        seen_state["last_feature_card_version"] = new_build["version"]
+                        seen_state["last_scanned_version"] = new_build["version"]
+                        seen_state["last_successfully_processed_version"] = new_build["version"]
                         seen_state["latest_card"] = card
                         _save_baselines(baselines)
                         cards.append(card)
@@ -2267,7 +2446,189 @@ class AntigravityDesktopScanner:
                     cards.append(prev_card)
             except Exception as exc:
                 print(f"[AntigravityScanner] Feature insights diff warning ({transition}): {exc}")
+
+        # Propagate timestamp-accuracy & same-version-rebuild suppression guards onto emitted cards
+        pub_unknown = not bool(str(pub_iso or "").strip())
+        is_rebuild = bool(new_build.get("_is_same_version_rebuild"))
+        ver_key = str(new_build.get("version") or "").strip().lstrip("vV")
+        official_rel_date = str(self._official_release_dates.get(ver_key) or "").strip()
+        for c in cards:
+            if not isinstance(c, dict):
+                continue
+            if official_rel_date and not c.get("official_release_date"):
+                c["official_release_date"] = official_rel_date
+            if pub_unknown and c.get("new_version") == new_build.get("version"):
+                c["publication_time_unknown"] = True
+                c["timestamp_invalid"] = True
+                c["skip_discord"] = True
+            if is_rebuild and c.get("new_version") == new_build.get("version"):
+                c["is_same_version_rebuild"] = True
+                c["skip_discord"] = True
         return cards
+
+    def _track_build_identity_and_rollout(
+        self,
+        *,
+        baselines: MutableMapping[str, Any],
+        builds: Sequence[Dict[str, Any]],
+        rollout_status: Dict[str, Any],
+        official_dates: Dict[str, str],
+        now_iso: str,
+    ) -> Dict[str, Any]:
+        """Track per-channel artifact identity, same-version rebuilds, official dates, and Stable rollout state."""
+        identities_root: Dict[str, Dict[str, Any]] = baselines.setdefault("ag_desktop_build_identities", {})
+        rollout_root: Dict[str, Any] = baselines.setdefault("ag_desktop_rollout_state", {})
+        rollout_versions: Dict[str, Any] = rollout_root.setdefault("versions", {})
+        rollout_events: List[Dict[str, Any]] = list(rollout_root.get("events") or [])
+        summary: Dict[str, Any] = {"rebuilds_detected": [], "rollout_event": "unchanged"}
+
+        for b in builds:
+            chan = str(b.get("channel") or "stable").lower()
+            ver = str(b.get("version") or "").strip()
+            if not ver:
+                continue
+            meta = self.get_build_metadata(b)
+            exec_id = str(b.get("execution_id") or meta.get("execution_id") or "").strip()
+            gen = str(meta.get("generation") or b.get("generation") or "").strip()
+            etag = str(meta.get("etag") or b.get("etag") or "").strip().strip('"')
+            pub_at = str(meta.get("published_at") or "").strip()
+            official_date = str(official_dates.get(ver.lstrip("vV")) or "").strip()
+
+            chan_map = identities_root.setdefault(chan, {})
+            prev = chan_map.get(ver)
+            is_rebuild = False
+            event_type = "unchanged"
+            if not isinstance(prev, dict):
+                event_type = "new_version"
+                rec = {
+                    "version": ver,
+                    "channel": chan,
+                    "execution_id": exec_id,
+                    "generation": gen,
+                    "metageneration": str(meta.get("metageneration") or ""),
+                    "etag": etag,
+                    "content_length": meta.get("content_length"),
+                    "first_seen_at": now_iso,
+                    "published_at": pub_at,
+                    "official_release_date": official_date,
+                    "last_seen_at": now_iso,
+                    "rebuild_count": 0,
+                    "rebuilds": [],
+                    "last_event_type": event_type,
+                }
+                chan_map[ver] = rec
+            else:
+                rec = prev
+                prev_exec = str(rec.get("execution_id") or "").strip()
+                prev_gen = str(rec.get("generation") or "").strip()
+                prev_etag = str(rec.get("etag") or "").strip().strip('"')
+                exec_changed = bool(exec_id and prev_exec and exec_id != prev_exec)
+                gen_changed = bool(gen and prev_gen and gen != prev_gen)
+                etag_changed = bool(etag and prev_etag and etag != prev_etag)
+                if exec_changed or gen_changed or etag_changed:
+                    is_rebuild = True
+                    event_type = "same_version_rebuild"
+                    b["_is_same_version_rebuild"] = True
+                    rebuilds = list(rec.get("rebuilds") or [])
+                    rebuild_entry = {
+                        "detected_at": now_iso,
+                        "prev_execution_id": prev_exec,
+                        "new_execution_id": exec_id or prev_exec,
+                        "prev_generation": prev_gen,
+                        "new_generation": gen or prev_gen,
+                        "prev_etag": prev_etag,
+                        "new_etag": etag or prev_etag,
+                        "published_at": pub_at,
+                    }
+                    rebuilds.append(rebuild_entry)
+                    rec["rebuilds"] = rebuilds[-20:]
+                    rec["rebuild_count"] = int(rec.get("rebuild_count") or 0) + 1
+                    rec["last_event_type"] = event_type
+                    summary["rebuilds_detected"].append({"channel": chan, "version": ver, **rebuild_entry})
+                if exec_id:
+                    rec["execution_id"] = exec_id
+                if gen:
+                    rec["generation"] = gen
+                if meta.get("metageneration"):
+                    rec["metageneration"] = str(meta["metageneration"])
+                if etag:
+                    rec["etag"] = etag
+                if meta.get("content_length") is not None:
+                    rec["content_length"] = meta["content_length"]
+                if pub_at:
+                    rec["published_at"] = pub_at
+                if official_date:
+                    rec["official_release_date"] = official_date
+                rec["last_seen_at"] = now_iso
+
+            # Record Stable rollout progression independently from new_version and same_version_rebuild
+            if chan == "stable" and rollout_status.get("ok"):
+                r_ver = str(rollout_status.get("version") or "").strip().lstrip("vV")
+                if r_ver and r_ver == ver.lstrip("vV"):
+                    pct = rollout_status.get("rollout_percent")
+                    is_full = bool(rollout_status.get("is_full_rollout"))
+                    rv = rollout_versions.get(ver)
+                    if not isinstance(rv, dict):
+                        rv = {
+                            "version": ver,
+                            "execution_id": exec_id,
+                            "first_seen_at": rec.get("first_seen_at", now_iso),
+                            "published_at": pub_at,
+                            "official_release_date": official_date,
+                            "rollout_percent": None,
+                            "is_full_rollout": False,
+                            "partial_rollout_at": "",
+                            "full_rollout_at": "",
+                            "last_event_type": "unchanged",
+                        }
+                        rollout_versions[ver] = rv
+                    prev_pct = rv.get("rollout_percent")
+                    prev_full = bool(rv.get("is_full_rollout"))
+                    r_event = "unchanged"
+                    if is_rebuild:
+                        r_event = "same_version_rebuild"
+                    elif is_full and not prev_full:
+                        r_event = "full_rollout"
+                        if not rv.get("full_rollout_at"):
+                            rv["full_rollout_at"] = now_iso
+                    elif pct is not None and 0 < float(pct) < 100 and (prev_pct is None or float(pct) != float(prev_pct)):
+                        r_event = "partial_rollout"
+                        if not rv.get("partial_rollout_at"):
+                            rv["partial_rollout_at"] = now_iso
+                    elif event_type == "new_version":
+                        r_event = "new_version"
+
+                    rv["rollout_percent"] = pct
+                    rv["is_full_rollout"] = is_full
+                    if exec_id:
+                        rv["execution_id"] = exec_id
+                    if pub_at:
+                        rv["published_at"] = pub_at
+                    if official_date:
+                        rv["official_release_date"] = official_date
+                    rv["last_checked_at"] = now_iso
+                    rv["last_event_type"] = r_event
+
+                    if r_event != "unchanged":
+                        rollout_events.append({
+                            "event_type": r_event,
+                            "version": ver,
+                            "execution_id": exec_id,
+                            "rollout_percent": pct,
+                            "is_full_rollout": is_full,
+                            "observed_at": now_iso,
+                            "published_at": pub_at,
+                            "official_release_date": official_date,
+                        })
+                        summary["rollout_event"] = r_event
+
+                    rollout_root["latest_version"] = ver
+                    rollout_root["latest_rollout_percent"] = pct
+                    rollout_root["latest_is_full_rollout"] = is_full
+                    rollout_root["last_checked_at"] = now_iso
+
+        rollout_root["events"] = rollout_events[-100:]
+        return summary
 
     def scan(self, max_stable: int = 8) -> List[Dict[str, Any]]:
         now_iso = datetime.now(timezone.utc).isoformat()
@@ -2294,15 +2655,46 @@ class AntigravityDesktopScanner:
             self.source_health["antigravity"] = rec.to_dict()
             return []
 
+        official_dates = self.fetch_official_release_dates(baselines)
+        rollout_status = self.fetch_stable_rollout_status()
+        identity_summary = self._track_build_identity_and_rollout(
+            baselines=baselines,
+            builds=builds,
+            rollout_status=rollout_status,
+            official_dates=official_dates,
+            now_iso=now_iso,
+        )
+        _save_baselines(baselines)
+
         slice_errors = 0
+        stable_slice_errors = 0
+        insiders_slice_errors = 0
+        build_rodata_ok: Dict[str, bool] = {}
         with ThreadPoolExecutor(max_workers=4) as pool:
-            future_map = {pool.submit(self.get_models_for_build, b): b["version"] for b in builds}
+            future_map = {pool.submit(self.get_models_for_build, b): b for b in builds}
             for fut in as_completed(future_map):
+                b = future_map[fut]
+                ver = b["version"]
+                chan = str(b.get("channel") or "stable").lower()
                 try:
                     fut.result()
+                    ro = self.get_rodata_for_build(b)
+                    ok_ro = bool(ro)
+                    build_rodata_ok[ver] = ok_ro
+                    if not ok_ro:
+                        slice_errors += 1
+                        if chan == "insiders":
+                            insiders_slice_errors += 1
+                        else:
+                            stable_slice_errors += 1
+                        self.last_errors.append({"stage": "rodata_slice", "version": ver, "error": "empty rodata", "error_category": "truncated_download"})
                 except Exception as exc:
                     slice_errors += 1
-                    ver = future_map[fut]
+                    if chan == "insiders":
+                        insiders_slice_errors += 1
+                    else:
+                        stable_slice_errors += 1
+                    build_rodata_ok[ver] = False
                     self.last_errors.append({"stage": "rodata_slice", "version": ver, "error": str(exc), "error_category": "network_error"})
                     print(f"[AntigravityScanner] Build slice warning ({ver}): {exc}")
 
@@ -2322,11 +2714,14 @@ class AntigravityDesktopScanner:
                     "models": ins_models,
                 }
             except Exception as exc:
+                insiders_slice_errors += 1
                 self.last_errors.append({"stage": "insiders_removal", "version": latest_ins["version"], "error": str(exc), "error_category": "parse_error"})
                 print(f"[AntigravityScanner] Insiders removal check warning: {exc}")
 
         all_cards: List[Dict[str, Any]] = []
         diff_errors = 0
+        stable_diff_errors = 0
+        insiders_diff_errors = 0
 
         stable_diffs: List[Dict[str, Any]] = []
         for i in range(len(stable_builds) - 2, -1, -1):
@@ -2344,6 +2739,7 @@ class AntigravityDesktopScanner:
                 )
             except Exception as exc:
                 diff_errors += 1
+                stable_diff_errors += 1
                 self.last_errors.append({"stage": "stable_diff", "version": f"{older['version']}->{newer['version']}", "error": str(exc), "error_category": "parse_error"})
                 print(f"[AntigravityScanner] Stable diff error ({older['version']} -> {newer['version']}): {exc}")
         all_cards.extend(stable_diffs)
@@ -2361,6 +2757,7 @@ class AntigravityDesktopScanner:
                 )
             except Exception as exc:
                 diff_errors += 1
+                insiders_diff_errors += 1
                 self.last_errors.append({"stage": "insiders_diff", "version": insiders_builds[0]["version"], "error": str(exc), "error_category": "parse_error"})
                 print(f"[AntigravityScanner] Insiders diff error: {exc}")
 
@@ -2371,8 +2768,97 @@ class AntigravityDesktopScanner:
         err_cat = ""
         if total_errs > 0:
             err_cat = self.last_errors[0].get("error_category", "network_error") if self.last_errors else "network_error"
+
+        # Advance per-channel processed baselines unconditionally ONLY on complete, error-free inspection
         baselines_after = _load_baselines()
+        stable_latest = stable_builds[0] if stable_builds else None
+        insiders_latest = insiders_builds[0] if insiders_builds else None
+        stable_complete = bool(
+            stable_latest
+            and stable_slice_errors == 0
+            and stable_diff_errors == 0
+            and build_rodata_ok.get(stable_latest["version"], False)
+        )
+        insiders_complete = bool(
+            insiders_latest
+            and insiders_slice_errors == 0
+            and insiders_diff_errors == 0
+            and build_rodata_ok.get(insiders_latest["version"], False)
+        )
+
+        stable_seen = baselines_after.setdefault("ag_stable_seen_features", {})
+        if stable_complete and stable_latest is not None:
+            # Preserve last_feature_card_version separately from processed version
+            if not stable_seen.get("last_feature_card_version") and isinstance(stable_seen.get("latest_card"), dict):
+                prev_fv = str(stable_seen["latest_card"].get("new_version") or "").strip()
+                if prev_fv:
+                    stable_seen["last_feature_card_version"] = prev_fv
+            stable_seen["last_scanned_version"] = stable_latest["version"]
+            stable_seen["latest_version"] = stable_latest["version"]
+            stable_seen["last_successfully_processed_version"] = stable_latest["version"]
+            if stable_latest.get("execution_id"):
+                stable_seen["last_scanned_execution_id"] = stable_latest["execution_id"]
+            if stable_latest.get("generation"):
+                stable_seen["last_scanned_generation"] = stable_latest["generation"]
+            if stable_latest.get("etag"):
+                stable_seen["last_scanned_etag"] = stable_latest["etag"]
+            stable_seen["last_scanned_at"] = now_iso
+
+        insiders_seen = baselines_after.setdefault("ag_insiders_seen_features", {})
+        if insiders_complete and insiders_latest is not None:
+            if not insiders_seen.get("last_feature_card_version") and isinstance(insiders_seen.get("latest_card"), dict):
+                prev_iv = str(insiders_seen["latest_card"].get("new_version") or "").strip()
+                if prev_iv:
+                    insiders_seen["last_feature_card_version"] = prev_iv
+            insiders_seen["last_scanned_version"] = insiders_latest["version"]
+            insiders_seen["latest_version"] = insiders_latest["version"]
+            insiders_seen["last_successfully_processed_version"] = insiders_latest["version"]
+            if insiders_latest.get("generation"):
+                insiders_seen["last_scanned_generation"] = insiders_latest["generation"]
+            if insiders_latest.get("etag"):
+                insiders_seen["last_scanned_etag"] = insiders_latest["etag"]
+            insiders_seen["last_scanned_at"] = now_iso
+
         health_bucket = baselines_after.setdefault("ag_desktop_health", {})
+        channels_health: Dict[str, Any] = dict(health_bucket.get("channels") or {})
+        prev_stable_proc = str(
+            (channels_health.get("stable") or {}).get("last_successfully_processed_version")
+            or stable_seen.get("last_successfully_processed_version")
+            or ""
+        )
+        prev_insiders_proc = str(
+            (channels_health.get("insiders") or {}).get("last_successfully_processed_version")
+            or insiders_seen.get("last_successfully_processed_version")
+            or ""
+        )
+        stable_obs_ver = stable_latest["version"] if stable_latest else str((channels_health.get("stable") or {}).get("current_observed_version") or "")
+        insiders_obs_ver = insiders_latest["version"] if insiders_latest else str((channels_health.get("insiders") or {}).get("current_observed_version") or "")
+        stable_proc_ver = stable_latest["version"] if (stable_complete and stable_latest) else prev_stable_proc
+        insiders_proc_ver = insiders_latest["version"] if (insiders_complete and insiders_latest) else prev_insiders_proc
+
+        channels_health["stable"] = {
+            "current_observed_version": stable_obs_ver,
+            "last_successfully_processed_version": stable_proc_ver,
+            "last_feature_card_version": str(stable_seen.get("last_feature_card_version") or ""),
+            "execution_id": str((stable_latest or {}).get("execution_id") or ""),
+            "published_at": self.get_build_timestamp(stable_latest) if stable_latest else "",
+            "official_release_date": str(official_dates.get(stable_obs_ver.lstrip("vV")) or ""),
+            "rollout_percent": rollout_status.get("rollout_percent") if rollout_status.get("ok") else None,
+            "is_full_rollout": bool(rollout_status.get("is_full_rollout")) if rollout_status.get("ok") else False,
+            "complete": stable_complete,
+            "health_status": "healthy" if stable_complete else "degraded",
+            "last_attempted_check": now_iso,
+        }
+        channels_health["insiders"] = {
+            "current_observed_version": insiders_obs_ver,
+            "last_successfully_processed_version": insiders_proc_ver,
+            "last_feature_card_version": str(insiders_seen.get("last_feature_card_version") or ""),
+            "published_at": self.get_build_timestamp(insiders_latest) if insiders_latest else "",
+            "complete": insiders_complete,
+            "health_status": "healthy" if insiders_complete else "degraded",
+            "last_attempted_check": now_iso,
+        }
+
         rec = _persist_health_state(
             health_bucket,
             now_iso=now_iso,
@@ -2389,9 +2875,29 @@ class AntigravityDesktopScanner:
             deep_inspection_ok=(slice_errors == 0 and diff_errors == 0),
             fallback_events=self.metrics.fallback_events,
         )
+        health_bucket["channels"] = channels_health
+        health_bucket["stable_observed_version"] = stable_obs_ver
+        health_bucket["stable_processed_version"] = stable_proc_ver
+        health_bucket["insiders_observed_version"] = insiders_obs_ver
+        health_bucket["insiders_processed_version"] = insiders_proc_ver
         _save_baselines(baselines_after)
+
+        health_dict = rec.to_dict()
+        health_dict["channels"] = channels_health
+        health_dict["stable_observed_version"] = stable_obs_ver
+        health_dict["stable_processed_version"] = stable_proc_ver
+        health_dict["insiders_observed_version"] = insiders_obs_ver
+        health_dict["insiders_processed_version"] = insiders_proc_ver
         self.last_health = rec
-        self.source_health["antigravity"] = rec.to_dict()
+        self.source_health["antigravity"] = health_dict
+        self.last_run_report = {
+            "stable_observed": stable_obs_ver,
+            "stable_processed": stable_proc_ver,
+            "insiders_observed": insiders_obs_ver,
+            "insiders_processed": insiders_proc_ver,
+            "rebuilds_detected": identity_summary["rebuilds_detected"],
+            "rollout_event": identity_summary["rollout_event"],
+        }
         return all_cards
 
 
@@ -2538,7 +3044,7 @@ class AntigravityCliScanner:
         cli_flags: Set[str] = set()
         changelog_buf = bytearray()
         capturing_changelog = False
-        pub_iso = datetime.now(timezone.utc).isoformat()
+        pub_iso = ""
         decomp = zlib.decompressobj(16 + zlib.MAX_WBITS)
         overlap = b""
         raw_rpc_pairs: List[Tuple[str, str]] = []
@@ -2703,7 +3209,8 @@ class AntigravityCliScanner:
         new_models = set(new_snap.get("models") or [])
         added = new_models - old_models
         cards: List[Dict[str, Any]] = []
-        pub_iso = str(new_snap.get("detected_at") or datetime.now(timezone.utc).isoformat())
+        pub_iso = str(new_snap.get("detected_at") or "").strip()
+        pub_unknown = not bool(pub_iso)
         transition = f"{old_build['version']} -> {new_build['version']}"
 
         is_promoted = bool(
@@ -2923,6 +3430,12 @@ class AntigravityCliScanner:
                             extra_metadata=extra_meta,
                         )
                     )
+        if pub_unknown:
+            for c in cards:
+                if isinstance(c, dict) and c.get("new_version") == new_build.get("version"):
+                    c["publication_time_unknown"] = True
+                    c["timestamp_invalid"] = True
+                    c["skip_discord"] = True
         return cards
 
     def scan(
@@ -3184,7 +3697,7 @@ class AntigravityAcpScanner:
                 cl = int(resp.headers.get("Content-Length", "0") or 0)
                 lm = resp.headers.get("Last-Modified", "")
                 etag = (resp.headers.get("ETag", "") or "").strip('"')
-                iso_ts = datetime.now(timezone.utc).isoformat()
+                iso_ts = ""
                 if lm:
                     try:
                         iso_ts = parsedate_to_datetime(lm).astimezone(timezone.utc).isoformat()
@@ -3461,7 +3974,7 @@ class AntigravityAcpScanner:
             "last_modified": head_meta.get("last_modified", ""),
             "etag": head_meta.get("etag", "") or actual_sha[:16],
             "sha256": actual_sha,
-            "detected_at": head_meta.get("detected_at", datetime.now(timezone.utc).isoformat()),
+            "detected_at": head_meta.get("detected_at", ""),
             "doc_size": total_uncomp,
             "active_count": len(models),
             "models": sorted(models),
@@ -4070,7 +4583,7 @@ class AntigravityIdeScanner:
         model_enums: Set[str] = set()
         config_messages: Set[str] = set()
         reasoning_controls: Set[str] = set()
-        pub_iso = datetime.now(timezone.utc).isoformat()
+        pub_iso = ""
         etag = (head_meta or {}).get("etag", "")
         last_mod = (head_meta or {}).get("last_modified", "")
         expected_cl = (head_meta or {}).get("content_length")
@@ -4355,7 +4868,8 @@ class AntigravityIdeScanner:
                 if not old_snap.get("complete", True) or not new_snap.get("complete", True):
                     raise ValueError(f"[truncated_download] Incomplete IDE snapshot for {newer['version']}")
                 added = set(new_snap.get("models") or []) - set(old_snap.get("models") or [])
-                pub_iso = str(new_snap.get("detected_at") or datetime.now(timezone.utc).isoformat())
+                pub_iso = str(new_snap.get("detected_at") or "").strip()
+                pub_unknown = not bool(pub_iso)
                 transition = f"{older['version']} -> {newer['version']}"
                 if added:
                     family_groups = group_models_by_family(added)
@@ -4391,8 +4905,11 @@ class AntigravityIdeScanner:
                         }
                         if backfill:
                             card_obj["backfill"] = True
-                        if skip_discord or backfill:
+                        if skip_discord or backfill or pub_unknown:
                             card_obj["skip_discord"] = True
+                        if pub_unknown:
+                            card_obj["publication_time_unknown"] = True
+                            card_obj["timestamp_invalid"] = True
                         cards.append(card_obj)
 
                 # Monitor BOTH Insiders AND Stable independently so ag_ide_stable_seen_features never stays missing!

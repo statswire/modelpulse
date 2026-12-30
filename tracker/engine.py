@@ -1701,7 +1701,14 @@ class TrackerEngine:
                 seen_ids.add(AG_GRADUATION_ALERT_VERSION)
             _carry_identity_marks(stories, previous_stories, seen_ids)
             intel_ids_in_feed = {c["id"] for c in all_cards if c.get("intelligence")}
-            skip_discord_ids_in_feed = {c["id"] for c in all_cards if c.get("skip_discord")}
+            skip_discord_ids_in_feed = {
+                c["id"]
+                for c in all_cards
+                if c.get("skip_discord")
+                or c.get("publication_time_unknown")
+                or c.get("timestamp_invalid")
+                or c.get("is_same_version_rebuild")
+            }
             backfill_ids_in_feed = {c["id"] for c in all_cards if c.get("backfill")}
             notify_cutoff = (now - NOTIFY_MAX_AGE).isoformat()
             notify_stories: List[Dict[str, Any]] = []
@@ -1711,7 +1718,15 @@ class TrackerEngine:
                 story_seen_ids |= marks
                 if marks <= seen_ids or s["backfill"] or s.get("candidate_only"):
                     continue
-                if s.get("kind") == "registry" or s.get("event_label") == "Registry update" or s.get("skip_discord") or s.get("is_metadata_diff") or s.get("timestamp_invalid"):
+                if (
+                    s.get("kind") == "registry"
+                    or s.get("event_label") == "Registry update"
+                    or s.get("skip_discord")
+                    or s.get("is_metadata_diff")
+                    or s.get("timestamp_invalid")
+                    or s.get("publication_time_unknown")
+                    or s.get("is_same_version_rebuild")
+                ):
                     continue
                 s_cids = list(s.get("card_ids") or [])
                 if s_cids and all(cid in skip_discord_ids_in_feed or cid in backfill_ids_in_feed for cid in s_cids):

@@ -680,11 +680,26 @@ def parse_releases_json(raw_bytes: bytes) -> Dict[str, Any]:
         raise ValueError("releases.json missing 'latest' object")
 
     latest_clean: Dict[str, str] = {}
+    latest_dates: Dict[str, str] = {}
+    version_dates: Dict[str, str] = {}
     for prod, info in sorted(payload["latest"].items()):
         if isinstance(info, dict):
-            latest_clean[str(prod)] = str(info.get("version") or info.get("tag") or "")
+            ver = str(info.get("version") or info.get("tag") or "").strip()
+            dt_str = str(info.get("date") or info.get("releaseDate") or "").strip()
+            latest_clean[str(prod)] = ver
+            if dt_str:
+                latest_dates[str(prod)] = dt_str
+                if ver:
+                    version_dates[ver.lstrip("vV")] = dt_str
         else:
             latest_clean[str(prod)] = str(info)
+    # Also harvest official release dates from any historical releases list if present
+    for rel in (payload.get("releases") or []):
+        if isinstance(rel, dict):
+            r_ver = str(rel.get("version") or rel.get("tag") or "").strip().lstrip("vV")
+            r_dt = str(rel.get("date") or rel.get("releaseDate") or "").strip()
+            if r_ver and r_dt and r_ver not in version_dates:
+                version_dates[r_ver] = r_dt
     semantic_obj = {
         "products": sorted(str(p) for p in (payload.get("products") or [])),
         "latest": latest_clean,
@@ -693,6 +708,8 @@ def parse_releases_json(raw_bytes: bytes) -> Dict[str, Any]:
     return {
         "urls": [],
         "latest": latest_clean,
+        "latest_dates": latest_dates,
+        "version_dates": version_dates,
         "semantic_text": semantic_text,
         "semantic_hash": hashlib.sha256(semantic_text.encode("utf-8")).hexdigest(),
     }
