@@ -3955,6 +3955,8 @@ class AntigravityIdeScanner:
     and emits 10-field SourceHealthRecord status.
     """
 
+    FAILED_EXTRACTION_COOLDOWN_SECONDS = 3600
+
     def __init__(self, fetcher: Optional[ConditionalFetcher] = None) -> None:
         self.metrics = MetricsRecorder()
         self.fetcher = fetcher or ConditionalFetcher(timeout=30.0, metrics=self.metrics)
@@ -4272,10 +4274,16 @@ class AntigravityIdeScanner:
         backfill: bool = False,
         skip_discord: bool = False,
     ) -> List[Dict[str, Any]]:
-        now_iso = datetime.now(timezone.utc).isoformat()
+        now_dt = datetime.now(timezone.utc)
+        now_iso = now_dt.isoformat()
+        ts_now = now_dt.timestamp()
         self.last_errors = []
         baselines = _load_baselines()
         ide_health: Dict[str, Any] = baselines.setdefault("ag_ide_health", {})
+        cooldown_map: Dict[str, Dict[str, Any]] = ide_health.setdefault("failed_extraction_cooldown", {})
+        if not isinstance(cooldown_map, dict):
+            cooldown_map = {}
+            ide_health["failed_extraction_cooldown"] = cooldown_map
         builds = self.list_available_builds(max_stable=max_stable)
         if len(builds) < 2:
             rec = _persist_health_state(
@@ -4298,6 +4306,7 @@ class AntigravityIdeScanner:
 
         cards: List[Dict[str, Any]] = []
         diff_errors = 0
+        cooldown_skipped = 0
         truncated = False
         parse_err = ""
         err_cat = ""
@@ -4305,12 +4314,42 @@ class AntigravityIdeScanner:
         processed_channels: Set[str] = set()
         inspected_snaps: Dict[str, Dict[str, Any]] = {}
 
+        def _cd_key(b: Dict[str, str]) -> str:
+            return f"{b.get('channel', 'stable')}:{b.get('version', '')}:{b.get('execution_id', '')}"
+
+        def _active_cooldown(b: Dict[str, str]) -> Optional[Dict[str, Any]]:
+            cd = cooldown_map.get(_cd_key(b))
+            if not isinstance(cd, dict):
+                return None
+            retry_after = float(cd.get("retry_after_seconds") or self.FAILED_EXTRACTION_COOLDOWN_SECONDS)
+            elapsed = ts_now - float(cd.get("attempted_epoch") or 0.0)
+            if 0.0 <= elapsed < retry_after:
+                return {**cd, "remaining_seconds": int(retry_after - elapsed)}
+            return None
+
         for i in range(len(builds) - 1):
             newer = builds[i]
             older = builds[i + 1]
+            cd_hit = _active_cooldown(newer) or _active_cooldown(older)
+            if cd_hit is not None:
+                cooldown_skipped += 1
+                diff_errors += 1
+                cd_cat = str(cd_hit.get("error_category") or "parse_error")
+                if cd_cat == "truncated_download":
+                    truncated = True
+                err_cat = err_cat or cd_cat
+                self.last_errors.append({
+                    "stage": "ide_extract_cooldown",
+                    "version": f"{older['version']}->{newer['version']}",
+                    "error": f"Deferred retry ({cd_hit['remaining_seconds']}s remaining): {cd_hit.get('error', '')}",
+                    "error_category": cd_cat,
+                })
+                continue
             try:
                 old_snap = self.get_snapshot_for_build(older)
+                cooldown_map.pop(_cd_key(older), None)
                 new_snap = self.get_snapshot_for_build(newer)
+                cooldown_map.pop(_cd_key(newer), None)
                 inspected_snaps.setdefault(older["version"], old_snap)
                 inspected_snaps.setdefault(newer["version"], new_snap)
                 if not old_snap.get("complete", True) or not new_snap.get("complete", True):
@@ -4377,12 +4416,25 @@ class AntigravityIdeScanner:
             except Exception as exc:
                 diff_errors += 1
                 msg = str(exc)
-                local_cat = "truncated_download" if ("truncated" in msg.lower() or "[truncated_download]" in msg) else "parse_error"
+                local_cat = "truncated_download" if ("truncated" in msg.lower() or "[truncated_download]" in msg) else (
+                    "network_error" if "[network_error]" in msg else "parse_error"
+                )
                 if local_cat == "truncated_download":
                     truncated = True
                 else:
                     parse_err = parse_err or msg
                 err_cat = err_cat or local_cat
+                failed_b = older if older["version"] in msg else newer
+                cooldown_map[_cd_key(failed_b)] = {
+                    "version": failed_b["version"],
+                    "channel": failed_b.get("channel", "stable"),
+                    "execution_id": failed_b.get("execution_id", ""),
+                    "attempted_at": now_iso,
+                    "attempted_epoch": ts_now,
+                    "retry_after_seconds": self.FAILED_EXTRACTION_COOLDOWN_SECONDS,
+                    "error_category": local_cat,
+                    "error": msg[:240],
+                }
                 self.last_errors.append({
                     "stage": "ide_diff",
                     "version": f"{older['version']}->{newer['version']}",
@@ -4415,6 +4467,10 @@ class AntigravityIdeScanner:
             deep_inspection_ok=(diff_errors == 0),
             fallback_events=self.metrics.fallback_events,
         )
+        if cooldown_skipped > 0 and "failed_extraction_cooldown_active" not in rec.anomalies:
+            rec.anomalies.append("failed_extraction_cooldown_active")
+            ide_health["anomalies"] = list(rec.anomalies)
+        ide_health["failed_extraction_cooldown"] = cooldown_map
         # Always persist health record separately without corrupting feature baselines on failure
         latest_bl = _load_baselines()
         if diff_errors == 0 and baselines_dirty:
@@ -13537,10 +13593,14 @@ class HighAlphaLeakChannelsScanner:
         baselines: MutableMapping[str, Any],
     ) -> Tuple[List[Dict[str, Any]], bool]:
         """Shadow-mode official AI provider help-center monitor (Anthropic, OpenAI, Google, xAI)."""
+        state_path = BASELINES_FILE.parent / "help_center_state.json"
         shadow_log_path = BASELINES_FILE.parent / "intelligence" / "shadow_help_centers.json"
+        snapshot_cache_dir = CACHE_DIR / "help_center_snapshots"
         res = scan_official_help_centers(
             baselines,
+            state_path=state_path,
             shadow_log_path=shadow_log_path,
+            snapshot_cache_dir=snapshot_cache_dir,
         )
         status, detail = res["aggregate_health"]
         self._record_source_health("official-help-centers", status, detail)

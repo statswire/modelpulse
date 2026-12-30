@@ -525,7 +525,9 @@ class DeepSeekHarnessScanner:
             cached = self.cache.get_json_gz(cache_sha)
             if isinstance(cached, dict) and isinstance(cached.get("signals"), dict):
                 return cached["signals"]
-        return {}
+        # Fallback to compact model list persisted in state JSON if .cache/ was evicted or corrupted
+        compact_models = [str(m) for m in (rel_entry.get("models") or []) if m]
+        return {"models": compact_models} if compact_models else {}
 
     def _cache_release_payload(self, rel: Dict[str, Any], signals: Dict[str, Any]) -> str:
         stored = self.cache.put_json_gz(

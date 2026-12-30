@@ -55,8 +55,8 @@ jobs:
       - name: Install optional TLS fingerprint & card renderer deps
         run: pip install -q curl_cffi cryptography PyYAML Pillow 'tomli; python_version < "3.11"'
 
-      - name: Cache binary .rodata slices, HTTP ETag validators, intelligence state & npm metadata
-        uses: actions/cache@v4
+      - name: Restore binary .rodata slices, HTTP ETag validators, intelligence state & npm metadata cache
+        uses: actions/cache/restore@v4
         with:
           path: |
             .cache
@@ -181,6 +181,16 @@ jobs:
           path: .cache/public-billing-v1.json
           if-no-files-found: ignore
           retention-days: 7
+
+      - name: Save binary .rodata slices, HTTP ETag validators & compressed snapshots cache (even on cancellation)
+        if: always()
+        continue-on-error: true
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            .cache
+            data/intelligence
+          key: modelpulse-cache-${{ github.run_id }}
 
       - name: Re-dispatch next scan loop (circuit-breaker guarded)
         if: success() || failure()

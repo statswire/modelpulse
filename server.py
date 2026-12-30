@@ -39,7 +39,27 @@ _VOLATILE_FEED_KEYS = {
     "last_scan_at", "next_retry_at", "new_in_this_scan",
     "tracker_observed_at", "observed_at", "updated_at", "scheduled_at",
     "last_attempt", "last_attempt_at", "last_success_at", "duration_ms",
+    "last_attempted_check", "last_successful_check", "baseline_age_seconds",
+    "last_run_at", "last_poll_ts", "last_poll_at",
 }
+
+# Compact, non-sensitive scanner state files persisted durably in Git so
+# runner restarts, cancelled workflows, and Actions cache evictions never
+# lose baselines, ETag/Last-Modified validators, pending queues, dedupe keys,
+# or cross-surface first-seen records (large binaries/ASTs stay in .cache/).
+_PERSISTED_EXTENDED_STATE_PATHS = (
+    "data/antigravity_sdk_state.json",
+    "data/antigravity_extensions_state.json",
+    "data/antigravity_jetbrains_state.json",
+    "data/antigravity_eclipse_state.json",
+    "data/antigravity_web_state.json",
+    "data/antigravity_marketplace_state.json",
+    "data/antigravity_docs_state.json",
+    "data/deepseek_harness_state.json",
+    "data/antigravity_discovery_correlator.json",
+    "data/help_center_state.json",
+    "data/feature_lifecycle.json",
+)
 
 
 def _strip_volatile(obj):
@@ -223,6 +243,48 @@ def _merge_baselines_payloads(up: dict, loc: dict) -> dict:
                     entry_m["events"] = events_m
                 comb[mid] = entry_m
             merged[key] = comb
+        elif key == "ai_security_corporate_news" and isinstance(uval, dict) and isinstance(lval, dict):
+            comb = json.loads(json.dumps(lval))
+            u_seen = uval.get("seen_ids") if isinstance(uval.get("seen_ids"), dict) else {}
+            l_seen = comb.get("seen_ids") if isinstance(comb.get("seen_ids"), dict) else {}
+            merged_seen: dict[str, list] = {}
+            for sk in sorted(set(u_seen) | set(l_seen)):
+                uv = u_seen.get(sk) if isinstance(u_seen.get(sk), list) else []
+                lv = l_seen.get(sk) if isinstance(l_seen.get(sk), list) else []
+                ordered: list = []
+                seen_set: set[str] = set()
+                for item in uv + lv:
+                    s = str(item)
+                    if s not in seen_set:
+                        seen_set.add(s)
+                        ordered.append(item)
+                merged_seen[sk] = ordered[-250:]
+            comb["seen_ids"] = merged_seen
+            # Preserve pending body queue items from both sides without duplicates
+            u_q = uval.get("pending_body_queue") if isinstance(uval.get("pending_body_queue"), list) else []
+            l_q = comb.get("pending_body_queue") if isinstance(comb.get("pending_body_queue"), list) else []
+            q_by_url: dict[str, dict] = {}
+            for qi in u_q + l_q:
+                if isinstance(qi, dict) and qi.get("url"):
+                    q_by_url[str(qi["url"])] = qi
+            comb["pending_body_queue"] = list(q_by_url.values())[:100]
+            # Preserve cumulative seen incidents by incident_id
+            u_inc = uval.get("seen_incidents") if isinstance(uval.get("seen_incidents"), list) else []
+            l_inc = comb.get("seen_incidents") if isinstance(comb.get("seen_incidents"), list) else []
+            inc_by_id: dict[str, dict] = {}
+            for inc in u_inc + l_inc:
+                if isinstance(inc, dict):
+                    ik = str(inc.get("incident_id") or json.dumps(inc, sort_keys=True))
+                    inc_by_id[ik] = inc
+            comb["seen_incidents"] = list(inc_by_id.values())[-200:]
+            merged[key] = comb
+        elif key in ("ag_ide_health", "acp_health") and isinstance(uval, dict) and isinstance(lval, dict):
+            comb = json.loads(json.dumps(lval))
+            u_cd = uval.get("failed_extraction_cooldown") if isinstance(uval.get("failed_extraction_cooldown"), dict) else {}
+            l_cd = comb.get("failed_extraction_cooldown") if isinstance(comb.get("failed_extraction_cooldown"), dict) else {}
+            if u_cd or l_cd:
+                comb["failed_extraction_cooldown"] = {**u_cd, **l_cd}
+            merged[key] = comb
         else:
             merged[key] = lval
     return merged
@@ -277,6 +339,73 @@ def _resolve_rebased_conflict_file(wt: pathlib.Path, rel_path: str, run_fn) -> b
             if isinstance(up_bl, dict) and isinstance(loc_bl, dict):
                 merged_bl = _merge_baselines_payloads(up_bl, loc_bl)
                 target.write_text(json.dumps(merged_bl, indent=2), encoding="utf-8")
+                return run_fn(["git", "add", "--", rel_path], timeout=30).returncode == 0
+
+        if norm == "data/antigravity_discovery_correlator.json" and up_raw is not None and loc_raw is not None:
+            up_c = json.loads(up_raw.decode("utf-8"))
+            loc_c = json.loads(loc_raw.decode("utf-8"))
+            if isinstance(up_c, dict) and isinstance(loc_c, dict):
+                merged_c = json.loads(json.dumps(up_c))
+                for k, lv in loc_c.items():
+                    uv = merged_c.get(k)
+                    if isinstance(uv, dict) and isinstance(lv, dict):
+                        comb = dict(lv)
+                        u_fs = str(uv.get("first_seen_at") or "")
+                        l_fs = str(lv.get("first_seen_at") or "")
+                        if u_fs and (not l_fs or u_fs < l_fs):
+                            comb["first_seen_at"] = u_fs
+                            if uv.get("first_seen_surface"):
+                                comb["first_seen_surface"] = uv["first_seen_surface"]
+                        u_surf = uv.get("correlated_surfaces") if isinstance(uv.get("correlated_surfaces"), list) else []
+                        l_surf = lv.get("correlated_surfaces") if isinstance(lv.get("correlated_surfaces"), list) else []
+                        comb["correlated_surfaces"] = sorted({str(s) for s in u_surf + l_surf if s})
+                        merged_c[k] = comb
+                    else:
+                        merged_c[k] = lv
+                target.write_text(json.dumps(merged_c, indent=2, sort_keys=True), encoding="utf-8")
+                return run_fn(["git", "add", "--", rel_path], timeout=30).returncode == 0
+
+        if norm == "data/novelty_db.json" and up_raw is not None and loc_raw is not None:
+            up_db = json.loads(up_raw.decode("utf-8"))
+            loc_db = json.loads(loc_raw.decode("utf-8"))
+            if isinstance(up_db, dict) and isinstance(loc_db, dict):
+                merged_db = json.loads(json.dumps(loc_db))
+                u_f = up_db.get("findings") if isinstance(up_db.get("findings"), dict) else {}
+                l_f = merged_db.setdefault("findings", {})
+                if isinstance(l_f, dict):
+                    for fid, urec in u_f.items():
+                        if fid not in l_f:
+                            l_f[fid] = urec
+                        elif isinstance(urec, dict) and isinstance(l_f[fid], dict):
+                            u_fs = str(urec.get("first_seen_at") or "")
+                            l_fs = str(l_f[fid].get("first_seen_at") or "")
+                            if u_fs and (not l_fs or u_fs < l_fs):
+                                l_f[fid]["first_seen_at"] = u_fs
+                target.write_text(json.dumps(merged_db, indent=2, sort_keys=True, ensure_ascii=False), encoding="utf-8")
+                return run_fn(["git", "add", "--", rel_path], timeout=30).returncode == 0
+
+        if norm == "data/help_center_state.json" and up_raw is not None and loc_raw is not None:
+            up_hc = json.loads(up_raw.decode("utf-8"))
+            loc_hc = json.loads(loc_raw.decode("utf-8"))
+            if isinstance(up_hc, dict) and isinstance(loc_hc, dict):
+                merged_hc = json.loads(json.dumps(loc_hc))
+                merged_hc["seeded_sources"] = {
+                    **(up_hc.get("seeded_sources") or {}),
+                    **(loc_hc.get("seeded_sources") or {}),
+                }
+                merged_hc["known_articles"] = {
+                    **(up_hc.get("known_articles") or {}),
+                    **(loc_hc.get("known_articles") or {}),
+                }
+                for qkey, cap in (("pending_body_queue", 120), ("overflow_backlog", 500)):
+                    uq = up_hc.get(qkey) if isinstance(up_hc.get(qkey), list) else []
+                    lq = loc_hc.get(qkey) if isinstance(loc_hc.get(qkey), list) else []
+                    by_url: dict[str, dict] = {}
+                    for qi in uq + lq:
+                        if isinstance(qi, dict) and qi.get("url"):
+                            by_url[str(qi["url"])] = qi
+                    merged_hc[qkey] = list(by_url.values())[:cap]
+                target.write_text(json.dumps(merged_hc, indent=2, sort_keys=True) + "\n", encoding="utf-8")
                 return run_fn(["git", "add", "--", rel_path], timeout=30).returncode == 0
 
         if norm.startswith("data/history/") and norm.endswith(".jsonl") and up_raw is not None and loc_raw is not None:
@@ -599,6 +728,7 @@ def run_ci_daemon(
                 "data/gcp_quota_freshness.json",
                 "data/native_distributions_state.json",
                 "data/novelty_db.json",
+                *_PERSISTED_EXTENDED_STATE_PATHS,
                 "data/history/benchmarks_daily.jsonl",
                 "data/history/openrouter_daily.jsonl",
                 "data/history/pricing_daily.jsonl",
@@ -624,6 +754,7 @@ def run_ci_daemon(
                     "data/feed.json", "data/seen_ids.json", "data/source_baselines.json",
                     "data/hints.json", "data/discord_receipts.json", "data/gcp_quota_metadata.json",
                     "data/native_distributions_state.json", "data/novelty_db.json",
+                    *_PERSISTED_EXTENDED_STATE_PATHS,
                 ) if (ROOT_DIR / p).exists()
             ]
             digest_file = ROOT_DIR / ".cache" / "last_published_digest"

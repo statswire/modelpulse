@@ -1357,22 +1357,49 @@ class AntigravitySdkScanner:
 
         is_seed = bool(backfill or not pstate.get("baseline_seeded"))
         is_cache_heal = bool(prev_processed == version and prev_snap is None and pstate.get("baseline_seeded"))
-        diff = diff_sdk_snapshots(prev_snap, new_snap) if prev_snap else {
-            "has_changes": False,
-            "is_metadata_only_change": False,
-            "added_pb2": [],
-            "removed_pb2": [],
-            "modified_pb2": [],
-            "added_models": [],
-            "removed_models": [],
-            "added_model_enums": [],
-            "removed_model_enums": [],
-            "added_python_defs": [],
-            "removed_python_defs": [],
-            "modified_python_defs": [],
-            "localharness_changed": False,
-            "localharness_diff": {},
-        }
+        if prev_snap is not None:
+            diff = diff_sdk_snapshots(prev_snap, new_snap)
+        elif not is_seed and not is_cache_heal and prev_processed and prev_processed != version:
+            # Prior AST cache was evicted/corrupted, but a NEW SDK version arrived between runner sessions:
+            # diff against compact snapshot_summary persisted in state JSON so the new release is NEVER absorbed silently.
+            prev_sum = pstate.get("snapshot_summary") if isinstance(pstate.get("snapshot_summary"), dict) else {}
+            prev_lh_sha = str(prev_sum.get("localharness_sha256") or "")
+            new_lh_sha = str((new_snap.get("localharness") or {}).get("sha256") or "")
+            diff = {
+                "has_changes": True,
+                "is_metadata_only_change": False,
+                "cache_rebuilt": True,
+                "baseline_cache_status": cache_status,
+                "added_pb2": [],
+                "removed_pb2": [],
+                "modified_pb2": [],
+                "added_models": [],
+                "removed_models": [],
+                "added_model_enums": [],
+                "removed_model_enums": [],
+                "added_python_defs": [],
+                "removed_python_defs": [],
+                "modified_python_defs": [],
+                "localharness_changed": bool(prev_lh_sha and new_lh_sha and prev_lh_sha != new_lh_sha),
+                "localharness_diff": {},
+            }
+        else:
+            diff = {
+                "has_changes": False,
+                "is_metadata_only_change": False,
+                "added_pb2": [],
+                "removed_pb2": [],
+                "modified_pb2": [],
+                "added_models": [],
+                "removed_models": [],
+                "added_model_enums": [],
+                "removed_model_enums": [],
+                "added_python_defs": [],
+                "removed_python_defs": [],
+                "modified_python_defs": [],
+                "localharness_changed": False,
+                "localharness_diff": {},
+            }
 
         # Store full AST snapshot compressed in .cache/; keep ONLY compact pointer + summary in state JSON
         ast_sha, ast_gz_bytes = self._store_snapshot_gz(new_snap)

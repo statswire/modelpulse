@@ -738,6 +738,8 @@ class HelpCenterMonitor:
     def __init__(
         self,
         state_path: Optional[Path] = None,
+        mirror_path: Optional[Path] = None,
+        snapshot_cache_dir: Optional[Path] = None,
         sources: Sequence[HelpCenterSourceSpec] = HELP_CENTER_SOURCES,
         http_get: Optional[Callable[[str, float, int], Tuple[int, str, str]]] = None,
         max_workers: int = 4,
@@ -747,6 +749,8 @@ class HelpCenterMonitor:
         now_fn: Optional[Callable[[], datetime]] = None,
     ) -> None:
         self.state_path = Path(state_path) if state_path else (Path(".cache") / "help_center_shadow_state.json")
+        self.mirror_path = Path(mirror_path) if mirror_path else None
+        self.snapshot_cache_dir = Path(snapshot_cache_dir) if snapshot_cache_dir else None
         self.sources = tuple(sources)
         self.http_get = http_get or _default_http_get
         self.max_workers = max(1, int(max_workers))
@@ -759,13 +763,14 @@ class HelpCenterMonitor:
         self.last_queue_stats: Dict[str, int] = {}
 
     def _load_state(self) -> Dict[str, Any]:
-        if self.state_path.is_file():
-            try:
-                data = json.loads(self.state_path.read_text(encoding="utf-8"))
-                if isinstance(data, dict):
-                    return data
-            except Exception:
-                pass
+        for cand in (self.state_path, self.mirror_path):
+            if cand is not None and cand.is_file():
+                try:
+                    data = json.loads(cand.read_text(encoding="utf-8"))
+                    if isinstance(data, dict):
+                        return data
+                except Exception:
+                    continue
         return {
             "version": 2,
             "seeded_sources": {},
@@ -778,9 +783,55 @@ class HelpCenterMonitor:
             "source_health": {},
         }
 
+    def _compact_snapshots_for_git(self, article_snapshots: Dict[str, List[Dict[str, Any]]]) -> Dict[str, List[Dict[str, Any]]]:
+        """Keep latest snapshot inline (bounded) for cache-free diffing; offload older full lines to .cache/."""
+        if self.snapshot_cache_dir is None:
+            return article_snapshots
+        self.snapshot_cache_dir.mkdir(parents=True, exist_ok=True)
+        out: Dict[str, List[Dict[str, Any]]] = {}
+        for url, snaps in article_snapshots.items():
+            if not isinstance(snaps, list) or not snaps:
+                continue
+            compact_list: List[Dict[str, Any]] = []
+            last_idx = len(snaps) - 1
+            for idx, snap in enumerate(snaps[-MAX_SNAPSHOTS_PER_ARTICLE:]):
+                if not isinstance(snap, dict):
+                    continue
+                entry = dict(snap)
+                lines = entry.get("lines")
+                if isinstance(lines, list) and lines:
+                    raw = json.dumps(lines, ensure_ascii=False).encode("utf-8")
+                    sha = hashlib.sha256(raw).hexdigest()
+                    gz_path = self.snapshot_cache_dir / f"{sha[:24]}.json.gz"
+                    if not gz_path.is_file():
+                        try:
+                            gz_path.write_bytes(gzip.compress(raw, compresslevel=6))
+                        except Exception:
+                            pass
+                    entry["lines_cache_sha256"] = sha
+                    if idx == len(snaps[-MAX_SNAPSHOTS_PER_ARTICLE:]) - 1:
+                        # Keep latest snapshot inline (up to 60 lines) so diffs survive 100% cache eviction
+                        entry["lines"] = lines[:60]
+                    else:
+                        entry.pop("lines", None)
+                compact_list.append(entry)
+            if compact_list:
+                out[url] = compact_list
+        return out
+
     def _save_state(self, state: Dict[str, Any]) -> None:
+        compact_state = dict(state)
+        if self.snapshot_cache_dir is not None and isinstance(state.get("article_snapshots"), dict):
+            compact_state["article_snapshots"] = self._compact_snapshots_for_git(state["article_snapshots"])
+        payload = json.dumps(compact_state, indent=2, sort_keys=True) + "\n"
         self.state_path.parent.mkdir(parents=True, exist_ok=True)
-        replace_text(self.state_path, json.dumps(state, indent=2, sort_keys=True) + "\n")
+        replace_text(self.state_path, payload)
+        if self.mirror_path is not None and self.mirror_path != self.state_path:
+            try:
+                self.mirror_path.parent.mkdir(parents=True, exist_ok=True)
+                replace_text(self.mirror_path, payload)
+            except Exception:
+                pass
 
     def _fetch_one_source(self, spec: HelpCenterSourceSpec, now_iso: str) -> Tuple[HelpCenterSourceSpec, List[Dict[str, str]], Dict[str, Any]]:
         try:
@@ -1155,14 +1206,16 @@ class HelpCenterMonitor:
 def scan_official_help_centers(
     baselines: Dict[str, Any],
     *,
+    state_path: Optional[Path] = None,
     shadow_log_path: Optional[Path] = None,
+    snapshot_cache_dir: Optional[Path] = None,
     sources: Sequence[HelpCenterSourceSpec] = HELP_CENTER_SOURCES,
     http_get: Optional[Callable[[str, float, int], Tuple[int, str, str]]] = None,
     poll_interval_seconds: int = POLL_INTERVAL_SECONDS,
     now_fn: Optional[Callable[[], datetime]] = None,
     force: bool = False,
 ) -> Dict[str, Any]:
-    """HighAlphaScanner adapter with poll-interval throttling and shadow state persistence."""
+    """HighAlphaScanner adapter with poll-interval throttling and durable state persistence."""
     now_dt = (now_fn or (lambda: datetime.now(timezone.utc)))()
     now_ts = now_dt.timestamp()
     state_entry = baselines.setdefault("official_help_centers", {})
@@ -1177,8 +1230,12 @@ def scan_official_help_centers(
             "queue_stats": state_entry.get("queue_stats") or {},
         }
 
+    primary_state = state_path or shadow_log_path or (Path(".cache") / "help_center_shadow_state.json")
+    mirror = shadow_log_path if (state_path is not None and shadow_log_path is not None and state_path != shadow_log_path) else None
     mon = HelpCenterMonitor(
-        state_path=shadow_log_path or (Path(".cache") / "help_center_shadow_state.json"),
+        state_path=primary_state,
+        mirror_path=mirror,
+        snapshot_cache_dir=snapshot_cache_dir,
         sources=sources,
         http_get=http_get,
         now_fn=lambda: now_dt,
