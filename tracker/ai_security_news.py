@@ -1238,14 +1238,19 @@ def build_candidate_card(incident: ConsolidatedIncident) -> Dict[str, Any]:
     models_payload = (
         [{"id": m, "name": m.replace("-", " ").title()} for m in incident.models]
         if incident.models
-        else [{"id": f"{incident.provider_slug}-{incident.primary_category}", "name": incident.title[:90]}]
+        else []
     )
     return {
         "id": incident.incident_id,
         "category": "official-release",
         "scanner": "ai-security-corporate-news",
+        "subject_type": "security_news",
+        "classification": "SECURITY",
+        "subject": incident.title[:120],
         "header": f"{header_prefix} · {incident.provider_upper}",
         "title": incident.title[:120],
+        "card_headline": incident.title[:120],
+        "summary": incident.summary[:220],
         "subtitle": incident.summary[:220],
         "build_label": header_prefix.title(),
         "build_transition": ", ".join(incident.categories),

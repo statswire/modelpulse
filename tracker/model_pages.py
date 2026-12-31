@@ -87,7 +87,7 @@ _NON_MODEL_GENERIC_SLUGS: Set[str] = {
 
 
 def _is_model_directory_story(story: Any) -> bool:
-    if not isinstance(story, dict) or not _models_of(story):
+    if not isinstance(story, dict) or story.get("shadow_only") or story.get("kind") == "update" or not _models_of(story):
         return False
     if story.get("kind") == "signal" or all(subject(story, m) in NON_MODELS for m in _models_of(story)):
         return False

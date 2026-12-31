@@ -915,7 +915,7 @@ def semantic_diff_documents(
                     "source_url": url,
                     "category": category,
                     "changed_products": changed_products,
-                    "classification": "confirmed_public_release",
+                    "classification": "UPDATE",
                     "detected_at": now_iso,
                 }
             )
@@ -1222,62 +1222,133 @@ class AntigravityDocsScanner:
         """Retrieve a previously archived gzipped snapshot by content hash."""
         return self.snapshots.load(sha256_digest)
 
+    _RELEASE_PRODUCT_NAMES: Dict[str, str] = {
+        "cli": "Antigravity CLI",
+        "antigravity-cli": "Antigravity CLI",
+        "antigravity_cli": "Antigravity CLI",
+        "ide": "Antigravity IDE",
+        "antigravity-ide": "Antigravity IDE",
+        "antigravity_ide": "Antigravity IDE",
+        "app": "Antigravity Desktop",
+        "desktop": "Antigravity Desktop",
+        "hub": "Antigravity Desktop",
+        "antigravity": "Antigravity Desktop",
+        "antigravity-2": "Antigravity Desktop",
+        "sdk": "Antigravity SDK",
+        "antigravity-sdk": "Antigravity SDK",
+        "mobile": "Antigravity Mobile",
+        "antigravity-mobile": "Antigravity Mobile",
+        "acp": "Antigravity ACP",
+        "antigravity-acp": "Antigravity ACP",
+    }
+
+    @classmethod
+    def _format_release_product_name(cls, prod: str) -> str:
+        raw = str(prod or "").strip()
+        low = raw.lower()
+        if low in cls._RELEASE_PRODUCT_NAMES:
+            return cls._RELEASE_PRODUCT_NAMES[low]
+        pretty = raw.replace("-", " ").replace("_", " ").strip().title()
+        if not pretty:
+            return "Antigravity"
+        return pretty if pretty.lower().startswith("antigravity") else f"Antigravity {pretty}"
+
     def _events_to_cards(self, events: List[Dict[str, Any]], now_iso: str) -> List[Dict[str, Any]]:
         cards: List[Dict[str, Any]] = []
         for ev in events:
             ev_type = ev["event_type"]
             tkey = ev["target_key"]
-            if ev_type == "enterprise_policy_reversal":
+            subject_type = "doc_update"
+            subject = ""
+            classification = str(ev.get("classification") or "newly_documented_feature")
+            extra: Dict[str, Any] = {}
+            if ev_type == "releases_updated":
+                subject_type = "release_metadata"
+                classification = "UPDATE"
+                changed = ev.get("changed_products") if isinstance(ev.get("changed_products"), dict) else {}
+                subject_bits: List[str] = []
+                summary_bits: List[str] = []
+                for prod, diff in sorted(changed.items()):
+                    prod_name = self._format_release_product_name(prod)
+                    if isinstance(diff, dict):
+                        old_v = str(diff.get("old") or "").strip()
+                        new_v = str(diff.get("new") or "").strip()
+                    else:
+                        old_v, new_v = "", str(diff or "").strip()
+                    ver_tok = new_v or old_v
+                    subject_bits.append(f"{prod_name} {ver_tok}".strip())
+                    if old_v and new_v:
+                        summary_bits.append(f"{prod_name}: {old_v} -> {new_v}")
+                    elif ver_tok:
+                        summary_bits.append(f"{prod_name}: {ver_tok}")
+                title = "Antigravity Release Metadata Updated"
+                subject = ", ".join(subject_bits) or "Antigravity Release Metadata"
+                summary = "; ".join(summary_bits) or f"Release metadata updated at `{ev['source_url']}`."
+                if changed:
+                    extra["changed_products"] = changed
+            elif ev_type == "enterprise_policy_reversal":
                 title = f"Antigravity Enterprise Policy Update ({tkey})"
                 summary = "; ".join(s["detail"] for s in (ev.get("signals") or [])[:3])
+                subject = summary or title
             elif ev_type == "page_consolidated_redirect":
                 title = f"Antigravity Doc Consolidated ({ev.get('redirect_status')})"
                 summary = f"`{ev['page_url']}` redirects to `{ev.get('redirect_target', '')}`."
+                subject = str(ev.get("page_url") or "")
             elif ev_type == "page_removed":
                 title = "Antigravity Doc Page Removed"
                 summary = f"`{ev['page_url']}` removed from `{tkey}`."
+                subject = str(ev.get("page_url") or "")
             elif ev_type == "page_added":
                 title = "New Antigravity Doc Page"
                 summary = f"`{ev['page_url']}` added to `{tkey}`."
+                subject = str(ev.get("page_url") or "")
             elif ev_type == "model_availability_changed":
                 title = f"Antigravity Model Availability Updated ({tkey})"
                 summary = (
                     f"Added: {', '.join(ev.get('added_models') or []) or 'none'}; "
                     f"Removed: {', '.join(ev.get('removed_models') or []) or 'none'}."
                 )
+                subject = summary
             elif ev_type == "pricing_or_quota_changed":
                 title = f"Antigravity Pricing / Quota Updated ({tkey})"
                 summary = (
                     f"Added terms: {', '.join(ev.get('added_terms') or [])[:160]}; "
                     f"Removed terms: {', '.join(ev.get('removed_terms') or [])[:160]}."
                 )
+                subject = summary
             elif ev_type == "feature_or_command_added":
                 title = f"Antigravity Feature / Command Added ({tkey})"
                 bits = (ev.get("added_commands") or []) + (ev.get("added_headings") or [])
                 summary = ", ".join(bits[:6])
+                subject = summary or tkey
             else:
                 title = f"Antigravity Doc Updated ({tkey})"
                 summary = f"Semantic change detected at `{ev['source_url']}`."
+                subject = tkey
 
             digest = hashlib.sha1(
                 f"{ev_type}|{tkey}|{now_iso}|{json.dumps(ev, sort_keys=True)}".encode("utf-8")
             ).hexdigest()[:10]
-            cards.append(
-                {
-                    "id": f"ag-docs-{ev_type}-{tkey}-{digest}",
-                    "category": "antigravity-docs",
-                    "scanner": "antigravity-docs",
-                    "event_type": ev_type,
-                    "classification": ev.get("classification", "newly_documented_feature"),
-                    "title": title,
-                    "summary": summary,
-                    "provider_slug": "google",
-                    "provider_name": "Google",
-                    "evidence": ev["source_url"],
-                    "detected_at": ev.get("detected_at", now_iso),
-                    "links": [{"label": tkey, "url": ev.get("page_url") or ev["source_url"]}],
-                }
-            )
+            card: Dict[str, Any] = {
+                "id": f"ag-docs-{ev_type}-{tkey}-{digest}",
+                "category": "antigravity-docs",
+                "scanner": "antigravity-docs",
+                "event_type": ev_type,
+                "classification": classification,
+                "subject_type": subject_type,
+                "subject": subject,
+                "title": title,
+                "card_headline": title,
+                "summary": summary,
+                "models": [],
+                "provider_slug": "google",
+                "provider_name": "Google",
+                "evidence": ev["source_url"],
+                "detected_at": ev.get("detected_at", now_iso),
+                "links": [{"label": tkey, "url": ev.get("page_url") or ev["source_url"]}],
+            }
+            card.update(extra)
+            cards.append(card)
         return cards
 
     def scan(self) -> Dict[str, Any]:

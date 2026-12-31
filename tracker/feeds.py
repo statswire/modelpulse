@@ -44,6 +44,12 @@ def _story_headline(story: Dict[str, Any]) -> str:
     title = str(story.get("title") or story.get("group") or story.get("id") or "Model Drop").strip()
     if story.get("is_metadata_diff") or story.get("is_removal") or story.get("leaderboard_top20") or story.get("cli_insights"):
         return title
+    if story.get("kind") == "update":
+        stage = str(story.get("stage_word") or story.get("classification") or "UPDATE").strip().upper()
+        subj = str(story.get("subject") or "").strip()
+        if subj and subj.lower() not in title.lower():
+            return f"[{stage} · {prov}] {title} — {subj}"
+        return f"[{stage} · {prov}] {title}"
     if story.get("is_feature_rpc"):
         return f"[Feature RPC · {prov}] {title}"
     if story.get("card_headline"):
@@ -53,6 +59,7 @@ def _story_headline(story: Dict[str, Any]) -> str:
         "release": "Hub Listing" if story.get("open_weights") else "Listing",
         "unverified": "Early Signal",
         "registry": "Registry Update",
+        "signal": "Technical Signal",
     }.get(str(story.get("kind") or "leak"), "Model Drop")
     return f"[{stage} · {prov}] {title}"
 
@@ -72,6 +79,10 @@ def _story_summary_text(story: Dict[str, Any]) -> str:
                 text = str(ins.get("text") or "").strip()
                 parts.append(f"- {topic}: {text}" if topic else f"- {text}")
         return "\n".join(parts) or str(story.get("title") or "")
+    if story.get("subject"):
+        parts.append(f"Subject: {story['subject']}")
+    if story.get("summary"):
+        parts.append(f"Summary: {story['summary']}")
     from tracker.stories import displayed_models
     models = [str(m.get("id") or m.get("name") or "").strip() for m in displayed_models(story)[:10]]
     models = [m for m in models if m]
@@ -225,6 +236,7 @@ def write_syndication_feeds(
     selected = [
         s for s in all_stories
         if isinstance(s, dict)
+        and not s.get("shadow_only")
         and (s.get("kind") != "registry" or s.get("is_removal") or s.get("is_metadata_diff"))
     ]
     selected.sort(

@@ -306,6 +306,14 @@
     .kind-tag.bench { background: rgba(124, 58, 237, 0.22); color: #c4b5fd; }
     .kind-tag.insights { background: rgba(66, 133, 244, 0.20); color: #93c5fd; }
     .kind-tag.billing { background: rgba(16, 185, 129, 0.20); color: #34d399; }
+    .kind-tag.update { background: rgba(56, 189, 248, 0.16); color: #7dd3fc; }
+    .kind-tag.docs { background: rgba(59, 130, 246, 0.18); color: #93c5fd; }
+    .kind-tag.sdk { background: rgba(129, 140, 248, 0.18); color: #a5b4fc; }
+    .kind-tag.plugin { background: rgba(167, 139, 250, 0.18); color: #c4b5fd; }
+    .kind-tag.security { background: rgba(248, 113, 113, 0.18); color: #fca5a5; }
+    .kind-tag.policy { background: rgba(251, 191, 36, 0.18); color: #fbbf24; }
+    .kind-tag.help-center { background: rgba(52, 211, 153, 0.18); color: #6ee7b7; }
+    .kind-tag.signal { background: rgba(148, 163, 184, 0.16); color: #cbd5e1; }
     .insight-ver {
       font-size: 0.92rem; font-weight: 700; color: #f2f3f5;
       display: flex; align-items: center; gap: 8px;
@@ -934,6 +942,16 @@
       if (s.is_removal || s.pulled_from_api) return "removed";
       if (s.is_benchmark || (Array.isArray(s.leaderboard_top20) && s.leaderboard_top20.length)) return "bench";
       if (s.kind === "registry") return "registry";
+      if (s.kind === "update") {
+        const sw = String(s.stage_word || s.classification || "UPDATE").trim().toUpperCase();
+        if (sw === "DOCS") return "docs";
+        if (sw === "SDK") return "sdk";
+        if (sw === "PLUGIN") return "plugin";
+        if (sw === "SECURITY") return "security";
+        if (sw === "POLICY") return "policy";
+        if (sw === "HELP CENTER") return "help-center";
+        return "update";
+      }
       if (s.kind === "signal") return "signal";
       if (s.kind === "unverified") return "unverified";
       if (s.kind === "leak") return "leak";
@@ -951,8 +969,18 @@
       bench: "BENCHMARK",
       insights: "CLI INSIGHTS",
       billing: "PRICING",
+      update: "UPDATE",
+      docs: "DOCS",
+      sdk: "SDK",
+      plugin: "PLUGIN",
+      security: "SECURITY",
+      policy: "POLICY",
+      "help-center": "HELP CENTER",
     };
     function stageLabelForStory(s, stage) {
+      if (s && s.kind === "update" && s.stage_word) {
+        return String(s.stage_word).trim().toUpperCase();
+      }
       if (stage === "insights") {
         const hdr = String(s?.header || "").toUpperCase();
         const sub = String(s?.insights_subtitle || "").toLowerCase();
@@ -966,6 +994,7 @@
 
     function storiesFromFeed(feed) {
       if (Array.isArray(feed.stories)) return feed.stories.filter(s => {
+        if (s.shadow_only) return false;
         if (String(s.id || "").startsWith("story-ct-")) return false;
         if (s.kind === "registry" && !s.is_removal && !s.is_metadata_diff) return false;
         if (s.intelligence_only && s.event_label === "Registry update" && !s.is_removal && !s.is_metadata_diff) return false;
@@ -974,7 +1003,7 @@
         if (liteLlmOnly) return false;
         return true;
       });
-      return (feed.cards || []).filter(c => c.scanner !== "cert-transparency" && c.scanner !== "cert-transparency-snapshot" && c.category !== "subdomain-ct").map(c => ({
+      return (feed.cards || []).filter(c => !c.shadow_only && c.scanner !== "cert-transparency" && c.scanner !== "cert-transparency-snapshot" && c.category !== "subdomain-ct").map(c => ({
         id: "story-" + c.id, kind: "leak", open_weights: c.category === "open-source", title: c.title,
         provider_slug: c.provider_slug, provider_name: c.provider_name || "", detected_at: c.detected_at, updated_at: c.detected_at,
         first_source: (c.header || "").split(" · ")[0], lead: "", codenames: c.codenames || [],
@@ -1183,6 +1212,9 @@
       );
       let disp = providerDisplay(s.provider_slug, s.provider_name);
       if (String(disp).toLowerCase() === "ai model identifiers") disp = "AI";
+      if (String(s.kind || "").toLowerCase() === "update") {
+        return s.card_headline || s.title || `${disp} Update`;
+      }
       if (s.card_headline) {
         const h = normalizeStoredHeadline(s.card_headline, models);
         if (h) return h;
@@ -1313,6 +1345,11 @@
         });
         if (first.prev_uuid) lines.push(`<div>Previous UUID: <span class="ckpt-code">${escapeHtml(first.prev_uuid)}</span></div>`);
         bodyHtml = `<div class="ckpt-quote">${lines.join("")}</div>`;
+      } else if (s.kind === "update" && !models.length) {
+        const subj = String(s.subject || "").trim();
+        if (subj) {
+          bodyHtml = `<ul class="model-list"><li><span class="m-dot">•</span><span class="m-id" title="Click to copy subject" onclick="copyModelId(${escapeHtml(JSON.stringify(subj))})">${escapeHtml(subj)}</span></li></ul>`;
+        }
       } else {
         const shown = models.slice(0, 8);
         const rest = models.slice(8);
@@ -1340,6 +1377,13 @@
       }
       if (s.title && !models.some(m => String(m.id || "").toLowerCase() === s.title.toLowerCase()) && !headline.toLowerCase().includes(s.title.toLowerCase())) {
         noteParts.push(s.title);
+      }
+      if (s.kind === "update" && s.summary) {
+        const summ = String(s.summary).trim();
+        const subjLow = String(s.subject || "").trim().toLowerCase();
+        if (summ && summ.toLowerCase() !== subjLow && summ.toLowerCase() !== headline.toLowerCase() && !noteParts.includes(summ)) {
+          noteParts.push(summ);
+        }
       }
       if (isLb) noteParts.push(`Data: ${s.leaderboard_source || "artificialanalysis.ai"}`);
       const relDates = (isLb || isInsights || isBilling || isCkpt) ? [] : [...new Set(models.map(m => m && m.released_on).filter(d => d && d !== "1970-01-01" && !/-01-01$/.test(d)))].sort();
@@ -2535,7 +2579,13 @@
         const rawDisplayed = models.map(m => dashboardDisplayId(m)).filter(Boolean);
         const allIds = rawDisplayed.slice(0, 8);
         const extraModelCount = Math.max(0, rawDisplayed.length - allIds.length);
-        if (!allIds.length) allIds.push(story.title || "new-model");
+        if (!allIds.length) {
+          if (story.kind === "update") {
+            allIds.push(story.subject || story.summary || story.title || "Update");
+          } else {
+            allIds.push(story.title || "new-model");
+          }
+        }
 
         // Exact 1200x630+ X & Discord Retina spec — mirrors dashboard card 1:1 (and tracker/card_renderer.py)
         const W = 1200;
@@ -2603,6 +2653,14 @@
           unverified: { color: "#cbd5e1", bg: "rgba(148, 163, 184, 0.16)", border: "rgba(148, 163, 184, 0.35)" },
           diff: { color: "#a5b4fc", bg: "rgba(129, 140, 248, 0.18)", border: "rgba(165, 180, 252, 0.35)" },
           removed: { color: "#fca5a5", bg: "rgba(248, 113, 113, 0.18)", border: "rgba(252, 165, 165, 0.35)" },
+          update: { color: "#7dd3fc", bg: "rgba(56, 189, 248, 0.16)", border: "rgba(125, 211, 252, 0.35)" },
+          docs: { color: "#93c5fd", bg: "rgba(59, 130, 246, 0.18)", border: "rgba(147, 197, 253, 0.35)" },
+          sdk: { color: "#a5b4fc", bg: "rgba(129, 140, 248, 0.18)", border: "rgba(165, 180, 252, 0.35)" },
+          plugin: { color: "#c4b5fd", bg: "rgba(167, 139, 250, 0.18)", border: "rgba(196, 181, 253, 0.35)" },
+          security: { color: "#fca5a5", bg: "rgba(248, 113, 113, 0.18)", border: "rgba(252, 165, 165, 0.35)" },
+          policy: { color: "#fbbf24", bg: "rgba(251, 191, 36, 0.18)", border: "rgba(251, 191, 36, 0.35)" },
+          "help-center": { color: "#6ee7b7", bg: "rgba(52, 211, 153, 0.18)", border: "rgba(110, 231, 183, 0.35)" },
+          signal: { color: "#cbd5e1", bg: "rgba(148, 163, 184, 0.16)", border: "rgba(148, 163, 184, 0.35)" },
         };
         const stageStyle = STAGE_CANVAS_STYLE[stage] || STAGE_CANVAS_STYLE.unverified;
 
@@ -2655,6 +2713,13 @@
         if (outMods.length) noteParts.push(`Output: ${outMods.join(", ")}`);
         if (story.title && !models.some(m => String(m.id || "").toLowerCase() === String(story.title).toLowerCase()) && !headline.toLowerCase().includes(String(story.title).toLowerCase())) {
           noteParts.push(story.title);
+        }
+        if (story.kind === "update" && story.summary) {
+          const summ = String(story.summary).trim();
+          const lowIds = new Set(allIds.map(x => String(x).toLowerCase()));
+          if (summ && !lowIds.has(summ.toLowerCase()) && summ.toLowerCase() !== headline.toLowerCase() && !noteParts.includes(summ)) {
+            noteParts.push(summ);
+          }
         }
         const relDates = isCkpt ? [] : [...new Set(models.map(m => m && m.released_on).filter(d => d && d !== "1970-01-01" && !/-01-01$/.test(d)))].sort();
         if (relDates.length) noteParts.push(relDates.length === 1 ? `Released ${relDates[0]}` : `Released ${relDates[0]} – ${relDates[relDates.length - 1]}`);

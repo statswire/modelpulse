@@ -121,6 +121,19 @@ SCANNER_LABELS: Dict[str, str] = {
     "official-changelog": "Official Changelog",
     "openrouter-diff": "OpenRouter Spec Diff",
     "openrouter-removal": "OpenRouter Removal",
+    "antigravity-cross-platform": "Antigravity Cross-Platform",
+    "antigravity-apt-legacy": "Antigravity APT Repository",
+    "antigravity-sdk": "Antigravity SDK",
+    "antigravity-extensions": "Antigravity IDE Extensions",
+    "antigravity-jetbrains": "Antigravity JetBrains Plugin",
+    "antigravity-eclipse": "Antigravity Eclipse Plugin",
+    "antigravity-web": "Antigravity Web Shell",
+    "antigravity-marketplace": "Antigravity Marketplace",
+    "antigravity-docs": "Antigravity Docs",
+    "deepseek-harness": "DeepSeek Harness",
+    "claude-code-native": "Claude Code Native",
+    "ai-security-corporate-news": "AI Security & Corporate News",
+    "official-help-centers": "Official Help Centers",
 }
 _WORD_FIX = {
     "Openai": "OpenAI", "Ai": "AI", "Sdk": "SDK", "Github": "GitHub", "Vllm": "vLLM", "Sglang": "SGLang",
@@ -315,6 +328,33 @@ def _fmt_delta(seconds: float) -> str:
     return f"{hours // 24} days"
 
 
+_NON_MODEL_STAGE_WORDS: Dict[str, str] = {
+    "release_metadata": "UPDATE",
+    "doc_update": "DOCS",
+    "sdk_update": "SDK",
+    "extension_update": "PLUGIN",
+    "marketplace_plugin": "PLUGIN",
+    "web_bundle_update": "UPDATE",
+    "security_news": "SECURITY",
+    "help_center_update": "HELP CENTER",
+}
+_EXPLICIT_NON_MODEL_BADGES: Set[str] = {
+    "UPDATE", "DOCS", "SDK", "PLUGIN", "SECURITY", "POLICY", "HELP CENTER",
+}
+
+
+def _non_model_stage_word(card: Dict[str, Any], subject_type: str) -> str:
+    explicit = str(card.get("stage_word") or card.get("classification") or "").strip().upper()
+    if explicit in _EXPLICIT_NON_MODEL_BADGES:
+        return explicit
+    ev_type = str(card.get("event_type") or "").strip().lower()
+    if ev_type == "enterprise_policy_reversal":
+        return "POLICY"
+    if ev_type == "releases_updated":
+        return "UPDATE"
+    return _NON_MODEL_STAGE_WORDS.get(subject_type, "UPDATE")
+
+
 def _card_keys(card: Dict[str, Any]) -> List[Tuple[str, Dict[str, Any]]]:
     if card.get("leaderboard_top20"):
         key = str(card.get("id") or "aa-top20")
@@ -324,6 +364,18 @@ def _card_keys(card: Dict[str, Any]) -> List[Tuple[str, Dict[str, Any]]]:
         key = str(card.get("id") or "cli-insights")
         models = card.get("models") or [{"id": card.get("title", "CLI Insights"), "name": card.get("title", "CLI Insights")}]
         return [(key, model) for model in models]
+    nm_role = identity.non_model_subject_type(card)
+    if nm_role:
+        raw_id = str(card.get("id") or card.get("title") or nm_role)
+        slug = re.sub(r"[^a-z0-9-]+", "-", raw_id.lower()).strip("-") or f"{nm_role}-event"
+        real_models = [
+            dict(m, subject_type=nm_role)
+            for m in (card.get("models") or [])
+            if isinstance(m, dict) and not m.get("_synthetic_non_model") and str(m.get("id") or m.get("name") or "").strip()
+        ]
+        if real_models:
+            return [(slug, m) for m in real_models]
+        return [(slug, {"_synthetic_non_model": True, "subject_type": nm_role})]
     if card.get("intelligence") and card.get("family"):
         fam_key = story_key(card["family"]) or card["family"]
         return [(fam_key, model) for model in card.get("models", [])]
@@ -356,8 +408,9 @@ def _card_keys(card: Dict[str, Any]) -> List[Tuple[str, Dict[str, Any]]]:
         if k:
             out.append((f"{key_prefix}{k}{key_suffix}", m))
     if not out:
-        k = story_key(str(card.get("title", ""))) or f"card-{card.get('id')}"
-        out.append((f"{key_prefix}{k}{key_suffix}", {"id": card.get("title", ""), "name": card.get("title", ""),
+        raw_id = str(card.get("id") or card.get("title") or "update")
+        k = re.sub(r"[^a-z0-9-]+", "-", raw_id.lower()).strip("-") or "update"
+        out.append((f"{key_prefix}{k}{key_suffix}", {"_synthetic_non_model": True,
                                      "subject_type": identity.subject(card, {})}))
     return out
 
@@ -426,6 +479,7 @@ def _is_special_story(story: Dict[str, Any]) -> bool:
         or story.get("is_billing")
         or story.get("is_cli_insights")
         or story.get("is_channel_graduation")
+        or story.get("kind") == "update"
     )
 
 
@@ -799,6 +853,7 @@ def build_stories(
     pricing_catalog: Optional[PricingCatalog] = None,
     *,
     associations: Optional[Iterable[identity.Association]] = None,
+    include_shadow: bool = False,
 ) -> List[Dict[str, Any]]:
     now = now or datetime.now(timezone.utc)
     pricing_catalog = pricing_catalog or get_pricing_catalog()
@@ -807,6 +862,7 @@ def build_stories(
         if c.get("scanner") not in EXCLUDED_SCANNERS
         and c.get("category") != "subdomain-ct"
         and not str(c.get("id", "")).startswith("web-bundle-aistudio-routes-")
+        and (include_shadow or not c.get("shadow_only"))
     ]
     usable = identity.resolve(usable, now, identity.REVIEWED if associations is None else associations)
     non_litellm_keyed = [(c, _card_keys(c)) for c in usable if c.get("scanner") != "litellm"]
@@ -913,9 +969,11 @@ def build_stories(
         verified = identity.announcement(story.get("provider_slug", ""), key, now)
         if verified:
             story["verified_announcement"] = verified
-        if roles <= identity.NON_MODELS and not story.get("cli_insights"):
+        if roles <= identity.NON_MODELS and not story.get("cli_insights") and story.get("kind") != "update":
             story.update(identity_protected=True, kind="signal", stage_word="TECHNICAL SIGNAL", lead="")
             story["previous_group"] = story_key(str(g["models"][0].get("id") or ""))
+        if include_shadow and g["cards"] and all(c.get("shadow_only") for c in g["cards"]):
+            story["shadow_only"] = True
         story["observations"] = [
             {field: c[field] for field in ("id", "scanner", "detected_at", "tracker_observed_at", "links",
                                            "backfill", "timestamp_invalid", "discord_alerted_at") if field in c}
@@ -928,6 +986,10 @@ def build_stories(
     return stories
 
 
+def _card_detected_at(card: Dict[str, Any]) -> str:
+    return str(card.get("detected_at") or card.get("discovered_at") or card.get("observed_at") or card.get("published_at") or "")
+
+
 def _make_story(
     key: str,
     cards: List[Dict[str, Any]],
@@ -935,16 +997,27 @@ def _make_story(
     catalog: Optional[ReleasedCatalog],
     pricing_catalog: Optional[PricingCatalog] = None,
 ) -> Dict[str, Any]:
-    cards = sorted(cards, key=lambda c: c.get("detected_at") or "")
+    cards = sorted(cards, key=_card_detected_at)
     first = cards[0]
-    scanners = {c.get("scanner", "") for c in cards}
+    scanners = {
+        str(c.get("scanner") or ("official-help-centers" if c.get("type") == "help-center-update" else ""))
+        for c in cards
+    }
+    scanners.discard("")
     is_litellm_registry_group = key.startswith("litellm-registry-")
     intelligence_only = all(card.get("intelligence") for card in cards)
+    non_model_roles = {identity.non_model_subject_type(c) for c in cards} - {""}
+    is_non_model_update = bool(non_model_roles) and all(bool(identity.non_model_subject_type(c)) for c in cards)
 
     # Provider: most specific lab seen across sources
-    lab = next((c for c in cards if c.get("provider_slug") not in GENERIC_PROVIDERS), first)
-    provider_name = PROVIDER_NAMES.get(lab.get("provider_slug", ""), "")
-    provider_slug = lab.get("provider_slug", "")
+    def _card_provider_slug(c: Dict[str, Any]) -> str:
+        return str(c.get("provider_slug") or c.get("lab") or "").strip().lower()
+
+    lab = next((c for c in cards if _card_provider_slug(c) not in GENERIC_PROVIDERS), first)
+    provider_slug = _card_provider_slug(lab)
+    provider_name = PROVIDER_NAMES.get(provider_slug, "")
+    if not provider_name and is_non_model_update:
+        provider_name = str(lab.get("provider_name") or lab.get("provider") or "").strip()
     # Arena's model config names the lab: {"id": "org:microsoft-ai · microsoftFalcon"} or {"org": "google"}
     arena_org = next(
         (
@@ -1059,6 +1132,8 @@ def _make_story(
     story_prices: List[str] = []
     model_release_dates: List[str] = []
     for m in models:
+        if m.get("_synthetic_non_model"):
+            continue
         label = _model_label(m)
         vid = re.sub(r"^(?:[\w.-]+/)+", "", label)
         vid = re.sub(r"^(?:global|us|eu|apac|jp|au)\.(?:[a-z]+\.)?", "", vid)
@@ -1124,15 +1199,16 @@ def _make_story(
     sources: List[Dict[str, Any]] = []
     seen_src: Set[str] = set()
     for c in cards:
-        label = source_label(c)
+        c_scanner = str(c.get("scanner") or ("official-help-centers" if c.get("type") == "help-center-update" else ""))
+        label = str(c.get("source") or "").strip() if (not c.get("scanner") and c.get("type") == "help-center-update") else source_label(dict(c, scanner=c_scanner))
         if label in seen_src:
             continue
         seen_src.add(label)
-        link = next((lnk.get("url") for lnk in c.get("links") or [] if lnk.get("url")), "")
+        link = next((lnk.get("url") for lnk in c.get("links") or [] if lnk.get("url")), "") or str(c.get("url") or "")
         sources.append({
             "label": label,
-            "scanner": c.get("scanner", ""),
-            "detected_at": c.get("detected_at", ""),
+            "scanner": c_scanner,
+            "detected_at": _card_detected_at(c),
             "title": c.get("title", ""),
             "url": link,
             "backfill": bool(c.get("backfill")),
@@ -1140,7 +1216,7 @@ def _make_story(
             "evidence_path": c.get("evidence_path", ""),
         })
 
-    first_dt = _parse(first.get("detected_at", ""))
+    first_dt = _parse(_card_detected_at(first))
     released = catalog.released_on(key) if (catalog is not None and not is_litellm_registry_group) else None
     earliest_model_rel = min(model_release_dates) if model_release_dates else (released[0] if released else "")
     latest_model_rel = max(model_release_dates) if model_release_dates else earliest_model_rel
@@ -1170,7 +1246,9 @@ def _make_story(
     pulled_from_api_all = bool(cards) and all(bool(c.get("pulled_from_api")) for c in cards)
     is_removal_story = pulled_from_api_all or any(bool(c.get("is_removal")) for c in cards)
     is_meta_diff_story = bool(cards) and all(bool(c.get("is_metadata_diff")) for c in cards)
-    if intelligence_only:
+    if is_non_model_update:
+        kind = "update"
+    elif intelligence_only:
         kind = (
             "registry"
             if (is_previously_released or all(card.get("event_label") == "Registry update" for card in cards))
@@ -1191,21 +1269,28 @@ def _make_story(
 
     # Only codenames that occur in this story's own identifiers (multi-model cards carry others)
     var_toks = {t for v in variants for t in normalize(v["id"]).split("-")}
-    codenames = [] if kind == "registry" else sorted({cn for c in cards for cn in (c.get("codenames") or []) if cn in var_toks})
+    codenames = [] if kind in ("registry", "update") else sorted({cn for c in cards for cn in (c.get("codenames") or []) if cn in var_toks})
     non_arena_cards = [c for c in non_reg_cards if c.get("scanner") not in {"lmarena", "design-arena"}]
     if kind == "release" and non_arena_cards:
         updated_at_src = non_arena_cards[-1]
     else:
         updated_at_src = non_reg_cards[-1] if (kind != "registry" and non_reg_cards) else cards[-1]
-    open_weights = updated_at_src.get("scanner") in OPEN_WEIGHT_SCANNERS and kind != "registry"
+    open_weights = updated_at_src.get("scanner") in OPEN_WEIGHT_SCANNERS and kind not in ("registry", "update")
     stage_map = {
         "leak": "LEAK",
         "release": "HUB LISTING" if open_weights else "LISTING",
         "registry": "REGISTRY UPDATE",
         "unverified": "UNVERIFIED",
+        "update": "UPDATE",
     }
     stage_word = stage_map.get(kind, "LEAK")
-    if is_meta_diff_story:
+    nm_subject_type = identity.non_model_subject_type(updated_at_src) if is_non_model_update else ""
+    if is_non_model_update:
+        stage_word = _non_model_stage_word(updated_at_src, nm_subject_type or next(iter(non_model_roles)))
+        orig_title = str(updated_at_src.get("title") or first.get("title") or "").strip()
+        if orig_title:
+            title = orig_title
+    elif is_meta_diff_story:
         stage_word = "SPEC DIFF"
     elif is_removal_story:
         stage_word = "REMOVED"
@@ -1224,20 +1309,20 @@ def _make_story(
     inferred = [infer_provider(v["id"]) for v in variants if v.get("id")]
     specific_inferred = [p for p in inferred if p.get("slug") not in GENERIC_PROVIDERS]
     specific_slugs = {p["slug"] for p in specific_inferred}
-    if len(specific_slugs) > 1 and not is_litellm_registry_group and not intelligence_only:
+    if len(specific_slugs) > 1 and not is_litellm_registry_group and not intelligence_only and not is_non_model_update:
         provider_name = "AI Model Identifiers"
         provider_slug = "multi"
         story_accent = "#6366f1"
-    elif len(specific_slugs) == 1 and not is_litellm_registry_group and not intelligence_only:
+    elif len(specific_slugs) == 1 and not is_litellm_registry_group and not intelligence_only and not is_non_model_update:
         only_p = specific_inferred[0]
         # Prefer the actual model creator (e.g. MiniMax for concentrate/minimax-m4 or nvidia/MiniMax-H3-FP8) over resellers/quantizers
         is_third_party_quant = provider_slug == "nvidia" and only_p["slug"] != "nvidia" and bool(scanners & OPEN_WEIGHT_SCANNERS)
         if provider_slug in _HOST_ONLY_PROVIDERS or not provider_name or is_third_party_quant:
             provider_slug = only_p["slug"]
             provider_name = PROVIDER_NAMES.get(provider_slug, only_p["name"].title())
-        story_accent = only_p.get("color") or lab.get("accent_color", "#38bdf8")
+        story_accent = only_p.get("color") or lab.get("accent_color") or lab.get("accent") or "#38bdf8"
     else:
-        story_accent = lab.get("accent_color", "#38bdf8")
+        story_accent = lab.get("accent_color") or lab.get("accent") or "#38bdf8"
 
     if not provider_name and not intelligence_only:
         if "openrouter" in scanners or (provider_slug == "openrouter" and "gateway-radar" not in scanners):
@@ -1268,18 +1353,19 @@ def _make_story(
     insights_card = updated_at_src if updated_at_src.get("cli_insights") else None
     # Active source = latest non-registry source (same rule observation_headline
     # uses), so the displayed source pill and the headline never diverge.
-    _act = active_source({"sources": sources, "kind": kind, "scanner": updated_at_src.get("scanner", ""), "header": updated_at_src.get("header", "")})
+    updated_scanner = str(updated_at_src.get("scanner") or ("official-help-centers" if updated_at_src.get("type") == "help-center-update" else ""))
+    _act = active_source({"sources": sources, "kind": kind, "scanner": updated_scanner, "header": updated_at_src.get("header", "")})
     active_source_out = {
-        "scanner": _act.get("scanner", "") or updated_at_src.get("scanner", ""),
-        "label": _act.get("label", "") or source_label(updated_at_src),
-        "url": _act.get("url", "") or next((lnk["url"] for lnk in updated_at_src.get("links") or [] if lnk.get("url")), ""),
-        "detected_at": _act.get("detected_at", "") or updated_at_src.get("detected_at", ""),
+        "scanner": _act.get("scanner", "") or updated_scanner,
+        "label": _act.get("label", "") or (sources[-1]["label"] if sources else source_label(updated_at_src)),
+        "url": _act.get("url", "") or next((lnk["url"] for lnk in updated_at_src.get("links") or [] if lnk.get("url")), "") or str(updated_at_src.get("url") or ""),
+        "detected_at": _act.get("detected_at", "") or _card_detected_at(updated_at_src),
     }
 
     story_out: Dict[str, Any] = {
         "id": f"story-{key}",
         "group": key,
-        "scanner": updated_at_src.get("scanner", ""),
+        "scanner": updated_scanner,
         "scanners": sorted(s for s in scanners if s),
         "kind": kind,
         "open_weights": open_weights,
@@ -1287,8 +1373,8 @@ def _make_story(
         "provider_slug": provider_slug,
         "provider_name": provider_name,
         "accent_color": story_accent,
-        "detected_at": first.get("detected_at", ""),
-        "updated_at": updated_at_src.get("detected_at", ""),
+        "detected_at": _card_detected_at(first),
+        "updated_at": _card_detected_at(updated_at_src),
         "first_source": sources[0]["label"] if sources else "",
         "lead": lead,
         "released_on": released_on_str,
@@ -1449,7 +1535,30 @@ def _make_story(
         story_out["evidence_diffs"] = evidence_diffs
     if meta_changes:
         story_out["metadata_changes"] = meta_changes
-    if not (explicit_headline or is_removal or is_metadata_diff or is_feature_rpc or is_billing_story or lb_card or insights_card or any(m.get("uuid") for m in variants)):
+    if is_non_model_update:
+        story_out["identity_protected"] = True
+        story_out["stage_word"] = stage_word
+        story_out["classification"] = stage_word
+        raw_cls = str(updated_at_src.get("classification") or "").strip()
+        if raw_cls and raw_cls.upper() != stage_word:
+            story_out["event_classification"] = raw_cls
+        subj = str(updated_at_src.get("subject") or first.get("subject") or "").strip()
+        if subj:
+            story_out["subject"] = subj
+        summ = str(
+            updated_at_src.get("summary")
+            or updated_at_src.get("subtitle")
+            or updated_at_src.get("description")
+            or first.get("summary")
+            or ""
+        ).strip()
+        if summ:
+            story_out["summary"] = summ
+        for extra_k in ("event_type", "changed_products", "plugin_id", "tier", "topics"):
+            if updated_at_src.get(extra_k) not in (None, "", [], {}):
+                story_out[extra_k] = updated_at_src[extra_k]
+        story_out["card_headline"] = explicit_headline or title
+    elif not (explicit_headline or is_removal or is_metadata_diff or is_feature_rpc or is_billing_story or lb_card or insights_card or any(m.get("uuid") for m in variants)):
         headline = observation_headline(story_out)
         if headline:
             story_out["card_headline"] = headline
@@ -1458,6 +1567,20 @@ def _make_story(
 
 def story_x_text(story: Dict[str, Any]) -> str:
     """Post copy that fits X's 280-character limit (optional lines are dropped until it fits)."""
+    if story.get("kind") == "update":
+        stage = str(story.get("stage_word") or story.get("classification") or "UPDATE").strip().upper()
+        title_txt = str(story.get("card_headline") or story.get("title") or "Update").strip()
+        subj_txt = str(story.get("subject") or "").strip()
+        summ_txt = str(story.get("summary") or "").strip()
+        when = _parse(story.get("detected_at") or "").strftime("%d %b %H:%M UTC")
+        lines = [f"[{stage}] {title_txt}"]
+        if subj_txt and subj_txt.lower() != title_txt.lower():
+            lines.append(f"• {subj_txt}")
+        if summ_txt and summ_txt.lower() not in {title_txt.lower(), subj_txt.lower()}:
+            lines.append(summ_txt[:140])
+        lines.extend(["", f"Observed {when} in {story.get('first_source') or 'Tracker'}", "", "via @StatsWire"])
+        draft = "\n".join(lines)
+        return draft if len(draft) <= 280 else draft[:277].rstrip() + "..."
     if story.get("is_channel_graduation"):
         title = str(story.get("title") or "Model").strip()
         lp = story.get("lifecycle_progression") if isinstance(story.get("lifecycle_progression"), dict) else {}

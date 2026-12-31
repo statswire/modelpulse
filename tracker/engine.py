@@ -202,6 +202,8 @@ RETIRED_CARD_IDS: Set[str] = {
     "lmarena-lb-diff-2c4f0b5b",
     "lmarena-lb-diff-5b88f528",
     "cli-insights-gh-sglang-2026.12.24-2026.12.25",
+    # 2026-12-31 misclassified antigravity-docs releases_api shadow card (CLI 1.6.7 already detected by antigravity-cli)
+    "ag-docs-releases_updated-releases_api-a8a6972d42",
 }
 
 # Scanners that re-emit their complete card set on every successful run (previous cards are replaced, not retained)
@@ -469,11 +471,172 @@ def _normalize_extended_scanner_output(
             suppress = True
         if suppress:
             card["skip_discord"] = True
+        if not allow_alerts:
+            card["shadow_only"] = True
         cards.append(card)
     return cards, health_blob
 
 
-def _correlate_antigravity_cards(cards: List[Dict[str, Any]], correlator: DiscoveryCorrelator) -> Tuple[List[Dict[str, Any]], bool]:
+_AG_PRODUCT_ALIASES: Dict[str, str] = {
+    "cli": "cli",
+    "antigravity-cli": "cli",
+    "antigravity_cli": "cli",
+    "antigravity-cli-insights": "cli",
+    "ide": "ide",
+    "antigravity-ide": "ide",
+    "antigravity_ide": "ide",
+    "antigravity-ide-insiders": "ide",
+    "app": "desktop",
+    "desktop": "desktop",
+    "hub": "desktop",
+    "antigravity": "desktop",
+    "antigravity-2": "desktop",
+    "antigravity-insiders": "desktop",
+    "antigravity-hub": "desktop",
+    "acp": "acp",
+    "antigravity-acp": "acp",
+    "sdk": "sdk",
+    "antigravity-sdk": "sdk",
+    "mobile": "mobile",
+    "antigravity-mobile": "mobile",
+}
+_AG_VERSION_CORE_RE = re.compile(r"v?(\d+\.\d+(?:\.\d+)*(?:-[A-Za-z0-9._-]+)?)", re.I)
+
+
+def _normalize_ag_product(raw: str) -> str:
+    low = str(raw or "").strip().lower()
+    if low in _AG_PRODUCT_ALIASES:
+        return _AG_PRODUCT_ALIASES[low]
+    if "cli" in low:
+        return "cli"
+    if "ide" in low:
+        return "ide"
+    if "acp" in low:
+        return "acp"
+    if "sdk" in low:
+        return "sdk"
+    if "mobile" in low:
+        return "mobile"
+    if "desktop" in low or "hub" in low or low == "app":
+        return "desktop"
+    return re.sub(r"[^a-z0-9]+", "-", low).strip("-")
+
+
+def _extract_ag_version(raw: str) -> str:
+    s = str(raw or "").strip()
+    if not s:
+        return ""
+    if "->" in s:
+        s = s.split("->")[-1].strip()
+    elif "→" in s:
+        s = s.split("→")[-1].strip()
+    s = re.sub(r"\s*\([^)]*\)\s*$", "", s).strip()
+    m = _AG_VERSION_CORE_RE.search(s)
+    return m.group(1) if m else s.lstrip("vV")
+
+
+def _harvest_known_ag_releases(
+    cards: List[Dict[str, Any]],
+    baselines: Optional[Dict[str, Any]] = None,
+) -> Dict[Tuple[str, str], Tuple[str, str]]:
+    """Harvest already-detected Antigravity (product, version) -> (surface, timestamp) from production cards & baselines."""
+    known: Dict[Tuple[str, str], Tuple[str, str]] = {}
+
+    def _add(prod_raw: str, ver_raw: str, surface: str, ts: str) -> None:
+        prod = _normalize_ag_product(prod_raw)
+        ver = _extract_ag_version(ver_raw)
+        if not prod or not ver:
+            return
+        cur = known.get((prod, ver))
+        if cur is None or (ts and (not cur[1] or ts < cur[1])):
+            known[(prod, ver)] = (surface, ts)
+
+    if isinstance(baselines, dict):
+        cli_h = baselines.get("ag_cli_health")
+        if isinstance(cli_h, dict):
+            ts = str(cli_h.get("last_meaningful_change") or cli_h.get("last_successful_check") or "")
+            for fld in ("current_observed_version", "last_successfully_processed_version"):
+                _add("cli", str(cli_h.get(fld) or ""), "antigravity-cli", ts)
+            gh_cache = cli_h.get("github_changelog_cache")
+            if isinstance(gh_cache, dict):
+                for ver_k in gh_cache:
+                    _add("cli", str(ver_k), "antigravity-cli", ts)
+
+        desk_roll = baselines.get("ag_desktop_rollout_state")
+        if isinstance(desk_roll, dict):
+            ts = str(desk_roll.get("last_checked_at") or "")
+            _add("desktop", str(desk_roll.get("latest_version") or ""), "antigravity", ts)
+            if isinstance(desk_roll.get("versions"), dict):
+                for ver_k in desk_roll["versions"]:
+                    _add("desktop", str(ver_k), "antigravity", ts)
+
+        for key in ("ag_stable_seen_features", "ag_insiders_seen_features", "ag_desktop_health"):
+            entry = baselines.get(key)
+            if isinstance(entry, dict):
+                ts = str(entry.get("last_meaningful_change") or entry.get("last_successful_check") or "")
+                for fld in ("latest_version", "current_observed_version", "last_successfully_processed_version"):
+                    _add("desktop", str(entry.get(fld) or ""), "antigravity", ts)
+
+        for key in ("ag_ide_stable_seen_features", "ag_ide_insiders_seen_features", "ag_ide_health"):
+            entry = baselines.get(key)
+            if isinstance(entry, dict):
+                ts = str(entry.get("last_meaningful_change") or entry.get("last_successful_check") or "")
+                for fld in ("latest_version", "current_observed_version", "last_successfully_processed_version"):
+                    _add("ide", str(entry.get(fld) or ""), "antigravity-ide", ts)
+
+    primary_scanners = {
+        "antigravity",
+        "antigravity-cli",
+        "antigravity-cli-insights",
+        "antigravity-ide",
+        "antigravity-acp",
+    }
+    for card in cards:
+        sc = str(card.get("scanner") or "").strip().lower()
+        tool = str(card.get("insights_tool_slug") or "").strip().lower()
+        if sc not in primary_scanners and not tool.startswith("antigravity"):
+            continue
+        obs_at = str(card.get("detected_at") or card.get("observed_at") or card.get("published_at") or "")
+        prod = _normalize_ag_product(tool or sc)
+        surface = sc or tool or "antigravity"
+        for fld in ("new_version", "version", "build_transition"):
+            val = str(card.get(fld) or "").strip()
+            if val:
+                _add(prod, val, surface, obs_at)
+        cid = str(card.get("id") or "")
+        m_cid = re.search(r"(\d+\.\d+\.\d+(?:-[A-Za-z0-9._-]+)?)$", cid)
+        if m_cid:
+            _add(prod, m_cid.group(1), surface, obs_at)
+
+    return known
+
+
+def _extract_docs_release_pairs(card: Dict[str, Any]) -> List[Tuple[str, str]]:
+    pairs: List[Tuple[str, str]] = []
+    changed = card.get("changed_products")
+    if isinstance(changed, dict):
+        for prod, diff in sorted(changed.items()):
+            ver = str(diff.get("new") or "") if isinstance(diff, dict) else str(diff or "")
+            p_norm = _normalize_ag_product(str(prod))
+            v_norm = _extract_ag_version(ver)
+            if p_norm and v_norm:
+                pairs.append((p_norm, v_norm))
+    if not pairs:
+        text = " ".join(str(card.get(k) or "") for k in ("subject", "summary", "title"))
+        for m in re.finditer(r"antigravity\s+(cli|ide|desktop|hub|app|sdk|mobile|acp)\s*[: ]+\s*(?:[0-9.]+\s*->\s*)?v?(\d+\.\d+(?:\.\d+)*)", text, re.I):
+            p_norm = _normalize_ag_product(m.group(1))
+            v_norm = _extract_ag_version(m.group(2))
+            if p_norm and v_norm and (p_norm, v_norm) not in pairs:
+                pairs.append((p_norm, v_norm))
+    return pairs
+
+
+def _correlate_antigravity_cards(
+    cards: List[Dict[str, Any]],
+    correlator: DiscoveryCorrelator,
+    *,
+    baselines: Optional[Dict[str, Any]] = None,
+) -> Tuple[List[Dict[str, Any]], bool]:
     """Deduplicate cross-surface Antigravity discoveries while preserving earliest first-seen."""
     ag_indices: List[int] = []
     for idx, card in enumerate(cards):
@@ -482,6 +645,8 @@ def _correlate_antigravity_cards(cards: List[Dict[str, Any]], correlator: Discov
             ag_indices.append(idx)
     if not ag_indices:
         return cards, False
+
+    known_releases = _harvest_known_ag_releases(cards, baselines=baselines)
 
     def _sort_key(idx: int) -> Tuple[str, str, str]:
         c = cards[idx]
@@ -496,6 +661,62 @@ def _correlate_antigravity_cards(cards: List[Dict[str, Any]], correlator: Discov
         obs_at = str(card.get("detected_at") or card.get("observed_at") or card.get("published_at") or "")
         version = str(card.get("new_version") or card.get("version") or card.get("build_transition") or "")
         cls_name = str(card.get("classification") or "new_model_checkpoint")
+
+        if surface == "antigravity-docs" and (
+            str(card.get("event_type") or "").lower() == "releases_updated"
+            or "releases_updated" in str(card.get("id") or "").lower()
+        ):
+            rel_pairs = _extract_docs_release_pairs(card)
+            if rel_pairs:
+                all_rel_dup = True
+                earliest_ts = obs_at
+                earliest_surf = surface
+                all_surfaces: List[str] = []
+                for prod, ver in rel_pairs:
+                    rel_key = f"ag-release:{prod}:{ver}"
+                    prior = known_releases.get((prod, ver))
+                    if prior and prior[0] != surface:
+                        correlator.record(
+                            rel_key,
+                            surface=prior[0],
+                            version=ver,
+                            observed_at=prior[1] or obs_at,
+                            classification="confirmed_public_release",
+                            metadata={"source": "primary_production_scanner"},
+                        )
+                        changed = True
+                    res = correlator.record(
+                        rel_key,
+                        surface=surface,
+                        version=ver,
+                        observed_at=obs_at,
+                        classification="UPDATE",
+                        metadata={"card_id": card.get("id", "")},
+                    )
+                    changed = True
+                    fs_at = str(res.get("first_seen_at") or "")
+                    fs_surf = str(res.get("first_seen_surface") or "")
+                    if fs_at and (not earliest_ts or fs_at < earliest_ts):
+                        earliest_ts = fs_at
+                        earliest_surf = fs_surf
+                    elif fs_surf and fs_surf != surface and earliest_surf == surface:
+                        earliest_surf = fs_surf
+                    for s in res.get("correlated_surfaces") or []:
+                        if s not in all_surfaces:
+                            all_surfaces.append(s)
+                    is_cross_dup = bool(res.get("is_duplicate")) and bool(fs_surf) and fs_surf != surface
+                    if not is_cross_dup:
+                        all_rel_dup = False
+                if all_surfaces:
+                    card["correlated_surfaces"] = all_surfaces
+                if earliest_ts:
+                    card["first_seen_at"] = earliest_ts
+                    card["first_seen_surface"] = earliest_surf
+                if all_rel_dup:
+                    card["skip_discord"] = True
+                    card["shadow_only"] = True
+                    card["duplicate_of_surface"] = earliest_surf
+                continue
 
         keys: List[str] = []
         sha = str(card.get("sha256") or card.get("wheel_sha256") or card.get("bundle_sha256") or "").strip().lower()
@@ -512,7 +733,7 @@ def _correlate_antigravity_cards(cards: List[Dict[str, Any]], correlator: Discov
         all_cross_dup = True
         earliest_ts = obs_at
         earliest_surf = surface
-        all_surfaces: List[str] = []
+        all_surfaces = []
         for key in keys:
             res = correlator.record(
                 key,
@@ -1562,10 +1783,14 @@ class TrackerEngine:
 
             all_cards: List[Dict[str, Any]] = []
             seen_card_keys: Set[str] = set()
+            extended_alerts_live = self._extended_alerts_enabled()
+            from tracker.identity import non_model_subject_type
             for card in [*fresh_cards, *carried]:
                 cid = card["id"]
                 if cid in RETIRED_CARD_IDS or _is_retired_card(card):
                     continue
+                if card.get("scanner") in EXTENDED_SCANNER_NAMES and not extended_alerts_live:
+                    card["shadow_only"] = True
                 if card.get("scanner") == "cloud-billing" and card.get("models"):
                     card["models"] = [
                         m for m in card["models"]
@@ -1622,7 +1847,11 @@ class TrackerEngine:
                             if r_id and r_id in card.get("title", ""):
                                 card["title"] = card["title"].replace(r_id, first_ide)
                 models_sig = ",".join(sorted(m.get("id", "") for m in card.get("models", [])))
-                content_key = cid if card.get("cli_insights") or card.get("is_metadata_diff") else f"{card.get('scanner')}|{card.get('header')}|{models_sig}"
+                content_key = (
+                    cid
+                    if card.get("cli_insights") or card.get("is_metadata_diff") or bool(non_model_subject_type(card))
+                    else f"{card.get('scanner')}|{card.get('header')}|{models_sig}"
+                )
                 if cid in seen_card_keys or content_key in seen_card_keys:
                     continue
                 seen_card_keys.add(cid)
@@ -1650,7 +1879,12 @@ class TrackerEngine:
             all_cards = dedupe_intelligence_cards(all_cards)
             correlator_path = DATA_DIR / "antigravity_discovery_correlator.json"
             correlator = DiscoveryCorrelator.from_dict(_load_json(correlator_path, {}))
-            all_cards, correlator_changed = _correlate_antigravity_cards(all_cards, correlator)
+            baselines_snapshot = _load_json(BASELINES_FILE, {})
+            all_cards, correlator_changed = _correlate_antigravity_cards(
+                all_cards,
+                correlator,
+                baselines=baselines_snapshot if isinstance(baselines_snapshot, dict) else {},
+            )
             if correlator_changed:
                 _save_json(correlator_path, correlator.to_dict())
             if len(all_cards) != n_before:
@@ -1679,6 +1913,18 @@ class TrackerEngine:
 
             # One story per model across all sources; notify once per story (and once more when a leak ships)
             stories = story_mod.build_stories(all_cards, catalog, now=now, pricing_catalog=pricing_catalog)
+            shadow_cards = [c for c in all_cards if c.get("shadow_only")]
+            shadow_stories = (
+                story_mod.build_stories(
+                    shadow_cards,
+                    catalog,
+                    now=now,
+                    pricing_catalog=pricing_catalog,
+                    include_shadow=True,
+                )
+                if shadow_cards
+                else []
+            )
             deliveries = {story["id"]: story["discord_alerted_at"] for story in previous_stories if story.get("discord_alerted_at")}
             for s in stories:
                 if s["id"] in deliveries:
@@ -1824,10 +2070,12 @@ class TrackerEngine:
                     "stories_24h": sum(1 for s in stories if (s.get("updated_at") or "") >= day_ago),
                     **health_counts,
                     "total_cards": len(all_cards),
+                    "shadow_cards": len(shadow_cards),
                     "new_in_this_scan": len(new_cards),
                     "scan_mode": "fast" if fast_only else "full",
                 },
                 "stories": stories,
+                "shadow_stories": shadow_stories,
                 "cards": all_cards,
                 "intelligence_status": intelligence_status,
                 "source_health": source_health,

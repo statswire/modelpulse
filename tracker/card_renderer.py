@@ -115,6 +115,14 @@ STAGE_PILL_STYLE: Dict[str, Tuple[str, Tuple[int, int, int], Tuple[int, int, int
     "open_weights": ("OPEN WEIGHTS", (45, 212, 191), (14, 34, 34), (36, 104, 100)),
     "registry": ("REGISTRY", (125, 211, 252), (16, 30, 46), (48, 96, 144)),
     "unverified": ("EARLY SIGNAL", (186, 196, 212), (24, 28, 36), (66, 76, 94)),
+    "update": ("UPDATE", (125, 211, 252), (16, 30, 46), (48, 96, 144)),
+    "docs": ("DOCS", (147, 197, 253), (18, 30, 50), (54, 96, 156)),
+    "sdk": ("SDK", (165, 180, 252), (24, 28, 54), (72, 84, 152)),
+    "plugin": ("PLUGIN", (196, 181, 253), (32, 24, 56), (92, 68, 156)),
+    "security": ("SECURITY", (252, 165, 165), (48, 20, 24), (128, 52, 58)),
+    "policy": ("POLICY", (251, 191, 36), (42, 32, 14), (118, 88, 32)),
+    "help_center": ("HELP CENTER", (110, 231, 183), (14, 36, 30), (36, 106, 86)),
+    "signal": ("TECHNICAL SIGNAL", (148, 163, 184), (24, 28, 36), (66, 76, 94)),
 }
 
 
@@ -823,6 +831,10 @@ def _headline_for_item(
     sc = scanners or set()
     if sc and sc == {"vertex-ai-quotas"} and kind != "release":
         return f"New {prov_display} model{'s' if model_count > 1 else ''} in cloud quotas"
+    if kind == "update":
+        return title or f"{prov_display} Update"
+    if kind == "signal":
+        return title or f"{prov_display} Technical Signal"
     if kind == "registry":
         return f"{prov_display} registry update"
     if kind == "leak":
@@ -854,13 +866,14 @@ def resolve_card_headline(item: Dict[str, Any]) -> str:
     )
     if explicit and not is_legacy_generic:
         return explicit
-    slug = str(item.get("provider_slug") or "opensource").lower().strip()
-    raw_prov = str(item.get("provider_name") or "").strip()
+    slug = str(item.get("provider_slug") or item.get("lab") or "opensource").lower().strip()
+    raw_prov = str(item.get("provider_name") or item.get("provider") or "").strip()
     if raw_prov.lower() in ("ai model identifiers", "multi-provider", "unknown"):
         raw_prov = "AI"
     default_disp, _ = PROVIDER_DISPLAY.get(slug, (raw_prov or "AI", "@Models"))
     prov_display = default_disp if slug in PROVIDER_DISPLAY else (raw_prov or default_disp)
 
+    from tracker.identity import NON_MODEL_UPDATES, non_model_subject_type
     from tracker.stories import displayed_models
     raw_models = displayed_models(item)
     is_ckpt = any(isinstance(m, dict) and m.get("uuid") for m in raw_models)
@@ -887,6 +900,13 @@ def resolve_card_headline(item: Dict[str, Any]) -> str:
         or any(mid.startswith("/google.internal.") for mid in model_ids)
     )
     kind = str(item.get("kind") or "").lower().strip()
+    is_non_model = (
+        kind == "update"
+        or str(item.get("subject_type") or "") in NON_MODEL_UPDATES
+        or (not is_feature_rpc and bool(non_model_subject_type(item)))
+    )
+    if is_non_model:
+        return str(item.get("title") or "").strip() or f"{prov_display} Update"
     if not kind:
         if item.get("intelligence"):
             kind = "registry" if item.get("event_label") == "Registry update" else "unverified"
@@ -1587,8 +1607,16 @@ def render_alert_card_png(item: Dict[str, Any]) -> Optional[bytes]:
 
     accent_rgb = PROVIDER_PALETTE.get(slug, (_parse_hex_rgb(str(item.get("accent_color") or "")), ""))[0]
 
+    from tracker.identity import NON_MODEL_UPDATES, non_model_subject_type
     kind = str(item.get("kind") or "").lower().strip()
-    if not kind:
+    is_non_model = (
+        kind == "update"
+        or str(item.get("subject_type") or "") in NON_MODEL_UPDATES
+        or bool(non_model_subject_type(item))
+    )
+    if is_non_model:
+        kind = "update"
+    elif not kind:
         if item.get("intelligence"):
             kind = "registry" if item.get("event_label") == "Registry update" else "unverified"
         else:
@@ -1635,7 +1663,11 @@ def render_alert_card_png(item: Dict[str, Any]) -> Optional[bytes]:
     model_ids = all_raw_ids[:8]
     extra_model_count = max(0, len(all_raw_ids) - len(model_ids))
     if not model_ids:
-        model_ids = [title or "new-model"]
+        if kind == "update":
+            subj = str(item.get("subject") or item.get("summary") or title or "").strip()
+            model_ids = [subj] if subj else [title or "Update"]
+        else:
+            model_ids = [title or "new-model"]
 
     headline = resolve_card_headline(item)
     use_gemini_spark = slug == "google"
@@ -1677,6 +1709,10 @@ def render_alert_card_png(item: Dict[str, Any]) -> Optional[bytes]:
             and title not in note_parts
         ):
             note_parts.append(title)
+        if kind == "update":
+            summ = str(item.get("summary") or "").strip()
+            if summ and summ.lower() not in {m.lower() for m in model_ids} and summ.lower() != headline.lower() and summ not in note_parts:
+                note_parts.append(summ)
         if pricing and not any("pricing:" in n.lower() for n in note_parts):
             note_parts.append(f"Pricing: {pricing.split(',')[0].strip()}")
         bullet_blob = " ".join(all_raw_ids).lower()
@@ -1700,7 +1736,21 @@ def render_alert_card_png(item: Dict[str, Any]) -> Optional[bytes]:
 
     # Stage badge matching dashboard .kind-tag.*
     stage_key = kind
-    if item.get("is_removal") or item.get("pulled_from_api"):
+    custom_update_lbl = ""
+    if kind == "update":
+        sw_up = str(item.get("stage_word") or item.get("classification") or "UPDATE").strip().upper()
+        stage_key = {
+            "UPDATE": "update",
+            "DOCS": "docs",
+            "SDK": "sdk",
+            "PLUGIN": "plugin",
+            "SECURITY": "security",
+            "POLICY": "policy",
+            "HELP CENTER": "help_center",
+        }.get(sw_up, "update")
+        if sw_up and stage_key == "update" and sw_up != "UPDATE":
+            custom_update_lbl = sw_up
+    elif item.get("is_removal") or item.get("pulled_from_api"):
         stage_key = "removed"
     elif item.get("is_metadata_diff"):
         stage_key = "diff"
@@ -1716,6 +1766,8 @@ def render_alert_card_png(item: Dict[str, Any]) -> Optional[bytes]:
         or STAGE_PILL_STYLE.get(stage_key)
         or STAGE_PILL_STYLE["unverified"]
     )
+    if custom_update_lbl:
+        stage_lbl = custom_update_lbl
     if stage_key == "open_weights":
         stage_lbl = "HUB LISTING"
 

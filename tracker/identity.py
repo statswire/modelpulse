@@ -8,9 +8,101 @@ from tracker.health import timestamp
 from tracker.publisher_evidence import ANNOUNCEMENTS, PUBLIC_LINKS, PUBLISHER_HOSTS
 
 
+NON_MODEL_UPDATES = frozenset({
+    "doc_update",
+    "release_metadata",
+    "sdk_update",
+    "extension_update",
+    "marketplace_plugin",
+    "web_bundle_update",
+    "security_news",
+    "help_center_update",
+})
 NON_MODELS = frozenset({"model_family", "reasoning_capability", "feature_flag",
-                        "subscription_identifier", "product_release"})
+                        "subscription_identifier", "product_release"}) | NON_MODEL_UPDATES
 SUBJECTS = NON_MODELS | {"model", "model_variant", "weight_repository", "hosted_offer"}
+
+
+def _has_real_models(card: dict[str, Any]) -> bool:
+    models = card.get("models") or []
+    return any(
+        isinstance(m, dict)
+        and not m.get("_synthetic_non_model")
+        and bool(str(m.get("id") or m.get("name") or "").strip())
+        for m in models
+    )
+
+
+def non_model_subject_type(card: dict[str, Any]) -> str:
+    """Return a NON_MODEL_UPDATES role when card is a non-model update, else ''."""
+    if not isinstance(card, dict):
+        return ""
+    explicit = str(card.get("subject_type") or "").strip()
+    if explicit in NON_MODEL_UPDATES:
+        return explicit
+    if (
+        card.get("cli_insights")
+        or card.get("leaderboard_top20")
+        or card.get("is_billing")
+        or card.get("is_feature_rpc")
+        or card.get("is_channel_graduation")
+    ):
+        return ""
+    scanner = str(card.get("scanner") or "").strip().lower()
+    category = str(card.get("category") or "").strip().lower()
+    channel = str(card.get("channel") or "").strip().lower()
+    ev_type = str(card.get("event_type") or "").strip().lower()
+    cls_name = str(card.get("classification") or "").strip().lower()
+    ctype = str(card.get("type") or "").strip().lower()
+    has_models = _has_real_models(card)
+
+    if ctype == "help-center-update" or scanner == "official-help-centers" or category == "help-center-update":
+        return "help_center_update"
+    if scanner == "ai-security-corporate-news" or category == "ai-security-corporate-news":
+        return "security_news"
+    if scanner == "antigravity-docs" or category == "antigravity-docs":
+        if ev_type == "releases_updated":
+            return "release_metadata"
+        if has_models and cls_name == "new_model_checkpoint":
+            return ""
+        return "doc_update"
+    if scanner == "antigravity-marketplace" or category == "antigravity-marketplace":
+        if has_models and cls_name == "new_model_checkpoint":
+            return ""
+        return "marketplace_plugin"
+    if scanner in {"antigravity-extensions", "antigravity-jetbrains", "antigravity-eclipse"} or channel == "extensions":
+        if (
+            has_models
+            and (card.get("should_alert_new_model") is True or cls_name == "new_model_checkpoint")
+            and not card.get("is_metadata_only_change")
+            and not card.get("schema_only")
+        ):
+            return ""
+        return "extension_update"
+    if scanner == "antigravity-web" or channel == "web_public_shell":
+        if (
+            has_models
+            and (card.get("should_alert_new_model") is True or cls_name == "new_model_checkpoint")
+            and not card.get("is_metadata_only_change")
+            and not card.get("schema_only")
+        ):
+            return ""
+        return "web_bundle_update"
+    if scanner == "antigravity-sdk" or category in {"sdk_wheel_change", "sdk_github_change"}:
+        if has_models and (category == "new_unannounced_model" or cls_name == "new_model_checkpoint"):
+            return ""
+        return "sdk_update"
+    if scanner == "deepseek-harness" or category.startswith("deepseek_harness_"):
+        if has_models and card.get("model_leak_eligible") is not False:
+            return ""
+        return "sdk_update"
+    if scanner in {"antigravity-cross-platform", "antigravity-apt-legacy"} and not has_models:
+        return "release_metadata"
+    if not has_models:
+        if category in {"product-release", "releases", "release-metadata"} or ev_type == "releases_updated":
+            return "release_metadata"
+        return "doc_update"
+    return ""
 
 
 def subject(card: dict[str, Any], model: dict[str, Any]) -> str:
@@ -30,6 +122,9 @@ def subject(card: dict[str, Any], model: dict[str, Any]) -> str:
         return "subscription_identifier"
     if card.get("cli_insights") or card.get("category") == "product-release":
         return "product_release"
+    nm = non_model_subject_type(card)
+    if nm:
+        return nm
     if scanner in {"huggingface", "modelscope"}:
         return "weight_repository"
     if scanner in {"openrouter", "gateway-radar", "zai-gateway", "cloud-catalog"}:

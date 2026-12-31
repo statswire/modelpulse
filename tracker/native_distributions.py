@@ -1235,7 +1235,7 @@ class NativeDistributionScanner:
                 )
                 self.last_alerts.append(alert)
 
-                cards.append({
+                card_payload = {
                     "id": re.sub(r"[^a-zA-Z0-9._-]", "_", f"claude-code-native-{prev_ver}-{ver}"),
                     "category": "desktop-diff",
                     "scanner": "claude-code-native",
@@ -1254,7 +1254,10 @@ class NativeDistributionScanner:
                     "detected_at": m_probe.checked_at,
                     "public_summary": alert["public_summary"],
                     "spec_changes": diff["spec_changes"],
-                })
+                }
+                if not diff["added_models"] and diff["spec_changes"]:
+                    card_payload["is_metadata_diff"] = True
+                cards.append(card_payload)
             elif ev is not None and is_forward_bump:
                 self.last_alerts.append(
                     build_high_priority_alert(
