@@ -10,8 +10,75 @@
       "url": "https://x.com/StatsWire"
     }
   ],
-  "_generated_at": "2026-12-31T14:56:33.383270+00:00",
+  "_generated_at": "2026-12-31T15:20:44.909210+00:00",
   "items": [
+    {
+      "id": "story-diff-z-ai-glm",
+      "url": "https://statswire.github.io/modelpulse/#model/diff-z-ai-glm",
+      "external_url": "https://openrouter.ai/~z-ai/glm-latest:tee",
+      "title": "Z.ai: GLM Latest (TEE) Spec Diff",
+      "content_text": "Source: OpenRouter Spec Diff\nModels: ~z-ai/glm-latest:tee\nContext: 262,144\nPrior absent at: 2026-12-31T15:19:03.600080+00:00\nChange context_length: 1,048,576 -> 262,144\nChange pricing: $1.80 / $5.75 per 1M ($0.45 cached) -> $1.40 / $4.40 per 1M ($0.26 cached)\nDiff:\n--- openrouter.ai/api/v1/models (~z-ai/glm-latest:tee) (2026-12-31T15:19:03.600080+00:00)\n+++ openrouter.ai/api/v1/models (~z-ai/glm-latest:tee) (2026-12-31T15:20:43.598558+00:00)\n- context_length: 1,048,576\n- pricing: $1.80 / $5.75 per 1M ($0.45 cached)\n+ context_length: 262,144\n+ pricing: $1.40 / $4.40 per 1M ($0.26 cached)",
+      "date_published": "2026-12-31T15:20:43.598558+00:00",
+      "date_modified": "2026-12-31T15:20:43.598558+00:00",
+      "tags": [
+        "registry",
+        "openrouter",
+        "spec-diff"
+      ],
+      "authors": [
+        {
+          "name": "z-ai"
+        }
+      ],
+      "_modelpulse": {
+        "group": "diff-z-ai-glm",
+        "kind": "registry",
+        "provider_slug": "openrouter",
+        "provider_name": "z-ai",
+        "models": [
+          "~z-ai/glm-latest:tee"
+        ],
+        "context_length": 262144,
+        "pricing": "",
+        "prior_absent_at": "2026-12-31T15:19:03.600080+00:00",
+        "is_removal": false,
+        "is_metadata_diff": true,
+        "is_benchmark": false,
+        "sources": [
+          {
+            "label": "OpenRouter Spec Diff",
+            "scanner": "openrouter-diff",
+            "detected_at": "2026-12-31T15:20:43.598558+00:00",
+            "title": "Z.ai: GLM Latest (TEE) Spec Diff",
+            "url": "https://openrouter.ai/~z-ai/glm-latest:tee",
+            "backfill": false,
+            "build": "",
+            "evidence_path": ""
+          }
+        ],
+        "metadata_changes": [
+          {
+            "field": "context_length",
+            "before": "1,048,576",
+            "after": "262,144"
+          },
+          {
+            "field": "pricing",
+            "before": "$1.80 / $5.75 per 1M ($0.45 cached)",
+            "after": "$1.40 / $4.40 per 1M ($0.26 cached)"
+          }
+        ],
+        "evidence_diffs": [
+          {
+            "source": "OpenRouter Spec Diff",
+            "scanner": "openrouter-diff",
+            "detected_at": "2026-12-31T15:20:43.598558+00:00",
+            "prior_absent_at": "2026-12-31T15:19:03.600080+00:00",
+            "diff": "--- openrouter.ai/api/v1/models (~z-ai/glm-latest:tee) (2026-12-31T15:19:03.600080+00:00)\n+++ openrouter.ai/api/v1/models (~z-ai/glm-latest:tee) (2026-12-31T15:20:43.598558+00:00)\n- context_length: 1,048,576\n- pricing: $1.80 / $5.75 per 1M ($0.45 cached)\n+ context_length: 262,144\n+ pricing: $1.40 / $4.40 per 1M ($0.26 cached)"
+          }
+        ]
+      }
+    },
     {
       "id": "story-ling-3-3-flash",
       "url": "https://statswire.github.io/modelpulse/#model/ling-3-3-flash",
@@ -7220,53 +7287,6 @@
             "detected_at": "2026-12-24T12:42:20.347887+00:00",
             "title": "New Engine Architecture: Jev Audio Decision",
             "url": "https://raw.githubusercontent.com/vllm-project/vllm/main/vllm/model_executor/models/registry.py",
-            "backfill": false,
-            "build": "",
-            "evidence_path": ""
-          }
-        ],
-        "metadata_changes": [],
-        "evidence_diffs": []
-      }
-    },
-    {
-      "id": "story-gpt-6-3-astra-ultra",
-      "url": "https://statswire.github.io/modelpulse/#model/gpt-6-3-astra-ultra",
-      "external_url": "https://github.com/vllm-project/vllm/pull/77502",
-      "title": "[Model ID in vLLM pull request] GPT-6.3 Astra Ultra",
-      "content_text": "Source: vLLM pull request\nModels: gpt-6.3-astra-ultra",
-      "date_published": "2026-12-24T10:32:00+00:00",
-      "date_modified": "2026-12-24T10:32:00+00:00",
-      "tags": [
-        "leak",
-        "openai"
-      ],
-      "authors": [
-        {
-          "name": "OpenAI"
-        }
-      ],
-      "_modelpulse": {
-        "group": "gpt-6-3-astra-ultra",
-        "kind": "leak",
-        "provider_slug": "openai",
-        "provider_name": "OpenAI",
-        "models": [
-          "gpt-6.3-astra-ultra"
-        ],
-        "context_length": null,
-        "pricing": "",
-        "prior_absent_at": null,
-        "is_removal": false,
-        "is_metadata_diff": false,
-        "is_benchmark": false,
-        "sources": [
-          {
-            "label": "vLLM pull request",
-            "scanner": "engine-pr-leak",
-            "detected_at": "2026-12-24T10:32:00Z",
-            "title": "gpt-6.3-astra-ultra (vLLM PR #77502)",
-            "url": "https://github.com/vllm-project/vllm/pull/77502",
             "backfill": false,
             "build": "",
             "evidence_path": ""
