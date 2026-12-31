@@ -303,6 +303,231 @@ class HelpCenterMonitorTests(unittest.TestCase):
             self.assertEqual(res2["aggregate_health"][0], "skipped")
             self.assertEqual(calls["n"], 1)
 
+    def test_xai_admin_api_empty_diff_and_chrome_false_positive_suppressed(self) -> None:
+        """Replay xAI Admin API FP: no prior snapshot + sidebar/nav chrome must never fire; real body edit must fire."""
+        xai_url = "https://docs.grok.com/build/agents-window/account/teams/admin-api"
+        src = HelpCenterSourceSpec(
+            "xai-grok-docs-sitemap", "XAI", "xai", "#ffffff", "generic_sitemap",
+            "https://docs.grok.com/sitemap.xml", "xAI Grok Docs", "https://docs.grok.com",
+        )
+        base_html = """
+        <html><head><title>Admin API | Grok Docs</title></head><body>
+          <header><nav>Search docs ⌘K Get Grok Build</nav></header>
+          <aside class="docs-sidebar" role="navigation">
+            <a href="/pricing">Models and pricing</a>
+            <a href="/security">Security and compliance</a>
+            <a href="/billing">Account and billing</a>
+            <a href="/deprecated">Deprecated features</a>
+          </aside>
+          <main data-prose-wrapper="true">
+            <div class="breadcrumbs" role="navigation">Home &gt; Account &gt; Teams</div>
+            <h1>Admin API</h1>
+            <p>Copy for LLM · View as Markdown</p>
+            <p>The Admin API lets you programmatically access your team directory and member roster.</p>
+            <p>Retrieve team member records using basic authentication with your workspace key.</p>
+            <div class="table-of-contents" role="complementary">On this page: Overview, Pricing</div>
+          </main>
+          <div class="site-footer" role="contentinfo">Was this page helpful? Copy link</div>
+        </body></html>
+        """
+        # Verify chrome is stripped BEFORE hashing and topic classification
+        meta = extract_article_metadata(base_html, xai_url)
+        self.assertFalse(any("Search docs" in ln for ln in meta["lines"]))
+        self.assertFalse(any("Models and pricing" in ln for ln in meta["lines"]))
+        self.assertFalse(any("Copy for LLM" in ln for ln in meta["lines"]))
+        self.assertFalse(any("On this page" in ln for ln in meta["lines"]))
+        topics = classify_help_article(meta["title"], xai_url, body_text=meta["excerpt"])
+        # Sidebar pricing/security/deprecation links must NOT pollute topic classification
+        self.assertNotIn("pricing", topics)
+        self.assertNotIn("deprecated_features", topics)
+
+        phase = {"n": 1}
+        clock = {"now": datetime(2026, 12, 30, 15, 0, tzinfo=timezone.utc)}
+
+        def fake_get(url: str, timeout: float, max_bytes: int):
+            if url.endswith("sitemap.xml"):
+                lm = {
+                    1: "2026-12-23T00:00:00Z",
+                    2: "2026-12-30T16:19:00Z",
+                    3: "2026-12-31T01:00:00Z",
+                    4: "2026-12-31T05:00:00Z",
+                }[phase["n"]]
+                return 200, url, f"<urlset><url><loc>{xai_url}</loc><lastmod>{lm}</lastmod></url></urlset>"
+            if phase["n"] == 3:
+                # Only sidebar/header chrome changes outside <main>
+                return 200, url, base_html.replace("Search docs ⌘K", "Search docs v2 NEW SECURITY PRICING")
+            if phase["n"] == 4:
+                # Genuine body policy update inside <main>
+                return 200, url, base_html.replace(
+                    "Retrieve team member records using basic authentication with your workspace key.",
+                    "Admin API now enforces SSO security audit logs and updated enterprise usage limits.",
+                )
+            return 200, url, base_html
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            state_path = Path(tmpdir) / "xai_replay.json"
+            mon = HelpCenterMonitor(
+                state_path=state_path,
+                sources=(src,),
+                http_get=fake_get,
+                now_fn=lambda: clock["now"],
+            )
+            with mock.patch.dict(os.environ, {SHADOW_ALERT_ENV_VAR: "0"}, clear=False):
+                # Step 1: initial sitemap seed (no body snapshot yet)
+                mon.scan()
+                self.assertEqual(mon.last_detections, [])
+                st1 = json.loads(state_path.read_text(encoding="utf-8"))
+                orig_first_seen = st1["known_articles"][xai_url]["first_seen_at"]
+
+                # Step 2: lastmod bumps with NO prior content snapshot -> silent snapshot save, 0 detections!
+                phase["n"] = 2
+                clock["now"] += timedelta(hours=1)
+                mon.scan()
+                self.assertEqual(mon.last_detections, [])
+                st2 = json.loads(state_path.read_text(encoding="utf-8"))
+                self.assertEqual(st2["known_articles"][xai_url]["first_seen_at"], orig_first_seen)
+                self.assertEqual(len(st2["article_snapshots"][xai_url]), 1)
+
+                # Step 3: lastmod bumps again with chrome-only edit -> 0 detections!
+                phase["n"] = 3
+                clock["now"] += timedelta(hours=1)
+                mon.scan()
+                self.assertEqual(mon.last_detections, [])
+
+                # Step 4: genuine body edit inside <main> -> detected with non-empty diff!
+                phase["n"] = 4
+                clock["now"] += timedelta(hours=1)
+                mon.scan()
+                self.assertEqual(len(mon.last_detections), 1)
+                det = mon.last_detections[0]
+                self.assertEqual(det["change_type"], "updated_article")
+                self.assertTrue(det["diff_added"] and det["diff_removed"])
+                self.assertIn("security", det["topics"])
+
+    def test_relative_timestamp_colon_yesterday_punctuation_and_v1_migration_suppressed(self) -> None:
+        """Updated: yesterday / colon timestamps, trailing periods, and v1->v2 normalizer migration must not false-alert."""
+        url = "https://help.openai.com/en/articles/20001326-safety-checks"
+        html_a = (
+            "<html><body><article><h1>Safety Checks</h1>"
+            "<p>Updated: 14 hours ago</p>"
+            "<p>Additional safety checks apply to cybersecurity requests.</p>"
+            "</article></body></html>"
+        )
+        html_b = (
+            "<html><body><article><h1>Safety Checks</h1>"
+            "<p>Updated: yesterday</p>"
+            "<p>Additional safety checks apply to cybersecurity requests</p>"
+            "</article></body></html>"
+        )
+        ma = extract_article_metadata(html_a, url)
+        mb = extract_article_metadata(html_b, url)
+        self.assertEqual(ma["content_hash"], mb["content_hash"])
+        self.assertEqual(compute_meaningful_diff(ma["lines"], mb["lines"]), {"added": [], "removed": []})
+
+        # Verify pre-existing v1 snapshot (e.g., old 60-line truncated snapshot) re-baselines silently on v2
+        src = HelpCenterSourceSpec(
+            "openai-help-privacy-policies", "OPENAI", "openai", "#10b981", "intercom_collection",
+            "https://help.openai.com/en/collections/6864268-privacy-and-policies",
+            "OpenAI Privacy", "https://help.openai.com", ("privacy",),
+        )
+        long_paras = "".join(f"<p>Policy paragraph number {i} covering enterprise data retention terms.</p>" for i in range(1, 75))
+        long_html = f"<html><body><article><h1>Safety Checks</h1><p>Updated: yesterday</p>{long_paras}</article></body></html>"
+
+        def fake_get(u: str, timeout: float, max_bytes: int):
+            if "collections" in u:
+                return 200, u, '<a href="/en/articles/20001326-safety-checks">Safety Checks</a>'
+            return 200, u, long_html
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            state_path = Path(tmpdir) / "v1_mig.json"
+            # Seed a legacy v1 state whose snapshot has no normalizer_version and only 60 lines
+            legacy_state = {
+                "version": 2,
+                "seeded_sources": {"openai-help-privacy-policies": "2026-12-30T07:00:00+00:00"},
+                "known_articles": {
+                    url: {
+                        "url": url,
+                        "title": "Safety Checks",
+                        "provider": "openai",
+                        "source_key": "openai-help-privacy-policies",
+                        "dedup_key": "openai:intercom:20001326",
+                        "lastmod": "",
+                        "topics": ["privacy", "security"],
+                        "content_hash": "legacy_v1_hash_000000000",
+                        "first_seen_at": "2026-12-30T07:00:00+00:00",
+                        "last_seen_at": "2026-12-30T12:00:00+00:00",
+                        "last_body_checked_ts": 1.0,
+                    }
+                },
+                "article_snapshots": {
+                    url: [{
+                        "captured_at": "2026-12-30T07:00:00+00:00",
+                        "content_hash": "legacy_v1_hash_000000000",
+                        "lines": [f"Policy paragraph number {i} covering enterprise data retention terms." for i in range(1, 61)],
+                    }]
+                },
+                "pending_body_queue": [],
+                "overflow_backlog": [],
+                "failed_body_fetches": [],
+                "detections": [],
+                "source_health": {},
+                "post_fix_observation_started_at": "2026-12-31T04:55:00+00:00",
+            }
+            state_path.write_text(json.dumps(legacy_state), encoding="utf-8")
+            mon = HelpCenterMonitor(
+                state_path=state_path,
+                sources=(src,),
+                http_get=fake_get,
+                now_fn=lambda: datetime(2026, 12, 31, 6, 0, tzinfo=timezone.utc),
+            )
+            with mock.patch.dict(os.environ, {SHADOW_ALERT_ENV_VAR: "0"}, clear=False):
+                mon.scan()
+                # Silent v1 -> v2 re-baseline: 0 false detections, first_seen_at preserved, post_fix timestamp preserved
+                self.assertEqual(mon.last_detections, [])
+                st_after = json.loads(state_path.read_text(encoding="utf-8"))
+                self.assertEqual(st_after["known_articles"][url]["first_seen_at"], "2026-12-30T07:00:00+00:00")
+                self.assertEqual(st_after["post_fix_observation_started_at"], "2026-12-31T04:55:00+00:00")
+                self.assertEqual(st_after["article_snapshots"][url][-1]["normalizer_version"], 2)
+                self.assertGreater(len(st_after["article_snapshots"][url][-1]["lines"]), 60)
+
+    def test_spare_budget_baseline_seeding_respects_per_host_rate_limit(self) -> None:
+        """Critical unsnapped sitemap articles seed silently using spare budget while enforcing per-host cap."""
+        src = HelpCenterSourceSpec(
+            "anthropic-support-sitemap", "ANTHROPIC", "anthropic", "#d97706", "intercom_sitemap",
+            "https://support.claude.com/sitemap.xml", "Anthropic Support", "https://support.claude.com",
+        )
+        urls = [f"https://support.claude.com/en/articles/{200 + i}-usage-limits-policy" for i in range(10)]
+        sitemap = "<urlset>" + "".join(
+            f"<url><loc>{u}</loc><lastmod>2026-12-20T00:00:00Z</lastmod></url>" for u in urls
+        ) + "</urlset>"
+        fetched_bodies: list[str] = []
+
+        def fake_get(u: str, timeout: float, max_bytes: int):
+            if u.endswith("sitemap.xml"):
+                return 200, u, sitemap
+            fetched_bodies.append(u)
+            return 200, u, f"<html><body><article><h1>Usage Limits {u[-10:]}</h1><p>Standard session usage limits apply.</p></article></body></html>"
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            state_path = Path(tmpdir) / "seed_rate.json"
+            mon = HelpCenterMonitor(
+                state_path=state_path,
+                sources=(src,),
+                http_get=fake_get,
+                max_body_fetches=16,
+                max_body_fetches_per_host=4,
+                now_fn=lambda: datetime(2026, 12, 31, 5, 0, tzinfo=timezone.utc),
+            )
+            with mock.patch.dict(os.environ, {SHADOW_ALERT_ENV_VAR: "0"}, clear=False):
+                mon.scan()  # Cycle 1: index seed only
+                self.assertEqual(fetched_bodies, [])
+                mon.scan()  # Cycle 2: silent spare-budget seeding capped at 4/host
+                self.assertEqual(len(fetched_bodies), 4)
+                self.assertEqual(mon.last_detections, [])
+                self.assertEqual(mon.last_queue_stats["pending"], 0)
+                st = json.loads(state_path.read_text(encoding="utf-8"))
+                self.assertEqual(len(st["article_snapshots"]), 4)
+
 
 if __name__ == "__main__":
     unittest.main()

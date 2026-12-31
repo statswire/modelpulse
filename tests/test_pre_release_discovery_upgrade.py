@@ -57,8 +57,10 @@ from tracker.static_analyzer import (
     diff_artifact_analyses,
     extract_go_elf_sections,
     is_plausible_model_id,
+    is_valid_provider_mapped_model_id,
     parse_claude_catalog_models,
     parse_electron_asar,
+    sanitize_artifact_analysis,
     verify_artifact_checksum,
 )
 
@@ -1368,6 +1370,169 @@ class TestHistoricalEvidenceReplays(unittest.TestCase):
         self.assertFalse(is_plausible_model_id("claude-opus-5-6May"))
         self.assertFalse(is_plausible_model_id("agent-taskf688f3fc-1d05-5bd1-9c48-9854ec083044"))
         self.assertTrue(is_plausible_model_id("MAI-Code-1.1-Flash"))
+
+    def test_p0_claude_glued_ids_rejected_valid_preserved_and_cleanup_no_alerts(self) -> None:
+        """All 16+ confirmed glued Claude IDs rejected; valid/future/dated/provider IDs kept; cleanup emits 0 removal/rediscovery alerts."""
+        invalid_glued_ids = (
+            "claude-fable-5-2claude-opus-4-5",
+            "claude-haiku-5-5us.anthropic.claude-fable-5-1Claude",
+            "claude-mythos-5January",
+            "claude-opus-4-6-v1context_changed_instruction_linesClaude",
+            "claude-opus-4-6-v1context_changed_instruction_linesattached_pdf_by_pathclaude-mythos-5-1Claude",
+            "claude-opus-4-7Claude",
+            "claude-opus-4-7Sonnet",
+            "claude-opus-5-5opus_5_6_prompt_bundleus.anthropic.claude-opus-4-1-20250805-v1",
+            "claude-opus-5-5us.anthropic.claude-opus-4-1-20250805-v1",
+            "claude-opus-5-6May",
+            "claude-sonnet-5-5us.anthropic.claude-sonnet-4-6lean_promptopus_5_prompt_bundleClaude",
+            "claude-sonnet-5-6original",
+            "claude-sonnet-5-6original_works_guidanceus.anthropic.claude-opus-4-5-20251101-v1",
+            "chromeReachedNoBrowserchrome-no-browserclaudecode",
+            "claudeCodeSessionIdheadless_raised_jit_policytranscript_queued_agent_rowsauto_mod",
+            "turnElapsedMsdoc_searchclaudecode",
+            "audience1601185624273.8899143856786",
+        )
+        for bad in invalid_glued_ids:
+            self.assertFalse(is_plausible_model_id(bad), f"Expected invalid ID to be rejected: {bad}")
+
+        for non_model_hdr in (
+            "chat-memory-empty",
+            "files-by-reference",
+            "mcp-poller",
+            "remote-control-meta",
+            "result-follows",
+            "sources-relay",
+        ):
+            self.assertFalse(is_valid_provider_mapped_model_id(non_model_hdr))
+
+        valid_ids = (
+            "claude-3-5-haiku-20241022-v1",
+            "claude-3-5-sonnet-20241022-v2",
+            "claude-3-7-sonnet-20250219-v1",
+            "claude-haiku-4-5-20251001-v1",
+            "claude-opus-4-1-20250805-v1",
+            "claude-opus-4-5-20251101-v1",
+            "claude-opus-4-6-v1",
+            "claude-opus-4-7",
+            "claude-opus-4-8",
+            "claude-sonnet-5",
+            "claude-sonnet-5-6",
+            "claude-opus-5-6",
+            "claude-fable-5-2",
+            "claude-fable-5-2-pre-efs-zdr",
+            "claude-mythos-5-1",
+            "claude-zephyr-7-0-20270501-v1",
+            "us.anthropic.claude-opus-4-5-20251101-v1:0",
+            "vertex_ai/claude-opus-5-6@20270115",
+            "bedrock/claude-fable-5-2",
+            "azure_ai/gpt-6.3-sol",
+            "gemini-4-neon-2-qcd",
+        )
+        for good in valid_ids:
+            self.assertTrue(is_plausible_model_id(good), f"Expected valid ID to be preserved: {good}")
+
+        # Verify diff_artifact_analyses produces 0 removal/addition alerts when cleaning invalid IDs out of baseline
+        dirty_old = {
+            "models": {
+                "claude-opus-4-8": {"id": "claude-opus-4-8", "discovery_methods": ["provider_mapping"], "specs": {}},
+                "claude-sonnet-5-6original": {"id": "claude-sonnet-5-6original", "discovery_methods": ["provider_mapping"], "specs": {}},
+                "claude-opus-5-6May": {"id": "claude-opus-5-6May", "discovery_methods": ["provider_mapping"], "specs": {}},
+                "mcp-poller": {"id": "mcp-poller", "discovery_methods": ["provider_mapping"], "specs": {}},
+            },
+            "provider_mappings": {},
+            "migration_docs": [],
+        }
+        cleaned_old, removed_ids = sanitize_artifact_analysis(dirty_old)
+        self.assertEqual(set(removed_ids), {"claude-sonnet-5-6original", "claude-opus-5-6May", "mcp-poller"})
+        self.assertEqual(list(cleaned_old["models"].keys()), ["claude-opus-4-8"])
+        diff_clean = diff_artifact_analyses(dirty_old, cleaned_old)
+        self.assertEqual(diff_clean["added_models"], [])
+        self.assertEqual(diff_clean["removed_models"], [])
+
+        # Replay Claude Code native releases: 2.1.355 (historical) -> 2.1.358 (no new valid models) -> 2.1.359 (new claude-zephyr-6-0)
+        bun_358 = (
+            b"Bun!\x01\x00\x00\x80abc\x00"
+            b"us.anthropic.claude-opus-4-8"
+            b" us.anthropic.claude-sonnet-5-6original_works_guidanceus.anthropic.claude-opus-4-5-20251101-v1"
+            b" anthropic/mcp-poller anthropic/remote-control-meta"
+        )
+        bun_359 = bun_358 + b" us.anthropic.claude-zephyr-6-0-20270315-v1:0"
+        shas = {
+            "2.1.358": hashlib.sha256(bun_358).hexdigest(),
+            "2.1.359": hashlib.sha256(bun_359).hexdigest(),
+        }
+        phase = {"latest": "2.1.358"}
+
+        def opener(req, timeout=15.0):
+            u = req.full_url
+            if u.endswith("/latest") or u.endswith("/stable"):
+                return _FakeResponse(phase["latest"].encode("utf-8"), 200)
+            for ver, payload in (("2.1.358", bun_358), ("2.1.359", bun_359)):
+                if u.endswith(f"/{ver}/manifest.json"):
+                    return _FakeResponse(json.dumps({
+                        "version": ver,
+                        "commit": f"commit-{ver}",
+                        "buildDate": "2026-12-31T05:00:00Z",
+                        "platforms": {"linux-x64": {"binary": "claude", "checksum": shas[ver], "size": len(payload)}},
+                    }).encode("utf-8"), 200)
+                if u.endswith(f"/{ver}/linux-x64/claude"):
+                    return _FakeResponse(payload, 200, {"Content-Length": str(len(payload))})
+            raise urllib.error.HTTPError(u, 404, "Not Found", {}, None)
+
+        with tempfile.TemporaryDirectory() as td:
+            state_path = pathlib.Path(td) / "native_state.json"
+            nov_path = pathlib.Path(td) / "nov.json"
+            # Pre-seed persisted state matching cleaned historical 2.1.355 (containing claude-sonnet-5-6 & claude-opus-4-5-20251101-v1)
+            seed_state = {
+                "post_fix_observation_started_at": "2026-12-31T04:55:00+00:00",
+                "claude_code_native": {
+                    "channels": {"latest": "2.1.355", "stable": "2.1.355"},
+                    "manifests": {
+                        "2.1.355": {
+                            "manifest": {"version": "2.1.355"},
+                            "analysis": {
+                                "models": {
+                                    "claude-opus-4-8": {"id": "claude-opus-4-8", "discovery_methods": ["provider_mapping"], "specs": {"providers": {"value": ["aws_bedrock"], "provenance": "confirmed"}}},
+                                    "claude-sonnet-5-6": {"id": "claude-sonnet-5-6", "discovery_methods": ["provider_mapping"], "specs": {"providers": {"value": ["aws_bedrock"], "provenance": "confirmed"}}},
+                                    "claude-opus-4-5-20251101-v1": {"id": "claude-opus-4-5-20251101-v1", "discovery_methods": ["provider_mapping"], "specs": {"providers": {"value": ["aws_bedrock"], "provenance": "confirmed"}}},
+                                    # Stale invalid ID left in an older manifest must NOT trigger removal/rediscovery alerts
+                                    "claude-opus-5-6May": {"id": "claude-opus-5-6May", "discovery_methods": ["provider_mapping"], "specs": {}},
+                                },
+                                "provider_mappings": {},
+                                "migration_docs": [],
+                            },
+                            "first_seen_at": "2026-12-30T05:00:00Z",
+                            "channel": "latest",
+                        }
+                    },
+                },
+            }
+            state_path.write_text(json.dumps(seed_state), encoding="utf-8")
+
+            # Runner 1: 2.1.358 arrives with same valid models + glued garbage -> 0 model cards, 0 glued IDs stored
+            client1 = ConditionalHttpClient(cache_dir=pathlib.Path(td) / "c1", opener=opener)
+            sc1 = NativeDistributionScanner(http_client=client1, state_path=state_path, novelty_db_path=nov_path, download_binaries=True)
+            st1 = sc1._load_state()
+            db1 = load_novelty_db(nov_path)
+            cards_358, _ = sc1.scan_claude_code_native(st1, db1)
+            sc1._save_state(st1)
+            self.assertEqual(cards_358, [], "Cleanup and glued strings must NOT generate model cards or rediscovery alerts")
+            stored_358_models = set(st1["claude_code_native"]["manifests"]["2.1.358"]["analysis"]["models"].keys())
+            self.assertEqual(stored_358_models, {"claude-opus-4-8", "claude-sonnet-5-6", "claude-opus-4-5-20251101-v1"})
+
+            # Runner 2 (fresh restart, empty cache): 2.1.359 adds genuinely NEW future model claude-zephyr-6-0-20270315-v1
+            phase["latest"] = "2.1.359"
+            client2 = ConditionalHttpClient(cache_dir=pathlib.Path(td) / "c2", opener=opener)
+            sc2 = NativeDistributionScanner(http_client=client2, state_path=state_path, novelty_db_path=nov_path, download_binaries=True)
+            st2 = sc2._load_state()
+            db2 = load_novelty_db(nov_path)
+            cards_359, _ = sc2.scan_claude_code_native(st2, db2)
+            sc2._save_state(st2)
+            self.assertEqual(len(cards_359), 1)
+            self.assertEqual([m["id"] for m in cards_359[0]["models"]], ["claude-zephyr-6-0-20270315-v1"])
+            # Persisted observation metadata survives across runner restarts
+            reloaded = json.loads(state_path.read_text(encoding="utf-8"))
+            self.assertEqual(reloaded["post_fix_observation_started_at"], "2026-12-31T04:55:00+00:00")
 
 
 if __name__ == "__main__":

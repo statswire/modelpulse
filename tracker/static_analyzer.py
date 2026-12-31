@@ -62,13 +62,44 @@ _INHERITED_MARKER_RE = re.compile(
     r'(?:inherits|extends|fallbackModel|fallback_model|defaultPricing|default_pricing|inherited)["\']?\s*[:=]\s*(?:true|["\'][^"\']+["\'])',
     re.I,
 )
+# Structured Claude model core for strict extraction boundary validation in .bun / ELF binaries.
+# Stops cleanly before adjacent glued binary strings (e.g. `5-6original_works_guidance`,
+# `4-7Claude`, `5-5us.anthropic...`, `4-6-v1context_changed...`) while preserving valid
+# dated variants, revision tags (`-v1:0`, `@YYYYMMDD`), and future unknown Claude families.
+_CLAUDE_MODEL_CORE_PATTERN = (
+    r"claude-"
+    r"(?:"
+    r"\d+(?:[.-]\d+)*-[a-z][a-z0-9]{1,15}"
+    r"|[a-z][a-z0-9]{1,15}(?:-[a-z][a-z0-9]{1,15})?-\d+(?:[.-]\d+)*"
+    r"|\d+(?:\.\d+)?"
+    r")"
+    r"(?:-\d{8})?"
+    r"(?:-v\d+(?::\d+)?)?"
+    r"(?:@\d{8})?"
+    r"(?:-(?!claude-|us\.|eu\.|global\.|apac\.)[a-z0-9]{1,14}(?![A-Za-z0-9_]))*"
+)
 _PROVIDER_MAPPING_RE = re.compile(
-    r'(?<![a-zA-Z0-9_])(?:us|eu|global|apac)\.(?:anthropic|amazon|meta|mistral)\.(claude-[a-z0-9.-]+(?::\d+)?)(?![a-z0-9.-])|'
-    r'(?<![a-zA-Z0-9_])(?:vertex_ai|bedrock|anthropic|openai|google|xai|azure_ai)/([a-z][a-z0-9.-]{3,60})(?![a-z0-9._-])'
+    r'(?:(?:us|eu|global|apac)\.)?(?:anthropic|amazon|meta|mistral)\.(' + _CLAUDE_MODEL_CORE_PATTERN + r')|'
+    r'(?<![a-zA-Z0-9_])(?:vertex_ai|bedrock|anthropic|openai|google|xai|azure_ai)/('
+    + _CLAUDE_MODEL_CORE_PATTERN
+    + r'|[a-z][a-z0-9._:@-]{3,60}(?![a-zA-Z0-9_.-]))'
 )
 _GLUED_CAMEL_RE = re.compile(r"[a-z0-9][A-Z][a-z]")
 _UUID_FRAGMENT_RE = re.compile(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}", re.I)
 _MULTI_MODEL_GLUE_RE = re.compile(r"(?:us|eu|global|apac)\.(?:anthropic|amazon|meta|mistral)\.|(?:claude-|gemini-|gpt-).{2,}(?:claude-|gemini-|gpt-)", re.I)
+_FLOAT_OR_LONG_NUM_RE = re.compile(r"\d{9,}|\d+\.\d{4,}")
+_DIGIT_WORD_GLUE_RE = re.compile(r"\d(?!(?:bit|ctx|tok)(?:$|[-_./:]))[a-z]{3,}", re.I)
+_CLAUDE_PREFIX_STRIP_RE = re.compile(
+    r"^(?:(?:us|eu|global|apac)\.anthropic\.|(?:anthropic|bedrock|vertex_ai|azure_ai)/)"
+)
+_CLAUDE_VALID_LEAF_RE = re.compile(r"^claude(?:-[a-z0-9.]+)+(?::\d+)?(?:@\d{8})?$")
+_CLAUDE_DIGIT_GLUE_RE = re.compile(r"\d[a-z]{2,}")
+_CLAUDE_RELEASE_TAGS = frozenset({"instant", "latest", "preview", "eap", "alpha", "beta", "exp"})
+_KNOWN_MODEL_FAMILY_PREFIXES = (
+    "claude-", "gemini-", "gemma-", "gpt-", "chatgpt-", "codex-", "grok-",
+    "deepseek-", "qwen", "llama-", "mistral-", "codestral-", "veo-", "imagen-",
+    "lyria-", "nova-", "command-", "jamba-", "kimi-", "minimax-", "glm-", "sonar-",
+)
 _EFFORT_SUFFIX_RE = re.compile(
     r"^(?P<base>[a-z][a-z0-9._-]{2,70})-(?P<effort>minimal|low|medium|high|xhigh|max|fast|thinking|reasoning)$",
     re.I,
@@ -118,21 +149,53 @@ def verify_artifact_checksum(
     return checks
 
 
+def _is_valid_claude_model_id(raw: str) -> bool:
+    """Strictly validate Claude model IDs (plain or provider-prefixed) against boundary gluing."""
+    if raw != raw.lower():
+        return False
+    leaf = _CLAUDE_PREFIX_STRIP_RE.sub("", raw)
+    if not leaf.startswith("claude-") or "_" in leaf:
+        return False
+    if not _CLAUDE_VALID_LEAF_RE.fullmatch(leaf):
+        return False
+    # Strip optional :rev or @YYYYMMDD before segment checks
+    core = leaf.split("@", 1)[0].split(":", 1)[0]
+    parts = core.split("-")
+    if len(parts) < 2 or len(parts) > 8:
+        return False
+    if parts[0] != "claude":
+        return False
+    for seg in parts[1:]:
+        if not seg or len(seg) > 20 or seg == "claude":
+            return False
+        if _CLAUDE_DIGIT_GLUE_RE.search(seg):
+            return False
+    return True
+
+
 def is_plausible_model_id(raw: str) -> bool:
     """Validate candidate model ID syntax and reject CSS/UI/internal class & Bun-glued noise."""
     s = (raw or "").strip()
     if not s or len(s) < 4 or len(s) > 64:
         return False
-    if not _MODEL_ID_SYNTAX_RE.fullmatch(s):
-        return False
     if _GLUED_CAMEL_RE.search(s):
         return False
     if _UUID_FRAGMENT_RE.search(s):
         return False
-    if _MULTI_MODEL_GLUE_RE.search(s):
+    if _FLOAT_OR_LONG_NUM_RE.search(s):
         return False
     low = s.lower()
     if "tengu_" in low or low.endswith(("anthropic", "claudecode")):
+        return False
+    # Claude-specific strict validation (supports valid provider prefixes like us.anthropic., vertex_ai/, bedrock/, azure_ai/)
+    leaf_low = _CLAUDE_PREFIX_STRIP_RE.sub("", low)
+    if leaf_low.startswith("claude-"):
+        return _is_valid_claude_model_id(s)
+    if not _MODEL_ID_SYNTAX_RE.fullmatch(s):
+        return False
+    if _MULTI_MODEL_GLUE_RE.search(s):
+        return False
+    if _DIGIT_WORD_GLUE_RE.search(s):
         return False
     if _CSS_OR_UI_NOISE_RE.match(low):
         return False
@@ -145,6 +208,56 @@ def is_plausible_model_id(raw: str) -> bool:
     if "/" in low and not low.startswith(("anthropic/", "openai/", "google/", "xai/", "x-ai/", "vertex_ai/", "bedrock/", "azure_ai/", "deepseek/", "meta/", "mistralai/", "qwen/", "moonshotai/", "minimax/", "models/")):
         return False
     return True
+
+
+def is_valid_provider_mapped_model_id(raw: str) -> bool:
+    """Validate model IDs extracted from unstructured provider/model regex scans.
+
+    Rejects internal feature/header paths like `anthropic/mcp-poller` or
+    `anthropic/remote-control-meta` while preserving all versioned models,
+    known model families, and future numbered codenames.
+    """
+    if not is_plausible_model_id(raw):
+        return False
+    low = raw.strip().lower()
+    leaf = low.rsplit("/", 1)[-1]
+    if any(ch.isdigit() for ch in leaf):
+        return True
+    return leaf.startswith(_KNOWN_MODEL_FAMILY_PREFIXES)
+
+
+def sanitize_artifact_analysis(analysis: Dict[str, Any]) -> Tuple[Dict[str, Any], List[str]]:
+    """Return a sanitized copy of an artifact analysis with invalid/glued IDs removed."""
+    if not isinstance(analysis, dict):
+        return {"models": {}, "provider_mappings": {}, "migration_docs": []}, []
+    raw_models = analysis.get("models") or {}
+    raw_mappings = analysis.get("provider_mappings") or {}
+    clean_models: Dict[str, Any] = {}
+    clean_mappings: Dict[str, List[str]] = {}
+    removed: List[str] = []
+
+    for mid, mdata in raw_models.items():
+        methods = list((mdata or {}).get("discovery_methods") or []) if isinstance(mdata, dict) else []
+        valid = (
+            is_valid_provider_mapped_model_id(mid)
+            if methods == ["provider_mapping"]
+            else is_plausible_model_id(mid)
+        )
+        if not valid:
+            removed.append(mid)
+            continue
+        clean_models[mid] = mdata
+        if mid in raw_mappings and isinstance(raw_mappings[mid], list):
+            kept_maps = [mp for mp in raw_mappings[mid] if isinstance(mp, str) and not _GLUED_CAMEL_RE.search(mp)]
+            if kept_maps:
+                clean_mappings[mid] = kept_maps
+
+    cleaned = dict(analysis)
+    cleaned["models"] = clean_models
+    cleaned["provider_mappings"] = clean_mappings
+    if "model_count" in cleaned:
+        cleaned["model_count"] = len(clean_models)
+    return cleaned, sorted(removed)
 
 
 def _iter_balanced_leaf_objects(text: str, max_len: int = 3000) -> Iterable[str]:
@@ -716,7 +829,7 @@ def analyze_text_surface(text: str, source_name: str = "") -> Dict[str, Any]:
     for m in _PROVIDER_MAPPING_RE.finditer(text):
         raw_full = m.group(0)
         mid = (m.group(1) or m.group(2) or "").split(":")[0].strip()
-        if not is_plausible_model_id(mid):
+        if not is_valid_provider_mapped_model_id(mid):
             continue
         entry = ensure_model(mid, "provider_mapping")
         provider_mappings.setdefault(mid, [])
@@ -971,9 +1084,11 @@ def analyze_artifact_file(
 
 
 def diff_artifact_analyses(old: Dict[str, Any], new: Dict[str, Any]) -> Dict[str, Any]:
-    """Compare two static artifact analyses and return structured deltas."""
-    old_models = old.get("models") or {}
-    new_models = new.get("models") or {}
+    """Compare two static artifact analyses and return structured deltas (ignoring invalid/glued IDs)."""
+    clean_old, _ = sanitize_artifact_analysis(old or {})
+    clean_new, _ = sanitize_artifact_analysis(new or {})
+    old_models = clean_old.get("models") or {}
+    new_models = clean_new.get("models") or {}
 
     old_ids = set(old_models.keys())
     new_ids = set(new_models.keys())

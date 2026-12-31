@@ -33,7 +33,7 @@ from tracker.probe_reliability import (
     ProbeState,
     mark_parser_failure,
 )
-from tracker.static_analyzer import analyze_artifact, diff_artifact_analyses
+from tracker.static_analyzer import analyze_artifact, diff_artifact_analyses, sanitize_artifact_analysis
 from tracker.state import exclusive, replace_text
 
 ROOT_DIR = pathlib.Path(__file__).resolve().parent.parent
@@ -1161,11 +1161,20 @@ class NativeDistributionScanner:
                 and (not is_initial_seed)
                 and (_semver_key(ver) > _semver_key(prev_ver))
             )
-            diff = (
-                diff_artifact_analyses(seen_versions[prev_ver].get("analysis") or {}, analysis)
-                if is_forward_bump
-                else {"added_models": [], "removed_models": [], "spec_changes": [], "added_migration_docs": [], "has_changes": False}
-            )
+            analysis, _ = sanitize_artifact_analysis(analysis)
+            if is_forward_bump:
+                prev_clean_analysis, _ = sanitize_artifact_analysis(seen_versions[prev_ver].get("analysis") or {})
+                diff = diff_artifact_analyses(prev_clean_analysis, analysis)
+                # Suppress rediscovery alerts for any valid model already observed in an earlier manifest version
+                historical_valid_models = set()
+                for pv in prev_vers:
+                    pv_clean, _ = sanitize_artifact_analysis((seen_versions.get(pv) or {}).get("analysis") or {})
+                    historical_valid_models.update((pv_clean.get("models") or {}).keys())
+                if historical_valid_models and diff["added_models"]:
+                    diff["added_models"] = [m for m in diff["added_models"] if m not in historical_valid_models]
+                    diff["has_changes"] = bool(diff["added_models"] or diff["spec_changes"] or diff["added_migration_docs"])
+            else:
+                diff = {"added_models": [], "removed_models": [], "spec_changes": [], "added_migration_docs": [], "has_changes": False}
 
             seen_versions[ver] = {
                 "manifest": manifest,
