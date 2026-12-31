@@ -1,16 +1,16 @@
 {
-  "generated_at": "2026-12-31T01:17:08.419063+00:00",
-  "scan_completed_at": "2026-12-31T01:17:33.320733+00:00",
+  "generated_at": "2026-12-31T01:20:39.878506+00:00",
+  "scan_completed_at": "2026-12-31T01:21:00.820894+00:00",
   "github_user": "statswire",
   "stats": {
-    "stories": 516,
+    "stories": 518,
     "leaks": 133,
     "releases": 114,
-    "stories_24h": 40,
+    "stories_24h": 41,
     "sources_ok": 29,
     "sources_total": 34,
-    "children_ok": 65,
-    "children_total": 84,
+    "children_ok": 60,
+    "children_total": 79,
     "health_version": 2,
     "health_status_counts": {
       "healthy": 29,
@@ -28,11 +28,206 @@
       "skipped": 0,
       "disabled": 0
     },
-    "total_cards": 989,
-    "new_in_this_scan": 1,
+    "total_cards": 991,
+    "new_in_this_scan": 2,
     "scan_mode": "full"
   },
   "stories": [
+    {
+      "id": "story-edit",
+      "group": "edit",
+      "scanner": "litellm-intelligence",
+      "scanners": [
+        "litellm-intelligence"
+      ],
+      "kind": "registry",
+      "open_weights": false,
+      "title": "Edit",
+      "provider_slug": "unknown",
+      "provider_name": "Unattributed",
+      "accent_color": "#0891b2",
+      "detected_at": "2026-12-31T01:20:40.969764+00:00",
+      "updated_at": "2026-12-31T01:20:40.969764+00:00",
+      "first_source": "LiteLLM commit-pinned registry",
+      "lead": "",
+      "released_on": "",
+      "pricing": "",
+      "codenames": [],
+      "models": [
+        {
+          "id": "edit",
+          "name": "fal_ai/alibaba/qwen-image-3.5/edit"
+        }
+      ],
+      "sources": [
+        {
+          "label": "LiteLLM commit-pinned registry",
+          "scanner": "litellm-intelligence",
+          "detected_at": "2026-12-31T01:20:40.969764+00:00",
+          "title": "edit",
+          "url": "https://raw.githubusercontent.com/BerriAI/litellm/51fe03b23ee2dbf2c78ad85e9d7c1a93d2693d08/model_prices_and_context_window.json",
+          "backfill": false,
+          "build": "51fe03b23ee2dbf2c78ad85e9d7c1a93d2693d08",
+          "evidence_path": "data/intelligence/evidence/litellm-intelligence/e9a1ae9e424ffb94dc5e4dedd4859d10fc41393ebdec2ee5dcf390be602ee3f8.json.gz"
+        }
+      ],
+      "active_source": {
+        "scanner": "litellm-intelligence",
+        "label": "LiteLLM commit-pinned registry",
+        "url": "https://raw.githubusercontent.com/BerriAI/litellm/51fe03b23ee2dbf2c78ad85e9d7c1a93d2693d08/model_prices_and_context_window.json",
+        "detected_at": "2026-12-31T01:20:40.969764+00:00"
+      },
+      "source_count": 1,
+      "backfill": false,
+      "header": "REGISTRY UPDATE · UNATTRIBUTED",
+      "card_ids": [
+        "intel-7b9f2095145cb5e6194c"
+      ],
+      "event_label": "Registry update",
+      "intelligence_only": true,
+      "candidate_only": false,
+      "registry_evidence": [
+        {
+          "id": "fal_ai/alibaba/qwen-image-3.5/edit",
+          "family": "edit",
+          "file_path": "model_prices_and_context_window.json",
+          "excerpt": "{\"fal_ai/alibaba/qwen-image-3.5/edit\": {\"litellm_provider\": \"fal_ai\", \"metadata\": {\"comment\": \"fal reports the charge for each request in the x-fal-billable-units response header, priced at output_cost_per_billable_unit dollars per unit. Each input image is 2 units ($0.008), a 1K output is 3 units ($0.012), and a 2K output is 6 units ($0.024), measured 2026-12-30. With image_size omitted the model picks the size, and one 1024x1024 input returned a 2K output for 8 units ($0.032). The per-image prices assume one input image and one output, and are used when the header is absent\"}, \"mode\": \"image_generation\", \"output_cost_per_billable_unit\": 0.004, \"output_cost_per_image\": 0.032, \"output_cost_per_image_1K\": 0.02, \"output_cost_per_image_2K\": 0.032, \"source\": \"https://fal.ai/models/alibaba/qwen-image-3.5/edit\", \"supported_endpoints\": [\"/v1/images/edits\", \"/v1/images/generations\"], \"supports_vision\": true}}",
+          "provider": "unknown",
+          "provider_evidence": "Integration route is not lab ownership",
+          "file_sha256": "e9a1ae9e424ffb94dc5e4dedd4859d10fc41393ebdec2ee5dcf390be602ee3f8",
+          "method": "structured registry",
+          "build": "51fe03b23ee2dbf2c78ad85e9d7c1a93d2693d08",
+          "source_url": "https://raw.githubusercontent.com/BerriAI/litellm/51fe03b23ee2dbf2c78ad85e9d7c1a93d2693d08/model_prices_and_context_window.json",
+          "first_seen": "2026-12-31T01:17:34+00:00"
+        },
+        {
+          "id": "fal_ai/bria/fibo-2/edit",
+          "family": "edit",
+          "file_path": "model_prices_and_context_window.json",
+          "excerpt": "{\"fal_ai/bria/fibo-2/edit\": {\"litellm_provider\": \"fal_ai\", \"mode\": \"image_generation\", \"output_cost_per_image\": 0.04, \"output_cost_per_image_1K\": 0.04, \"output_cost_per_image_2K\": 0.12, \"output_cost_per_image_4K\": 0.12, \"source\": \"https://fal.ai/models/bria/fibo-2/edit\", \"supported_endpoints\": [\"/v1/images/edits\", \"/v1/images/generations\"], \"supports_vision\": true}}",
+          "provider": "unknown",
+          "provider_evidence": "Integration route is not lab ownership",
+          "file_sha256": "e9a1ae9e424ffb94dc5e4dedd4859d10fc41393ebdec2ee5dcf390be602ee3f8",
+          "method": "structured registry",
+          "build": "51fe03b23ee2dbf2c78ad85e9d7c1a93d2693d08",
+          "source_url": "https://raw.githubusercontent.com/BerriAI/litellm/51fe03b23ee2dbf2c78ad85e9d7c1a93d2693d08/model_prices_and_context_window.json",
+          "first_seen": "2026-12-31T01:17:34+00:00"
+        }
+      ],
+      "card_headline": "Registry update in LiteLLM registry",
+      "subject_type": "model",
+      "observations": [
+        {
+          "id": "intel-7b9f2095145cb5e6194c",
+          "scanner": "litellm-intelligence",
+          "detected_at": "2026-12-31T01:20:40.969764+00:00",
+          "tracker_observed_at": "2026-12-31T01:20:43.384490+00:00",
+          "links": [
+            {
+              "label": "LiteLLM model registry",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/51fe03b23ee2dbf2c78ad85e9d7c1a93d2693d08/model_prices_and_context_window.json"
+            },
+            {
+              "label": "Release metadata",
+              "url": "https://github.com/BerriAI/litellm/commit/51fe03b23ee2dbf2c78ad85e9d7c1a93d2693d08"
+            }
+          ],
+          "backfill": false
+        }
+      ],
+      "x_post_text": "LiteLLM commit-pinned registry 51fe03b23ee2: edit\n\nregistry evidence, not a model launch. availability and lab ownership still need verification.\nhttps://raw.githubusercontent.com/BerriAI/litellm/51fe03b23ee2dbf2c78ad85e9d7c1a93d2693d08/model_prices_and_context_window.json"
+    },
+    {
+      "id": "story-mundus",
+      "group": "mundus",
+      "scanner": "litellm-intelligence",
+      "scanners": [
+        "litellm-intelligence"
+      ],
+      "kind": "registry",
+      "open_weights": false,
+      "title": "Mundus",
+      "provider_slug": "unknown",
+      "provider_name": "Unattributed",
+      "accent_color": "#0891b2",
+      "detected_at": "2026-12-31T01:20:40.969764+00:00",
+      "updated_at": "2026-12-31T01:20:40.969764+00:00",
+      "first_source": "LiteLLM commit-pinned registry",
+      "lead": "",
+      "released_on": "",
+      "pricing": "",
+      "codenames": [],
+      "models": [
+        {
+          "id": "mundus-pro",
+          "name": "fal_ai/speridlabs/mundus-pro"
+        }
+      ],
+      "sources": [
+        {
+          "label": "LiteLLM commit-pinned registry",
+          "scanner": "litellm-intelligence",
+          "detected_at": "2026-12-31T01:20:40.969764+00:00",
+          "title": "mundus-pro",
+          "url": "https://raw.githubusercontent.com/BerriAI/litellm/51fe03b23ee2dbf2c78ad85e9d7c1a93d2693d08/model_prices_and_context_window.json",
+          "backfill": false,
+          "build": "51fe03b23ee2dbf2c78ad85e9d7c1a93d2693d08",
+          "evidence_path": "data/intelligence/evidence/litellm-intelligence/e9a1ae9e424ffb94dc5e4dedd4859d10fc41393ebdec2ee5dcf390be602ee3f8.json.gz"
+        }
+      ],
+      "active_source": {
+        "scanner": "litellm-intelligence",
+        "label": "LiteLLM commit-pinned registry",
+        "url": "https://raw.githubusercontent.com/BerriAI/litellm/51fe03b23ee2dbf2c78ad85e9d7c1a93d2693d08/model_prices_and_context_window.json",
+        "detected_at": "2026-12-31T01:20:40.969764+00:00"
+      },
+      "source_count": 1,
+      "backfill": false,
+      "header": "REGISTRY UPDATE · UNATTRIBUTED",
+      "card_ids": [
+        "intel-6a17660f2c631d00cab5"
+      ],
+      "event_label": "Registry update",
+      "intelligence_only": true,
+      "candidate_only": false,
+      "registry_evidence": [
+        {
+          "id": "fal_ai/speridlabs/mundus-pro",
+          "family": "mundus-pro",
+          "file_path": "model_prices_and_context_window.json",
+          "excerpt": "{\"fal_ai/speridlabs/mundus-pro\": {\"litellm_provider\": \"fal_ai\", \"metadata\": {\"comment\": \"text or image to 3D world, returns SOG and PLY files plus a panorama; fal bills $0.006 per unit and reports the unit count in the x-fal-billable-units header of the completed queue result; served through the /fal_ai pass-through route\"}, \"mode\": \"image_generation\", \"output_cost_per_billable_unit\": 0.006, \"source\": \"https://fal.ai/models/speridlabs/mundus-pro\"}}",
+          "provider": "unknown",
+          "provider_evidence": "Integration route is not lab ownership",
+          "file_sha256": "e9a1ae9e424ffb94dc5e4dedd4859d10fc41393ebdec2ee5dcf390be602ee3f8",
+          "method": "structured registry",
+          "build": "51fe03b23ee2dbf2c78ad85e9d7c1a93d2693d08",
+          "source_url": "https://raw.githubusercontent.com/BerriAI/litellm/51fe03b23ee2dbf2c78ad85e9d7c1a93d2693d08/model_prices_and_context_window.json",
+          "first_seen": "2026-12-31T01:17:34+00:00"
+        }
+      ],
+      "card_headline": "Registry update in LiteLLM registry",
+      "subject_type": "model",
+      "observations": [
+        {
+          "id": "intel-6a17660f2c631d00cab5",
+          "scanner": "litellm-intelligence",
+          "detected_at": "2026-12-31T01:20:40.969764+00:00",
+          "tracker_observed_at": "2026-12-31T01:20:43.384490+00:00",
+          "links": [
+            {
+              "label": "LiteLLM model registry",
+              "url": "https://raw.githubusercontent.com/BerriAI/litellm/51fe03b23ee2dbf2c78ad85e9d7c1a93d2693d08/model_prices_and_context_window.json"
+            },
+            {
+              "label": "Release metadata",
+              "url": "https://github.com/BerriAI/litellm/commit/51fe03b23ee2dbf2c78ad85e9d7c1a93d2693d08"
+            }
+          ],
+          "backfill": false
+        }
+      ],
+      "x_post_text": "LiteLLM commit-pinned registry 51fe03b23ee2: mundus-pro\n\nregistry evidence, not a model launch. availability and lab ownership still need verification.\nhttps://raw.githubusercontent.com/BerriAI/litellm/51fe03b23ee2dbf2c78ad85e9d7c1a93d2693d08/model_prices_and_context_window.json"
+    },
     {
       "id": "story-minicpm-o-5-5-vl-only-dspark",
       "group": "minicpm-o-5-5-vl-only-dspark",
@@ -123,7 +318,8 @@
               "label": "openbmb Hub Feed",
               "url": "https://huggingface.co/openbmb"
             }
-          ]
+          ],
+          "discord_alerted_at": "2026-12-29T16:00:22.932657+00:00"
         },
         {
           "id": "hf-openbmb_MiniCPM-o-5_5-VL-only-DSpark",
@@ -2743,78 +2939,6 @@
       ],
       "discord_alerted_at": "2026-12-31T00:33:08.746392+00:00",
       "x_post_text": "New model ID in Alibaba Model Studio: Qwen Audio 4 TTS\n\nFirst detected 30 Dec 18:15 UTC in Alibaba Model Studio\nAlso observed in Registry Update\n\nvia @StatsWire"
-    },
-    {
-      "id": "story-gemini-live-duplex-1",
-      "group": "gemini-live-duplex-1",
-      "scanner": "obs-s11",
-      "scanners": [
-        "obs-s11"
-      ],
-      "kind": "leak",
-      "open_weights": false,
-      "title": "Gemini Live Duplex 1",
-      "provider_slug": "google",
-      "provider_name": "Google",
-      "accent_color": "#38bdf8",
-      "detected_at": "2026-12-30T17:59:05.755402+00:00",
-      "updated_at": "2026-12-30T17:59:05.755402+00:00",
-      "first_source": "AI Studio Pricing",
-      "lead": "",
-      "released_on": "",
-      "pricing": "",
-      "codenames": [],
-      "models": [
-        {
-          "id": "gemini-live-duplex-1",
-          "name": "Gemini Live Duplex 1"
-        }
-      ],
-      "sources": [
-        {
-          "label": "AI Studio Pricing",
-          "scanner": "obs-s11",
-          "detected_at": "2026-12-30T17:59:05.755402+00:00",
-          "title": "Pricing Change: gemini-live-duplex-1",
-          "url": "https://aistudio.google.com/docs/pricing",
-          "backfill": false,
-          "build": "",
-          "evidence_path": ""
-        }
-      ],
-      "active_source": {
-        "scanner": "obs-s11",
-        "label": "AI Studio Pricing",
-        "url": "https://aistudio.google.com/docs/pricing",
-        "detected_at": "2026-12-30T17:59:05.755402+00:00"
-      },
-      "source_count": 1,
-      "backfill": false,
-      "header": "LEAK · GOOGLE",
-      "card_ids": [
-        "obs-s11-gemini-live-duplex-1-7c400df4"
-      ],
-      "event_label": "",
-      "intelligence_only": false,
-      "candidate_only": false,
-      "registry_evidence": [],
-      "subject_type": "model",
-      "observations": [
-        {
-          "id": "obs-s11-gemini-live-duplex-1-7c400df4",
-          "scanner": "obs-s11",
-          "detected_at": "2026-12-30T17:59:05.755402+00:00",
-          "links": [
-            {
-              "label": "s11",
-              "url": "https://aistudio.google.com/docs/pricing"
-            }
-          ]
-        }
-      ],
-      "card_headline": "New Google Model ID",
-      "discord_alerted_at": "2026-12-17T00:25:32.903583+00:00",
-      "x_post_text": "New Google Model ID: Gemini Live Duplex 1\n\nFirst detected 30 Dec 17:59 UTC in AI Studio Pricing\n\nvia @StatsWire"
     },
     {
       "id": "story-gemini-live-1",
@@ -35714,7 +35838,7 @@
         "ag-2.41.3-2.42.0-gemini-helium-medium",
         "vertex-quota-google-c99c589b",
         "live-api-gemini-97202a93",
-        "obs-s11-gemini-helium-ce3364a7",
+        "obs-s11-gemini-helium-3c47a48e",
         "vercel-gateway-diff-55475988",
         "intel-4ba06c6411f3242ba1c6",
         "openrouter-model-google_gemini-helium",
@@ -36514,7 +36638,7 @@
           "discord_alerted_at": "2026-12-18T16:43:07.130752+00:00"
         },
         {
-          "id": "obs-s11-gemini-helium-ce3364a7",
+          "id": "obs-s11-gemini-helium-3c47a48e",
           "scanner": "obs-s11",
           "detected_at": "2026-12-18T15:56:18.457180+00:00",
           "links": [
@@ -47637,6 +47761,19 @@
       "candidate_only": false,
       "registry_evidence": [
         {
+          "id": "fal_ai/alibaba/qwen-image-3.5/text-to-image",
+          "family": "text-to-image",
+          "file_path": "model_prices_and_context_window.json",
+          "excerpt": "{\"fal_ai/alibaba/qwen-image-3.5/text-to-image\": {\"litellm_provider\": \"fal_ai\", \"metadata\": {\"comment\": \"fal reports the charge for each request in the x-fal-billable-units response header, priced at output_cost_per_billable_unit dollars per unit. A 1K image is 3 units ($0.012) and a 2K image is 6 units ($0.024), where 1024x1024 (the default image_size square_hd) and 1280x1280 billed as 1K and 1536x1536 and 2048x2048 billed as 2K, measured 2026-12-30. The per-image prices are used when the header is absent\"}, \"mode\": \"image_generation\", \"output_cost_per_billable_unit\": 0.004, \"output_cost_per_image\": 0.012, \"output_cost_per_image_1K\": 0.012, \"output_cost_per_image_2K\": 0.024, \"source\": \"https://fal.ai/models/alibaba/qwen-image-3.5/text-to-image\", \"supported_endpoints\": [\"/v1/images/generations\"]}}",
+          "provider": "unknown",
+          "provider_evidence": "Integration route is not lab ownership",
+          "file_sha256": "e9a1ae9e424ffb94dc5e4dedd4859d10fc41393ebdec2ee5dcf390be602ee3f8",
+          "method": "structured registry",
+          "build": "51fe03b23ee2dbf2c78ad85e9d7c1a93d2693d08",
+          "source_url": "https://raw.githubusercontent.com/BerriAI/litellm/51fe03b23ee2dbf2c78ad85e9d7c1a93d2693d08/model_prices_and_context_window.json",
+          "first_seen": "2026-12-31T01:17:34+00:00"
+        },
+        {
           "id": "fal_ai/fal-ai/wan/v2.2-5b/text-to-image",
           "family": "text-to-image",
           "file_path": "model_prices_and_context_window.json",
@@ -48337,6 +48474,85 @@
       ],
       "discord_alerted_at": "2026-12-23T07:02:45.120412+00:00",
       "x_post_text": "Listed on OpenRouter: mischief 2\n\nFirst detected 21 Dec 16:29 UTC in OpenRouter\n📅 Catalog / identifier date: 2026-12-21\nAlso observed in Registry Update, Design Arena\nIDs: tbc/mischief-2\n\nvia @StatsWire"
+    },
+    {
+      "id": "story-gemini-live-duplex-1",
+      "group": "gemini-live-duplex-1",
+      "scanner": "obs-s11",
+      "scanners": [
+        "obs-s11"
+      ],
+      "kind": "leak",
+      "open_weights": false,
+      "title": "Gemini Live Duplex 1",
+      "provider_slug": "google",
+      "provider_name": "Google",
+      "accent_color": "#38bdf8",
+      "detected_at": "2026-12-21T16:08:46.314834+00:00",
+      "updated_at": "2026-12-21T16:08:46.314834+00:00",
+      "first_source": "AI Studio Pricing",
+      "lead": "",
+      "released_on": "",
+      "pricing": "",
+      "codenames": [],
+      "models": [
+        {
+          "id": "gemini-live-duplex-1",
+          "name": "Gemini Live Duplex 1"
+        }
+      ],
+      "sources": [
+        {
+          "label": "AI Studio Pricing",
+          "scanner": "obs-s11",
+          "detected_at": "2026-12-21T16:08:46.314834+00:00",
+          "title": "Pricing Change: gemini-live-duplex-1",
+          "url": "https://aistudio.google.com/docs/pricing",
+          "backfill": false,
+          "build": "",
+          "evidence_path": ""
+        }
+      ],
+      "active_source": {
+        "scanner": "obs-s11",
+        "label": "AI Studio Pricing",
+        "url": "https://aistudio.google.com/docs/pricing",
+        "detected_at": "2026-12-21T16:08:46.314834+00:00"
+      },
+      "source_count": 1,
+      "backfill": false,
+      "header": "LEAK · GOOGLE",
+      "card_ids": [
+        "obs-s11-gemini-live-duplex-1-1cb6a233"
+      ],
+      "event_label": "",
+      "intelligence_only": false,
+      "candidate_only": false,
+      "registry_evidence": [],
+      "metadata_changes": [
+        {
+          "field": "paid_tier_in_usd",
+          "before": "$0.02 per minute (coming soon; see Standby billing)",
+          "after": "$0.02 per minute (see Standby billing)"
+        }
+      ],
+      "subject_type": "model",
+      "observations": [
+        {
+          "id": "obs-s11-gemini-live-duplex-1-1cb6a233",
+          "scanner": "obs-s11",
+          "detected_at": "2026-12-21T16:08:46.314834+00:00",
+          "links": [
+            {
+              "label": "s11",
+              "url": "https://aistudio.google.com/docs/pricing"
+            }
+          ]
+        }
+      ],
+      "card_headline": "New Google Model ID",
+      "discord_alerted_at": "2026-12-17T00:25:32.903583+00:00",
+      "x_post_text": "New Google Model ID: Gemini Live Duplex 1\n\nFirst detected 21 Dec 16:08 UTC in AI Studio Pricing\n\nvia @StatsWire"
     },
     {
       "id": "story-voxtral-mini-transcribe",
@@ -70553,6 +70769,192 @@
   ],
   "cards": [
     {
+      "id": "intel-7b9f2095145cb5e6194c",
+      "scanner": "litellm-intelligence",
+      "intelligence": true,
+      "header": "REGISTRY UPDATE · MULTI-PROVIDER",
+      "title": "edit",
+      "event_label": "Registry update",
+      "registry_update": true,
+      "subtitle": "2 identifier(s) observed in LiteLLM model registry; not a model release claim.",
+      "confidence": {
+        "existence": {
+          "level": "high",
+          "basis": "Identifier present in retained static evidence; not proof of a serving model"
+        },
+        "attribution": {
+          "level": "unknown",
+          "basis": "Explicit source metadata only; not independently verified lab ownership"
+        },
+        "availability": {
+          "level": "unknown",
+          "basis": "No authenticated inference or official launch verification performed"
+        },
+        "novelty": {
+          "level": "registry update",
+          "basis": "Never-forget source baseline; registry changes are not launches"
+        }
+      },
+      "candidate_only": false,
+      "timestamp_source": "Upstream release/commit timestamp; first inspected presence is an upper bound",
+      "family": "edit",
+      "provider_slug": "unknown",
+      "provider_name": "Unattributed",
+      "provider_evidence": "No lab attribution established",
+      "models": [
+        {
+          "id": "fal_ai/alibaba/qwen-image-3.5/edit",
+          "name": "fal_ai/alibaba/qwen-image-3.5/edit",
+          "registry_update": true
+        },
+        {
+          "id": "fal_ai/bria/fibo-2/edit",
+          "name": "fal_ai/bria/fibo-2/edit",
+          "registry_update": true
+        }
+      ],
+      "detected_at": "2026-12-31T01:20:40.969764+00:00",
+      "first_seen": "2026-12-31T01:17:34+00:00",
+      "observed_at": "2026-12-31T01:20:40.969764+00:00",
+      "backfill": false,
+      "build_label": "LiteLLM model registry",
+      "build_transition": "432bf76765ccaa0b26b51988310ec61cd0a95520 -> 51fe03b23ee2dbf2c78ad85e9d7c1a93d2693d08",
+      "build": "51fe03b23ee2dbf2c78ad85e9d7c1a93d2693d08",
+      "source_text": "https://raw.githubusercontent.com/BerriAI/litellm/51fe03b23ee2dbf2c78ad85e9d7c1a93d2693d08/model_prices_and_context_window.json",
+      "artifact_sha256": "e9a1ae9e424ffb94dc5e4dedd4859d10fc41393ebdec2ee5dcf390be602ee3f8",
+      "verification": "Commit-pinned upstream registry; local SHA-256 retained",
+      "evidence": "data/intelligence/evidence/litellm-intelligence/e9a1ae9e424ffb94dc5e4dedd4859d10fc41393ebdec2ee5dcf390be602ee3f8.json.gz",
+      "evidence_path": "data/intelligence/evidence/litellm-intelligence/e9a1ae9e424ffb94dc5e4dedd4859d10fc41393ebdec2ee5dcf390be602ee3f8.json.gz",
+      "evidence_retained": true,
+      "registry_evidence": [
+        {
+          "id": "fal_ai/alibaba/qwen-image-3.5/edit",
+          "family": "edit",
+          "file_path": "model_prices_and_context_window.json",
+          "excerpt": "{\"fal_ai/alibaba/qwen-image-3.5/edit\": {\"litellm_provider\": \"fal_ai\", \"metadata\": {\"comment\": \"fal reports the charge for each request in the x-fal-billable-units response header, priced at output_cost_per_billable_unit dollars per unit. Each input image is 2 units ($0.008), a 1K output is 3 units ($0.012), and a 2K output is 6 units ($0.024), measured 2026-12-30. With image_size omitted the model picks the size, and one 1024x1024 input returned a 2K output for 8 units ($0.032). The per-image prices assume one input image and one output, and are used when the header is absent\"}, \"mode\": \"image_generation\", \"output_cost_per_billable_unit\": 0.004, \"output_cost_per_image\": 0.032, \"output_cost_per_image_1K\": 0.02, \"output_cost_per_image_2K\": 0.032, \"source\": \"https://fal.ai/models/alibaba/qwen-image-3.5/edit\", \"supported_endpoints\": [\"/v1/images/edits\", \"/v1/images/generations\"], \"supports_vision\": true}}",
+          "provider": "unknown",
+          "provider_evidence": "Integration route is not lab ownership",
+          "file_sha256": "e9a1ae9e424ffb94dc5e4dedd4859d10fc41393ebdec2ee5dcf390be602ee3f8",
+          "method": "structured registry",
+          "build": "51fe03b23ee2dbf2c78ad85e9d7c1a93d2693d08",
+          "source_url": "https://raw.githubusercontent.com/BerriAI/litellm/51fe03b23ee2dbf2c78ad85e9d7c1a93d2693d08/model_prices_and_context_window.json",
+          "first_seen": "2026-12-31T01:17:34+00:00"
+        },
+        {
+          "id": "fal_ai/bria/fibo-2/edit",
+          "family": "edit",
+          "file_path": "model_prices_and_context_window.json",
+          "excerpt": "{\"fal_ai/bria/fibo-2/edit\": {\"litellm_provider\": \"fal_ai\", \"mode\": \"image_generation\", \"output_cost_per_image\": 0.04, \"output_cost_per_image_1K\": 0.04, \"output_cost_per_image_2K\": 0.12, \"output_cost_per_image_4K\": 0.12, \"source\": \"https://fal.ai/models/bria/fibo-2/edit\", \"supported_endpoints\": [\"/v1/images/edits\", \"/v1/images/generations\"], \"supports_vision\": true}}",
+          "provider": "unknown",
+          "provider_evidence": "Integration route is not lab ownership",
+          "file_sha256": "e9a1ae9e424ffb94dc5e4dedd4859d10fc41393ebdec2ee5dcf390be602ee3f8",
+          "method": "structured registry",
+          "build": "51fe03b23ee2dbf2c78ad85e9d7c1a93d2693d08",
+          "source_url": "https://raw.githubusercontent.com/BerriAI/litellm/51fe03b23ee2dbf2c78ad85e9d7c1a93d2693d08/model_prices_and_context_window.json",
+          "first_seen": "2026-12-31T01:17:34+00:00"
+        }
+      ],
+      "sightings": [],
+      "accent_color": "#0891b2",
+      "links": [
+        {
+          "label": "LiteLLM model registry",
+          "url": "https://raw.githubusercontent.com/BerriAI/litellm/51fe03b23ee2dbf2c78ad85e9d7c1a93d2693d08/model_prices_and_context_window.json"
+        },
+        {
+          "label": "Release metadata",
+          "url": "https://github.com/BerriAI/litellm/commit/51fe03b23ee2dbf2c78ad85e9d7c1a93d2693d08"
+        }
+      ],
+      "tracker_observed_at": "2026-12-31T01:20:43.384490+00:00",
+      "pricing": null,
+      "x_post_text": "registry evidence, not a launch: fal_ai/alibaba/qwen-image-3.5/edit\nhttps://raw.githubusercontent.com/BerriAI/litellm/51fe03b23ee2dbf2c78ad85e9d7c1a93d2693d08/model_prices_and_context_window.json"
+    },
+    {
+      "id": "intel-6a17660f2c631d00cab5",
+      "scanner": "litellm-intelligence",
+      "intelligence": true,
+      "header": "REGISTRY UPDATE · MULTI-PROVIDER",
+      "title": "mundus-pro",
+      "event_label": "Registry update",
+      "registry_update": true,
+      "subtitle": "1 identifier(s) observed in LiteLLM model registry; not a model release claim.",
+      "confidence": {
+        "existence": {
+          "level": "high",
+          "basis": "Identifier present in retained static evidence; not proof of a serving model"
+        },
+        "attribution": {
+          "level": "unknown",
+          "basis": "Explicit source metadata only; not independently verified lab ownership"
+        },
+        "availability": {
+          "level": "unknown",
+          "basis": "No authenticated inference or official launch verification performed"
+        },
+        "novelty": {
+          "level": "registry update",
+          "basis": "Never-forget source baseline; registry changes are not launches"
+        }
+      },
+      "candidate_only": false,
+      "timestamp_source": "Upstream release/commit timestamp; first inspected presence is an upper bound",
+      "family": "mundus-pro",
+      "provider_slug": "unknown",
+      "provider_name": "Unattributed",
+      "provider_evidence": "No lab attribution established",
+      "models": [
+        {
+          "id": "fal_ai/speridlabs/mundus-pro",
+          "name": "fal_ai/speridlabs/mundus-pro",
+          "registry_update": true
+        }
+      ],
+      "detected_at": "2026-12-31T01:20:40.969764+00:00",
+      "first_seen": "2026-12-31T01:17:34+00:00",
+      "observed_at": "2026-12-31T01:20:40.969764+00:00",
+      "backfill": false,
+      "build_label": "LiteLLM model registry",
+      "build_transition": "432bf76765ccaa0b26b51988310ec61cd0a95520 -> 51fe03b23ee2dbf2c78ad85e9d7c1a93d2693d08",
+      "build": "51fe03b23ee2dbf2c78ad85e9d7c1a93d2693d08",
+      "source_text": "https://raw.githubusercontent.com/BerriAI/litellm/51fe03b23ee2dbf2c78ad85e9d7c1a93d2693d08/model_prices_and_context_window.json",
+      "artifact_sha256": "e9a1ae9e424ffb94dc5e4dedd4859d10fc41393ebdec2ee5dcf390be602ee3f8",
+      "verification": "Commit-pinned upstream registry; local SHA-256 retained",
+      "evidence": "data/intelligence/evidence/litellm-intelligence/e9a1ae9e424ffb94dc5e4dedd4859d10fc41393ebdec2ee5dcf390be602ee3f8.json.gz",
+      "evidence_path": "data/intelligence/evidence/litellm-intelligence/e9a1ae9e424ffb94dc5e4dedd4859d10fc41393ebdec2ee5dcf390be602ee3f8.json.gz",
+      "evidence_retained": true,
+      "registry_evidence": [
+        {
+          "id": "fal_ai/speridlabs/mundus-pro",
+          "family": "mundus-pro",
+          "file_path": "model_prices_and_context_window.json",
+          "excerpt": "{\"fal_ai/speridlabs/mundus-pro\": {\"litellm_provider\": \"fal_ai\", \"metadata\": {\"comment\": \"text or image to 3D world, returns SOG and PLY files plus a panorama; fal bills $0.006 per unit and reports the unit count in the x-fal-billable-units header of the completed queue result; served through the /fal_ai pass-through route\"}, \"mode\": \"image_generation\", \"output_cost_per_billable_unit\": 0.006, \"source\": \"https://fal.ai/models/speridlabs/mundus-pro\"}}",
+          "provider": "unknown",
+          "provider_evidence": "Integration route is not lab ownership",
+          "file_sha256": "e9a1ae9e424ffb94dc5e4dedd4859d10fc41393ebdec2ee5dcf390be602ee3f8",
+          "method": "structured registry",
+          "build": "51fe03b23ee2dbf2c78ad85e9d7c1a93d2693d08",
+          "source_url": "https://raw.githubusercontent.com/BerriAI/litellm/51fe03b23ee2dbf2c78ad85e9d7c1a93d2693d08/model_prices_and_context_window.json",
+          "first_seen": "2026-12-31T01:17:34+00:00"
+        }
+      ],
+      "sightings": [],
+      "accent_color": "#0891b2",
+      "links": [
+        {
+          "label": "LiteLLM model registry",
+          "url": "https://raw.githubusercontent.com/BerriAI/litellm/51fe03b23ee2dbf2c78ad85e9d7c1a93d2693d08/model_prices_and_context_window.json"
+        },
+        {
+          "label": "Release metadata",
+          "url": "https://github.com/BerriAI/litellm/commit/51fe03b23ee2dbf2c78ad85e9d7c1a93d2693d08"
+        }
+      ],
+      "tracker_observed_at": "2026-12-31T01:20:43.384490+00:00",
+      "pricing": null,
+      "x_post_text": "registry evidence, not a launch: fal_ai/speridlabs/mundus-pro\nhttps://raw.githubusercontent.com/BerriAI/litellm/51fe03b23ee2dbf2c78ad85e9d7c1a93d2693d08/model_prices_and_context_window.json"
+    },
+    {
       "id": "hf-openbmb_MiniCPM-o-5_5-VL-only-DSpark-gguf",
       "category": "open-source",
       "scanner": "huggingface",
@@ -70596,7 +70998,8 @@
       "evidence_diff": "--- huggingface.co/openbmb (2026-12-31T01:06:51.559431+00:00)\n+++ huggingface.co/openbmb (2026-12-31T01:17:12.075849+00:00)\n+ repo: openbmb/MiniCPM-o-5_5-VL-only-DSpark-gguf\n+ pipeline: text-generation\n+ createdAt: 2026-12-30T18:46:48.000Z",
       "tracker_observed_at": "2026-12-31T01:17:14.770963+00:00",
       "pricing": null,
-      "x_post_text": "HUGGING FACE NEW REPO · OPENBMB · MINICPM\nMiniCPM o 5_5 VL only DSpark gguf spotted in Repo Created 2026-12-30 (text-generation)!\n\n• MiniCPM-o-5_5-VL-only-DSpark-gguf (text-generation) (openbmb/MiniCPM-o-5_5-VL-only-DSpark-gguf)\n\nSource: official openbmb Hugging Face organization feed.\n\nTracked by @StatsWire"
+      "x_post_text": "HUGGING FACE NEW REPO · OPENBMB · MINICPM\nMiniCPM o 5_5 VL only DSpark gguf spotted in Repo Created 2026-12-30 (text-generation)!\n\n• MiniCPM-o-5_5-VL-only-DSpark-gguf (text-generation) (openbmb/MiniCPM-o-5_5-VL-only-DSpark-gguf)\n\nSource: official openbmb Hugging Face organization feed.\n\nTracked by @StatsWire",
+      "discord_alerted_at": "2026-12-29T16:00:22.932657+00:00"
     },
     {
       "id": "intel-2c52035fa7ad31031858",
@@ -71808,36 +72211,6 @@
       "pricing": null,
       "x_post_text": "ALIBABA MODEL STUDIO · QWEN\nNew Model Spotted in Alibaba Model Studio Models spotted in Docs Diff +4 new identifier(s)!\n\n• Qwen Audio 4 Asr (qwen-audio-4-asr)\n• Qwen Audio 4 Asr Streaming (qwen-audio-4-asr-streaming)\n• Qwen Audio 4 Live (qwen-audio-4-live)\n• Qwen Audio 4 TTS (qwen-audio-4-tts)\n\nSource: official Alibaba Cloud Model Studio (Qwen / Wan) model catalog.\n\nTracked by @StatsWire",
       "discord_alerted_at": "2026-12-30T18:15:22.498373+00:00"
-    },
-    {
-      "id": "obs-s11-gemini-live-duplex-1-7c400df4",
-      "category": "cli-sdk-diff",
-      "scanner": "obs-s11",
-      "header": "AI STUDIO PRICING · GOOGLE",
-      "title": "Pricing Change: gemini-live-duplex-1",
-      "subtitle": "Promoted observation delta (s11, free_tier, model, paid_tier_in_usd, sku)",
-      "build_label": "Observation",
-      "build_transition": "first_observed",
-      "models": [
-        {
-          "id": "gemini-live-duplex-1",
-          "name": "Gemini Live Duplex 1"
-        }
-      ],
-      "evidence": "s11 (pricing)",
-      "source_text": "promoted observation adapter s11",
-      "provider_name": "GOOGLE",
-      "provider_slug": "google",
-      "accent_color": "#38bdf8",
-      "links": [
-        {
-          "label": "s11",
-          "url": "https://aistudio.google.com/docs/pricing"
-        }
-      ],
-      "detected_at": "2026-12-30T17:59:05.755402+00:00",
-      "pricing": null,
-      "x_post_text": "AI STUDIO PRICING · GOOGLE\nPricing Change: gemini-live-duplex-1 spotted in Observation first_observed!\n\n• Gemini Live Duplex 1 (gemini-live-duplex-1)\n\nSource: promoted observation adapter s11\n\nTracked by @StatsWire"
     },
     {
       "id": "obs-s11-gemini-live-1-a4d26cc3",
@@ -118332,11 +118705,16 @@
           "id": "fal_ai/blackforestlabs/flux-3/text-to-image",
           "name": "fal_ai/blackforestlabs/flux-3/text-to-image",
           "registry_update": true
+        },
+        {
+          "id": "fal_ai/alibaba/qwen-image-3.5/text-to-image",
+          "name": "fal_ai/alibaba/qwen-image-3.5/text-to-image",
+          "registry_update": true
         }
       ],
       "detected_at": "2026-12-21T16:58:58.210128+00:00",
       "first_seen": "2026-12-21T16:58:42+00:00",
-      "observed_at": "2026-12-29T00:51:38.917574+00:00",
+      "observed_at": "2026-12-31T01:20:40.969764+00:00",
       "backfill": false,
       "build_label": "LiteLLM model registry",
       "build_transition": "f7f716bb6c115be7b224c295b0b5b225c982b4e6 -> 6e29ccfd678bb387c0d5f400943e3c12884b4c40",
@@ -118348,6 +118726,19 @@
       "evidence_path": "data/intelligence/evidence/litellm-intelligence/469e998541dc9bbe866eaf6ec01e91b20e3805eb5134f45eecfba2e88cb74c64.json.gz",
       "evidence_retained": true,
       "registry_evidence": [
+        {
+          "id": "fal_ai/alibaba/qwen-image-3.5/text-to-image",
+          "family": "text-to-image",
+          "file_path": "model_prices_and_context_window.json",
+          "excerpt": "{\"fal_ai/alibaba/qwen-image-3.5/text-to-image\": {\"litellm_provider\": \"fal_ai\", \"metadata\": {\"comment\": \"fal reports the charge for each request in the x-fal-billable-units response header, priced at output_cost_per_billable_unit dollars per unit. A 1K image is 3 units ($0.012) and a 2K image is 6 units ($0.024), where 1024x1024 (the default image_size square_hd) and 1280x1280 billed as 1K and 1536x1536 and 2048x2048 billed as 2K, measured 2026-12-30. The per-image prices are used when the header is absent\"}, \"mode\": \"image_generation\", \"output_cost_per_billable_unit\": 0.004, \"output_cost_per_image\": 0.012, \"output_cost_per_image_1K\": 0.012, \"output_cost_per_image_2K\": 0.024, \"source\": \"https://fal.ai/models/alibaba/qwen-image-3.5/text-to-image\", \"supported_endpoints\": [\"/v1/images/generations\"]}}",
+          "provider": "unknown",
+          "provider_evidence": "Integration route is not lab ownership",
+          "file_sha256": "e9a1ae9e424ffb94dc5e4dedd4859d10fc41393ebdec2ee5dcf390be602ee3f8",
+          "method": "structured registry",
+          "build": "51fe03b23ee2dbf2c78ad85e9d7c1a93d2693d08",
+          "source_url": "https://raw.githubusercontent.com/BerriAI/litellm/51fe03b23ee2dbf2c78ad85e9d7c1a93d2693d08/model_prices_and_context_window.json",
+          "first_seen": "2026-12-31T01:17:34+00:00"
+        },
         {
           "id": "fal_ai/fal-ai/wan/v2.2-5b/text-to-image",
           "family": "text-to-image",
@@ -118405,7 +118796,7 @@
         "litellm-intelligence"
       ],
       "merged_card_ids": [
-        "intel-399cd1e588edaff6477f"
+        "intel-0e9ceae060503c7cf25c"
       ],
       "pricing": null,
       "x_post_text": "registry evidence, not a launch: fal_ai/fal-ai/wan/v2.2-5b/text-to-image\nhttps://raw.githubusercontent.com/BerriAI/litellm/6e29ccfd678bb387c0d5f400943e3c12884b4c40/model_prices_and_context_window.json"
@@ -119176,6 +119567,43 @@
       "pricing": null,
       "x_post_text": "OPENROUTER LIVE REGISTRY · TBC\nTBC: mischief 2 spotted in Endpoint ID tbc/mischief-2!\n\n• TBC: mischief 2 (tbc/mischief-2)\n\nSource: official public OpenRouter /api/v1/models JSON registry.\n\nTracked by @StatsWire",
       "discord_alerted_at": "2026-12-21T16:29:42.339148+00:00"
+    },
+    {
+      "id": "obs-s11-gemini-live-duplex-1-1cb6a233",
+      "category": "cli-sdk-diff",
+      "scanner": "obs-s11",
+      "header": "AI STUDIO PRICING · GOOGLE",
+      "title": "Pricing Change: gemini-live-duplex-1",
+      "subtitle": "Promoted observation delta (s11, paid_tier_in_usd)",
+      "build_label": "Observation",
+      "build_transition": "changed",
+      "models": [
+        {
+          "id": "gemini-live-duplex-1",
+          "name": "Gemini Live Duplex 1"
+        }
+      ],
+      "evidence": "s11 (pricing)",
+      "source_text": "promoted observation adapter s11",
+      "provider_name": "GOOGLE",
+      "provider_slug": "google",
+      "accent_color": "#38bdf8",
+      "links": [
+        {
+          "label": "s11",
+          "url": "https://aistudio.google.com/docs/pricing"
+        }
+      ],
+      "detected_at": "2026-12-21T16:08:46.314834+00:00",
+      "metadata_changes": [
+        {
+          "field": "paid_tier_in_usd",
+          "before": "$0.02 per minute (coming soon; see Standby billing)",
+          "after": "$0.02 per minute (see Standby billing)"
+        }
+      ],
+      "pricing": null,
+      "x_post_text": "AI STUDIO PRICING · GOOGLE\nPricing Change: gemini-live-duplex-1 spotted in Observation changed!\n\n• Gemini Live Duplex 1 (gemini-live-duplex-1)\n\nSource: promoted observation adapter s11\n\nTracked by @StatsWire"
     },
     {
       "id": "obs-mistral-models-voxtral-mini-tts-3-1-fd07411b",
@@ -139068,7 +139496,7 @@
       "discord_alerted_at": "2026-12-18T16:00:33.339219+00:00"
     },
     {
-      "id": "obs-s11-gemini-helium-ce3364a7",
+      "id": "obs-s11-gemini-helium-3c47a48e",
       "category": "cli-sdk-diff",
       "scanner": "obs-s11",
       "header": "AI STUDIO PRICING · GOOGLE",
@@ -149775,36 +150203,36 @@
     "models-dev-api": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-31T01:17:08.419959+00:00",
+      "last_attempt": "2026-12-31T01:20:39.891764+00:00",
       "status": "ok",
-      "last_success": "2026-12-31T01:17:08.782628+00:00",
+      "last_success": "2026-12-31T01:20:40.413252+00:00",
       "error_type": null,
       "error_detail": null,
       "consecutive_failures": 0,
-      "duration_seconds": 0.363,
+      "duration_seconds": 0.522,
       "latest_build": "d6325170b53fc5b53d2b9e8a7214b0464c81491041a8b812fec21516665a11af",
       "builds_retained": 13,
       "identifiers": 10431,
       "execution_status": "ok",
       "health_status": "healthy",
-      "last_healthy_coverage": "2026-12-31T01:17:08.782628+00:00"
+      "last_healthy_coverage": "2026-12-31T01:20:40.413252+00:00"
     },
     "litellm-intelligence": {
       "poll_interval_seconds": 180,
       "stale": false,
-      "last_attempt": "2026-12-31T01:17:08.420039+00:00",
+      "last_attempt": "2026-12-31T01:20:39.892162+00:00",
       "status": "ok",
-      "last_success": "2026-12-31T01:17:09.105621+00:00",
+      "last_success": "2026-12-31T01:20:43.384490+00:00",
       "error_type": null,
       "error_detail": null,
       "consecutive_failures": 0,
-      "duration_seconds": 0.686,
-      "latest_build": "432bf76765ccaa0b26b51988310ec61cd0a95520",
-      "builds_retained": 7,
-      "identifiers": 7852,
+      "duration_seconds": 3.493,
+      "latest_build": "51fe03b23ee2dbf2c78ad85e9d7c1a93d2693d08",
+      "builds_retained": 8,
+      "identifiers": 7855,
       "execution_status": "ok",
       "health_status": "healthy",
-      "last_healthy_coverage": "2026-12-31T01:17:09.105621+00:00"
+      "last_healthy_coverage": "2026-12-31T01:20:43.384490+00:00"
     },
     "models-dev-git": {
       "poll_interval_seconds": 600,
@@ -149826,20 +150254,20 @@
     "devin-cli": {
       "poll_interval_seconds": 300,
       "stale": false,
-      "last_attempt": "2026-12-31T01:13:47.002485+00:00",
+      "last_attempt": "2026-12-31T01:20:43.384987+00:00",
       "status": "ok",
-      "last_success": "2026-12-31T01:13:47.150450+00:00",
+      "last_success": "2026-12-31T01:20:43.658668+00:00",
       "error_type": null,
       "error_detail": null,
       "consecutive_failures": 0,
-      "duration_seconds": 0.148,
+      "duration_seconds": 0.274,
       "latest_build": "3000.18.13",
       "builds_retained": 2,
       "identifiers": 0,
       "note": "latest build has no static embedded model table (server-side catalog)",
       "execution_status": "ok",
       "health_status": "healthy",
-      "last_healthy_coverage": "2026-12-31T01:13:47.150450+00:00"
+      "last_healthy_coverage": "2026-12-31T01:20:43.658668+00:00"
     },
     "devin-desktop": {
       "poll_interval_seconds": 900,
@@ -149863,29 +150291,29 @@
     "npm": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-31T01:17:08.419451+00:00",
+      "last_attempt": "2026-12-31T01:20:39.878912+00:00",
       "status": "ok",
-      "last_success": "2026-12-31T01:17:11.413262+00:00",
+      "last_success": "2026-12-31T01:20:43.230464+00:00",
       "error_type": null,
       "error_detail": null,
       "consecutive_failures": 0,
-      "duration_seconds": 2.994,
+      "duration_seconds": 3.352,
       "execution_status": "ok",
       "health_status": "healthy",
-      "last_healthy_coverage": "2026-12-31T01:17:11.413262+00:00"
+      "last_healthy_coverage": "2026-12-31T01:20:43.230464+00:00"
     },
     "antigravity-acp": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-31T01:17:08.419550+00:00",
+      "last_attempt": "2026-12-31T01:20:39.879400+00:00",
       "status": "ok",
-      "last_success": "2026-12-31T01:17:09.394555+00:00",
+      "last_success": "2026-12-31T01:20:40.853586+00:00",
       "error_type": null,
       "error_detail": null,
       "consecutive_failures": 0,
-      "duration_seconds": 0.975,
-      "last_attempted_check": "2026-12-31T01:17:08.419556+00:00",
-      "last_successful_check": "2026-12-31T01:17:08.419556+00:00",
+      "duration_seconds": 0.974,
+      "last_attempted_check": "2026-12-31T01:20:39.879414+00:00",
+      "last_successful_check": "2026-12-31T01:20:39.879414+00:00",
       "last_meaningful_change": "2026-12-29T18:07:46.928607+00:00",
       "current_observed_version": "1.6.2",
       "last_successfully_processed_version": "1.6.2",
@@ -149899,223 +150327,223 @@
       "fallback_events": 0,
       "anomalies": [],
       "execution_status": "ok",
-      "last_healthy_coverage": "2026-12-31T01:17:09.394555+00:00"
+      "last_healthy_coverage": "2026-12-31T01:20:40.853586+00:00"
     },
     "docs-registries": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-31T01:17:08.419713+00:00",
+      "last_attempt": "2026-12-31T01:20:39.879627+00:00",
       "status": "ok",
-      "last_success": "2026-12-31T01:17:18.777123+00:00",
+      "last_success": "2026-12-31T01:20:46.560760+00:00",
       "error_type": null,
       "error_detail": null,
       "consecutive_failures": 0,
-      "duration_seconds": 10.357,
+      "duration_seconds": 6.681,
       "execution_status": "ok",
       "health_status": "healthy",
-      "last_healthy_coverage": "2026-12-31T01:17:18.777123+00:00"
+      "last_healthy_coverage": "2026-12-31T01:20:46.560760+00:00"
     },
     "high-alpha": {
       "poll_interval_seconds": 120,
       "stale": true,
-      "last_attempt": "2026-12-31T01:17:08.419842+00:00",
+      "last_attempt": "2026-12-31T01:20:39.879774+00:00",
       "status": "failed",
       "last_success": "2026-12-30T17:38:14.476511+00:00",
       "error_type": null,
       "error_detail": null,
       "consecutive_failures": 0,
-      "duration_seconds": 20.769,
+      "duration_seconds": 17.254,
       "subsources": {
         "artificial-analysis": {
           "status": "skipped",
-          "scheduled_at": "2026-12-31T01:17:08.805837+00:00",
+          "scheduled_at": "2026-12-31T01:20:40.255694+00:00",
           "checked_at": "2026-12-30T19:43:30.708544+00:00",
           "last_success": null,
           "reason": "rate_limit_cooldown",
-          "last_attempt": "2026-12-31T01:17:08.419842+00:00",
+          "last_attempt": "2026-12-31T01:20:39.879774+00:00",
           "stale": false
         },
         "eval-leaderboards": {
-          "status": "ok",
-          "scheduled_at": "2026-12-31T01:17:12.629709+00:00",
+          "status": "skipped",
+          "scheduled_at": "2026-12-31T01:20:40.255988+00:00",
           "checked_at": "2026-12-31T01:17:12.629709+00:00",
           "last_success": "2026-12-31T01:17:12.629709+00:00",
-          "reason": "3/3 boards",
-          "last_attempt": "2026-12-31T01:17:08.419842+00:00",
+          "reason": "cooldown",
+          "last_attempt": "2026-12-31T01:20:39.879774+00:00",
           "stale": false
         },
         "factory-droid-cli": {
           "status": "ok",
-          "scheduled_at": "2026-12-31T01:17:08.994831+00:00",
-          "checked_at": "2026-12-31T01:17:08.994831+00:00",
-          "last_success": "2026-12-31T01:17:08.994831+00:00",
+          "scheduled_at": "2026-12-31T01:20:40.590011+00:00",
+          "checked_at": "2026-12-31T01:20:40.590011+00:00",
+          "last_success": "2026-12-31T01:20:40.590011+00:00",
           "reason": "v1.42.0 unchanged",
-          "last_attempt": "2026-12-31T01:17:08.419842+00:00",
+          "last_attempt": "2026-12-31T01:20:39.879774+00:00",
           "stale": false
         },
         "google-discovery-schemas": {
           "status": "skipped",
-          "scheduled_at": "2026-12-31T01:17:09.552266+00:00",
+          "scheduled_at": "2026-12-31T01:20:40.590104+00:00",
           "checked_at": "2026-12-31T01:06:49.711698+00:00",
           "last_success": "2026-12-31T01:06:49.711698+00:00",
           "reason": "cooldown",
-          "last_attempt": "2026-12-31T01:17:08.419842+00:00",
+          "last_attempt": "2026-12-31T01:20:39.879774+00:00",
           "stale": false
         },
         "docker-hub-tags": {
           "status": "skipped",
-          "scheduled_at": "2026-12-31T01:17:09.552287+00:00",
+          "scheduled_at": "2026-12-31T01:20:40.590119+00:00",
           "checked_at": "2026-12-31T01:06:48.587374+00:00",
           "last_success": "2026-12-31T01:06:48.587374+00:00",
           "reason": "cooldown",
-          "last_attempt": "2026-12-31T01:17:08.419842+00:00",
+          "last_attempt": "2026-12-31T01:20:39.879774+00:00",
           "stale": false
         },
         "cloud-catalog-azure": {
           "status": "skipped",
-          "scheduled_at": "2026-12-31T01:17:09.552301+00:00",
+          "scheduled_at": "2026-12-31T01:20:40.590129+00:00",
           "checked_at": null,
           "last_success": null,
           "reason": "disabled",
-          "last_attempt": "2026-12-31T01:17:08.419842+00:00"
+          "last_attempt": "2026-12-31T01:20:39.879774+00:00"
         },
         "cloud-catalog-bedrock": {
-          "status": "ok",
-          "scheduled_at": "2026-12-31T01:17:09.765445+00:00",
+          "status": "skipped",
+          "scheduled_at": "2026-12-31T01:20:40.590157+00:00",
           "checked_at": "2026-12-31T01:17:09.765445+00:00",
           "last_success": "2026-12-31T01:17:09.765445+00:00",
-          "reason": "",
-          "last_attempt": "2026-12-31T01:17:08.419842+00:00",
+          "reason": "cooldown",
+          "last_attempt": "2026-12-31T01:20:39.879774+00:00",
           "stale": false
         },
         "media-labs-radar": {
-          "status": "ok",
-          "scheduled_at": "2026-12-31T01:17:11.612001+00:00",
+          "status": "skipped",
+          "scheduled_at": "2026-12-31T01:20:40.590169+00:00",
           "checked_at": "2026-12-31T01:17:11.612001+00:00",
           "last_success": "2026-12-31T01:17:11.612001+00:00",
-          "reason": "",
-          "last_attempt": "2026-12-31T01:17:08.419842+00:00",
+          "reason": "cooldown",
+          "last_attempt": "2026-12-31T01:20:39.879774+00:00",
           "stale": false
         },
         "benchmark-radar": {
-          "status": "ok",
-          "scheduled_at": "2026-12-31T01:17:11.783753+00:00",
+          "status": "skipped",
+          "scheduled_at": "2026-12-31T01:20:40.590171+00:00",
           "checked_at": "2026-12-31T01:17:11.783753+00:00",
           "last_success": "2026-12-31T01:17:11.783753+00:00",
-          "reason": "",
-          "last_attempt": "2026-12-31T01:17:08.419842+00:00",
+          "reason": "cooldown",
+          "last_attempt": "2026-12-31T01:20:39.879774+00:00",
           "stale": false
         },
         "lab-newsrooms-rss": {
           "status": "skipped",
-          "scheduled_at": "2026-12-31T01:17:10.189781+00:00",
+          "scheduled_at": "2026-12-31T01:20:40.590182+00:00",
           "checked_at": "2026-12-31T01:06:49.363948+00:00",
           "last_success": "2026-12-31T01:06:49.363948+00:00",
           "reason": "cooldown",
-          "last_attempt": "2026-12-31T01:17:08.419842+00:00",
+          "last_attempt": "2026-12-31T01:20:39.879774+00:00",
           "stale": false
         },
         "ai-security-corporate-news": {
           "status": "skipped",
-          "scheduled_at": "2026-12-31T01:17:10.190100+00:00",
+          "scheduled_at": "2026-12-31T01:20:40.590463+00:00",
           "checked_at": "2026-12-31T01:06:53.018666+00:00",
           "last_success": "2026-12-31T01:06:53.018666+00:00",
           "reason": "cooldown",
-          "last_attempt": "2026-12-31T01:17:08.419842+00:00",
+          "last_attempt": "2026-12-31T01:20:39.879774+00:00",
           "stale": false
         },
         "official-help-centers": {
-          "status": "ok",
-          "scheduled_at": "2026-12-31T01:17:18.118564+00:00",
+          "status": "skipped",
+          "scheduled_at": "2026-12-31T01:20:40.590506+00:00",
           "checked_at": "2026-12-31T01:17:18.118564+00:00",
           "last_success": "2026-12-31T01:17:18.118564+00:00",
-          "reason": "shadow: 14/14 help centers ok; detections=6; pending=112",
-          "last_attempt": "2026-12-31T01:17:08.419842+00:00",
+          "reason": "throttled (210s < 1800s)",
+          "last_attempt": "2026-12-31T01:20:39.879774+00:00",
           "stale": false
         },
         "official-changelogs": {
           "status": "skipped",
-          "scheduled_at": "2026-12-31T01:17:10.299759+00:00",
+          "scheduled_at": "2026-12-31T01:20:40.590519+00:00",
           "checked_at": "2026-12-31T01:06:51.668200+00:00",
           "last_success": "2026-12-31T01:06:51.668200+00:00",
           "reason": "cooldown",
-          "last_attempt": "2026-12-31T01:17:08.419842+00:00",
+          "last_attempt": "2026-12-31T01:20:39.879774+00:00",
           "stale": false
         },
         "modelscope-hub": {
           "status": "skipped",
-          "scheduled_at": "2026-12-31T01:17:10.299776+00:00",
+          "scheduled_at": "2026-12-31T01:20:40.590534+00:00",
           "checked_at": null,
           "last_success": null,
           "reason": "cooldown",
-          "last_attempt": "2026-12-31T01:17:08.419842+00:00"
+          "last_attempt": "2026-12-31T01:20:39.879774+00:00"
         },
         "zai-docs": {
           "status": "ok",
-          "scheduled_at": "2026-12-31T01:17:09.320881+00:00",
-          "checked_at": "2026-12-31T01:17:09.320881+00:00",
-          "last_success": "2026-12-31T01:17:09.320881+00:00",
+          "scheduled_at": "2026-12-31T01:20:40.834424+00:00",
+          "checked_at": "2026-12-31T01:20:40.834424+00:00",
+          "last_success": "2026-12-31T01:20:40.834424+00:00",
           "reason": "",
-          "last_attempt": "2026-12-31T01:17:08.419842+00:00",
+          "last_attempt": "2026-12-31T01:20:39.879774+00:00",
           "stale": false
         },
         "bigmodel-docs": {
           "status": "ok",
-          "scheduled_at": "2026-12-31T01:17:09.654258+00:00",
-          "checked_at": "2026-12-31T01:17:09.654258+00:00",
-          "last_success": "2026-12-31T01:17:09.654258+00:00",
+          "scheduled_at": "2026-12-31T01:20:41.121992+00:00",
+          "checked_at": "2026-12-31T01:20:41.121992+00:00",
+          "last_success": "2026-12-31T01:20:41.121992+00:00",
           "reason": "",
-          "last_attempt": "2026-12-31T01:17:08.419842+00:00",
+          "last_attempt": "2026-12-31T01:20:39.879774+00:00",
           "stale": false
         },
         "minimax-docs-cn": {
           "status": "ok",
-          "scheduled_at": "2026-12-31T01:17:12.651877+00:00",
-          "checked_at": "2026-12-31T01:17:12.651877+00:00",
-          "last_success": "2026-12-31T01:17:12.651877+00:00",
+          "scheduled_at": "2026-12-31T01:20:44.993641+00:00",
+          "checked_at": "2026-12-31T01:20:44.993641+00:00",
+          "last_success": "2026-12-31T01:20:44.993641+00:00",
           "reason": "",
-          "last_attempt": "2026-12-31T01:17:08.419842+00:00",
+          "last_attempt": "2026-12-31T01:20:39.879774+00:00",
           "stale": false
         },
         "minimax-docs": {
           "status": "ok",
-          "scheduled_at": "2026-12-31T01:17:13.141957+00:00",
-          "checked_at": "2026-12-31T01:17:13.141957+00:00",
-          "last_success": "2026-12-31T01:17:13.141957+00:00",
+          "scheduled_at": "2026-12-31T01:20:45.314150+00:00",
+          "checked_at": "2026-12-31T01:20:45.314150+00:00",
+          "last_success": "2026-12-31T01:20:45.314150+00:00",
           "reason": "",
-          "last_attempt": "2026-12-31T01:17:08.419842+00:00",
+          "last_attempt": "2026-12-31T01:20:39.879774+00:00",
           "stale": false
         },
         "cloud-billing": {
           "status": "ok",
-          "scheduled_at": "2026-12-31T01:17:12.102860+00:00",
-          "checked_at": "2026-12-31T01:17:12.102860+00:00",
-          "last_success": "2026-12-31T01:17:12.102860+00:00",
+          "scheduled_at": "2026-12-31T01:20:44.866219+00:00",
+          "checked_at": "2026-12-31T01:20:44.866219+00:00",
+          "last_success": "2026-12-31T01:20:44.866219+00:00",
           "reason": "",
-          "last_attempt": "2026-12-31T01:17:08.419842+00:00",
+          "last_attempt": "2026-12-31T01:20:39.879774+00:00",
           "stale": false
         },
         "cloud-billing-public": {
           "status": "skipped",
-          "scheduled_at": "2026-12-31T01:17:12.143878+00:00",
+          "scheduled_at": "2026-12-31T01:20:44.908272+00:00",
           "checked_at": null,
           "last_success": null,
           "reason": "authenticated_catalog_ok",
-          "last_attempt": "2026-12-31T01:17:08.419842+00:00"
+          "last_attempt": "2026-12-31T01:20:39.879774+00:00"
         },
         "vertex-ai-quotas": {
           "status": "ok",
-          "scheduled_at": "2026-12-31T01:17:28.370522+00:00",
-          "checked_at": "2026-12-31T01:17:28.370522+00:00",
-          "last_success": "2026-12-31T01:17:08.808398+00:00",
+          "scheduled_at": "2026-12-31T01:20:56.358575+00:00",
+          "checked_at": "2026-12-31T01:20:56.358575+00:00",
+          "last_success": "2026-12-31T01:20:40.256009+00:00",
           "reason": "",
-          "last_attempt_at": "2026-12-31T01:17:08.808398+00:00",
-          "last_success_at": "2026-12-31T01:17:08.808398+00:00",
+          "last_attempt_at": "2026-12-31T01:20:40.256009+00:00",
+          "last_success_at": "2026-12-31T01:20:40.256009+00:00",
           "last_failure_at": null,
           "last_change_at": "2026-12-21T21:08:23.084515+00:00",
           "execution_status": "ok",
           "consecutive_failures": 0,
-          "duration_ms": 19560,
+          "duration_ms": 16100,
           "services_checked": [
             "aiplatform.googleapis.com",
             "generativelanguage.googleapis.com"
@@ -150132,159 +150560,159 @@
           "removed_model_count": 0,
           "error_category": null,
           "sanitized_error_message": "",
-          "last_attempt": "2026-12-31T01:17:08.419842+00:00",
+          "last_attempt": "2026-12-31T01:20:39.879774+00:00",
           "stale": false
         },
         "keyless-provider-catalogs": {
           "status": "skipped",
-          "scheduled_at": "2026-12-31T01:17:29.264059+00:00",
-          "checked_at": "2026-12-31T01:16:09.126537+00:00",
-          "last_success": "2026-12-31T01:16:09.126537+00:00",
+          "scheduled_at": "2026-12-31T01:20:49.204486+00:00",
+          "checked_at": "2026-12-31T01:19:29.077018+00:00",
+          "last_success": "2026-12-31T01:19:29.077018+00:00",
           "reason": "cooldown",
-          "last_attempt": "2026-12-31T01:17:28.781340+00:00",
+          "last_attempt": "2026-12-31T01:20:48.916005+00:00",
           "stale": false
         },
         "gemini-v1alpha": {
           "status": "ok",
-          "scheduled_at": "2026-12-31T01:17:29.369849+00:00",
-          "checked_at": "2026-12-31T01:17:29.369849+00:00",
-          "last_success": "2026-12-31T01:17:29.369849+00:00",
+          "scheduled_at": "2026-12-31T01:20:49.476652+00:00",
+          "checked_at": "2026-12-31T01:20:49.476652+00:00",
+          "last_success": "2026-12-31T01:20:49.476652+00:00",
           "reason": "",
-          "last_attempt": "2026-12-31T01:17:28.781340+00:00",
+          "last_attempt": "2026-12-31T01:20:48.916005+00:00",
           "stale": false
         },
         "design-arena": {
           "status": "ok",
-          "scheduled_at": "2026-12-31T01:17:29.430811+00:00",
-          "checked_at": "2026-12-31T01:17:29.430811+00:00",
-          "last_success": "2026-12-31T01:17:29.430811+00:00",
+          "scheduled_at": "2026-12-31T01:20:49.548235+00:00",
+          "checked_at": "2026-12-31T01:20:49.548235+00:00",
+          "last_success": "2026-12-31T01:20:49.548235+00:00",
           "reason": "",
-          "last_attempt": "2026-12-31T01:17:28.781340+00:00",
+          "last_attempt": "2026-12-31T01:20:48.916005+00:00",
           "stale": false
         },
         "gemini-v1beta": {
           "status": "ok",
-          "scheduled_at": "2026-12-31T01:17:29.471069+00:00",
-          "checked_at": "2026-12-31T01:17:29.471069+00:00",
-          "last_success": "2026-12-31T01:17:29.471069+00:00",
+          "scheduled_at": "2026-12-31T01:20:49.675892+00:00",
+          "checked_at": "2026-12-31T01:20:49.675892+00:00",
+          "last_success": "2026-12-31T01:20:49.675892+00:00",
           "reason": "",
-          "last_attempt": "2026-12-31T01:17:28.781340+00:00",
+          "last_attempt": "2026-12-31T01:20:48.916005+00:00",
           "stale": false
         },
         "live-api-xai": {
           "status": "skipped",
-          "scheduled_at": "2026-12-31T01:17:29.471141+00:00",
+          "scheduled_at": "2026-12-31T01:20:49.675966+00:00",
           "checked_at": "2026-12-31T00:26:29.623939+00:00",
           "last_success": null,
           "reason": "rate_limit_cooldown",
-          "last_attempt": "2026-12-31T01:17:28.781340+00:00",
+          "last_attempt": "2026-12-31T01:20:48.916005+00:00",
           "stale": false
         },
         "live-api-cohere": {
           "status": "skipped",
-          "scheduled_at": "2026-12-31T01:17:29.471150+00:00",
+          "scheduled_at": "2026-12-31T01:20:49.675976+00:00",
           "checked_at": "2026-12-31T00:15:40.910327+00:00",
           "last_success": null,
           "reason": "cooldown",
-          "last_attempt": "2026-12-31T01:17:28.781340+00:00"
+          "last_attempt": "2026-12-31T01:20:48.916005+00:00"
         },
         "opencode-zen-gateway": {
           "status": "ok",
-          "scheduled_at": "2026-12-31T01:17:29.605253+00:00",
-          "checked_at": "2026-12-31T01:17:29.605253+00:00",
-          "last_success": "2026-12-31T01:17:29.605253+00:00",
+          "scheduled_at": "2026-12-31T01:20:50.012939+00:00",
+          "checked_at": "2026-12-31T01:20:50.012939+00:00",
+          "last_success": "2026-12-31T01:20:50.012939+00:00",
           "reason": "",
-          "last_attempt": "2026-12-31T01:17:28.781340+00:00",
+          "last_attempt": "2026-12-31T01:20:48.916005+00:00",
           "stale": false
         },
         "vercel-ai-gateway": {
           "status": "ok",
-          "scheduled_at": "2026-12-31T01:17:29.605425+00:00",
-          "checked_at": "2026-12-31T01:17:29.605425+00:00",
-          "last_success": "2026-12-31T01:17:29.605425+00:00",
+          "scheduled_at": "2026-12-31T01:20:50.013063+00:00",
+          "checked_at": "2026-12-31T01:20:50.013063+00:00",
+          "last_success": "2026-12-31T01:20:50.013063+00:00",
           "reason": "",
-          "last_attempt": "2026-12-31T01:17:28.781340+00:00",
+          "last_attempt": "2026-12-31T01:20:48.916005+00:00",
           "stale": false
         },
         "deepinfra-gateway": {
           "status": "ok",
-          "scheduled_at": "2026-12-31T01:17:29.606654+00:00",
-          "checked_at": "2026-12-31T01:17:29.606654+00:00",
-          "last_success": "2026-12-31T01:17:29.606654+00:00",
+          "scheduled_at": "2026-12-31T01:20:50.014279+00:00",
+          "checked_at": "2026-12-31T01:20:50.014279+00:00",
+          "last_success": "2026-12-31T01:20:50.014279+00:00",
           "reason": "",
-          "last_attempt": "2026-12-31T01:17:28.781340+00:00",
+          "last_attempt": "2026-12-31T01:20:48.916005+00:00",
           "stale": false
         },
         "chutes-gateway": {
           "status": "ok",
-          "scheduled_at": "2026-12-31T01:17:29.607223+00:00",
-          "checked_at": "2026-12-31T01:17:29.607223+00:00",
-          "last_success": "2026-12-31T01:17:29.607223+00:00",
+          "scheduled_at": "2026-12-31T01:20:50.014835+00:00",
+          "checked_at": "2026-12-31T01:20:50.014835+00:00",
+          "last_success": "2026-12-31T01:20:50.014835+00:00",
           "reason": "",
-          "last_attempt": "2026-12-31T01:17:28.781340+00:00",
+          "last_attempt": "2026-12-31T01:20:48.916005+00:00",
           "stale": false
         },
         "live-api-openai": {
           "status": "ok",
-          "scheduled_at": "2026-12-31T01:17:29.978954+00:00",
-          "checked_at": "2026-12-31T01:17:29.978954+00:00",
-          "last_success": "2026-12-31T01:17:29.978954+00:00",
+          "scheduled_at": "2026-12-31T01:20:50.569884+00:00",
+          "checked_at": "2026-12-31T01:20:50.569884+00:00",
+          "last_success": "2026-12-31T01:20:50.569884+00:00",
           "reason": "",
-          "last_attempt": "2026-12-31T01:17:28.781340+00:00",
+          "last_attempt": "2026-12-31T01:20:48.916005+00:00",
           "stale": false
         },
         "live-api-anthropic": {
           "status": "ok",
-          "scheduled_at": "2026-12-31T01:17:29.979034+00:00",
-          "checked_at": "2026-12-31T01:17:29.979034+00:00",
-          "last_success": "2026-12-31T01:17:29.979034+00:00",
+          "scheduled_at": "2026-12-31T01:20:50.569966+00:00",
+          "checked_at": "2026-12-31T01:20:50.569966+00:00",
+          "last_success": "2026-12-31T01:20:50.569966+00:00",
           "reason": "",
-          "last_attempt": "2026-12-31T01:17:28.781340+00:00",
+          "last_attempt": "2026-12-31T01:20:48.916005+00:00",
           "stale": false
         },
         "live-api-zai": {
           "status": "ok",
-          "scheduled_at": "2026-12-31T01:17:29.979108+00:00",
-          "checked_at": "2026-12-31T01:17:29.979108+00:00",
-          "last_success": "2026-12-31T01:17:29.979108+00:00",
+          "scheduled_at": "2026-12-31T01:20:50.570038+00:00",
+          "checked_at": "2026-12-31T01:20:50.570038+00:00",
+          "last_success": "2026-12-31T01:20:50.570038+00:00",
           "reason": "",
-          "last_attempt": "2026-12-31T01:17:28.781340+00:00",
+          "last_attempt": "2026-12-31T01:20:48.916005+00:00",
           "stale": false
         },
         "live-api-deepseek": {
           "status": "ok",
-          "scheduled_at": "2026-12-31T01:17:29.979122+00:00",
-          "checked_at": "2026-12-31T01:17:29.979122+00:00",
-          "last_success": "2026-12-31T01:17:29.979122+00:00",
+          "scheduled_at": "2026-12-31T01:20:50.570052+00:00",
+          "checked_at": "2026-12-31T01:20:50.570052+00:00",
+          "last_success": "2026-12-31T01:20:50.570052+00:00",
           "reason": "",
-          "last_attempt": "2026-12-31T01:17:28.781340+00:00",
+          "last_attempt": "2026-12-31T01:20:48.916005+00:00",
           "stale": false
         },
         "live-api-moonshot": {
           "status": "ok",
-          "scheduled_at": "2026-12-31T01:17:29.979144+00:00",
-          "checked_at": "2026-12-31T01:17:29.979144+00:00",
-          "last_success": "2026-12-31T01:17:29.979144+00:00",
+          "scheduled_at": "2026-12-31T01:20:50.570074+00:00",
+          "checked_at": "2026-12-31T01:20:50.570074+00:00",
+          "last_success": "2026-12-31T01:20:50.570074+00:00",
           "reason": "",
-          "last_attempt": "2026-12-31T01:17:28.781340+00:00",
+          "last_attempt": "2026-12-31T01:20:48.916005+00:00",
           "stale": false
         },
         "live-api-groq": {
           "status": "ok",
-          "scheduled_at": "2026-12-31T01:17:29.979156+00:00",
-          "checked_at": "2026-12-31T01:17:29.979156+00:00",
-          "last_success": "2026-12-31T01:17:29.979156+00:00",
+          "scheduled_at": "2026-12-31T01:20:50.570086+00:00",
+          "checked_at": "2026-12-31T01:20:50.570086+00:00",
+          "last_success": "2026-12-31T01:20:50.570086+00:00",
           "reason": "",
-          "last_attempt": "2026-12-31T01:17:28.781340+00:00",
+          "last_attempt": "2026-12-31T01:20:48.916005+00:00",
           "stale": false
         },
         "chatgpt-workspace": {
           "status": "disabled",
-          "scheduled_at": "2026-12-31T01:17:29.264733+00:00",
+          "scheduled_at": "2026-12-31T01:20:49.222773+00:00",
           "checked_at": null,
           "last_success": null,
           "reason": "retired_unauth_statsig",
-          "last_attempt": "2026-12-31T01:17:28.781340+00:00"
+          "last_attempt": "2026-12-31T01:20:48.916005+00:00"
         }
       },
       "execution_status": "ok",
@@ -150293,36 +150721,36 @@
     "models-dev-api": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-31T01:17:08.419959+00:00",
+      "last_attempt": "2026-12-31T01:20:39.891764+00:00",
       "status": "ok",
-      "last_success": "2026-12-31T01:17:08.782628+00:00",
+      "last_success": "2026-12-31T01:20:40.413252+00:00",
       "error_type": null,
       "error_detail": null,
       "consecutive_failures": 0,
-      "duration_seconds": 0.363,
+      "duration_seconds": 0.522,
       "latest_build": "d6325170b53fc5b53d2b9e8a7214b0464c81491041a8b812fec21516665a11af",
       "builds_retained": 13,
       "identifiers": 10431,
       "execution_status": "ok",
       "health_status": "healthy",
-      "last_healthy_coverage": "2026-12-31T01:17:08.782628+00:00"
+      "last_healthy_coverage": "2026-12-31T01:20:40.413252+00:00"
     },
     "litellm-intelligence": {
       "poll_interval_seconds": 180,
       "stale": false,
-      "last_attempt": "2026-12-31T01:17:08.420039+00:00",
+      "last_attempt": "2026-12-31T01:20:39.892162+00:00",
       "status": "ok",
-      "last_success": "2026-12-31T01:17:09.105621+00:00",
+      "last_success": "2026-12-31T01:20:43.384490+00:00",
       "error_type": null,
       "error_detail": null,
       "consecutive_failures": 0,
-      "duration_seconds": 0.686,
-      "latest_build": "432bf76765ccaa0b26b51988310ec61cd0a95520",
-      "builds_retained": 7,
-      "identifiers": 7852,
+      "duration_seconds": 3.493,
+      "latest_build": "51fe03b23ee2dbf2c78ad85e9d7c1a93d2693d08",
+      "builds_retained": 8,
+      "identifiers": 7855,
       "execution_status": "ok",
       "health_status": "healthy",
-      "last_healthy_coverage": "2026-12-31T01:17:09.105621+00:00"
+      "last_healthy_coverage": "2026-12-31T01:20:43.384490+00:00"
     },
     "models-dev-git": {
       "poll_interval_seconds": 600,
@@ -150344,20 +150772,20 @@
     "devin-cli": {
       "poll_interval_seconds": 300,
       "stale": false,
-      "last_attempt": "2026-12-31T01:13:47.002485+00:00",
+      "last_attempt": "2026-12-31T01:20:43.384987+00:00",
       "status": "ok",
-      "last_success": "2026-12-31T01:13:47.150450+00:00",
+      "last_success": "2026-12-31T01:20:43.658668+00:00",
       "error_type": null,
       "error_detail": null,
       "consecutive_failures": 0,
-      "duration_seconds": 0.148,
+      "duration_seconds": 0.274,
       "latest_build": "3000.18.13",
       "builds_retained": 2,
       "identifiers": 0,
       "note": "latest build has no static embedded model table (server-side catalog)",
       "execution_status": "ok",
       "health_status": "healthy",
-      "last_healthy_coverage": "2026-12-31T01:13:47.150450+00:00"
+      "last_healthy_coverage": "2026-12-31T01:20:43.658668+00:00"
     },
     "devin-desktop": {
       "poll_interval_seconds": 900,
@@ -150379,16 +150807,16 @@
     "antigravity": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-31T01:17:08.569765+00:00",
+      "last_attempt": "2026-12-31T01:20:39.892676+00:00",
       "status": "ok",
-      "last_success": "2026-12-31T01:17:10.931888+00:00",
+      "last_success": "2026-12-31T01:20:42.087214+00:00",
       "error_type": null,
       "error_detail": null,
       "consecutive_failures": 0,
-      "duration_seconds": 2.362,
-      "last_attempted_check": "2026-12-31T01:17:08.569783+00:00",
-      "last_successful_check": "2026-12-31T01:17:08.569783+00:00",
-      "last_meaningful_change": "2026-12-31T01:17:08.569783+00:00",
+      "duration_seconds": 2.195,
+      "last_attempted_check": "2026-12-31T01:20:39.892684+00:00",
+      "last_successful_check": "2026-12-31T01:20:39.892684+00:00",
+      "last_meaningful_change": "2026-12-31T01:20:39.892684+00:00",
       "current_observed_version": "1.0.20261230110110 (Insiders)",
       "last_successfully_processed_version": "1.0.20261230110110 (Insiders)",
       "error_category": "",
@@ -150401,7 +150829,7 @@
       "fallback_events": 0,
       "anomalies": [],
       "execution_status": "ok",
-      "last_healthy_coverage": "2026-12-31T01:17:10.931888+00:00"
+      "last_healthy_coverage": "2026-12-31T01:20:42.087214+00:00"
     },
     "antigravity-ide": {
       "poll_interval_seconds": 900,
@@ -150433,16 +150861,16 @@
     "antigravity-cli": {
       "poll_interval_seconds": 300,
       "stale": false,
-      "last_attempt": "2026-12-31T01:13:43.213771+00:00",
+      "last_attempt": "2026-12-31T01:20:40.033502+00:00",
       "status": "ok",
-      "last_success": "2026-12-31T01:13:44.544786+00:00",
+      "last_success": "2026-12-31T01:20:41.659992+00:00",
       "error_type": null,
       "error_detail": null,
       "consecutive_failures": 0,
-      "duration_seconds": 1.331,
-      "last_attempted_check": "2026-12-31T01:13:43.213778+00:00",
-      "last_successful_check": "2026-12-31T01:13:43.213778+00:00",
-      "last_meaningful_change": "2026-12-31T01:13:43.213778+00:00",
+      "duration_seconds": 1.626,
+      "last_attempted_check": "2026-12-31T01:20:40.033520+00:00",
+      "last_successful_check": "2026-12-31T01:20:40.033520+00:00",
+      "last_meaningful_change": "2026-12-31T01:20:40.033520+00:00",
       "current_observed_version": "1.6.6",
       "last_successfully_processed_version": "1.6.6",
       "error_category": "",
@@ -150455,7 +150883,7 @@
       "fallback_events": 0,
       "anomalies": [],
       "execution_status": "ok",
-      "last_healthy_coverage": "2026-12-31T01:13:44.544786+00:00"
+      "last_healthy_coverage": "2026-12-31T01:20:41.659992+00:00"
     },
     "cli-insights": {
       "poll_interval_seconds": 600,
@@ -150474,26 +150902,26 @@
     "kimi-vllm-openrouter": {
       "poll_interval_seconds": 120,
       "stale": true,
-      "last_attempt": "2026-12-31T01:17:08.571032+00:00",
+      "last_attempt": "2026-12-31T01:20:40.413761+00:00",
       "status": "failed",
       "last_success": "2026-12-30T17:33:30.311881+00:00",
       "error_type": null,
       "error_detail": null,
       "consecutive_failures": 0,
-      "duration_seconds": 3.428,
+      "duration_seconds": 4.198,
       "subsources": {
         "primary": {
           "status": "ok",
-          "last_attempt": "2026-12-31T01:17:28.781559+00:00",
-          "checked_at": "2026-12-31T01:17:29.205315+00:00",
-          "last_success": "2026-12-31T01:17:29.205315+00:00",
+          "last_attempt": "2026-12-31T01:20:48.916303+00:00",
+          "checked_at": "2026-12-31T01:20:50.604499+00:00",
+          "last_success": "2026-12-31T01:20:50.604499+00:00",
           "stale": false
         },
         "frontend": {
           "status": "disabled",
           "reason": "retired_endpoint",
-          "last_attempt": "2026-12-31T01:17:28.781559+00:00",
-          "checked_at": "2026-12-31T01:17:29.205315+00:00"
+          "last_attempt": "2026-12-31T01:20:48.916303+00:00",
+          "checked_at": "2026-12-31T01:20:50.604499+00:00"
         }
       },
       "execution_status": "ok",
@@ -150516,44 +150944,44 @@
     "arena": {
       "poll_interval_seconds": 180,
       "stale": false,
-      "last_attempt": "2026-12-31T01:17:08.782816+00:00",
+      "last_attempt": "2026-12-31T01:20:40.853646+00:00",
       "status": "ok",
-      "last_success": "2026-12-31T01:17:33.002271+00:00",
+      "last_success": "2026-12-31T01:20:59.516314+00:00",
       "error_type": null,
       "error_detail": null,
       "consecutive_failures": 0,
-      "duration_seconds": 24.219,
+      "duration_seconds": 18.663,
       "execution_status": "ok",
       "health_status": "healthy",
-      "last_healthy_coverage": "2026-12-31T01:17:33.002271+00:00"
+      "last_healthy_coverage": "2026-12-31T01:20:59.516314+00:00"
     },
     "huggingface": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-31T01:17:09.105655+00:00",
+      "last_attempt": "2026-12-31T01:20:41.660048+00:00",
       "status": "ok",
-      "last_success": "2026-12-31T01:17:14.770963+00:00",
+      "last_success": "2026-12-31T01:20:47.166873+00:00",
       "error_type": null,
       "error_detail": null,
       "consecutive_failures": 0,
-      "duration_seconds": 5.665,
+      "duration_seconds": 5.507,
       "execution_status": "ok",
       "health_status": "healthy",
-      "last_healthy_coverage": "2026-12-31T01:17:14.770963+00:00"
+      "last_healthy_coverage": "2026-12-31T01:20:47.166873+00:00"
     },
     "openai-spec": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-31T01:17:09.394606+00:00",
+      "last_attempt": "2026-12-31T01:20:42.087269+00:00",
       "status": "ok",
-      "last_success": "2026-12-31T01:17:09.471133+00:00",
+      "last_success": "2026-12-31T01:20:42.333536+00:00",
       "error_type": null,
       "error_detail": null,
       "consecutive_failures": 0,
-      "duration_seconds": 0.077,
+      "duration_seconds": 0.246,
       "execution_status": "ok",
       "health_status": "healthy",
-      "last_healthy_coverage": "2026-12-31T01:17:09.471133+00:00"
+      "last_healthy_coverage": "2026-12-31T01:20:42.333536+00:00"
     },
     "api-schema-diff": {
       "poll_interval_seconds": 900,
@@ -150572,16 +151000,16 @@
     "official-changelogs": {
       "poll_interval_seconds": 300,
       "stale": false,
-      "last_attempt": "2026-12-31T01:13:44.711394+00:00",
+      "last_attempt": "2026-12-31T01:20:42.333570+00:00",
       "status": "ok",
-      "last_success": "2026-12-31T01:13:49.080067+00:00",
+      "last_success": "2026-12-31T01:20:46.605383+00:00",
       "error_type": null,
       "error_detail": null,
       "consecutive_failures": 0,
-      "duration_seconds": 4.369,
+      "duration_seconds": 4.272,
       "execution_status": "ok",
       "health_status": "healthy",
-      "last_healthy_coverage": "2026-12-31T01:13:49.080067+00:00"
+      "last_healthy_coverage": "2026-12-31T01:20:46.605383+00:00"
     },
     "github-watch": {
       "poll_interval_seconds": 900,
@@ -150600,15 +151028,15 @@
     "native-distributions": {
       "poll_interval_seconds": 180,
       "stale": false,
-      "last_attempt": "2026-12-31T01:17:09.471168+00:00",
+      "last_attempt": "2026-12-31T01:20:43.230501+00:00",
       "status": "ok",
-      "last_success": "2026-12-31T01:17:18.385626+00:00",
+      "last_success": "2026-12-31T01:20:53.177624+00:00",
       "error_type": null,
       "error_detail": null,
       "consecutive_failures": 0,
-      "duration_seconds": 8.915,
-      "last_attempted_check": "2026-12-31T01:17:12.673432+00:00",
-      "last_successful_check": "2026-12-31T01:17:12.673432+00:00",
+      "duration_seconds": 9.947,
+      "last_attempted_check": "2026-12-31T01:20:46.916144+00:00",
+      "last_successful_check": "2026-12-31T01:20:46.916144+00:00",
       "last_meaningful_change": "2026-12-29T18:08:31.830385+00:00",
       "current_observed_version": "1.1",
       "last_successfully_processed_version": "1.1",
@@ -150623,8 +151051,8 @@
       "anomalies": [],
       "subsources": {
         "antigravity_ios:us": {
-          "last_attempted_check": "2026-12-31T01:17:10.623814+00:00",
-          "last_successful_check": "2026-12-31T01:17:10.623814+00:00",
+          "last_attempted_check": "2026-12-31T01:20:44.541863+00:00",
+          "last_successful_check": "2026-12-31T01:20:44.541863+00:00",
           "last_meaningful_change": "2026-12-29T18:08:26.306416+00:00",
           "current_observed_version": "1.1",
           "last_successfully_processed_version": "1.1",
@@ -150640,15 +151068,15 @@
           "fallback_events": 0,
           "metadata_status": "unchanged",
           "status": "ok",
-          "checked_at": "2026-12-31T01:17:10.623814+00:00",
-          "last_success": "2026-12-31T01:17:10.623814+00:00",
-          "last_attempt": "2026-12-31T01:17:10.623814+00:00",
+          "checked_at": "2026-12-31T01:20:44.541863+00:00",
+          "last_success": "2026-12-31T01:20:44.541863+00:00",
+          "last_attempt": "2026-12-31T01:20:44.541863+00:00",
           "poll_interval_seconds": 180,
           "stale": false
         },
         "antigravity_ios:in": {
-          "last_attempted_check": "2026-12-31T01:17:10.809439+00:00",
-          "last_successful_check": "2026-12-31T01:17:10.809439+00:00",
+          "last_attempted_check": "2026-12-31T01:20:44.684173+00:00",
+          "last_successful_check": "2026-12-31T01:20:44.684173+00:00",
           "last_meaningful_change": "2026-12-29T18:08:26.614449+00:00",
           "current_observed_version": "1.1",
           "last_successfully_processed_version": "1.1",
@@ -150664,15 +151092,15 @@
           "fallback_events": 0,
           "metadata_status": "unchanged",
           "status": "ok",
-          "checked_at": "2026-12-31T01:17:10.809439+00:00",
-          "last_success": "2026-12-31T01:17:10.809439+00:00",
-          "last_attempt": "2026-12-31T01:17:10.809439+00:00",
+          "checked_at": "2026-12-31T01:20:44.684173+00:00",
+          "last_success": "2026-12-31T01:20:44.684173+00:00",
+          "last_attempt": "2026-12-31T01:20:44.684173+00:00",
           "poll_interval_seconds": 180,
           "stale": false
         },
         "antigravity_ios:gb": {
-          "last_attempted_check": "2026-12-31T01:17:10.968914+00:00",
-          "last_successful_check": "2026-12-31T01:17:10.968914+00:00",
+          "last_attempted_check": "2026-12-31T01:20:44.909201+00:00",
+          "last_successful_check": "2026-12-31T01:20:44.909201+00:00",
           "last_meaningful_change": "2026-12-29T18:08:27.081536+00:00",
           "current_observed_version": "",
           "last_successfully_processed_version": "",
@@ -150688,15 +151116,15 @@
           "fallback_events": 0,
           "metadata_status": "unchanged",
           "status": "ok",
-          "checked_at": "2026-12-31T01:17:10.968914+00:00",
-          "last_success": "2026-12-31T01:17:10.968914+00:00",
-          "last_attempt": "2026-12-31T01:17:10.968914+00:00",
+          "checked_at": "2026-12-31T01:20:44.909201+00:00",
+          "last_success": "2026-12-31T01:20:44.909201+00:00",
+          "last_attempt": "2026-12-31T01:20:44.909201+00:00",
           "poll_interval_seconds": 180,
           "stale": false
         },
         "antigravity_ios:de": {
-          "last_attempted_check": "2026-12-31T01:17:11.250426+00:00",
-          "last_successful_check": "2026-12-31T01:17:11.250426+00:00",
+          "last_attempted_check": "2026-12-31T01:20:45.115952+00:00",
+          "last_successful_check": "2026-12-31T01:20:45.115952+00:00",
           "last_meaningful_change": "2026-12-29T18:08:27.438876+00:00",
           "current_observed_version": "",
           "last_successfully_processed_version": "",
@@ -150712,15 +151140,15 @@
           "fallback_events": 0,
           "metadata_status": "unchanged",
           "status": "ok",
-          "checked_at": "2026-12-31T01:17:11.250426+00:00",
-          "last_success": "2026-12-31T01:17:11.250426+00:00",
-          "last_attempt": "2026-12-31T01:17:11.250426+00:00",
+          "checked_at": "2026-12-31T01:20:45.115952+00:00",
+          "last_success": "2026-12-31T01:20:45.115952+00:00",
+          "last_attempt": "2026-12-31T01:20:45.115952+00:00",
           "poll_interval_seconds": 180,
           "stale": false
         },
         "antigravity_ios:pl": {
-          "last_attempted_check": "2026-12-31T01:17:11.404799+00:00",
-          "last_successful_check": "2026-12-31T01:17:11.404799+00:00",
+          "last_attempted_check": "2026-12-31T01:20:45.260118+00:00",
+          "last_successful_check": "2026-12-31T01:20:45.260118+00:00",
           "last_meaningful_change": "2026-12-29T18:08:27.708026+00:00",
           "current_observed_version": "",
           "last_successfully_processed_version": "",
@@ -150736,15 +151164,15 @@
           "fallback_events": 0,
           "metadata_status": "unchanged",
           "status": "ok",
-          "checked_at": "2026-12-31T01:17:11.404799+00:00",
-          "last_success": "2026-12-31T01:17:11.404799+00:00",
-          "last_attempt": "2026-12-31T01:17:11.404799+00:00",
+          "checked_at": "2026-12-31T01:20:45.260118+00:00",
+          "last_success": "2026-12-31T01:20:45.260118+00:00",
+          "last_attempt": "2026-12-31T01:20:45.260118+00:00",
           "poll_interval_seconds": 180,
           "stale": false
         },
         "antigravity_ios:jp": {
-          "last_attempted_check": "2026-12-31T01:17:11.552334+00:00",
-          "last_successful_check": "2026-12-31T01:17:11.552334+00:00",
+          "last_attempted_check": "2026-12-31T01:20:45.440817+00:00",
+          "last_successful_check": "2026-12-31T01:20:45.440817+00:00",
           "last_meaningful_change": "2026-12-29T18:08:28.055824+00:00",
           "current_observed_version": "1.1",
           "last_successfully_processed_version": "1.1",
@@ -150760,15 +151188,15 @@
           "fallback_events": 0,
           "metadata_status": "unchanged",
           "status": "ok",
-          "checked_at": "2026-12-31T01:17:11.552334+00:00",
-          "last_success": "2026-12-31T01:17:11.552334+00:00",
-          "last_attempt": "2026-12-31T01:17:11.552334+00:00",
+          "checked_at": "2026-12-31T01:20:45.440817+00:00",
+          "last_success": "2026-12-31T01:20:45.440817+00:00",
+          "last_attempt": "2026-12-31T01:20:45.440817+00:00",
           "poll_interval_seconds": 180,
           "stale": false
         },
         "antigravity_ios:au": {
-          "last_attempted_check": "2026-12-31T01:17:11.735466+00:00",
-          "last_successful_check": "2026-12-31T01:17:11.735466+00:00",
+          "last_attempted_check": "2026-12-31T01:20:45.595560+00:00",
+          "last_successful_check": "2026-12-31T01:20:45.595560+00:00",
           "last_meaningful_change": "2026-12-29T18:08:28.559541+00:00",
           "current_observed_version": "1.1",
           "last_successfully_processed_version": "1.1",
@@ -150784,15 +151212,15 @@
           "fallback_events": 0,
           "metadata_status": "unchanged",
           "status": "ok",
-          "checked_at": "2026-12-31T01:17:11.735466+00:00",
-          "last_success": "2026-12-31T01:17:11.735466+00:00",
-          "last_attempt": "2026-12-31T01:17:11.735466+00:00",
+          "checked_at": "2026-12-31T01:20:45.595560+00:00",
+          "last_success": "2026-12-31T01:20:45.595560+00:00",
+          "last_attempt": "2026-12-31T01:20:45.595560+00:00",
           "poll_interval_seconds": 180,
           "stale": false
         },
         "antigravity_ios:ca": {
-          "last_attempted_check": "2026-12-31T01:17:11.936133+00:00",
-          "last_successful_check": "2026-12-31T01:17:11.936133+00:00",
+          "last_attempted_check": "2026-12-31T01:20:45.743426+00:00",
+          "last_successful_check": "2026-12-31T01:20:45.743426+00:00",
           "last_meaningful_change": "2026-12-29T18:08:29.447912+00:00",
           "current_observed_version": "1.1",
           "last_successfully_processed_version": "1.1",
@@ -150808,15 +151236,15 @@
           "fallback_events": 0,
           "metadata_status": "unchanged",
           "status": "ok",
-          "checked_at": "2026-12-31T01:17:11.936133+00:00",
-          "last_success": "2026-12-31T01:17:11.936133+00:00",
-          "last_attempt": "2026-12-31T01:17:11.936133+00:00",
+          "checked_at": "2026-12-31T01:20:45.743426+00:00",
+          "last_success": "2026-12-31T01:20:45.743426+00:00",
+          "last_attempt": "2026-12-31T01:20:45.743426+00:00",
           "poll_interval_seconds": 180,
           "stale": false
         },
         "antigravity_ios:fr": {
-          "last_attempted_check": "2026-12-31T01:17:12.077320+00:00",
-          "last_successful_check": "2026-12-31T01:17:12.077320+00:00",
+          "last_attempted_check": "2026-12-31T01:20:46.104290+00:00",
+          "last_successful_check": "2026-12-31T01:20:46.104290+00:00",
           "last_meaningful_change": "2026-12-29T18:08:29.850040+00:00",
           "current_observed_version": "",
           "last_successfully_processed_version": "",
@@ -150832,15 +151260,15 @@
           "fallback_events": 0,
           "metadata_status": "unchanged",
           "status": "ok",
-          "checked_at": "2026-12-31T01:17:12.077320+00:00",
-          "last_success": "2026-12-31T01:17:12.077320+00:00",
-          "last_attempt": "2026-12-31T01:17:12.077320+00:00",
+          "checked_at": "2026-12-31T01:20:46.104290+00:00",
+          "last_success": "2026-12-31T01:20:46.104290+00:00",
+          "last_attempt": "2026-12-31T01:20:46.104290+00:00",
           "poll_interval_seconds": 180,
           "stale": false
         },
         "antigravity_ios:kr": {
-          "last_attempted_check": "2026-12-31T01:17:12.253853+00:00",
-          "last_successful_check": "2026-12-31T01:17:12.253853+00:00",
+          "last_attempted_check": "2026-12-31T01:20:46.273507+00:00",
+          "last_successful_check": "2026-12-31T01:20:46.273507+00:00",
           "last_meaningful_change": "2026-12-29T18:08:30.172769+00:00",
           "current_observed_version": "1.1",
           "last_successfully_processed_version": "1.1",
@@ -150856,15 +151284,15 @@
           "fallback_events": 0,
           "metadata_status": "unchanged",
           "status": "ok",
-          "checked_at": "2026-12-31T01:17:12.253853+00:00",
-          "last_success": "2026-12-31T01:17:12.253853+00:00",
-          "last_attempt": "2026-12-31T01:17:12.253853+00:00",
+          "checked_at": "2026-12-31T01:20:46.273507+00:00",
+          "last_success": "2026-12-31T01:20:46.273507+00:00",
+          "last_attempt": "2026-12-31T01:20:46.273507+00:00",
           "poll_interval_seconds": 180,
           "stale": false
         },
         "antigravity_ios:sg": {
-          "last_attempted_check": "2026-12-31T01:17:12.395956+00:00",
-          "last_successful_check": "2026-12-31T01:17:12.395956+00:00",
+          "last_attempted_check": "2026-12-31T01:20:46.439160+00:00",
+          "last_successful_check": "2026-12-31T01:20:46.439160+00:00",
           "last_meaningful_change": "2026-12-29T18:08:30.546993+00:00",
           "current_observed_version": "1.1",
           "last_successfully_processed_version": "1.1",
@@ -150880,15 +151308,15 @@
           "fallback_events": 0,
           "metadata_status": "unchanged",
           "status": "ok",
-          "checked_at": "2026-12-31T01:17:12.395956+00:00",
-          "last_success": "2026-12-31T01:17:12.395956+00:00",
-          "last_attempt": "2026-12-31T01:17:12.395956+00:00",
+          "checked_at": "2026-12-31T01:20:46.439160+00:00",
+          "last_success": "2026-12-31T01:20:46.439160+00:00",
+          "last_attempt": "2026-12-31T01:20:46.439160+00:00",
           "poll_interval_seconds": 180,
           "stale": false
         },
         "antigravity_ios:br": {
-          "last_attempted_check": "2026-12-31T01:17:12.534945+00:00",
-          "last_successful_check": "2026-12-31T01:17:12.534945+00:00",
+          "last_attempted_check": "2026-12-31T01:20:46.642183+00:00",
+          "last_successful_check": "2026-12-31T01:20:46.642183+00:00",
           "last_meaningful_change": "2026-12-29T18:08:30.954027+00:00",
           "current_observed_version": "1.1",
           "last_successfully_processed_version": "1.1",
@@ -150904,15 +151332,15 @@
           "fallback_events": 0,
           "metadata_status": "unchanged",
           "status": "ok",
-          "checked_at": "2026-12-31T01:17:12.534945+00:00",
-          "last_success": "2026-12-31T01:17:12.534945+00:00",
-          "last_attempt": "2026-12-31T01:17:12.534945+00:00",
+          "checked_at": "2026-12-31T01:20:46.642183+00:00",
+          "last_success": "2026-12-31T01:20:46.642183+00:00",
+          "last_attempt": "2026-12-31T01:20:46.642183+00:00",
           "poll_interval_seconds": 180,
           "stale": false
         },
         "antigravity_ios": {
-          "last_attempted_check": "2026-12-31T01:17:10.623788+00:00",
-          "last_successful_check": "2026-12-31T01:17:12.534945+00:00",
+          "last_attempted_check": "2026-12-31T01:20:44.541847+00:00",
+          "last_successful_check": "2026-12-31T01:20:46.642183+00:00",
           "last_meaningful_change": "2026-12-29T18:08:30.954027+00:00",
           "current_observed_version": "1.1",
           "last_successfully_processed_version": "1.1",
@@ -150928,15 +151356,15 @@
           "fallback_events": 0,
           "metadata_status": "unchanged",
           "status": "ok",
-          "checked_at": "2026-12-31T01:17:10.623788+00:00",
-          "last_success": "2026-12-31T01:17:12.534945+00:00",
-          "last_attempt": "2026-12-31T01:17:10.623788+00:00",
+          "checked_at": "2026-12-31T01:20:44.541847+00:00",
+          "last_success": "2026-12-31T01:20:46.642183+00:00",
+          "last_attempt": "2026-12-31T01:20:44.541847+00:00",
           "poll_interval_seconds": 180,
           "stale": false
         },
         "antigravity_android_play": {
-          "last_attempted_check": "2026-12-31T01:17:12.673432+00:00",
-          "last_successful_check": "2026-12-31T01:17:12.673432+00:00",
+          "last_attempted_check": "2026-12-31T01:20:46.916144+00:00",
+          "last_successful_check": "2026-12-31T01:20:46.916144+00:00",
           "last_meaningful_change": "2026-12-29T18:08:31.830385+00:00",
           "current_observed_version": "Dec 20, 2026",
           "last_successfully_processed_version": "Dec 20, 2026",
@@ -150952,15 +151380,15 @@
           "fallback_events": 0,
           "metadata_status": "unchanged",
           "status": "ok",
-          "checked_at": "2026-12-31T01:17:12.673432+00:00",
-          "last_success": "2026-12-31T01:17:12.673432+00:00",
-          "last_attempt": "2026-12-31T01:17:12.673432+00:00",
+          "checked_at": "2026-12-31T01:20:46.916144+00:00",
+          "last_success": "2026-12-31T01:20:46.916144+00:00",
+          "last_attempt": "2026-12-31T01:20:46.916144+00:00",
           "poll_interval_seconds": 180,
           "stale": false
         }
       },
       "execution_status": "ok",
-      "last_healthy_coverage": "2026-12-31T01:17:18.385626+00:00"
+      "last_healthy_coverage": "2026-12-31T01:20:53.177624+00:00"
     },
     "antigravity-cross-platform": {
       "poll_interval_seconds": 1800,
@@ -152046,163 +152474,163 @@
     "high-alpha-fast": {
       "poll_interval_seconds": 25,
       "stale": false,
-      "last_attempt": "2026-12-31T01:17:28.781340+00:00",
+      "last_attempt": "2026-12-31T01:20:48.916005+00:00",
       "status": "degraded",
-      "last_success": "2026-12-31T01:17:29.996665+00:00",
+      "last_success": "2026-12-31T01:20:50.759319+00:00",
       "error_type": null,
       "error_detail": null,
       "consecutive_failures": 0,
-      "duration_seconds": 1.215,
+      "duration_seconds": 1.843,
       "subsources": {
         "gemini-v1alpha": {
           "status": "ok",
-          "scheduled_at": "2026-12-31T01:17:29.369849+00:00",
-          "checked_at": "2026-12-31T01:17:29.369849+00:00",
-          "last_success": "2026-12-31T01:17:29.369849+00:00",
+          "scheduled_at": "2026-12-31T01:20:49.476652+00:00",
+          "checked_at": "2026-12-31T01:20:49.476652+00:00",
+          "last_success": "2026-12-31T01:20:49.476652+00:00",
           "reason": "",
-          "last_attempt": "2026-12-31T01:17:28.781340+00:00",
+          "last_attempt": "2026-12-31T01:20:48.916005+00:00",
           "stale": false
         },
         "design-arena": {
           "status": "ok",
-          "scheduled_at": "2026-12-31T01:17:29.430811+00:00",
-          "checked_at": "2026-12-31T01:17:29.430811+00:00",
-          "last_success": "2026-12-31T01:17:29.430811+00:00",
+          "scheduled_at": "2026-12-31T01:20:49.548235+00:00",
+          "checked_at": "2026-12-31T01:20:49.548235+00:00",
+          "last_success": "2026-12-31T01:20:49.548235+00:00",
           "reason": "",
-          "last_attempt": "2026-12-31T01:17:28.781340+00:00",
+          "last_attempt": "2026-12-31T01:20:48.916005+00:00",
           "stale": false
         },
         "gemini-v1beta": {
           "status": "ok",
-          "scheduled_at": "2026-12-31T01:17:29.471069+00:00",
-          "checked_at": "2026-12-31T01:17:29.471069+00:00",
-          "last_success": "2026-12-31T01:17:29.471069+00:00",
+          "scheduled_at": "2026-12-31T01:20:49.675892+00:00",
+          "checked_at": "2026-12-31T01:20:49.675892+00:00",
+          "last_success": "2026-12-31T01:20:49.675892+00:00",
           "reason": "",
-          "last_attempt": "2026-12-31T01:17:28.781340+00:00",
+          "last_attempt": "2026-12-31T01:20:48.916005+00:00",
           "stale": false
         },
         "live-api-xai": {
           "status": "skipped",
-          "scheduled_at": "2026-12-31T01:17:29.471141+00:00",
+          "scheduled_at": "2026-12-31T01:20:49.675966+00:00",
           "checked_at": "2026-12-31T00:26:29.623939+00:00",
           "last_success": null,
           "reason": "rate_limit_cooldown",
-          "last_attempt": "2026-12-31T01:17:28.781340+00:00",
+          "last_attempt": "2026-12-31T01:20:48.916005+00:00",
           "stale": false
         },
         "live-api-cohere": {
           "status": "skipped",
-          "scheduled_at": "2026-12-31T01:17:29.471150+00:00",
+          "scheduled_at": "2026-12-31T01:20:49.675976+00:00",
           "checked_at": null,
           "last_success": null,
           "reason": "cooldown",
-          "last_attempt": "2026-12-31T01:17:28.781340+00:00"
+          "last_attempt": "2026-12-31T01:20:48.916005+00:00"
         },
         "keyless-provider-catalogs": {
           "status": "skipped",
-          "scheduled_at": "2026-12-31T01:17:29.264059+00:00",
-          "checked_at": "2026-12-31T01:16:09.126537+00:00",
-          "last_success": "2026-12-31T01:16:09.126537+00:00",
+          "scheduled_at": "2026-12-31T01:20:49.204486+00:00",
+          "checked_at": "2026-12-31T01:19:29.077018+00:00",
+          "last_success": "2026-12-31T01:19:29.077018+00:00",
           "reason": "cooldown",
-          "last_attempt": "2026-12-31T01:17:28.781340+00:00",
+          "last_attempt": "2026-12-31T01:20:48.916005+00:00",
           "stale": false
         },
         "live-api-openai": {
           "status": "ok",
-          "scheduled_at": "2026-12-31T01:17:29.978954+00:00",
-          "checked_at": "2026-12-31T01:17:29.978954+00:00",
-          "last_success": "2026-12-31T01:17:29.978954+00:00",
+          "scheduled_at": "2026-12-31T01:20:50.569884+00:00",
+          "checked_at": "2026-12-31T01:20:50.569884+00:00",
+          "last_success": "2026-12-31T01:20:50.569884+00:00",
           "reason": "",
-          "last_attempt": "2026-12-31T01:17:28.781340+00:00",
+          "last_attempt": "2026-12-31T01:20:48.916005+00:00",
           "stale": false
         },
         "live-api-anthropic": {
           "status": "ok",
-          "scheduled_at": "2026-12-31T01:17:29.979034+00:00",
-          "checked_at": "2026-12-31T01:17:29.979034+00:00",
-          "last_success": "2026-12-31T01:17:29.979034+00:00",
+          "scheduled_at": "2026-12-31T01:20:50.569966+00:00",
+          "checked_at": "2026-12-31T01:20:50.569966+00:00",
+          "last_success": "2026-12-31T01:20:50.569966+00:00",
           "reason": "",
-          "last_attempt": "2026-12-31T01:17:28.781340+00:00",
+          "last_attempt": "2026-12-31T01:20:48.916005+00:00",
           "stale": false
         },
         "live-api-zai": {
           "status": "ok",
-          "scheduled_at": "2026-12-31T01:17:29.979108+00:00",
-          "checked_at": "2026-12-31T01:17:29.979108+00:00",
-          "last_success": "2026-12-31T01:17:29.979108+00:00",
+          "scheduled_at": "2026-12-31T01:20:50.570038+00:00",
+          "checked_at": "2026-12-31T01:20:50.570038+00:00",
+          "last_success": "2026-12-31T01:20:50.570038+00:00",
           "reason": "",
-          "last_attempt": "2026-12-31T01:17:28.781340+00:00",
+          "last_attempt": "2026-12-31T01:20:48.916005+00:00",
           "stale": false
         },
         "live-api-deepseek": {
           "status": "ok",
-          "scheduled_at": "2026-12-31T01:17:29.979122+00:00",
-          "checked_at": "2026-12-31T01:17:29.979122+00:00",
-          "last_success": "2026-12-31T01:17:29.979122+00:00",
+          "scheduled_at": "2026-12-31T01:20:50.570052+00:00",
+          "checked_at": "2026-12-31T01:20:50.570052+00:00",
+          "last_success": "2026-12-31T01:20:50.570052+00:00",
           "reason": "",
-          "last_attempt": "2026-12-31T01:17:28.781340+00:00",
+          "last_attempt": "2026-12-31T01:20:48.916005+00:00",
           "stale": false
         },
         "live-api-moonshot": {
           "status": "ok",
-          "scheduled_at": "2026-12-31T01:17:29.979144+00:00",
-          "checked_at": "2026-12-31T01:17:29.979144+00:00",
-          "last_success": "2026-12-31T01:17:29.979144+00:00",
+          "scheduled_at": "2026-12-31T01:20:50.570074+00:00",
+          "checked_at": "2026-12-31T01:20:50.570074+00:00",
+          "last_success": "2026-12-31T01:20:50.570074+00:00",
           "reason": "",
-          "last_attempt": "2026-12-31T01:17:28.781340+00:00",
+          "last_attempt": "2026-12-31T01:20:48.916005+00:00",
           "stale": false
         },
         "live-api-groq": {
           "status": "ok",
-          "scheduled_at": "2026-12-31T01:17:29.979156+00:00",
-          "checked_at": "2026-12-31T01:17:29.979156+00:00",
-          "last_success": "2026-12-31T01:17:29.979156+00:00",
+          "scheduled_at": "2026-12-31T01:20:50.570086+00:00",
+          "checked_at": "2026-12-31T01:20:50.570086+00:00",
+          "last_success": "2026-12-31T01:20:50.570086+00:00",
           "reason": "",
-          "last_attempt": "2026-12-31T01:17:28.781340+00:00",
+          "last_attempt": "2026-12-31T01:20:48.916005+00:00",
           "stale": false
         },
         "chatgpt-workspace": {
           "status": "disabled",
-          "scheduled_at": "2026-12-31T01:17:29.264733+00:00",
+          "scheduled_at": "2026-12-31T01:20:49.222773+00:00",
           "checked_at": null,
           "last_success": null,
           "reason": "retired_unauth_statsig",
-          "last_attempt": "2026-12-31T01:17:28.781340+00:00"
+          "last_attempt": "2026-12-31T01:20:48.916005+00:00"
         },
         "opencode-zen-gateway": {
           "status": "ok",
-          "scheduled_at": "2026-12-31T01:17:29.605253+00:00",
-          "checked_at": "2026-12-31T01:17:29.605253+00:00",
-          "last_success": "2026-12-31T01:17:29.605253+00:00",
+          "scheduled_at": "2026-12-31T01:20:50.012939+00:00",
+          "checked_at": "2026-12-31T01:20:50.012939+00:00",
+          "last_success": "2026-12-31T01:20:50.012939+00:00",
           "reason": "",
-          "last_attempt": "2026-12-31T01:17:28.781340+00:00",
+          "last_attempt": "2026-12-31T01:20:48.916005+00:00",
           "stale": false
         },
         "vercel-ai-gateway": {
           "status": "ok",
-          "scheduled_at": "2026-12-31T01:17:29.605425+00:00",
-          "checked_at": "2026-12-31T01:17:29.605425+00:00",
-          "last_success": "2026-12-31T01:17:29.605425+00:00",
+          "scheduled_at": "2026-12-31T01:20:50.013063+00:00",
+          "checked_at": "2026-12-31T01:20:50.013063+00:00",
+          "last_success": "2026-12-31T01:20:50.013063+00:00",
           "reason": "",
-          "last_attempt": "2026-12-31T01:17:28.781340+00:00",
+          "last_attempt": "2026-12-31T01:20:48.916005+00:00",
           "stale": false
         },
         "deepinfra-gateway": {
           "status": "ok",
-          "scheduled_at": "2026-12-31T01:17:29.606654+00:00",
-          "checked_at": "2026-12-31T01:17:29.606654+00:00",
-          "last_success": "2026-12-31T01:17:29.606654+00:00",
+          "scheduled_at": "2026-12-31T01:20:50.014279+00:00",
+          "checked_at": "2026-12-31T01:20:50.014279+00:00",
+          "last_success": "2026-12-31T01:20:50.014279+00:00",
           "reason": "",
-          "last_attempt": "2026-12-31T01:17:28.781340+00:00",
+          "last_attempt": "2026-12-31T01:20:48.916005+00:00",
           "stale": false
         },
         "chutes-gateway": {
           "status": "ok",
-          "scheduled_at": "2026-12-31T01:17:29.607223+00:00",
-          "checked_at": "2026-12-31T01:17:29.607223+00:00",
-          "last_success": "2026-12-31T01:17:29.607223+00:00",
+          "scheduled_at": "2026-12-31T01:20:50.014835+00:00",
+          "checked_at": "2026-12-31T01:20:50.014835+00:00",
+          "last_success": "2026-12-31T01:20:50.014835+00:00",
           "reason": "",
-          "last_attempt": "2026-12-31T01:17:28.781340+00:00",
+          "last_attempt": "2026-12-31T01:20:48.916005+00:00",
           "stale": false
         }
       },
@@ -152213,43 +152641,43 @@
     "openrouter-fast": {
       "poll_interval_seconds": 25,
       "stale": false,
-      "last_attempt": "2026-12-31T01:17:28.781559+00:00",
+      "last_attempt": "2026-12-31T01:20:48.916303+00:00",
       "status": "ok",
-      "last_success": "2026-12-31T01:17:29.205315+00:00",
+      "last_success": "2026-12-31T01:20:50.604499+00:00",
       "error_type": null,
       "error_detail": null,
       "consecutive_failures": 0,
-      "duration_seconds": 0.424,
+      "duration_seconds": 1.688,
       "subsources": {
         "primary": {
           "status": "ok",
-          "last_attempt": "2026-12-31T01:17:28.781559+00:00",
-          "checked_at": "2026-12-31T01:17:29.205315+00:00",
-          "last_success": "2026-12-31T01:17:29.205315+00:00",
+          "last_attempt": "2026-12-31T01:20:48.916303+00:00",
+          "checked_at": "2026-12-31T01:20:50.604499+00:00",
+          "last_success": "2026-12-31T01:20:50.604499+00:00",
           "stale": false
         },
         "frontend": {
           "status": "disabled",
           "reason": "retired_endpoint",
-          "last_attempt": "2026-12-31T01:17:28.781559+00:00",
-          "checked_at": "2026-12-31T01:17:29.205315+00:00"
+          "last_attempt": "2026-12-31T01:20:48.916303+00:00",
+          "checked_at": "2026-12-31T01:20:50.604499+00:00"
         }
       },
       "execution_status": "ok",
       "health_status": "healthy",
-      "last_healthy_coverage": "2026-12-31T01:17:29.205315+00:00"
+      "last_healthy_coverage": "2026-12-31T01:20:50.604499+00:00"
     }
   },
   "identities": {
-    "identifiers": 30981,
+    "identifiers": 30984,
     "declared_aliases": 10346,
     "pending_candidates": 1
   },
   "intelligence_metrics": {
     "window": "Retained non-backfill cards; not an all-time performance claim",
     "detection_lag": {
-      "samples": 271,
-      "seconds_mean": 78249.84360237638,
+      "samples": 273,
+      "seconds_mean": 78317.3025932674,
       "basis": "Observation minus first inspected build timestamp; upper-bound publication lag, not exact introduction time"
     },
     "missed_discoveries": {
@@ -152263,9 +152691,9 @@
       "rate": null
     },
     "evidence_completeness": {
-      "complete": 9,
-      "events": 305,
-      "rate": 0.029508196721311476
+      "complete": 11,
+      "events": 307,
+      "rate": 0.035830618892508145
     },
     "source_health": {
       "sources": 34,
