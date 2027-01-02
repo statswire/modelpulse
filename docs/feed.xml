@@ -3,10 +3,75 @@
   <id>https://statswire.github.io/modelpulse/feed.xml</id>
   <title>Stats Wire Model Tracker</title>
   <subtitle>Live AI model leaks, releases, open-weight drops, removals &amp; spec diffs</subtitle>
-  <updated>2027-01-01T23:44:21.582591+00:00</updated>
+  <updated>2027-01-02T00:04:31.092832+00:00</updated>
   <link rel="self" type="application/atom+xml" href="https://statswire.github.io/modelpulse/feed.xml" />
   <link rel="alternate" type="text/html" href="https://statswire.github.io/modelpulse/" />
   <generator>Stats Wire Model Tracker</generator>
+  <entry>
+    <id>urn:modelpulse:story:story-diff-qwen-3-coder</id>
+    <title>Qwen: Qwen3 Coder 30B A3B Instruct Spec Diff</title>
+    <link rel="alternate" type="text/html" href="https://statswire.github.io/modelpulse/#model/diff-qwen-3-coder" />
+    <published>2026-12-28T17:02:01.123231+00:00</published>
+    <updated>2027-01-02T00:04:29.737562+00:00</updated>
+    <author><name>Qwen</name></author>
+    <category term="registry" />
+    <category term="qwen" />
+    <summary type="text">Source: OpenRouter Spec Diff
+Models: qwen3-coder-30b-a3b-instruct
+Context: 262,144
+Prior absent at: 2026-12-28T16:58:46.423847+00:00
+Change pricing: $0.15 / $0.60 per 1M -&gt; $0.07 / $0.28 per 1M
+Change pricing: $0.07 / $0.28 per 1M -&gt; $0.15 / $0.60 per 1M
+Diff:
+--- openrouter.ai/api/v1/models (qwen/qwen3-coder-30b-a3b-instruct) (2026-12-28T16:58:46.423847+00:00)
++++ openrouter.ai/api/v1/models (qwen/qwen3-coder-30b-a3b-instruct) (2026-12-28T17:02:01.123231+00:00)
+- pricing: $0.15 / $0.60 per 1M
++ pricing: $0.07 / $0.28 per 1M</summary>
+  </entry>
+  <entry>
+    <id>urn:modelpulse:story:story-diff-mistral-large</id>
+    <title>Mistral: Mistral Large 3 2512 Spec Diff</title>
+    <link rel="alternate" type="text/html" href="https://statswire.github.io/modelpulse/#model/diff-mistral-large" />
+    <published>2026-12-27T00:04:54.233378+00:00</published>
+    <updated>2027-01-02T00:04:29.737562+00:00</updated>
+    <author><name>Mistral</name></author>
+    <category term="registry" />
+    <category term="mistral" />
+    <summary type="text">Source: OpenRouter Spec Diff
+Models: mistral-large-2512
+Context: 262,144
+Prior absent at: 2026-12-27T00:04:34.239945+00:00
+Change pricing: $0.50 / $1.50 per 1M ($0.05 cached) -&gt; $0.50 / $1.50 per 1M
+Change pricing: $0.50 / $1.50 per 1M -&gt; $0.50 / $1.50 per 1M ($0.05 cached)
+Diff:
+--- openrouter.ai/api/v1/models (mistralai/mistral-large-2512) (2026-12-27T00:04:34.239945+00:00)
++++ openrouter.ai/api/v1/models (mistralai/mistral-large-2512) (2026-12-27T00:04:54.233378+00:00)
+- pricing: $0.50 / $1.50 per 1M ($0.05 cached)
++ pricing: $0.50 / $1.50 per 1M</summary>
+  </entry>
+  <entry>
+    <id>urn:modelpulse:story:story-diff-glm-5-1</id>
+    <title>Z.ai: GLM 5.1 Spec Diff</title>
+    <link rel="alternate" type="text/html" href="https://statswire.github.io/modelpulse/#model/diff-glm-5-1" />
+    <published>2026-12-19T01:18:56.011670+00:00</published>
+    <updated>2027-01-02T00:04:29.737562+00:00</updated>
+    <author><name>Z.ai</name></author>
+    <category term="registry" />
+    <category term="zai" />
+    <summary type="text">Source: OpenRouter Spec Diff
+Models: glm-5.1
+Context: 204,800
+Prior absent at: 2026-12-19T01:17:16.079131+00:00
+Change pricing: $1.40 / $4.40 per 1M ($0.26 cached) -&gt; $0.94 / $2.95 per 1M ($0.17 cached)
+Change pricing: $1.25 / $4.00 per 1M ($0.20 cached) -&gt; $0.97 / $3.04 per 1M ($0.18 cached)
+Change pricing: $0.94 / $2.95 per 1M ($0.17 cached) -&gt; $1.25 / $4.00 per 1M ($0.20 cached)
+Change pricing: $0.97 / $3.04 per 1M ($0.18 cached) -&gt; $1.25 / $4.00 per 1M ($0.20 cached)
+Diff:
+--- openrouter.ai/api/v1/models (z-ai/glm-5.1) (2026-12-19T01:17:16.079131+00:00)
++++ openrouter.ai/api/v1/models (z-ai/glm-5.1) (2026-12-19T01:18:56.011670+00:00)
+- pricing: $1.40 / $4.40 per 1M ($0.26 cached)
++ pricing: $0.94 / $2.95 per 1M ($0.17 cached)</summary>
+  </entry>
   <entry>
     <id>urn:modelpulse:story:story-diff-mistral-medium-3-5</id>
     <title>Mistral: Mistral Medium 3.5 Spec Diff</title>
@@ -773,6 +838,28 @@ Version: 1.6.6 -&gt; 1.6.7
 - Remote &amp; Voice Control: Improved the error message when a local turn exhausts output retries after being blocked by content safety filters to show `The response was blocked by content safety filters.` instead of the raw retry-exhaustion error in the CLI, print mode, and `agy acp` (or the generic `Agent execution terminated due to error.` in.</summary>
   </entry>
   <entry>
+    <id>urn:modelpulse:story:story-diff-qwen-3-8</id>
+    <title>Qwen3.8 27B</title>
+    <link rel="alternate" type="text/html" href="https://statswire.github.io/modelpulse/#model/diff-qwen-3-8" />
+    <published>2026-12-21T02:28:35.224840+00:00</published>
+    <updated>2026-12-30T23:59:08.658155+00:00</updated>
+    <author><name>Qwen</name></author>
+    <category term="registry" />
+    <category term="qwen" />
+    <summary type="text">Source: OpenRouter Spec Diff
+Models: qwen3.8-27b
+Context: 262,144
+Prior absent at: 2026-12-21T02:18:49.676386+00:00
+Change pricing: $0.07 / $1.56 per 1M ($0.02 cached) -&gt; $0.04 / $1.25 per 1M ($0.02 cached)
+Change pricing: $0.06 / $1.96 per 1M ($0.06 cached) -&gt; $0.04 / $1.50 per 1M ($0.02 cached)
+Change pricing: $0.16 / $2.00 per 1M ($0.04 cached) -&gt; $0.12 / $1.50 per 1M ($0.03 cached)
+Diff:
+--- openrouter.ai/api/v1/models (qwen/qwen3.8-27b:tee) (2026-12-21T02:18:49.676386+00:00)
++++ openrouter.ai/api/v1/models (qwen/qwen3.8-27b:tee) (2026-12-21T02:28:35.224840+00:00)
+- pricing: $0.07 / $1.56 per 1M ($0.02 cached)
++ pricing: $0.04 / $1.25 per 1M ($0.02 cached)</summary>
+  </entry>
+  <entry>
     <id>urn:modelpulse:story:story-diff-gpt-oss</id>
     <title>OpenAI: gpt-oss-120b Spec Diff</title>
     <link rel="alternate" type="text/html" href="https://statswire.github.io/modelpulse/#model/diff-gpt-oss" />
@@ -794,29 +881,6 @@ Diff:
 +++ openrouter.ai/api/v1/models (openai/gpt-oss-120b) (2026-12-19T02:05:32.983130+00:00)
 - pricing: $0.09 / $0.36 per 1M
 + pricing: $0.04 / $0.17 per 1M ($0.02 cached)</summary>
-  </entry>
-  <entry>
-    <id>urn:modelpulse:story:story-diff-qwen-3-8</id>
-    <title>Qwen3.8 27B</title>
-    <link rel="alternate" type="text/html" href="https://statswire.github.io/modelpulse/#model/diff-qwen-3-8" />
-    <published>2026-12-19T00:02:08.050062+00:00</published>
-    <updated>2026-12-30T23:59:08.658155+00:00</updated>
-    <author><name>Qwen</name></author>
-    <category term="registry" />
-    <category term="qwen" />
-    <summary type="text">Source: OpenRouter Spec Diff
-Models: qwen3.8-27b
-Context: 262,144
-Prior absent at: 2026-12-27T23:54:56.114128+00:00
-Change pricing: $0.04 / $1.50 per 1M ($0.02 cached) -&gt; $0.06 / $1.96 per 1M ($0.06 cached)
-Change pricing: $0.07 / $1.56 per 1M ($0.02 cached) -&gt; $0.04 / $1.25 per 1M ($0.02 cached)
-Change pricing: $0.06 / $1.96 per 1M ($0.06 cached) -&gt; $0.04 / $1.50 per 1M ($0.02 cached)
-Change pricing: $0.16 / $2.00 per 1M ($0.04 cached) -&gt; $0.12 / $1.50 per 1M ($0.03 cached)
-Diff:
---- openrouter.ai/api/v1/models (qwen/qwen3.8-27b) (2026-12-27T23:54:56.114128+00:00)
-+++ openrouter.ai/api/v1/models (qwen/qwen3.8-27b) (2026-12-27T23:58:36.226761+00:00)
-- pricing: $0.04 / $1.50 per 1M ($0.02 cached)
-+ pricing: $0.06 / $1.96 per 1M ($0.06 cached)</summary>
   </entry>
   <entry>
     <id>urn:modelpulse:story:story-cli-insights-grok-cli-binary-1.0.122-1.0.123</id>
@@ -907,6 +971,18 @@ Models: qwen-audio-4-tts</summary>
     <category term="google" />
     <summary type="text">Source: AI Studio Pricing
 Models: gemini-robotics-er-2-streaming</summary>
+  </entry>
+  <entry>
+    <id>urn:modelpulse:story:story-gemini-live-duplex-1</id>
+    <title>[New Google Model ID] Gemini Live Duplex 1</title>
+    <link rel="alternate" type="text/html" href="https://statswire.github.io/modelpulse/#model/gemini-live-duplex-1" />
+    <published>2026-12-30T17:59:05.755402+00:00</published>
+    <updated>2026-12-30T17:59:05.755402+00:00</updated>
+    <author><name>Google</name></author>
+    <category term="leak" />
+    <category term="google" />
+    <summary type="text">Source: AI Studio Pricing
+Models: gemini-live-duplex-1</summary>
   </entry>
   <entry>
     <id>urn:modelpulse:story:story-gemini-live-1</id>
@@ -1411,26 +1487,6 @@ Diff:
 + createdAt: 2026-10-18T20:11:50.000Z</summary>
   </entry>
   <entry>
-    <id>urn:modelpulse:story:story-diff-qwen-3-coder</id>
-    <title>Qwen: Qwen3 Coder 30B A3B Instruct Spec Diff</title>
-    <link rel="alternate" type="text/html" href="https://statswire.github.io/modelpulse/#model/diff-qwen-3-coder" />
-    <published>2026-12-28T17:02:01.123231+00:00</published>
-    <updated>2026-12-28T17:02:01.123231+00:00</updated>
-    <author><name>Qwen</name></author>
-    <category term="registry" />
-    <category term="qwen" />
-    <summary type="text">Source: OpenRouter Spec Diff
-Models: qwen3-coder-30b-a3b-instruct
-Context: 262,144
-Prior absent at: 2026-12-28T16:58:46.423847+00:00
-Change pricing: $0.15 / $0.60 per 1M -&gt; $0.07 / $0.28 per 1M
-Diff:
---- openrouter.ai/api/v1/models (qwen/qwen3-coder-30b-a3b-instruct) (2026-12-28T16:58:46.423847+00:00)
-+++ openrouter.ai/api/v1/models (qwen/qwen3-coder-30b-a3b-instruct) (2026-12-28T17:02:01.123231+00:00)
-- pricing: $0.15 / $0.60 per 1M
-+ pricing: $0.07 / $0.28 per 1M</summary>
-  </entry>
-  <entry>
     <id>urn:modelpulse:story:story-magi-2-turbovaed</id>
     <title>[Listed on Hugging Face] MAGI 2 TurboVAED</title>
     <link rel="alternate" type="text/html" href="https://statswire.github.io/modelpulse/#model/magi-2-turbovaed" />
@@ -1678,33 +1734,10 @@ Diff:
 + pricing: $0.60 / $2.40 per 1M ($0.06 cached)</summary>
   </entry>
   <entry>
-    <id>urn:modelpulse:story:story-diff-glm-5-1</id>
-    <title>Z.ai: GLM 5.1 Spec Diff</title>
-    <link rel="alternate" type="text/html" href="https://statswire.github.io/modelpulse/#model/diff-glm-5-1" />
-    <published>2026-12-19T01:18:56.011670+00:00</published>
-    <updated>2026-12-27T04:49:03.809652+00:00</updated>
-    <author><name>Z.ai</name></author>
-    <category term="registry" />
-    <category term="zai" />
-    <summary type="text">Source: OpenRouter Spec Diff
-Models: glm-5.1
-Context: 202,752
-Prior absent at: 2026-12-19T01:17:16.079131+00:00
-Change pricing: $1.40 / $4.40 per 1M ($0.26 cached) -&gt; $0.94 / $2.95 per 1M ($0.17 cached)
-Change pricing: $1.25 / $4.00 per 1M ($0.20 cached) -&gt; $0.97 / $3.04 per 1M ($0.18 cached)
-Change pricing: $0.94 / $2.95 per 1M ($0.17 cached) -&gt; $1.25 / $4.00 per 1M ($0.20 cached)
-Change pricing: $0.97 / $3.04 per 1M ($0.18 cached) -&gt; $1.25 / $4.00 per 1M ($0.20 cached)
-Diff:
---- openrouter.ai/api/v1/models (z-ai/glm-5.1) (2026-12-19T01:17:16.079131+00:00)
-+++ openrouter.ai/api/v1/models (z-ai/glm-5.1) (2026-12-19T01:18:56.011670+00:00)
-- pricing: $1.40 / $4.40 per 1M ($0.26 cached)
-+ pricing: $0.94 / $2.95 per 1M ($0.17 cached)</summary>
-  </entry>
-  <entry>
     <id>urn:modelpulse:story:story-diff-moonshotai-kimi</id>
     <title>MoonshotAI: Kimi Pro Latest Spec Diff</title>
     <link rel="alternate" type="text/html" href="https://statswire.github.io/modelpulse/#model/diff-moonshotai-kimi" />
-    <published>2026-12-19T00:02:08.050062+00:00</published>
+    <published>2026-12-21T08:17:56.555638+00:00</published>
     <updated>2026-12-27T04:49:03.809652+00:00</updated>
     <author><name>moonshotai</name></author>
     <category term="registry" />
@@ -1712,57 +1745,15 @@ Diff:
     <summary type="text">Source: OpenRouter Spec Diff
 Models: ~moonshotai/kimi-latest:tee
 Context: 1,048,576
-Prior absent at: 2026-12-18T23:53:59.113805+00:00
-Change pricing: $0.21 / $8.10 per 1M ($0.15 cached) -&gt; $1.35 / $6.75 per 1M ($0.14 cached)
+Prior absent at: 2026-12-21T08:08:56.550802+00:00
 Change pricing: $0.21 / $8.10 per 1M ($0.15 cached) -&gt; $0.23 / $8.99 per 1M ($0.17 cached)
 Change pricing: $0.23 / $8.99 per 1M ($0.17 cached) -&gt; $1.41 / $7.09 per 1M ($0.14 cached)
 Change pricing: $1.41 / $7.09 per 1M ($0.14 cached) -&gt; $0.30 / $8.00 per 1M ($0.15 cached)
+Change pricing: $1.85 / $9.50 per 1M ($0.14 cached) -&gt; $2.30 / $12.00 per 1M ($0.17 cached)
 Diff:
---- openrouter.ai/api/v1/models (~moonshotai/kimi-pro-latest) (2026-12-18T23:53:59.113805+00:00)
-+++ openrouter.ai/api/v1/models (~moonshotai/kimi-pro-latest) (2026-12-19T00:02:08.050062+00:00)
+--- openrouter.ai/api/v1/models (~moonshotai/kimi-pro-latest) (2026-12-21T08:08:56.550802+00:00)
++++ openrouter.ai/api/v1/models (~moonshotai/kimi-pro-latest) (2026-12-21T08:17:56.555638+00:00)
 - pricing: $0.21 / $8.10 per 1M ($0.15 cached)
-+ pricing: $1.35 / $6.75 per 1M ($0.14 cached)</summary>
-  </entry>
-  <entry>
-    <id>urn:modelpulse:story:story-diff-kimi-k-3-1</id>
-    <title>MoonshotAI: Kimi K3.1 Pro Spec Diff</title>
-    <link rel="alternate" type="text/html" href="https://statswire.github.io/modelpulse/#model/diff-kimi-k-3-1" />
-    <published>2026-12-19T00:02:08.050062+00:00</published>
-    <updated>2026-12-27T04:49:03.809652+00:00</updated>
-    <author><name>Moonshot</name></author>
-    <category term="registry" />
-    <category term="kimi" />
-    <summary type="text">Source: OpenRouter Spec Diff
-Models: kimi-k3.1-pro
-Context: 1,048,576
-Prior absent at: 2026-12-18T23:53:59.113805+00:00
-Change pricing: $0.21 / $8.10 per 1M ($0.15 cached) -&gt; $1.35 / $6.75 per 1M ($0.14 cached)
-Change pricing: $0.21 / $8.10 per 1M ($0.15 cached) -&gt; $0.23 / $8.99 per 1M ($0.17 cached)
-Change pricing: $0.23 / $8.99 per 1M ($0.17 cached) -&gt; $1.41 / $7.09 per 1M ($0.14 cached)
-Change pricing: $1.41 / $7.09 per 1M ($0.14 cached) -&gt; $0.30 / $8.00 per 1M ($0.15 cached)
-Diff:
---- openrouter.ai/api/v1/models (moonshotai/kimi-k3.1-pro) (2026-12-18T23:53:59.113805+00:00)
-+++ openrouter.ai/api/v1/models (moonshotai/kimi-k3.1-pro) (2026-12-19T00:02:08.050062+00:00)
-- pricing: $0.21 / $8.10 per 1M ($0.15 cached)
-+ pricing: $1.35 / $6.75 per 1M ($0.14 cached)</summary>
-  </entry>
-  <entry>
-    <id>urn:modelpulse:story:story-uni-merge-qwen-3-5-general-10in-1</id>
-    <title>[Listed on Hugging Face] Uni Merge Qwen3.5 2B General 10in1</title>
-    <link rel="alternate" type="text/html" href="https://statswire.github.io/modelpulse/#model/uni-merge-qwen-3-5-general-10in-1" />
-    <published>2026-12-23T07:33:17.965636+00:00</published>
-    <updated>2026-12-27T04:34:19.850170+00:00</updated>
-    <author><name>Qwen</name></author>
-    <category term="release" />
-    <category term="qwen" />
-    <summary type="text">Source: Hugging Face
-Models: Uni-Merge-Qwen3.5-2B-General-10in1, Uni-Merge-Qwen3.5-4B-General-10in1, Uni-Merge-Qwen3.5-9B-General-10in1, Uni-Merge-Qwen3.5-0.8B-General-10in1
-Prior absent at: 2026-12-23T08:48:33.537439+00:00
-Diff:
---- huggingface.co/inclusionAI (2026-12-23T08:48:33.537439+00:00)
-+++ huggingface.co/inclusionAI (2026-12-23T08:58:12.213390+00:00)
-+ repo: inclusionAI/Uni-Merge-Qwen3.5-2B-General-10in1
-+ pipeline: image-text-to-text
-+ createdAt: 2026-12-22T09:36:07.000Z</summary>
++ pricing: $0.23 / $8.99 per 1M ($0.17 cached)</summary>
   </entry>
 </feed>
